@@ -6,7 +6,7 @@
 .i2Card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
 .i2Card h3{margin:6px 0}
 .i2Top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.i2Ar{font-family:var(--qfont,"KFGQPC","Amiri",serif);font-size:26px;line-height:2;text-align:right;margin:8px 0;color:var(--fg)}
+.i2Ar{font-family:var(--ar,"Scheherazade New",serif);font-size:26px;line-height:2;text-align:right;margin:8px 0;color:var(--fg)}
 .i2Ref{color:var(--gold);font-size:12.5px}.i2Tr{font-size:13.5px;line-height:1.5;margin-top:6px;color:var(--fg)}
 .i2Grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin-bottom:10px}
 .i2Grid button{height:38px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
@@ -29,3 +29,6 @@
 .i2LiN{flex:1;min-width:0;font-size:13.5px}.i2LiN small{display:block;color:var(--mut);font-size:11px}
 .i2X{background:none;border:0;color:var(--mut);width:36px;height:40px;cursor:pointer}
 .i2Had{font-size:13.5px;line-height:1.5}.i2Had small{color:var(--gold);font-size:11.5px}
+
+/* 0.8.01 Rabbana slider */
+.i2Sl{display:flex;align-items:center;gap:10px;margin:10px 2px}.i2Sl b{min-width:26px;text-align:center;color:var(--gold);font-size:17px}.i2Sl input{flex:1;accent-color:var(--gold)}

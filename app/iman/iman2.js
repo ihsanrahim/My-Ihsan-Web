@@ -43,7 +43,7 @@ function vRabbana(host, i){ var st = H.load("ihsan_rabbana", null) || {}, lr = s
   host.innerHTML = '<div class="i2Card"><div class="i2Top"><span class="badge">' + (cur === rbToday() ? "☀️ " + L("Hari ini", "Today") + " · " : "") + (cur + 1) + '/40</span><button class="chip' + (lr[cur] ? " on" : "") + '" id="rbL">' + (lr[cur] ? "✓ " + L("Sudah hafal", "Learned") : "☆ " + L("Tanda hafal", "Mark learned")) + '</button></div>' +
     '<h3>' + E(L(x[4], x[5])) + '</h3><div class="i2Ar" dir="rtl" lang="ar" id="rbAr">…</div><div class="i2Ref">' + E(sNm(x[0])) + ' ' + x[0] + ':' + x[1] + (x[3] > 1 ? ' · ' + L("bahagian ", "part ") + (x[2] + 1) + '/' + x[3] : '') + '<span id="rbCont"></span></div>' +
     '<div class="i2Tr" id="rbTr"></div><div class="btns"><button class="btn alt" id="rbP">‹</button><button class="btn gold" id="rbA">🔊 ' + L("Dengar", "Listen") + '</button><button class="btn alt" id="rbQ">📖 ' + L("Buka ayat", "Open ayat") + '</button><button class="btn alt" id="rbN">›</button></div></div>' +
-    '<div class="i2Grid">' + RB.map(function(r, j){ return '<button class="' + (j === cur ? "on " : "") + (lr[j] ? "ok" : "") + '" data-rb="' + j + '">' + (j + 1) + '</button>'; }).join("") + '</div>' +
+    '<div class="i2Sl"><b id="rbSv">' + (cur + 1) + '</b><input type="range" min="1" max="40" step="1" value="' + (cur + 1) + '" id="rbS" aria-label="' + E(L("Rabbana 1–40", "Rabbana 1–40")) + '"><span class="mut tiny">40</span></div>' +   // 0.8.01 (owner): a slider, not 40 tiles
     '<div class="mut tiny i2Foot">' + L("Teks Arab daripada mushaf yang dibundel dalam aplikasi; bacaan audio Mishary Alafasy (perlukan internet). Terjemahan penuh ada dalam Al-Quran. ", "Arabic from the mushaf bundled in the app; audio by Mishary Alafasy (needs the internet). The full translation is in the Quran page. ") + L("Hafal: ", "Learned: ") + Object.keys(lr).length + '/40</div>';
   needSur([x[0]], function(){ var a = host.querySelector("#rbAr"); if(a) a.textContent = rabbanaPart(words(x[0], x[1]), x[2], x[3]) || "–"; var ws0 = words(x[0], x[1]), ct = host.querySelector("#rbCont"); if(ct && ws0.length && !ws0.some(function(w){ return bare(w).indexOf("ربنا") >= 0; })) ct.textContent = " · " + L("sambungan doa ayat sebelumnya", "continues the dua of the ayat before");
     if(L("ms", "en") === "en"){ var go = function(){ var t = host.querySelector("#rbTr"); if(t && window.QEN && window.QMETA) t.textContent = QEN[QMETA.sa[x[0] - 1] + x[1] - 1] || ""; }; if(window.QEN && window.QMETA) go(); else H.loadJs(["quran/qmeta.js", "quran/qen.js"], go, function(){}); } });
@@ -52,7 +52,7 @@ function vRabbana(host, i){ var st = H.load("ihsan_rabbana", null) || {}, lr = s
   host.querySelector("#rbA").onclick = function(){ play([[x[0], x[1]]]); };
   host.querySelector("#rbQ").onclick = function(){ close(); if(H.openQuranAt) H.openQuranAt(x[0], x[1]); };
   host.querySelector("#rbL").onclick = function(){ if(lr[cur]) delete lr[cur]; else lr[cur] = 1; st.l = lr; H.save("ihsan_rabbana", st); vRabbana(host, cur); };
-  host.querySelectorAll("[data-rb]").forEach(function(b){ b.onclick = function(){ vRabbana(host, +b.getAttribute("data-rb")); }; });
+  var sl = host.querySelector("#rbS"); sl.oninput = function(){ host.querySelector("#rbSv").textContent = sl.value; }; sl.onchange = function(){ vRabbana(host, +sl.value - 1); };
 }
 
 // ---------------- 🛡️ Pelindung ----------------
@@ -68,9 +68,11 @@ function pelSecs(){
     ["sk", "🩺", "Ruqyah ketika sakit", "Ruqyah when ill", [Q("rf", "Al-Fatihah", [[1, 1, 7]], 1, "Sahih al-Bukhari 5736")].concat(doaCat("Kesihatan").map(function(d, i){ return D("rh" + i, d, 1); }))],
     ["ch", "🧒", "Anak & keluarga", "Children & family", doaCat("Perlindungan").map(function(d, i){ return D("rp" + i, d, 1); })]];
 }
-function vPel(host, sec){ var S2 = pelSecs(), cur = sec || "pe", cs = S2.filter(function(x){ return x[0] === cur; })[0] || S2[0], st = H.load("ihsan_pelindung", null) || {}; if(st.d !== ymd()) st = {d: ymd(), c: {}};
+function vPel(host, sec){ var tH = host.classList.contains("i2In") ? document.getElementById("pelTabs") : null, S2 = pelSecs(), cur = sec || "pe", cs = S2.filter(function(x){ return x[0] === cur; })[0] || S2[0], st = H.load("ihsan_pelindung", null) || {}; if(st.d !== ymd()) st = {d: ymd(), c: {}};
   var surs = []; cs[4].forEach(function(it){ (it.q || []).forEach(function(r){ if(surs.indexOf(r[0]) < 0) surs.push(r[0]); }); });
-  host.innerHTML = '<div class="chips i2Tabs">' + S2.map(function(x){ return '<button class="chip' + (x[0] === cs[0] ? " on" : "") + '" data-ps="' + x[0] + '">' + x[1] + ' ' + E(L(x[2], x[3])) + '</button>'; }).join("") + '</div>' +
+  var tabs = S2.map(function(x){ return '<button class="' + (tH ? "dsub" : "chip") + (x[0] === cs[0] ? " on" : "") + '" data-ps="' + x[0] + '">' + x[1] + ' ' + E(L(x[2], x[3])) + '</button>'; }).join("");
+  if(tH) tH.innerHTML = tabs;   // 0.8.01 (owner): inside Doa, Ruqyah's tabs are the bottom (level 5) row
+  host.innerHTML = (tH ? '' : '<div class="chips i2Tabs">' + tabs + '</div>') +
     '<div class="i2Note">⏳ ' + L("Kandungan ini menunggu semakan ustaz. Ruqyah ialah bacaan Al-Quran dan doa yang sahih; ia tidak menggantikan rawatan doktor.", "This content is awaiting ustaz review. Ruqyah is reciting the Quran and authentic duas; it does not replace medical treatment.") + '</div>' +
     cs[4].map(function(it){ var c = st.c[it.id] || 0, done = c >= it.n;
       return '<div class="i2Card i2Pel' + (done ? " done" : "") + '" data-pid="' + it.id + '"><div class="i2Top"><b>' + E(L(it.t[0], it.t[1])) + '</b>' + (it.q ? '<button class="chip" data-pp="' + it.id + '" aria-label="' + E(L("Dengar", "Listen")) + '">🔊</button>' : '') + '</div>' +
@@ -78,7 +80,7 @@ function vPel(host, sec){ var S2 = pelSecs(), cur = sec || "pe", cs = S2.filter(
         '<div class="i2Bot"><span class="mut tiny">' + E(it.src || "") + '</span><button class="i2Cnt" data-pc="' + it.id + '">' + c + ' / ' + it.n + '</button></div></div>'; }).join("");
   needSur(surs, function(){ cs[4].forEach(function(it){ if(!it.q) return; var el = host.querySelector('[data-pid="' + it.id + '"] .i2Ar'); if(!el) return; var t = [];
     it.q.forEach(function(r){ for(var a = r[1]; a <= r[2]; a++) t.push(words(r[0], a).join(" ") + " ﴿" + a + "﴾"); }); el.textContent = t.join(" "); }); });
-  host.querySelectorAll("[data-ps]").forEach(function(b){ b.onclick = function(){ stopAudio(); vPel(host, b.getAttribute("data-ps")); }; });
+  (tH || host).querySelectorAll("[data-ps]").forEach(function(b){ b.onclick = function(){ stopAudio(); vPel(host, b.getAttribute("data-ps")); }; });
   host.querySelectorAll("[data-pc]").forEach(function(b){ b.onclick = function(){ var id = b.getAttribute("data-pc"), it = cs[4].filter(function(x){ return x.id === id; })[0], c = (st.c[id] || 0) + 1; if(c > it.n) c = 0; st.c[id] = c; H.save("ihsan_pelindung", st);
     b.textContent = c + " / " + it.n; var card = b.closest(".i2Pel"); card.classList.toggle("done", c >= it.n); try{ if(H.N && H.N.vibrate) H.N.vibrate(c >= it.n ? 80 : 15); }catch(e){} }; });
   host.querySelectorAll("[data-pp]").forEach(function(b){ b.onclick = function(){ var it = cs[4].filter(function(x){ return x.id === b.getAttribute("data-pp"); })[0], l = []; it.q.forEach(function(r){ for(var a = r[1]; a <= r[2]; a++) l.push([r[0], a]); }); play(l); }; });

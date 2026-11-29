@@ -2830,3 +2830,57 @@ button[id$="Back"],button[id$="Bk"],.kgBk,#i2X,#hsX,#dsX,#plX,#lnX,#ppX,#prX.prX
 .stTill{display:flex;align-items:center;gap:8px;margin-bottom:8px}.stTill select{flex:1}
 /* 0.7.99 icon theme preview row in Settings */
 .icoPrev{display:flex;gap:12px;margin:10px 0 6px;color:var(--ic-ink,var(--fg))}
+
+/* 0.8.00 (owner): top bar: dates above the name, prayer times above the 3 buttons, "Remain" in another colour */
+body.ntTop .hL{grid-row:1}
+body.ntTop #topTitle{grid-row:2}
+body.ntTop .hR{grid-row:1;align-self:start}
+body.ntTop #hBtns{grid-row:2;align-self:center}
+body.ntTop #hMenu{grid-row:1/3}
+.hRem{color:#7fd3c4;font-weight:600;font-size:.82em;letter-spacing:.2px}
+/* prayer widget: temperature left, weather right, moving bar, 6 prayers */
+.hn3 .hnWx{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);margin:-2px 2px 4px}
+.hn3 .hnT{font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums}
+.hn3 .hnW{max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hnBar{height:5px;border-radius:3px;background:var(--well,rgba(255,255,255,.1));overflow:hidden;margin:6px 2px 8px}
+.hnBar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--deep,#2d6a4f),var(--green,#52b788),var(--gold));background-size:200% 100%;animation:hnFlow 3s linear infinite;transition:width .5s}
+@keyframes hnFlow{0%{background-position:0 0}100%{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.hnBar i{animation:none}}
+.trow.tr6{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px}
+.trow.tr6 .tc{padding-left:0;padding-right:0;min-width:0}.trow.tr6 .tt{font-size:clamp(13px,4.2vw,17px)}.trow.tr6 .tn{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Home edit row: Edit at half height; the hint has ✕ */
+.wbar .wEditS{min-height:0!important;height:auto;padding:3px 12px!important;font-size:12.5px}
+.wHint{display:inline-flex;align-items:center;gap:6px}.wHintX{border:0;background:none;color:var(--mut);font-size:13px;padding:2px 6px;min-height:0;cursor:pointer}
+/* shortcut buttons at the bottom: 20% background */
+#qtBar .qtB{background:color-mix(in srgb,var(--card2) 20%,transparent)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* notch ▼ = auto-hide: lit while on */
+#notch.auto #ntT{color:var(--gold)}
+/* 0.8.01 (owner): no gap between the edit row and the widgets; with the hint closed the row goes and ✎ floats */
+#view .wbar:not(.editbar){min-height:0;padding-top:2px;padding-bottom:2px;margin-bottom:0;border-bottom:0}
+.wEditF{position:fixed;right:12px;bottom:150px;z-index:9;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--card2) 70%,transparent);color:var(--fg);font-size:17px;box-shadow:0 4px 12px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:0;min-height:0}
+/* 0.8.01 (owner): top bar "Strip" (default): the time strip on top (now · Remain · next, the bar fills behind it), then the dates, then ☰ · Salam · buttons */
+body.ntTop.hdStrip header#top{row-gap:4px;padding-top:4px}
+body.ntTop.hdStrip .hR{grid-row:1;grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center;align-self:stretch;position:relative;z-index:1;padding:5px 12px;gap:8px}
+body.ntTop.hdStrip .hbar{grid-row:1;grid-column:1/-1;height:auto!important;align-self:stretch;margin:0!important;border-radius:12px;background:color-mix(in srgb,var(--fg) 7%,transparent);border:1px solid var(--line)}
+body.ntTop.hdStrip .hbar>div{border-radius:11px 0 0 11px;opacity:.45}
+body.ntTop.hdStrip #hLeft{font-size:16px!important}
+body.ntTop.hdStrip .hL{grid-row:2;grid-column:1/-1;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:0 4px}
+body.ntTop.hdStrip #topSub,body.ntTop.hdStrip #topHij{font-size:13.5px!important}
+body.ntTop.hdStrip #hMenu{grid-row:3}
+body.ntTop.hdStrip #topTitle{grid-row:3;align-self:center}
+body.ntTop.hdStrip #hBtns{grid-row:3;align-self:center}
+/* 0.8.05 (owner): ☰ 15% smaller (36 → 31 px); the 3 top-right buttons the same size; weather after the Hijri date in its own colour */
+body.ntTop #hMenu{width:31px!important;height:31px!important;font-size:14px!important;min-height:0!important}
+body.ntTop #hBtns button{width:31px!important;height:31px!important;font-size:14px!important}
+#topWx{color:#9fd0ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+body.ntTop:not(.hdStrip) #topWx{display:block;font-size:13px}
+body.ntTop.hdStrip .hL{flex-wrap:nowrap;gap:8px;min-width:0}
+body.ntTop.hdStrip #topSub,body.ntTop.hdStrip #topHij{flex:none}
+body.ntTop.hdStrip #topWx{flex:1 1 auto;min-width:0;font-size:12.5px}
+/* 0.8.06 (owner): suggestions link at the bottom of the left bar */
+.sdFb{display:block;width:calc(100% - 16px);margin:6px 8px 8px;padding:8px 10px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--mut);font-size:12px;text-align:left;line-height:1.3}
+html[data-dz=s] body.ntTop #hBtns button,html[data-dz=s] body.ntTop #hMenu{transform:none}   /* 0.8.06: keep the owner-set 31 px with A− */
+/* 0.8.07: suggestions screenshots */
+.fbShots{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.fbShots span{position:relative;width:64px;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}.fbShots img{width:100%;height:100%;object-fit:cover}
+.fbShots button{position:absolute;top:2px;right:2px;width:20px;height:20px;min-height:0;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:11px;line-height:20px}
+#mFb{margin:12px 0 18px;width:100%}

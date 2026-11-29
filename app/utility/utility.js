@@ -21,7 +21,7 @@ function shuffle(a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j
 function stopLive(){ var l = live; live = []; l.forEach(function(f){ try{ f(); }catch(e){} }); }
 function keep(f){ live.push(f); if(!dog) dog = setInterval(function(){ if(!root || !document.body.contains(root)){ stopLive(); clearInterval(dog); dog = null; } }, 1000); }
 function vib(ms){ try{ if(H.N && H.N.vibrate) H.N.vibrate(ms); }catch(e){} }
-function perm(which, ok){ var N = H.N; if(window.Native && N && N.hasPerm && !N.hasPerm(which)){ var hp = function(p){ if(p.which !== which) return; H.off("perm", hp); if(p.granted) ok(); else H.toast(which === "mic" ? L("Kebenaran mikrofon diperlukan", "Microphone permission is needed") : L("Kebenaran kamera diperlukan", "Camera permission is needed")); }; H.on("perm", hp); N.requestPerm(which); return; } ok(); }
+function perm(which, ok){ var N = H.N; if(window.Native && N && N.hasPerm && !N.hasPerm(which)){ var hp = function(p){ if(p.which !== which) return; H.off("perm", hp); if(p.granted) ok(); else H.toast(which === "mic" ? L("Kebenaran mikrofon diperlukan", "Microphone permission is needed") : which === "location" ? L("Kebenaran lokasi diperlukan", "Location permission is needed") : L("Kebenaran kamera diperlukan", "Camera permission is needed")); }; H.on("perm", hp); N.requestPerm(which); return; } ok(); }
 
 var TOOLS = [["conv","📐","Penukar","Converter","Panjang, berat, masak, sukatan Melayu","Length, weight, cooking, Malay measures"],
   ["fx","💱","Matawang","Currency","Kadar terakhir disimpan untuk luar talian","Last rates kept for offline"],
@@ -37,7 +37,7 @@ function render(el, h, tool){ H = h; root = el; if(tool != null) U.tool = tool; 
 function draw(){ stopLive(); if(!root) return;
   if(!U.tool || !FN[U.tool]){ U.tool = "";
     root.innerHTML = '<div class="utGrid">' + TOOLS.map(function(t){ return '<button class="utTile" data-ut="' + t[0] + '"><span>' + t[1] + '</span><b>' + E(L(t[2], t[3])) + '</b><small>' + E(L(t[4], t[5])) + '</small></button>'; }).join("") + '</div>' +
-      '<div class="mut tiny utFoot">' + L("Semua alat berfungsi tanpa internet kecuali kemas kini kadar matawang. Data kekal dalam telefon.", "Every tool works offline except updating currency rates. Data stays on the phone.") + '</div>';
+      '<div class="mut tiny utFoot">' + L("Semua alat berfungsi tanpa internet kecuali kadar matawang dan ambil teks (AI dalam talian). Data kekal dalam telefon.", "Every tool works offline except currency rates and the text grabber (online AI). Data stays on the phone.") + '</div>';
     root.querySelectorAll("[data-ut]").forEach(function(b){ b.onclick = function(){ U.tool = b.getAttribute("data-ut"); draw(); var v = document.getElementById("view"); if(v) v.scrollTop = 0; }; });
     return; }
   var t = TOOLS.filter(function(x){ return x[0] === U.tool; })[0];
@@ -308,6 +308,9 @@ function vCd(el){ var d = db(), list = d.cd.slice().sort(function(a, b){ var pa 
 // the next upcoming countdown (for the Home widget later): {t, ic, ms} or null
 function nextCd(h){ if(h) H = h; var d = db(), n = Date.now(), best = null; d.cd.forEach(function(c){ var ms = cdLeft(c, n); if(ms >= 0 && (!best || ms < best.ms)) best = {t: c.t, ic: c.ic, ms: ms}; }); return best; }
 
-var FN = {conv: vConv, fx: vFx, calc: vCalc, level: vLevel, lens: vLens, db: vDb, sw: vSw, pick: vPick, cd: vCd};
-window.Utility = {render: render, tools: TOOLS, conv: conv, bill: bill, giftPairs: giftPairs, teams: teams, fxRate: fxRate, swFmt: swFmt, cdText: cdText, nextCd: nextCd, stop: stopLive};
+var FN = {conv: vConv, fx: vFx, calc: vCalc, level: vLevel, lens: vLens, db: vDb, sw: vSw, pick: vPick, cd: vCd}, MORE = {};
+// 0.8.08: utility2.js adds nine more tools; 🔢 Calculator goes first (top left), the rest after
+if(window.UtilityMore){ MORE = window.UtilityMore({L: L, E: E, num: num, fmt: fmt, money: money, db: db, put: put, keep: keep, vib: vib, perm: perm, stop: stopLive, H: function(){ return H; }});
+  TOOLS.unshift(MORE.first); TOOLS.push.apply(TOOLS, MORE.tools); Object.keys(MORE.fn).forEach(function(k){ FN[k] = MORE.fn[k]; }); }
+window.Utility = {render: render, tools: TOOLS, more: MORE.pure || {}, conv: conv, bill: bill, giftPairs: giftPairs, teams: teams, fxRate: fxRate, swFmt: swFmt, cdText: cdText, nextCd: nextCd, stop: stopLive};
 })();

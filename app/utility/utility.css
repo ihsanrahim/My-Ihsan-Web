@@ -70,4 +70,30 @@
 .utCdN{text-align:right}.utCdN b{display:block;font-size:24px;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1}.utCdN small{font-size:11px;color:var(--mut)}
 .utCdX{background:none;border:0;color:var(--mut);font-size:16px;width:36px;height:44px;cursor:pointer}
 .utBody .card .rin+.utG2{margin-top:8px}
+/* 0.8.08 calculator */
+.cTop{display:flex;align-items:center;gap:8px}.cTop .utCats{flex:1;margin:0}.cMem{font-size:12px;color:var(--gold);font-weight:700}
+.cDisp{background:var(--card2);border-radius:14px;padding:12px 14px;margin:8px 0;text-align:right;min-height:84px;display:flex;flex-direction:column;justify-content:flex-end}
+.cEx{font-size:26px;font-variant-numeric:tabular-nums;word-break:break-all;line-height:1.25}.cRes{font-size:18px;color:var(--gold);min-height:24px;cursor:pointer;word-break:break-all}
+.cKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:7px}.cKeys.cSci{grid-template-columns:repeat(5,1fr)}
+.ck{height:54px;border:0;border-radius:14px;background:var(--card);color:var(--fg);font:inherit;font-size:21px;font-weight:600;cursor:pointer;box-shadow:0 1px 0 var(--line)}
+.cSci .ck{height:40px;font-size:14px;background:var(--card2)}.ck:active{filter:brightness(1.25)}
+.ck.k-op{color:var(--gold)}.ck.k-eq{background:var(--gold);color:#1a1205}.ck.k-clr{color:#e5675a}.ck.k-dg{color:var(--gold);font-size:12px}
+.cHist{margin-top:8px}
+/* measure / colour camera */
+.msCam{position:relative;border-radius:14px;overflow:hidden;background:#000;height:min(52vh,340px);margin-bottom:8px}.msCam video{width:100%;height:100%;object-fit:cover;display:block}
+.msX{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none}
+.msX:before,.msX:after{content:"";position:absolute;background:#fff;box-shadow:0 0 3px #000}.msX:before{left:22px;top:0;width:2px;height:46px}.msX:after{top:22px;left:0;height:2px;width:46px}
+.msRead{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;color:#fff;font-size:15px;font-weight:700;text-shadow:0 1px 3px #000}
+.msBig{display:flex;flex-direction:column;justify-content:center;align-items:center}.msBig small{color:var(--mut);font-size:12px}.msBig b{font-size:26px;color:var(--gold)}
+/* land, loan, ocr, electricity, light */
+.lgNow{font-size:14px;line-height:1.5}.lgNow b{font-size:17px;font-variant-numeric:tabular-nums}
+.utBigN{font-size:19px;color:var(--gold)}
+.qrBox{display:flex;justify-content:center;margin:10px 0;background:#fff;border-radius:12px;padding:10px}.qrBox svg{width:min(70vw,260px);height:auto}.qrBox .mut{color:#555}
+.qrHt{word-break:break-all;font-size:14px}
+.ocrImg{display:block;max-width:100%;max-height:260px;margin:10px auto;border-radius:10px}.ocrAct{flex-wrap:wrap}
+.elBig{text-align:center}.elBig b{display:block;font-size:34px;color:var(--gold)}.elBig small{color:var(--mut)}
+.elRow{position:relative;display:flex;align-items:center;gap:5px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.elRow>span:first-child{flex:1;min-width:0}
+.elRow .rin{width:46px;padding:6px 4px;text-align:center}.elRow b{min-width:38px;text-align:right}.elBar{position:absolute;left:0;bottom:-1px;height:3px;background:var(--gold);border-radius:2px;opacity:.7}
+.luxBig,.angBig{text-align:center}.luxBig b,.angBig b{display:block;font-size:54px;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1}.luxBig small,.angBig small{color:var(--mut)}
+.colCard{display:flex;align-items:center;gap:10px}.colCard>div{flex:1}#lcSw{width:52px;height:52px;border-radius:12px;border:1px solid var(--line);display:block}
 @media (min-width:600px){.utGrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.utBody{max-width:720px;margin:0 auto}}

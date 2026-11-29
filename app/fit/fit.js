@@ -441,9 +441,10 @@ function pHealth(box){
   var hm=D.hm, a=age(), bmi=D.h&&D.w?D.w/Math.pow(D.h/100,2):null, t=ymd();
   // 0.7.93 (owner #28): pulse with the camera (fit/pulse.js); the result becomes the resting pulse and goes in a small log
   var pl=(hm.pl||[]).slice(-7);
-  var h='<div class="card fpls"><div class="row"><h3 style="margin:0">❤️ '+L2("Nadi","Pulse")+'</h3><button class="btn gold" id="plsGo">📷 '+L2("Ukur dengan kamera","Measure with the camera")+'</button></div>'+
+  // 0.8.08 release: the Play build hides the camera pulse (like Care's medical parts, see 0.5.51)
+  var h=(window.IHSAN_PLAY?'':'<div class="card fpls"><div class="row"><h3 style="margin:0">❤️ '+L2("Nadi","Pulse")+'</h3><button class="btn gold" id="plsGo">📷 '+L2("Ukur dengan kamera","Measure with the camera")+'</button></div>'+
     '<div class="mut small">'+(pl.length?L2("Terakhir: ","Last: ")+'<b>'+pl[pl.length-1].b+' BPM</b> · '+pl[pl.length-1].d+(pl.length>1?' · '+L2("7 bacaan: ","7 readings: ")+pl.map(function(x){ return x.b; }).join(", "):''):L2("Letak hujung jari pada kamera belakang dengan lampu menyala, 30 saat.","Put a fingertip over the back camera with the light on, 30 seconds."))+'</div>'+
-    '<div class="mut tiny">'+L2("Anggaran kesihatan umum, bukan alat perubatan.","A general wellness estimate, not a medical device.")+'</div></div>'+
+    '<div class="mut tiny">'+L2("Anggaran kesihatan umum, bukan alat perubatan.","A general wellness estimate, not a medical device.")+'</div></div>')+
     '<div class="card"><h3>👤 '+L2("Profil","Profile")+'</h3><div class="fgrid2">'+
     '<label>'+L2("Jantina","Sex")+'<span class="seg">'+[["m",L2("Lelaki","Male")],["f",L2("Perempuan","Female")]].map(function(x){ return '<button class="'+(D.sex===x[0]?"on":"")+'" data-hsx="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</span></label>'+
     '<label>'+L2("Tahun lahir","Birth year")+'<input type="number" data-hp="by" value="'+(D.by||"")+'" placeholder="1990" min="1920" max="2025"></label>'+
