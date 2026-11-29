@@ -78,6 +78,10 @@ h1 em,h2 em{font-style:normal;color:var(--gold)}
 .lead{font-size:clamp(17px,1.9vw,20px);color:var(--mut);margin:0 0 20px;max-width:46ch}
 .cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .soon{font-size:14px;color:var(--mut2)}
+.gp{display:inline-flex;align-items:center;gap:10px;background:#000;color:#fff;border:1px solid #a6a6a6;border-radius:10px;padding:7px 16px 7px 12px;text-decoration:none;line-height:1;transition:transform .2s var(--ez)}
+.gp:hover{transform:translateY(-2px)}.gp svg{width:26px;height:29px;flex:0 0 auto}.gp>span{display:flex;flex-direction:column;gap:3px;font-family:"Figtree",system-ui,sans-serif}
+.gp small{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}.gp b{font-size:21px;font-weight:600;letter-spacing:-.2px}
+.ios{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mut2);text-decoration:none}.ios:hover{color:var(--fg)}.ios u{color:var(--gold);text-decoration:none;font-weight:700}
 .ayah{margin:22px 0 0;color:var(--mut2);font-size:14px;max-width:48ch}
 .ayah .ar{display:block;font-family:"Amiri","Scheherazade New",serif;font-size:26px;color:var(--fg);direction:rtl;text-align:left;margin-bottom:6px;line-height:1.6}
 .scrollhint{margin-top:22px;font-size:13px;color:var(--mut2);display:flex;gap:8px;align-items:center}
@@ -282,6 +286,10 @@ var ALL = [
 var de = document.documentElement, main = document.getElementById("main");
 function bi(p, tag){ tag = tag || "span"; return '<' + tag + ' data-ms>' + p[0] + '</' + tag + '><' + tag + ' data-en>' + p[1] + '</' + tag + '>'; }
 var html = "";
+// Google Play badge (Play logo + "GET IT ON / Google Play") and the iPhone note (App Store coming soon; the web app works now)
+var GP_URL = "https://play.google.com/store/apps/details?id=com.myihsan.myapp";
+var GPB = '<a class="gp" href="' + GP_URL + '" target="_blank" rel="noopener" aria-label="Get it on Google Play"><svg viewBox="0 0 36 40" aria-hidden="true"><path fill="#4285F4" d="M1.6 1.2 19 20 1.6 38.8C1.2 38.4 1 37.7 1 37V3c0-.7.2-1.4.6-1.8z"/><path fill="#34A853" d="M1.6 1.2c.6-.6 1.6-.7 2.5-.2L25.6 13.4 19 20z"/><path fill="#FBBC04" d="M25.6 13.4l7.6 4.4c1.7 1 1.7 3.4 0 4.4l-7.6 4.4L19 20z"/><path fill="#EA4335" d="M19 20l6.6 6.6L4.1 39c-.9.5-1.9.4-2.5-.2z"/></svg><span><small data-ms>Dapatkannya di</small><small data-en>Get it on</small><b>Google Play</b></span></a>';
+var IOSN = '<a class="ios" href="app/">🍎 ' + bi(["iPhone: App Store akan datang ·","iPhone: App Store coming soon ·"]) + ' <u>' + bi(["guna aplikasi web","use the web app"]) + ' →</u></a>';
 SECTIONS.forEach(function(s, si){
   var cls = "hour" + (s.promise || s.web ? " short" : "");
   html += '<section class="' + cls + '" id="' + s.id + '" data-si="' + si + '"><div class="stick"><div class="card glass">';
@@ -289,7 +297,7 @@ SECTIONS.forEach(function(s, si){
   html += s.hero ? '<h1>' + bi(s.title) + '</h1>' : '<h2>' + bi(s.title) + '</h2>';
   if(s.lead) html += '<p class="lead">' + bi(s.lead) + '</p>';
   if(s.hero){
-    html += '<div class="cta"><a class="btn gold" href="app/">🌐 ' + bi(["Buka aplikasi web","Open the web app"]) + '</a><span class="soon">📱 ' + bi(["Android: segera di Google Play","Android: coming soon to Google Play"]) + '</span></div>';
+    html += '<div class="cta">' + GPB + '<a class="btn gold" href="app/">🌐 ' + bi(["Buka aplikasi web","Open the web app"]) + '</a>' + IOSN + '</div>';
     html += '<p class="ayah"><span class="ar" lang="ar">وَأَحْسِنُوا ۛ إِنَّ اللَّهَ يُحِبُّ الْمُحْسِنِينَ</span>' + bi(['"Dan berbuat baiklah, sesungguhnya Allah menyukai orang yang berbuat baik." (Al-Baqarah 2:195)','"And do good; indeed, Allah loves those who do good." (Al-Baqarah 2:195)']) + '</p>';
     html += '<p class="scrollhint"><span class="ms"></span>' + bi(["Tatal untuk melalui hari anda","Scroll through your day"]) + '</p>';
   } else if(s.themes){
@@ -297,7 +305,7 @@ SECTIONS.forEach(function(s, si){
   } else if(s.promise){
     html += '<ul class="prom">' + PROMISE.map(function(p){ return '<li><i>' + p[0] + '</i><div><b>' + bi([p[1], p[2]]) + '</b><span>' + bi([p[3], p[4]]) + '</span></div></li>'; }).join("") + '</ul>';
   } else if(s.web){
-    html += '<div class="cta"><a class="btn gold" href="app/">🌐 myihsan.app/app</a><a class="btn ghost glass" href="#semua">' + bi(["Lihat setiap ciri","See every feature"]) + ' ↓</a></div>';
+    html += '<div class="cta">' + GPB + '<a class="btn gold" href="app/">🌐 myihsan.app/app</a><a class="btn ghost glass" href="#semua">' + bi(["Lihat setiap ciri","See every feature"]) + ' ↓</a></div>';
   } else if(s.lesson){
     html += '<div class="car" role="region" aria-roledescription="carousel"><div class="bar"><span class="ct"></span>' +
       '<button class="play" type="button" aria-label="Main / jeda · Play / pause">❚❚</button><button class="nav prev" type="button" aria-label="Sebelum · Previous">‹</button><button class="nav next" type="button" aria-label="Seterusnya · Next">›</button></div>' +
