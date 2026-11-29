@@ -69,7 +69,7 @@ function open(helpers){
   NODES.forEach(function(n){ n.open=false; n.vis=false; n.alpha=0; n.mesh=null; });
   ROOT.open=true; HIST=[]; sel=null;
   layout(true);
-  var start = H.rubu>=0 && ROOT.c[H.rubu] ? ROOT.c[H.rubu] : (st.sel!=null && NODES[st.sel] ? NODES[st.sel] : ROOT);
+  var start = H.node!=null && NODES[H.node] ? NODES[H.node] : H.rubu>=0 && ROOT.c[H.rubu] ? ROOT.c[H.rubu] : (st.sel!=null && NODES[st.sel] ? NODES[st.sel] : ROOT);
   select(start, true, true);
   window.addEventListener("resize", onResize); document.addEventListener("visibilitychange", onVis);
   H.on("pause", onPause); H.on("resume", onResume); H.on("ttsdone", ttsDone);

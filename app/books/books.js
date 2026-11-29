@@ -1045,13 +1045,35 @@ function forms(){
 }
 
 // ---------------- entry points ----------------
+// 0.8.09 app search: the text of every PDF, read once with pdf.js and kept on the phone (IndexedDB "ihsan_bktx": book id → page texts).
+// Scanned PDFs (pictures only) give empty pages, so only their title is found. Edited PDFs are saved as new books, so the id is enough.
+var TXP = null, TXC = null, txBusy = null;
+function txDb(){ if(!TXP) TXP = new Promise(function(res, rej){ try{ var r = indexedDB.open("ihsan_bktx", 1); r.onupgradeneeded = function(){ r.result.createObjectStore("t"); }; r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; }catch(e){ rej(e); } }); return TXP; }
+function txDo(mode, fn){ return txDb().then(function(db){ return new Promise(function(res, rej){ var t = db.transaction("t", mode), q = fn(t.objectStore("t")); t.oncomplete = function(){ res(q && q.result); }; t.onerror = function(){ rej(t.error); }; }); }); }
+function txBook(b){ return docOf(b).then(function(doc){ var pages = [], i = 1;
+    var next = function(){ if(i > doc.numPages) return Promise.resolve(); var n = i++; return doc.getPage(n).then(function(pg){ return pg.getTextContent(); }).then(function(tc){ pages.push(tc.items.map(function(it){ return it.str || ""; }).join(" ").replace(/\s+/g, " ").trim()); return next(); }); };
+    return next().then(function(){ try{ doc.destroy(); }catch(e){} return pages; }); }, function(){ return []; })
+  .then(function(pages){ TXC = null; return txDo("readwrite", function(s){ return s.put(pages, b.id); }); }); }
+// index every book not indexed yet (one at a time); resolves when done
+function txAll(){ if(txBusy) return txBusy; txBusy = txDo("readonly", function(s){ return s.getAllKeys(); }).then(function(keys){ var todo = list().filter(function(b){ return (keys || []).indexOf(b.id) < 0; });
+    var step = function(){ var b = todo.shift(); if(!b) return Promise.resolve(); return txBook(b).then(step, step); }; return step(); }).then(function(){ txBusy = null; }, function(){ txBusy = null; }); return txBusy; }
+// pages whose text passes test(normalisedText); norm() is the search's normaliser (cached per session)
+function txSearch(norm, test, max){ var go = function(){ var out = [], live = {}; list().forEach(function(b){ live[b.id] = b; });
+    for(var id in TXC){ if(!live[id]) continue; var P = TXC[id]; for(var p = 0; p < P.length && out.length < (max || 40); p++) if(P[p] && test(P[p])) out.push({id: id, name: live[id].name, page: p + 1, text: P[p]}); }
+    return out; };
+  if(TXC) return Promise.resolve(go());
+  return new Promise(function(res, rej){ txDb().then(function(db){ var c = {}, t = db.transaction("t", "readonly"), r = t.objectStore("t").openCursor();
+    r.onsuccess = function(){ var k = r.result; if(k){ c[k.key] = (k.value || []).map(norm); k.continue(); } }; t.oncomplete = function(){ TXC = c; res(go()); }; t.onerror = function(){ rej(t.error); }; }, rej); }); }
 window.BooksView = {
   // 0.6.12: a PDF already saved in files/books/<id>.pdf by Native.bookFetch (School 📘) joins the library with a cover
   adopt:function(h, id, name, size, extra){ H = h; var b = get(id) || {id:id, name:name, size:size, added:Date.now(), last:0, page:1, pages:0, cover:"", hl:[], bm:[], ed:{}};
     for(var k in (extra||{})) b[k] = extra[k]; b.size = size || b.size; put(b); return cover(b).then(function(){ return b; }, function(){ return b; }); },
   addBytes:function(h, u8, name, extra){ H = h; return addBook(u8, name, extra); },
   view:function(el, h){ H = h; view(el); },
-  open:function(id, h){ if(h) H = h; openBook(id); },
+  open:function(id, h, page){ if(h) H = h; var b = page ? get(id) : null; if(b){ b.page = page; put(b); } openBook(id); },
+  // 0.8.09 app search
+  textIndex:function(h){ if(h) H = h; return txAll(); },
+  textSearch:function(h, norm, test, max){ if(h) H = h; txAll(); return txSearch(norm, test, max); },   // searches what is indexed now; new books join the next search
   // files arriving from Android (Share / Open with / picker)
   got:function(d, h){ if(h) H = h; var l = d.list||[];
     if(d.bad) H.toast(L2(d.bad+" fail bukan PDF dilangkau",d.bad+" non-PDF files were skipped"));

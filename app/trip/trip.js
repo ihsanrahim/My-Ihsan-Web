@@ -160,8 +160,10 @@ function nameOk(want, got){ if(!got) return false; var w=String(want).toLowerCas
 // next the street address the AI gave; last the AI's own coordinates, shown as "approximate". Result {ll, a (address), approx}.
 function findPlace(name, city, cll, far, aiLL, addr){ var key=(name+"|"+city.n).toLowerCase(), c=GEO.get(key); if(c!==undefined) return Promise.resolve(c);
   var bias=aiLL||cll, inCity=function(p){ return !cll || !cll[0] || km(cll,p)<=(far||150); };
-  var pick=function(j, byName){ var best=null; ((j&&j.features)||[]).forEach(function(f){ if(best) return; var g=f.geometry&&f.geometry.coordinates, pr=f.properties||{}; if(!g) return; var p=[g[1],g[0]];
-      if(!inCity(p) || (byName && !nameOk(name, pr.name))) return; best={ll:p, a:addrOf(pr)}; }); return best; };
+  // 0.8.10: many places share a name (dozens of "Sultan Ahmed" mosques in Istanbul): with AI coordinates, take the match nearest them, not the first
+  var pick=function(j, byName){ var best=null, bd=1e9; ((j&&j.features)||[]).forEach(function(f){ var g=f.geometry&&f.geometry.coordinates, pr=f.properties||{}; if(!g) return; var p=[g[1],g[0]];
+      if(!inCity(p) || (byName && !nameOk(name, pr.name))) return; var d=aiLL&&aiLL[0]?km(aiLL,p):0; if(!best || d<bd){ best={ll:p, a:addrOf(pr)}; bd=d; } if(!aiLL) bd=-1; });
+    return best && byName && bd>3 ? null : best; };   // a same-name place over 3 km from the AI's point is another place: try the address next
   return photon(name+(city.n?", "+city.n:""), bias).then(function(j){ return pick(j,1) || photon(name, bias).then(function(j2){ return pick(j2,1) || (addr ? photon(addr, bias).then(function(j3){ return pick(j3,0); }) : null); }); })
   .then(function(r){ if(!r && aiLL && inCity(aiLL)) r={ll:aiLL, a:addr||"", approx:1}; if(r) return r;
     // 0.7.25 (owner): never leave a place off the map: try the address without its first part (the street, then the district), else the city centre
@@ -181,7 +183,7 @@ function resolve(t){ if(jobs[t.id+"r"]){ jobs[t.id+"r"]=2; return; } var todo=[]
     putT(cur); t=cur; if(st.pg==="view" && st.id===t.id) draw(); };
   var one=function(){ if(i>=todo.length){ if(!live){ var again=jobs[t.id+"r"]===2; delete jobs[t.id+"r"]; flush(); if(again){ var c2=getT(t.id); if(c2) resolve(c2); } } return; } var x=todo[i++], s=x[0], c=x[1], cll=c.lat?[c.lat,c.lon]:null; live++;
     var p=x[2] ? findPlace(s.hotel, c, cll, 80, null, (s.area?s.area+", ":"")+c.n).then(function(r){ s.ll=r?r.ll:null; s.gaddr=r&&r.a||""; })
-      : (s.ok!==undefined ? Promise.resolve() : findPlace(s.n, c, cll, s.type==="transport"?400:150, s.ai, s.addr).then(function(r){ if(!r && s.loc) return findPlace(s.loc, c, cll, 150); return r; }).then(function(r){ s.ll=r?r.ll:null; s.ok=r?(r.approx===2?3:r.approx?2:1):0; if(s.ok===3) s.ll=jit(s.ll, s.id); s.gaddr=r&&r.a||""; }))
+      : (s.ok!==undefined ? Promise.resolve() : apPin(s).then(function(done){ return done ? null : findPlace(s.n, c, cll, s.type==="transport"?400:150, s.ai, s.addr).then(function(r){ if(!r && s.loc) return findPlace(s.loc, c, cll, 150); return r; }).then(function(r){ s.ll=r?r.ll:null; s.ok=r?(r.approx===2?3:r.approx?2:1):0; if(s.ok===3) s.ll=jit(s.ll, s.id); s.gaddr=r&&r.a||""; }); }))
         .then(function(){ if(s.img===undefined) s.img=null; });   // 0.7.38 (owner): no photos anywhere
     p.catch(function(){}).then(function(){ live--; dirty++; if(++tick%4===0) flush(); one(); }); };
   for(var k=0;k<3;k++) one();
@@ -264,7 +266,8 @@ function factSheet(kind, title, hint, onAdd, onBusy){
 // ---------- page ----------
 function view(el, h){ H=h; S=h.S; EL=el; fxLoad(); draw(); }
 function back(){ if(!EL || !document.body.contains(EL)) return false; if(st.pg!=="list"){ killMap(); st.pg="list"; st.id=null; draw(); try{ EL.scrollIntoView(); }catch(e){} return true; } return false; }
-function barsHide(on){ var a=document.getElementById("app"); if(a && a.classList.contains("tpFull")!==!!on){ a.classList.toggle("tpFull", !!on); try{ if(H.dockFix) H.dockFix(); }catch(e){} } setTimeout(function(){ try{ if(window.ibArr) window.ibArr(); }catch(e){} }, 80); }
+// 0.8.10: when the bars hide, measure the itinerary again so its list reaches the trip bar
+function barsHide(on){ var a=document.getElementById("app"); if(a && a.classList.contains("tpFull")!==!!on){ a.classList.toggle("tpFull", !!on); try{ if(H.dockFix) H.dockFix(); }catch(e){} if(on){ setTimeout(fitItin, 0); setTimeout(fitItin, 150); setTimeout(fitItin, 1000); } } setTimeout(function(){ try{ if(window.ibArr) window.ibArr(); }catch(e){} }, 80); }
 function draw(){ if(!EL || !document.body.contains(EL)) return; barsHide(st.pg==="view"); if(st.pg==="new"){ killMap(); drawNew(); } else if(st.pg==="view" && getT(st.id)){ drawTrip(); return; } else { st.pg="list"; drawList(); } try{ if(H.dockFix) setTimeout(H.dockFix, 0); }catch(e){} }
 function hero(){ return '<button class="bnHero bn-trip" data-tp="new"><span class="bnSc"></span><span class="bnI">✈️</span><span class="shTxt"><b>Travel Anywhere</b><small>'+
   L("Ke mana saja: satu atau beberapa negara. AI rancang hari demi hari dengan peta, bajet dan waktu solat","Anywhere: one or several countries. AI plans day by day with a map, budget and prayer times")+'</small></span><span class="shGo">›</span></button>'; }
@@ -419,6 +422,11 @@ function arrowSplit(txt){ var m=/^(.*?)(?:→|->|\bto\b|\bke\b)(.*)$/i.exec(Stri
 function isDepFlight(s, a){ if(!a || GROUND.test(s.n)) return false; var txt=s.n+" "+(s.note||""); if(!FLIGHTW.test(txt) || !homeIn(txt,a)) return false; var sp=arrowSplit(s.n)||arrowSplit(s.note); return sp ? homeIn(sp[0],a) && !homeIn(sp[1],a) : /depart|berlepas|flight|penerbangan/i.test(txt); }
 function isRetFlight(s, z){ if(!z || GROUND.test(s.n)) return false; var sp=arrowSplit(s.n)||arrowSplit(s.note); return !!sp && FLIGHTW.test(s.n+" "+(s.note||"")) && homeIn(sp[1],z) && !homeIn(sp[0],z); }
 function hasAp(s, a){ var n=(s.n+" "+(s.note||"")+" "+(s.addr||"")); return n.indexOf(a.code)>=0 || (a.city && n.toLowerCase().indexOf(a.city.toLowerCase())>=0 && /airport|lapangan terbang|klia/i.test(n)); }
+// 0.8.10: a stop named like "Istanbul Airport (IST)" is pinned at that airport from trip/airports.js, even on a day in another city
+// (it was put at the day's city centre when the airport was over 400 km away). Loads the list for the next pass if needed.
+function apPin(s){ var m=/\(([A-Z]{3})\)\s*$/.exec(String(s.n||"")); if(!m || (s.type && s.type!=="transport")) return Promise.resolve(false);
+  var go=function(){ if(AP) for(var i=0;i<AP.length;i++) if(AP[i][0]===m[1]){ s.ll=[+AP[i][4],+AP[i][5]]; s.ok=1; s.gaddr=AP[i][1]+(AP[i][2]?", "+AP[i][2]:""); return true; } return false; };
+  return AP ? Promise.resolve(go()) : new Promise(function(res){ apLoad(function(){ res(); }); setTimeout(res, 5000); }).then(go); }
 function ensureHome(t){ if(!(t.days||[]).length || !t.from) return false; var a=homeAp(t), z=homeAp(t,1); if(!a) return false; if((!a.ll || (z && !z.ll)) && !AP){ apLoad(function(){ var c=getT(t.id); if(c && ensureHome(c)){ putT(c); draw(); } }); return false; }
   var d0=t.days[0], dl=t.days[t.days.length-1], ch=false;
   var mk=function(ap, dep){ return {id:rid(), t:"", n:ap.name, loc:"", type:"transport", note:dep?L("Berlepas dari lapangan terbang rumah","Depart from your home airport"):L("Tiba di lapangan terbang rumah","Arrive back at your home airport"), dur:dep?120:30, price:0, wiki:"", halal:"", home:dep?1:2, addr:ap.name, ll:ap.ll, ok:ap.ll?1:undefined, img:null}; };
@@ -459,7 +467,7 @@ function drawTrip(){ var t=getT(st.id); if(!t){ st.pg="list"; draw(); return; } 
   wxGet(t); if(!jobs[t.id] && !jobs[t.id+"r"] && t.days.some(function(d){ return (d.stops||[]).some(function(s){ return s.ok===undefined || s.img===undefined; }) || (d.stay && d.stay.hotel && d.stay.ll===undefined); })) setTimeout(function(){ var c=getT(t.id); if(c) resolve(c); }, 300);
   if(st.tab==="itin"){ var first=!B.querySelector("#tpItin"); if(first){ B.innerHTML=itinShell(t); bindItin(); }
     var pane=B.querySelector("#tpPane"), y=pane.scrollTop; paintChips(); pane.innerHTML=daysHtml(t); pane.scrollTop=y;
-    if(first){ fitItin(); setTimeout(fitItin, 60); setTimeout(fitItin, 400); mapInit(t); if(st.day>0) setTimeout(function(){ goDay(st.day); }, 0); } else mapData(); updStat(); return; }
+    if(first){ fitItin(); setTimeout(fitItin, 60); setTimeout(fitItin, 400); setTimeout(fitItin, 1000); mapInit(t); if(st.day>0) setTimeout(function(){ goDay(st.day); }, 0); } else { mapData(); fitItin(); } updStat(); return; }
   var ask=B.querySelector("#tpAsk"), keep=ask?ask.value:"", fq=B.querySelector("#tpFact"), keepF=fq?fq.value:"";
   B.innerHTML=st.tab==="ov"?ovHtml(t):bookHtml(t); updStat();
   if(keep && B.querySelector("#tpAsk")) B.querySelector("#tpAsk").value=keep; if(keepF && B.querySelector("#tpFact")) B.querySelector("#tpFact").value=keepF;
@@ -616,10 +624,11 @@ function dayMenu(t, i){ var ov=H.showSheet(L("Hari","Day")+" "+(i+1)+" · "+esc(
   '<div class="mut small" style="margin:12px 0 6px">✨ '+L("Ubah hari ini dengan AI","Change this day with AI")+'</div><div class="tpChips"><button class="chip" data-x="regen:'+i+'">🔁 '+L("Jana semula","Regenerate")+'</button><button class="chip" data-x="light:'+i+'">🌿 '+L("Lebih santai","Lighter")+'</button><button class="chip" data-x="full:'+i+'">⚡ '+L("Lebih padat","Fuller")+'</button><button class="chip" data-x="rain:'+i+'">☔ '+L("Hari hujan","Rainy day")+'</button><button class="chip" data-x="cheap:'+i+'">🪙 '+L("Lebih jimat","Cheaper")+'</button><button class="chip" data-x="kids:'+i+'">🎢 '+L("Mesra anak","Kid-friendly")+'</button></div>');
   ov.querySelectorAll("[data-x]").forEach(function(b){ b.onclick=function(){ var a=b.getAttribute("data-x").split(":"); H.closeOverlay(); dayAct(getT(t.id)||t, a[0], +a[1]); }; }); }
 // the itinerary fills the space between the trip's top bar and the bottom bar, so only its list scrolls (the map stays)
+// 0.8.10: before the trip bar is drawn (a trip just built) the bar will be 40 px at the screen bottom, not above the hidden app bars
 function fitItin(){ var box=EL && EL.querySelector("#tpItin"), v=document.getElementById("view"); if(!box || !v) return;
   v.scrollTop=0; var vr=v.getBoundingClientRect(), top=box.getBoundingClientRect().top-vr.top, pb=parseFloat(getComputedStyle(v).paddingBottom)||0, sh=EL.querySelector("#tpShell");
-  var dk=EL.querySelector(".tpDock"), bottom=dk&&dk.offsetHeight?dk.getBoundingClientRect().top-vr.top-6:v.clientHeight-pb-4, h=Math.max(320, bottom-top);
-  box.style.height=h+"px"; if(sh){ sh.style.paddingBottom="0"; sh.style.marginBottom=-Math.max(0, top+h+pb-v.clientHeight)+"px"; } box.style.setProperty("--split", (st.split||0.42).toFixed(3)); if(MAP) try{ MAP.resize(); }catch(e){} }
+  var dk=EL.querySelector(".tpDock"), bottom=dk&&dk.offsetHeight?dk.getBoundingClientRect().top-vr.top-6:window.innerHeight-vr.top-46, z=parseFloat(document.getElementById("app").style.zoom)||1, h=Math.max(320, (bottom-top)/z);   // 0.8.10: rects are on-screen px; with text size A− (CSS zoom) the CSS height must be divided by the zoom
+  box.style.height=h+"px"; if(sh){ sh.style.paddingBottom="0"; sh.style.marginBottom=-Math.max(0, top/z+h+pb-v.clientHeight)+"px"; } box.style.setProperty("--split", (st.split||0.42).toFixed(3)); if(MAP) try{ MAP.resize(); }catch(e){} }
 function itinShell(t){ return '<div class="tpItin" id="tpItin"><div class="tpMapW"><div class="tpMap" id="tpMap"></div></div>'+
   '<div class="tpHandle" id="tpHandle"><i></i></div><div class="tpDchips" id="tpDc"></div><div class="tpPane" id="tpPane"></div>'+'<div class="tpWalk" id="tpWalkB"><button type="button" data-walk="-1">‹</button><span id="tpWk">'+L("Ketik satu hentian, atau › untuk menyusuri trip","Tap a stop, or › to walk through the trip")+'</span><button type="button" data-walk="1">›</button></div></div>'; }
 function bindItin(){ var hd=EL.querySelector("#tpHandle"), box=EL.querySelector("#tpItin"), pane=EL.querySelector("#tpPane"), y0=0, s0=0, drag=false;

@@ -380,7 +380,7 @@ function bindList(el){
 
 window.HalalCheck = { analyse: analyse };
 window.HalalView = function(el, helpers){ H = helpers; window.HalalAI._on = helpers.on; window.HalalAI._off = helpers.off;
-  if(window.HalalRecipe){ HalalRecipe.init(helpers); if(helpers.auto==="recipe") HalalRecipe.take(); else if(helpers.auto==="recipes"||helpers.auto==="rplan") HalalRecipe.open(helpers.auto==="rplan"?"plan":"list"); else if(helpers.auto==="kal") HalalRecipe.open("kal"); else if(helpers.auto==="barcode") HalalRecipe.open("check"); }
+  if(window.HalalRecipe){ HalalRecipe.init(helpers); if(helpers.auto==="recipe") HalalRecipe.take(); else if(helpers.auto==="recipes"||helpers.auto==="rplan") HalalRecipe.open(helpers.auto==="rplan"?"plan":"list"); else if(helpers.auto==="kal") HalalRecipe.open("kal"); else if(helpers.auto==="barcode"||helpers.auto==="check") HalalRecipe.open("check"); else if(/^r:/.test(helpers.auto||"")) HalalRecipe.open(helpers.auto); }
   render(el);
   if(helpers.auto==="barcode") setTimeout(startBarcode, 120); };
 })();

@@ -1,4 +1,4 @@
-/* My Ihsan app - prototype 0.8.08 */
+/* My Ihsan app - prototype 0.8.10 */
 /* 0.7.49 security: the AI keys inside ihsan_halal_ai are kept encrypted in the Android Keystore (Native.secSet/secGet); localStorage holds the settings without the keys. Every caller still reads and writes the same item. */
 (function(){ try{ var N=window.Native; if(!N || !N.secSet || !window.Storage) return; var K="ihsan_halal_ai", gi=Storage.prototype.getItem, si=Storage.prototype.setItem;
   function keysOf(c){ return c && c.keys && typeof c.keys==="object" ? c.keys : null; }
@@ -1913,7 +1913,7 @@ function vMore0(el){
    '<div class="set"><span>'+(S.lang==="en"?"Face threshold":"Ambang wajah")+'</span><b>'+S.sujud.threshold.toFixed(2)+'</b></div>'+
    '<button class="btn alt full" id="sCalib" style="margin-top:8px">🎯 '+T("calib")+'</button></div>';
   html+=mqCard();
-  html+='<div class="card" id="aboutCard"><h3>ℹ️ '+T("about")+'</h3><div class="small" style="line-height:1.55"><img src="logo.svg" alt="" width="56" height="56" style="border-radius:14px;float:right;margin:0 0 6px 10px">My Ihsan 0.8.08 ('+L2x("prototaip","prototype")+').<br>'+(S.lang==="en"?"Prayer times: JAKIM e-Solat (estimate shown until data loads). All Arabic text, translations and hadith references are pending review by a qualified ustaz. Please report errors. Camera frames are processed on the phone only and never saved or sent. Halal checker: the ingredient database and list work on the phone; label photos are read by the online AI you choose; its verdicts are a guide only, not a fatwa. Recipe builder: recipes are read from the shared page or post (or by the online AI you choose for posts, photos and videos); halal swaps come from the swap table in the app and are a guide only, not a fatwa. Hajj & Umrah 3D uses Three.js (MIT licence), bundled in the app; the scene is stylised and not to scale. Umrah DIY maps use MapLibre GL (BSD licence) with map data © OpenStreetMap contributors via OpenFreeMap; prices and distances are estimates. Al-Quran: KFGQPC Uthmani Hafs text and font (King Fahd Complex) via quran.ws (CC BY 4.0); tajwid text and word meanings from Quran.com; English by Saheeh International; Malay by Abdullah Muhammad Basmeih (downloaded from AlQuran Cloud); recitation by Mishary Rashid Alafasy (EveryAyah); tafsir, surah introductions and Indonesian word meanings from Quran.com; word roots from the Quranic Arabic Corpus, University of Leeds (GPL). Shafi'i Fiqh mind map: chapter tree, ayat references and hadith from Fiqh Syafii by H. Idris Ahmad (Pustaka Antara), read from a scan and pending ustaz review. Books: PDFs are shown with pdf.js (Mozilla, Apache-2.0) and written with pdf-lib (MIT), both inside the app. Kalori: product nutrition from Open Food Facts (ODbL, openfoodfacts.org); ideas and formulas inspired by openCalory (MIT).":"Waktu solat: JAKIM e-Solat (anggaran dipaparkan sehingga data dimuatkan). Semua teks Arab, terjemahan dan rujukan hadis sedang menunggu semakan ustaz bertauliah. Sila laporkan kesilapan. Imej kamera diproses dalam telefon sahaja dan tidak disimpan atau dihantar. Penyemak halal: pangkalan data dan senarai ramuan berjalan di dalam telefon; gambar label dibaca oleh AI dalam talian yang anda pilih; keputusannya panduan sahaja, bukan fatwa. Pembina resepi: resepi dibaca daripada laman atau hantaran yang dikongsi (atau oleh AI dalam talian pilihan anda untuk hantaran, gambar dan video); tukaran halal daripada jadual tukaran dalam aplikasi, panduan sahaja dan bukan fatwa. Haji & Umrah 3D menggunakan Three.js (lesen MIT) yang disertakan dalam aplikasi; paparannya ilustrasi dan tidak mengikut skala. Peta Umrah DIY menggunakan MapLibre GL (lesen BSD) dengan data peta © penyumbang OpenStreetMap melalui OpenFreeMap; harga dan jarak ialah anggaran. Al-Quran: teks dan fon KFGQPC Uthmani Hafs (Kompleks Raja Fahd) melalui quran.ws (CC BY 4.0); teks tajwid dan maksud perkataan daripada Quran.com; terjemahan Inggeris Saheeh International; terjemahan Melayu Abdullah Muhammad Basmeih (dimuat turun daripada AlQuran Cloud); bacaan Mishary Rashid Alafasy (EveryAyah); tafsir, pengenalan surah dan maksud perkataan Bahasa Indonesia daripada Quran.com; akar kata daripada Quranic Arabic Corpus, Universiti Leeds (GPL). Peta minda Fiqh Syafi'i: susunan bab, rujukan ayat dan hadis daripada Fiqh Syafii oleh H. Idris Ahmad (Pustaka Antara), dibaca daripada imbasan dan menunggu semakan ustaz. Buku: PDF dipaparkan dengan pdf.js (Mozilla, Apache-2.0) dan ditulis dengan pdf-lib (MIT), kedua-duanya dalam aplikasi. Kalori: nutrisi produk dari Open Food Facts (ODbL, openfoodfacts.org); idea dan formula diilhamkan oleh openCalory (MIT).")+'</div></div>';
+  html+='<div class="card" id="aboutCard"><h3>ℹ️ '+T("about")+'</h3><div class="small" style="line-height:1.55"><img src="logo.svg" alt="" width="56" height="56" style="border-radius:14px;float:right;margin:0 0 6px 10px">My Ihsan 0.8.10 ('+L2x("prototaip","prototype")+').<br>'+(S.lang==="en"?"Prayer times: JAKIM e-Solat (estimate shown until data loads). All Arabic text, translations and hadith references are pending review by a qualified ustaz. Please report errors. Camera frames are processed on the phone only and never saved or sent. Halal checker: the ingredient database and list work on the phone; label photos are read by the online AI you choose; its verdicts are a guide only, not a fatwa. Recipe builder: recipes are read from the shared page or post (or by the online AI you choose for posts, photos and videos); halal swaps come from the swap table in the app and are a guide only, not a fatwa. Hajj & Umrah 3D uses Three.js (MIT licence), bundled in the app; the scene is stylised and not to scale. Umrah DIY maps use MapLibre GL (BSD licence) with map data © OpenStreetMap contributors via OpenFreeMap; prices and distances are estimates. Al-Quran: KFGQPC Uthmani Hafs text and font (King Fahd Complex) via quran.ws (CC BY 4.0); tajwid text and word meanings from Quran.com; English by Saheeh International; Malay by Abdullah Muhammad Basmeih (downloaded from AlQuran Cloud); recitation by Mishary Rashid Alafasy (EveryAyah); tafsir, surah introductions and Indonesian word meanings from Quran.com; word roots from the Quranic Arabic Corpus, University of Leeds (GPL). Shafi'i Fiqh mind map: chapter tree, ayat references and hadith from Fiqh Syafii by H. Idris Ahmad (Pustaka Antara), read from a scan and pending ustaz review. Books: PDFs are shown with pdf.js (Mozilla, Apache-2.0) and written with pdf-lib (MIT), both inside the app. Kalori: product nutrition from Open Food Facts (ODbL, openfoodfacts.org); ideas and formulas inspired by openCalory (MIT).":"Waktu solat: JAKIM e-Solat (anggaran dipaparkan sehingga data dimuatkan). Semua teks Arab, terjemahan dan rujukan hadis sedang menunggu semakan ustaz bertauliah. Sila laporkan kesilapan. Imej kamera diproses dalam telefon sahaja dan tidak disimpan atau dihantar. Penyemak halal: pangkalan data dan senarai ramuan berjalan di dalam telefon; gambar label dibaca oleh AI dalam talian yang anda pilih; keputusannya panduan sahaja, bukan fatwa. Pembina resepi: resepi dibaca daripada laman atau hantaran yang dikongsi (atau oleh AI dalam talian pilihan anda untuk hantaran, gambar dan video); tukaran halal daripada jadual tukaran dalam aplikasi, panduan sahaja dan bukan fatwa. Haji & Umrah 3D menggunakan Three.js (lesen MIT) yang disertakan dalam aplikasi; paparannya ilustrasi dan tidak mengikut skala. Peta Umrah DIY menggunakan MapLibre GL (lesen BSD) dengan data peta © penyumbang OpenStreetMap melalui OpenFreeMap; harga dan jarak ialah anggaran. Al-Quran: teks dan fon KFGQPC Uthmani Hafs (Kompleks Raja Fahd) melalui quran.ws (CC BY 4.0); teks tajwid dan maksud perkataan daripada Quran.com; terjemahan Inggeris Saheeh International; terjemahan Melayu Abdullah Muhammad Basmeih (dimuat turun daripada AlQuran Cloud); bacaan Mishary Rashid Alafasy (EveryAyah); tafsir, pengenalan surah dan maksud perkataan Bahasa Indonesia daripada Quran.com; akar kata daripada Quranic Arabic Corpus, Universiti Leeds (GPL). Peta minda Fiqh Syafi'i: susunan bab, rujukan ayat dan hadis daripada Fiqh Syafii oleh H. Idris Ahmad (Pustaka Antara), dibaca daripada imbasan dan menunggu semakan ustaz. Buku: PDF dipaparkan dengan pdf.js (Mozilla, Apache-2.0) dan ditulis dengan pdf-lib (MIT), kedua-duanya dalam aplikasi. Kalori: nutrisi produk dari Open Food Facts (ODbL, openfoodfacts.org); idea dan formula diilhamkan oleh openCalory (MIT).")+'</div></div>';
   el.innerHTML=html;
   el.querySelectorAll("[data-maps]").forEach(function(b){ b.onclick=function(){ openFinder(b.getAttribute("data-maps")); }; });
   bindMoreNew(el); bindMq(el); bindRkSet(el.querySelector("#rkSetC"));
@@ -2223,7 +2223,8 @@ function hadithToday(){ return HADITH_DAILY[dayIndex(new Date())%HADITH_DAILY.le
 function pushDoa(){ try{ if(!N.setDoa) return; var L=[]; DOA.forEach(function(c){ (c.items||[]).forEach(function(it){ if(it.ar && it.ar.length<260) L.push({t:String(it.ar).replace(/<[^>]*>/g,"")+"\n"+tr(it), s:(S.lang==="en"?it.t_en:it.t_ms)||""}); }); }); N.setDoa(JSON.stringify(L.slice(0,400))); }catch(e){} }
 function pushHadith(){ try{ if(N.setHadith) N.setHadith(JSON.stringify(HADITH_DAILY.map(function(h){ return {t:tr(h), s:h.src.replace(/ \[[a-z]+\]/g,"")}; }))); }catch(e){} }
 // 0.5.20 round 2: the text size also sets the density: A− is compact (less padding, smaller touch targets), A+ and up roomier
-function applyZoom(){ var z=S.textZoom||100; if(S.senior && !S.kidLock) z=Math.max(z,125); document.documentElement.setAttribute("data-dz", z<=85?"s":z>=130?"l":z>=115?"m":"n"); if(window.Native && N.setTextZoom) N.setTextZoom(z); else document.getElementById("app").style.zoom=z/100; }
+// 0.8.10: in a browser the zoomed #app is made tall enough to still fill the screen (the trip list ended short of its bar); −12px: Chrome adds ~9 px of document scroll to a zoomed full-height #app
+function applyZoom(){ var z=S.textZoom||100; if(S.senior && !S.kidLock) z=Math.max(z,125); document.documentElement.setAttribute("data-dz", z<=85?"s":z>=130?"l":z>=115?"m":"n"); if(window.Native && N.setTextZoom) N.setTextZoom(z); else { var ap=document.getElementById("app"); ap.style.zoom=z/100; ap.style.height=z===100?"":"calc("+(10000/z).toFixed(2)+"vh - 12px)"; } }
 
 // ---------- backup ----------
 function makeBackup(){
@@ -3047,9 +3048,12 @@ function tajwidHero(){ return '<button class="bnHero bn-tajwid" data-learn="tajw
 // 0.2.4: Fiqh Syafi'i 3D mind map (fiqh/fiqh.js, three.js from hajj/), opened full screen like Haji & Umrah 3D
 function fiqhHero(){ return '<button class="bnHero bn-fiqh" data-fiqh="-1"><span class="bnSc"></span><span class="bnI">⚖️</span><span class="shTxt"><b>'+L2x("Fiqh Syafi'i: peta minda 3D","Shafi'i Fiqh: 3D mind map")+'</b><small>'+L2x("Ibadat, Muamalat, Munakahat dan Jinayat. Ayat dan hadis untuk setiap topik","Worship, transactions, marriage and criminal law. Ayat and hadith for every topic")+'</small></span><span class="shGo">›</span></button>'; }
 var fiqhReady=false, fiqhLoading=false;
-function openFiqh(rubu){
+// 0.8.09: the history timeline opener was missing (the 0.7.93 banner and menu item called it); at = event index
+function openHist(at){ var go_=function(){ try{ Hist.open(finH(), at||0); }catch(err){ console.error(err); toast(L2x("Garis masa gagal dibuka","The timeline could not open")); } };
+  if(window.Hist && window.THREE) go_(); else loadJs((window.THREE?[]:["hajj/three.min.js"]).concat(window.Hist?[]:["history/hist.js"]), go_, function(){ toast(L2x("Garis masa gagal dibuka","The timeline could not open")); }); }
+function openFiqh(rubu, node){
   if(fiqhLoading) return;
-  var start=function(){ try{ FiqhOpen({rubu:rubu, S:S, save:save, load:load, N:N, toast:toast, esc:esc, L2x:L2x, on:on, off:off, onExit:function(){ render(); }}); }catch(err){ console.error(err); closeOverlay(); toast(L2x("Fiqh Syafi'i gagal dibuka","Shafi'i Fiqh could not open")); } };
+  var start=function(){ try{ FiqhOpen({rubu:rubu, node:node, S:S, save:save, load:load, N:N, toast:toast, esc:esc, L2x:L2x, on:on, off:off, onExit:function(){ render(); }}); }catch(err){ console.error(err); closeOverlay(); toast(L2x("Fiqh Syafi'i gagal dibuka","Shafi'i Fiqh could not open")); } };
   if(fiqhReady){ start(); return; }
   fiqhLoading=true; var ov=document.getElementById("overlay"); ov.className="fqov"; ov.innerHTML='<div class="sk-load" style="color:#5d4a1f">'+L2x("Menyusun peta minda…","Building the mind map…")+'</div>'; ov._close=function(){};
   if(!document.getElementById("fqCss")){ var lk=document.createElement("link"); lk.id="fqCss"; lk.rel="stylesheet"; lk.href="fiqh/fiqh.css"; document.head.appendChild(lk); }
@@ -6270,7 +6274,7 @@ function aiSetMount(bd){ if(!bd) return; bd.innerHTML='<div class="mut small" st
     try{ AISet.render(bd.querySelector("#aiSetBox"), {N:N, S:S, esc:esc, L2x:L2x, toast:toast, load:load, save:save, on:on, off:off}); }catch(err){ console.error(err); }
     try{ vIlmu(bd.querySelector("#askBox"), "askai", true); }catch(err){ console.error(err); } };   // 0.7.59 (owner): Ask AI (explanation + text box) sits at the top of Online AI
   if(window.AISet && window.HalalAI) go_(); else loadJs((window.HalalAI?[]:["halal/halal_ai.js"]).concat(window.AISet?[]:["ai/aiset.js"]), go_, function(){ bd.innerHTML='<div class="card">'+L2x("Gagal dimuatkan","Could not load")+'</div>'; }); }
-var APP_VER="0.8.08";
+var APP_VER="0.8.10";
 // ---------- 0.4.3 phone home screen (launcher) ----------
 function homeCard(c){
   var st={}; try{ st=JSON.parse(N.homeState?N.homeState():"{}"); }catch(e){}
@@ -6328,7 +6332,7 @@ function pick8(){
 function arBlock(ar, ms, en, src){ var o={ar:ar,text:L2x(ms,en),src:src||""}; return '<div class="ar" style="font-size:calc(var(--arsize) - 2px);line-height:1.9">'+ar+'</div>'+rumiDiv(ar)+'<div class="tr">'+esc(L2x(ms,en))+'</div>'+(src?'<div class="src">'+srcHtml(src)+'</div>':'')+'<div class="tools">'+sayBtn(ar)+shareBtn(o)+'<button class="ib" data-rep="'+(SHR.length-1)+'">⚑ '+L2x("Lapor kesilapan","Report a mistake")+'</button></div>'; }
 document.addEventListener("click", function(e){ var b=e.target.closest&&e.target.closest("[data-rep]"); if(!b) return; e.preventDefault(); var o=SHR[+b.getAttribute("data-rep")]||{};
   var pg=view+(learnPg?" › "+learnPg:"");
-  var txt=L2x("Laporan kesilapan · My Ihsan 0.8.08","Mistake report · My Ihsan 0.8.08")+"\n"+L2x("Halaman: ","Page: ")+pg+"\n"+(o.ar?o.ar+"\n":"")+(o.text?o.text+"\n":"")+(o.src?L2x("Sumber: ","Source: ")+o.src+"\n":"")+L2x("Catatan saya: ","My note: ");
+  var txt=L2x("Laporan kesilapan · My Ihsan 0.8.10","Mistake report · My Ihsan 0.8.10")+"\n"+L2x("Halaman: ","Page: ")+pg+"\n"+(o.ar?o.ar+"\n":"")+(o.text?o.text+"\n":"")+(o.src?L2x("Sumber: ","Source: ")+o.src+"\n":"")+L2x("Catatan saya: ","My note: ");
   if(window.Native && N.shareTo) N.shareTo("", "", txt); else if(navigator.share) navigator.share({text:txt}).catch(function(){}); else toast(txt); }, true);
 
 // ---------- global search ----------
@@ -6409,7 +6413,9 @@ function openSync(){ dsInit(); var m=DriveSync.meta(), st=DriveSync.status(), na
   ov.querySelectorAll("[data-dsr]").forEach(function(b){ b.onclick=function(){ DriveSync.restoreConflict(+b.getAttribute("data-dsr")); toast("↺"); render(); again(); }; });
   if(q("#dsWipe")) q("#dsWipe").onclick=function(){ if(!confirm(L2x("Padam SEMUA data My Ihsan dalam Google Drive anda? Data di telefon ini kekal.","Delete ALL My Ihsan data in your Google Drive? Data on this phone stays."))) return; DriveSync.wipe().then(function(){ DriveSync.setAuto(false); toast(L2x("Data awan dipadam. Sync automatik dimatikan.","Cloud data deleted. Auto sync turned off.")); again(); }, function(e){ toast("⚠️ "+(e&&e.message||e)); }); };
 }
-function openSearch(q0){
+// 0.8.09 (owner): one search for everything, in the ☰ menu (pages in the tree + "Inside the app" by source). openSearch(q) opens it.
+function openSearch(q0){ var sd=sideBuild(); sideShow(true); var qi=sd.querySelector("#sdQ"); if(typeof q0==="string"){ qi.value=q0; } sideFilter(); setTimeout(function(){ try{ qi.focus(); }catch(e){} },80); }
+function openSearchOld(q0){
   var q=typeof q0==="string"?q0:"", MGK=Object.keys(MGRP_KW);
   var ov=showSheet("🔍 "+L2x("Cari dalam aplikasi","Search the app"), '<input type="search" id="gsQ" class="ilq" placeholder="'+L2x("Doa, solat, panduan, tetapan…","Doa, prayers, guides, settings…")+'" autocomplete="off" style="width:100%"><div id="gsR" class="gsr"></div>');
   SIDX=buildSearch();
@@ -6499,20 +6505,64 @@ function sideHtml(nodes, lv){
 // 0.5.94 (owner): a search box at the top of the left bar filters the contents; the dropdowns stay: a group that holds a match opens
 // (only while searching, the saved open/closed state is kept), and a matching group keeps all its own items
 function sideNorm(t){ return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['’`]/g,""); }
+var srF="all", srT=0, srRes={};
+function srchH(){ var bk=null;
+  return {L2x:L2x, esc:esc, load:load, loadJs:loadJs, en:en_, catName:catName,
+    settings:function(){ return MGRP.map(function(g){ return {t:g[1]+" "+L2x(g[2],g[3]), kw:MGRP_KW[g[0]]||"", go:function(){ if(g[0]==="ai"){ openSettings("ai"); return; } moreGrp=g[0]; go("more"); }}; }); },
+    // features the tree does not list (guides, tools opened from buttons); doa titles are their own source
+    features:function(){ var tl={}; [].slice.call(document.querySelectorAll("#sdL .sdt")).forEach(function(x){ tl[sideNorm(x.textContent)]=1; });
+      return buildSearch().filter(function(x){ return x.p!=="Doa" && String(x.p).indexOf("Doa ›")!==0 && !tl[sideNorm(String(x.t).replace(/^\S+\s+/,""))]; }); },
+    quranMs:function(){ if(!window.Native || !N.qRead) return null; try{ var a=JSON.parse(N.qRead("quran/tr/ms.json")||"null"); return a && a.length===6236 ? a : null; }catch(e){ return null; } },
+    notes:function(){ return NOTES.filter(function(n){ return !n.arch; }).map(function(n){ return {id:n.id, t:ntTitle(n), b:n.b||(n.cl||[]).map(function(x){ return x.x||""; }).join(" · ")}; }); },
+    bookText:function(cb){ withBooks(function(){ bk=bk||bkH(); cb({textSearch:function(a,n,t,m){ return BooksView.textSearch(bk,n,t,m); }}); }); },
+    go:{quran:function(su,a){ return function(){ openQuranAt(su,a); }; },
+      doa:function(nm){ return function(){ doaQ=nm; doaFav=false; doaMine=false; go("doa"); }; },
+      hadith:function(h){ return function(){ showSheet("📜 "+L2x("Hadis","Hadith"), '<div class="card"><p style="font-size:16px;line-height:1.6">'+esc(L2x(h.ms,h.en))+'</p><div class="mut small">'+esc(h.src)+'</div></div>'); }; },
+      fiqh:function(id){ return function(){ openFiqh(-1, id); }; },
+      recipe:function(id){ return function(){ halalAuto="r:"+id; SUB2.alat="halal"; go("alat"); }; },
+      halal:function(){ return function(){ halalAuto="check"; SUB2.alat="halal"; go("alat"); }; },
+      book:function(id,pg){ return function(){ withBooks(function(){ BooksView.open(id, bkH(), pg||0); }); }; },
+      school:function(pek,tp){ return function(){ openSilibus(pek, "nota", tp); }; },
+      sirah:function(id){ return function(){ openSirah(false, id); }; },
+      hist:function(i){ return function(){ openHist(i); }; },
+      note:function(id){ return function(){ var sn=sideFind("alat/nota/nota/"+id); if(sn && sn.f) sn.f(); }; },
+      event:function(id){ return function(){ if(window.EventView) EventView.navSet({cur:id, pg:"info"}); var sn=sideFind("alat/majlis"); if(sn && sn.f) sn.f(); }; },
+      page:function(id){ return function(){ var sn=sideFind(id); if(sn && sn.f) sn.f(); }; }}}; }
+function srchRecent(q){ SD.rq=(SD.rq||[]).filter(function(x){ return x!==q; }); SD.rq.unshift(q); SD.rq=SD.rq.slice(0,8); save("ihsan_side",SD); }
+// the "Inside the app" panel under the tree: chips (All · Pages · each source), then results grouped by source
+function srchDraw(q){ var sd=document.getElementById("side"); if(!sd) return; var l=sd.querySelector("#sdL"), p=sd.querySelector("#sdIn"), ch=sd.querySelector("#sdChips");
+  if(!p){ p=document.createElement("div"); p.id="sdIn"; p.className="sdIn"; } if(p.parentNode!==l) l.appendChild(p);
+  sd.classList.toggle("srOnly", !!q && srF!=="all" && srF!=="page");
+  if(!q){ ch.innerHTML=""; var rq=SD.rq||[]; p.innerHTML=rq.length && document.activeElement===sd.querySelector("#sdQ") ? '<div class="srH">🕘 '+L2x("Carian terkini","Recent searches")+'</div><div class="srRq">'+rq.map(function(x){ return '<button class="chip" data-srq="'+esc(x)+'">'+esc(x)+'</button>'; }).join("")+'</div>' : ""; return; }
+  var SRC=window.AppSearch?AppSearch.SRC:[], tot=0;
+  SRC.forEach(function(s){ tot+=(srRes[s.id]||[]).length; });
+  ch.innerHTML=[["all","✳",L2x("Semua","All")],["page","🧭",L2x("Halaman","Pages")]].concat(SRC.filter(function(s){ return (srRes[s.id]||[]).length; }).map(function(s){ return [s.id, s.ic, L2x(s.ms,s.en)+" "+srRes[s.id].length]; }))
+    .map(function(c){ return '<button class="chip'+(srF===c[0]?" on":"")+'" data-srf="'+c[0]+'">'+c[1]+" "+esc(c[2])+'</button>'; }).join("");
+  if(srF==="page"){ p.innerHTML=""; return; }
+  var h='<div class="srH">🔎 '+L2x("Dalam aplikasi","Inside the app")+(tot?' · '+tot:'')+(srRes._busy?' <span class="mut">· '+L2x("mencari…","searching…")+'</span>':'')+'</div>';
+  SRC.forEach(function(s){ var r=srRes[s.id]||[]; if(!r.length || (srF!=="all" && srF!==s.id)) return; var n=srF==="all"?4:60;
+    h+='<div class="srG sr-'+s.id+'"><div class="srGh"><span class="srB">'+s.ic+' '+esc(L2x(s.ms,s.en))+'</span><span class="mut">'+r.length+'</span></div>'+r.slice(0,n).map(function(x,i){ return '<button class="srR" data-sri="'+s.id+'|'+i+'"><b>'+x.t+'</b>'+(x.p?'<small>'+x.p+'</small>':'')+(x.s?'<span>'+x.s+'</span>':'')+'</button>'; }).join("")+
+      (r.length>n?'<button class="srMore" data-srf="'+s.id+'">'+L2x("Lihat semua ","See all ")+r.length+' ›</button>':'')+'</div>'; });
+  if(!tot && !srRes._busy) h+='<div class="mut small" style="padding:6px 4px 14px">'+L2x("Tiada dalam kandungan.","Nothing inside the content.")+'</div>';
+  p.innerHTML=h; }
+function srchRun(q){ clearTimeout(srT); if(!q || q.length<2){ srRes={}; if(!q) srF="all"; if(window.AppSearch) AppSearch.stop(); srchDraw(""); return; }
+  srT=setTimeout(function(){ var start=function(){ srRes={_busy:1}; var left=AppSearch.SRC.length; srchDraw(q);
+      AppSearch.run(q, srchH(), function(src, res, done){ srRes[src.id]=res; if(done && --left<=0) delete srRes._busy; srchDraw(q); }); };
+    if(window.AppSearch) start(); else loadJs(["search/search.js"], start, function(){}); }, 220); }
 function sideFilter(){ var sd=document.getElementById("side"); if(!sd) return; var qi=sd.querySelector("#sdQ"), q=sideNorm(qi?qi.value:"").trim(), l=sd.querySelector("#sdL"); if(!l) return;
   var all=[].slice.call(l.querySelectorAll(".sdn")); sd.classList.toggle("sdSearch", !!q);
   all.forEach(function(nd){ nd.classList.remove("sfHide","sfOpen","sfHit"); });
-  if(!q){ var e0=sd.querySelector(".sdNone"); if(e0) e0.remove(); return; }
+  if(!q){ var e0=sd.querySelector(".sdNone"); if(e0) e0.remove(); srchRun(""); return; }
   var words=q.split(/\s+/), hit=function(nd){ var t=sideNorm((nd.querySelector(":scope>.sdr .sdt")||{}).textContent); return words.every(function(w){ return t.indexOf(w)>=0; }); };
   var walk=function(nd, parentHit){ var me=hit(nd), kids=[].slice.call(nd.querySelectorAll(":scope>.sdk>.sdn")), any=false;
     kids.forEach(function(k){ if(walk(k, parentHit||me)) any=true; });
     var show=me||any||parentHit; nd.classList.toggle("sfHide", !show); if(me) nd.classList.add("sfHit"); if(any) nd.classList.add("sfOpen"); return me||any; };
   var found=0; [].slice.call(l.querySelectorAll(":scope>.sdn")).forEach(function(nd){ if(walk(nd, false)) found++; });
-  var e=sd.querySelector(".sdNone"); if(!found){ if(!e){ e=document.createElement("div"); e.className="sdNone mut small"; l.appendChild(e); } e.textContent=L2x("Tiada padanan dalam menu","Nothing in the menu matches"); } else if(e) e.remove(); }
+  var e=sd.querySelector(".sdNone"); if(!found){ if(!e){ e=document.createElement("div"); e.className="sdNone mut small"; l.appendChild(e); } e.textContent=L2x("Tiada padanan dalam menu","Nothing in the menu matches"); } else if(e) e.remove(); srchRun(qi?qi.value.trim():""); }
 function sideBuild(){
   var sd=document.getElementById("side");
   if(!sd){ sd=document.createElement("aside"); sd.id="side";
-    sd.innerHTML='<div class="sdh"><input type="search" id="sdQ" class="sdq" placeholder="🔍 '+L2x("Cari menu","Search the menu")+'" autocomplete="off"><button class="sdc" id="sdFind" aria-label="'+L2x("Cari dalam aplikasi","Search the app")+'">🔍</button><button class="sdc" id="sdAll" aria-label="'+L2x("Tutup semua","Collapse all")+'">⊟</button></div><div class="sdl" id="sdL"></div><div class="sdfavs" id="sdFav"></div><div class="sdgrip noswipe" id="sdGrip"><i></i></div><div class="sdf"><button class="btn alt" id="sdDon">🤲 '+L2x("Derma","Donate")+'</button><button class="btn alt" id="sdGift">🎁 '+L2x("Hadiah","Gifts")+'</button></div>';
+    sd.innerHTML='<div class="sdh"><input type="search" id="sdQ" class="sdq" placeholder="🔍 '+L2x("Cari apa sahaja…","Search anything…")+'" autocomplete="off"><button class="sdc" id="sdFind" aria-label="'+L2x("Cari dalam aplikasi","Search the app")+'">🔍</button><button class="sdc" id="sdAll" aria-label="'+L2x("Tutup semua","Collapse all")+'">⊟</button></div><div class="sdChips chips" id="sdChips"></div><div class="sdl" id="sdL"></div><div class="sdfavs" id="sdFav"></div><div class="sdgrip noswipe" id="sdGrip"><i></i></div><div class="sdf"><button class="btn alt" id="sdDon">🤲 '+L2x("Derma","Donate")+'</button><button class="btn alt" id="sdGift">🎁 '+L2x("Hadiah","Gifts")+'</button></div>';
     // 0.5.20 (review 4): Donate and Gifts live in the ☰ menu; the header keeps Search and Settings
     var sc=document.createElement("div"); sc.id="sideScrim"; document.body.appendChild(sc); document.body.appendChild(sd);
     sc.onclick=function(){ sideShow(false); };
@@ -6544,8 +6594,11 @@ function sideBuild(){
       if(!f && nd2.querySelector(".sdx")){ nd2.querySelector(".sdx").click(); return; }
       sideShow(false); if(f) setTimeout(function(){ try{ f(); }catch(err){ console.error(err); } },0); });
     // 0.5.5: the same button collapses everything (⊟) or, when all is closed, expands everything (⊞)
-    var sf=sd.querySelector("#sdFind"); if(sf) sf.onclick=function(){ sideShow(false); openSearch(); };
-    var sq=sd.querySelector("#sdQ"); sq.oninput=sideFilter; sq.onkeydown=function(e){ if(e.key==="Escape"){ sq.value=""; sideFilter(); } else if(e.key==="Enter"){ var h=sd.querySelector("#sdL .sdn.sfHit:not(.sfHide) .sdg"); if(h) h.click(); } };
+    var sf=sd.querySelector("#sdFind"); if(sf) sf.onclick=function(){ var qi=sd.querySelector("#sdQ"); qi.focus(); srchDraw(qi.value.trim().length>1?qi.value.trim():""); };
+    sd.addEventListener("click", function(e){ var c=e.target.closest("[data-srf]"); if(c){ e.stopPropagation(); srF=c.getAttribute("data-srf"); srchDraw(sd.querySelector("#sdQ").value.trim()); if(srF!=="all"&&srF!=="page") sd.querySelector("#sdL").scrollTop=0; return; }
+      var rq=e.target.closest("[data-srq]"); if(rq){ e.stopPropagation(); var qi=sd.querySelector("#sdQ"); qi.value=rq.getAttribute("data-srq"); sideFilter(); return; }
+      var r=e.target.closest("[data-sri]"); if(r){ e.stopPropagation(); var a=r.getAttribute("data-sri").split("|"), x=(srRes[a[0]]||[])[+a[1]]; if(!x) return; srchRecent(sd.querySelector("#sdQ").value.trim()); sideShow(false); setTimeout(function(){ try{ x.go(); }catch(err){ console.error(err); } },0); } }, true);
+    var sq=sd.querySelector("#sdQ"); sq.oninput=sideFilter; sq.onfocus=function(){ if(!sq.value.trim()) srchDraw(""); }; sq.onkeydown=function(e){ if(e.key==="Escape"){ sq.value=""; sideFilter(); } else if(e.key==="Enter"){ srchRecent(sq.value.trim()); var h=sd.querySelector("#sdL .sdn.sfHit:not(.sfHide) .sdg")||sd.querySelector("#sdIn .srR"); if(h) h.click(); } };
     sd.querySelector("#sdAll").onclick=function(){ var any=!!sd.querySelector(".sdn.open");
       if(any){ SD.o={}; sd.querySelectorAll(".sdn.open").forEach(function(x){ x.classList.remove("open"); }); }
       else sd.querySelectorAll(".sdn").forEach(function(x){ if(x.querySelector(".sdx")){ x.classList.add("open"); SD.o[x.getAttribute("data-sid")]=1; } });
