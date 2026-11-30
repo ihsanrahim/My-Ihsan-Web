@@ -27,6 +27,7 @@ var SECTIONS = [
   ["family", "👨‍👩‍👧", "Keluarga", "Family", "e", ["ihsan_famcal","ihsan_plants","ihsan_family","ihsan_famrem","ihsan_baby","ihsan_kids","ihsan_kprof","ihsan_kp_*","ihsan_kplan","ihsan_pets","ihsan_vpet","ihsan_kwav"]],   // 0.7.66: the children's planners; 0.7.72: pets and phone pets
   ["finance", "💰", "Kewangan", "Finance", "e", ["ihsan_vault","ihsan_car","ihsan_fin","ihsan_expense","ihsan_receipts","ihsan_receipt","ihsan_split","ihsan_splitev_*","ihsan_zcalc","ihsan_zstate","ihsan_gold","ihsan_saham","ihsan_fx","ihsan_donate"]],
   ["hajj", "🕋", "Haji & Umrah", "Hajj & Umrah", "e", ["ihsan_umrahdiy","ihsan_hajj","ihsan_umdocs","ihsan_tawaf","ihsan_umrah_live","ihsan_hjtrace"]],
+  ["trip", "✈️", "Trip", "Trips", "e", ["ihsan_trips","ihsan_trip_fx"]],   // 0.8.18 (owner "make travel also show in web app"): My trips (Travel Anywhere) and their currency rates; the unsaved draft stays on this device
   ["groups", "👥", "Kumpulan", "Groups", "e", ["ihsan_groups","ihsan_gset","ihsan_gblock","ihsan_gposts_*"]],
   ["photos", "🖼", "Gambar", "Photos", "e", ["ihsan_att"]],   // 0.8.14: thumbnails of every kept photo (att/att.js); the full pictures are separate Drive files att_<id>.txt
   ["care", "🌸", "Haid & Jaga (pilihan)", "Period & Care (opt-in)", "p", ["ihsan_period","ihsan_care","ihsan_meds"]],
