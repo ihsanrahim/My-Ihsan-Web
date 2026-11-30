@@ -1,0 +1,34 @@
+/* My Ihsan 0.8.11: Ibadah 3D player (solat, wudhu) */
+#overlay.ib3dov{display:block;background:#15110c;color:#f3ead7;user-select:none;padding:0}
+.ib3dW{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.ib3dTop{display:flex;align-items:center;gap:8px;padding:8px 10px;flex:0 0 auto;background:linear-gradient(#211a12,#18130d);border-bottom:1px solid rgba(201,162,78,.25)}
+.ib3dTt{flex:1;min-width:0;line-height:1.15}.ib3dTt b{display:block;font-size:16px;color:#f1d58a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ib3dTt small{font-size:11px;color:#bba98a}
+.ib3dB{min-width:42px;height:40px;border-radius:12px;border:1px solid rgba(201,162,78,.45);background:rgba(255,255,255,.06);color:#f3ead7;font-size:18px;line-height:1;padding:0 10px}
+.ib3dB:active{background:rgba(201,162,78,.3)}
+.ib3dV{position:relative;flex:1 1 auto;min-height:44vh;overflow:hidden;background:#1b1712}
+.ib3dV canvas{width:100%!important;height:100%!important}
+.ib3dHint{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:11px;color:rgba(255,255,255,.55);pointer-events:none;text-shadow:0 1px 2px #000}
+.ib3dRe{position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(201,162,78,.5);background:rgba(0,0,0,.35);color:#fff;font-size:17px}
+.ib3dNo{padding:40px 20px;text-align:center;color:#bba98a}
+.ib3dP{flex:0 0 auto;max-height:38vh;display:flex;flex-direction:column;background:#1d1711;border-top:1px solid rgba(201,162,78,.3)}
+.ib3dH{display:flex;align-items:baseline;gap:8px;padding:9px 14px 4px}.ib3dH span{font-size:12px;color:#c9a24e;font-weight:800}.ib3dH b{font-size:18px;color:#fff3d6}
+.ib3dTabs{display:flex;gap:6px;padding:4px 12px 6px}
+.ib3dTabs button{flex:1;height:34px;border-radius:17px;border:1px solid rgba(201,162,78,.35);background:transparent;color:#e7dcc4;font-size:13px;font-weight:700}
+.ib3dTabs button.on{background:linear-gradient(#e9c977,#c9a24e);color:#2a1d0c;border-color:transparent}
+.ib3dBody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 14px 12px;user-select:text;font-size:14.5px;line-height:1.5}
+.ib3dHow{margin:4px 0 6px;padding-left:22px}.ib3dHow li{margin:5px 0}.ib3dHow li::marker{color:#c9a24e;font-weight:800}
+.ib3dRd{border:1px solid rgba(201,162,78,.22);border-radius:14px;padding:9px 11px;margin:8px 0;background:rgba(255,255,255,.03)}
+.ib3dRt{font-size:12px;font-weight:800;color:#c9a24e;text-transform:uppercase;letter-spacing:.4px}
+.ib3dAr{font-size:calc(var(--arsize, 26px) + 2px);line-height:2;text-align:right;color:#fff8e6;margin:4px 0}
+.ib3dRm{font-style:italic;color:#f1d58a;margin:2px 0}
+.ib3dMn{color:#e2d6bd}
+.ib3dNt{font-size:12px;color:#bba98a;margin-top:6px}
+.ib3dRs{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:6px;font-size:12px;color:#bba98a}
+.ib3dRs .ib{background:transparent;border:1px solid rgba(201,162,78,.4);color:#f3ead7;border-radius:10px;min-width:36px;min-height:32px}
+.ib3dRefs{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
+.ib3dRef{border:1px solid rgba(201,162,78,.45);background:rgba(201,162,78,.1);color:#f3ead7;border-radius:12px;padding:7px 10px;font-size:13px;text-align:left}
+.ib3dNav{display:flex;align-items:center;gap:8px;padding:8px 10px;flex:0 0 auto;background:#18130d;border-top:1px solid rgba(201,162,78,.2)}
+.ib3dDots{flex:1;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.ib3dDots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18);cursor:pointer}
+.ib3dDots i.done{background:rgba(201,162,78,.55)}.ib3dDots i.on{background:#f1d58a;transform:scale(1.35)}.ib3dDots i.sub{outline:1px dashed rgba(201,162,78,.6);outline-offset:1px}
+@media (min-width:840px){ .ib3dW{flex-direction:row;flex-wrap:wrap} .ib3dTop{flex:0 0 100%} .ib3dV{flex:1 1 60%;min-height:0;height:calc(100% - 57px - 57px)} .ib3dP{flex:0 0 38%;max-height:none;height:calc(100% - 57px - 57px);border-top:0;border-left:1px solid rgba(201,162,78,.3)} .ib3dNav{flex:0 0 100%} }

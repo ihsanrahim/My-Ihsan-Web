@@ -18,7 +18,8 @@ function grp(x, y, z){ var g=new T.Group(); g.position.set(x||0, y||0, z||0); re
 // ---------- characters: procedural skinned "Modern Tunic" man and "Active Modest" woman (from Farah's My Ihsan Motion Studio, 0.40.0) ----------
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 const clamp=THREE.MathUtils.clamp;
-function mkChar(gender, pal) {
+function mkChar(gender, pal, opt) {
+  opt=opt||{};   // 0.8.11: {hands:false} leaves the grouped hand off, {bare:true} leaves the shoes off (Ibadah 3D adds jointed hands and feet)
   const female=gender==='female', palette=Object.assign({}, pal);
   const bones=[], byName={}, bind={};
   function bone(name,parent,position) {
@@ -51,6 +52,8 @@ function mkChar(gender, pal) {
     if(p.y>1.16)return weights([['spine',1]]);
     if(p.y>.94){const t=clamp((p.y-.94)/.22,0,1);return weights([['spine',t],['hip',1-t]]);}
     // Lower garment follows the thighs without exposing the body beneath it.
+    // 0.8.11 {skirt:true} (Ibadah 3D): below the hips the garment also follows the thighs, so it lies on them when sitting and hangs down in rukuk
+    if(opt.skirt){ const t=clamp((.94-p.y)/.16,0,1)*.92, sd=clamp(.5+p.x/.13,0,1); return weights([['hip',1-t],['legL',t*sd],['legR',t*(1-sd)]]); }
     return weights([['hip',1]]);
   }
   function limbWeight(side,type,p){
@@ -104,8 +107,11 @@ function mkChar(gender, pal) {
   }
 
   // Tunic/parka: a single continuous shell with distributed skinning.
-  const hem=female?.62:.70;
-  loft([[1.515,.074,.072],[1.475,.173,.10],[1.43,.235,.13],[1.30,.218,.14],[1.13,.225,.151],[.97,.245,.17],[.82,.27,.178],[hem,.285,.18]],0,'coat',bodyWeight,bodyRegion);
+  const hem=opt.hem||(female?.62:.70);
+  // 0.8.13 {hem:.92} (Ibadah 3D, man): the shirt ends at the waist, so the legs show their full length
+  const coat=[[1.515,.074,.072],[1.475,.173,.10],[1.43,.235,.13],[1.30,.218,.14],[1.13,.225,.151],[.97,.245,.17],[.82,.27,.178]].filter(r=>r[0]>hem+.03);
+  coat.push(hem>.9?[hem,.25,.174]:[hem,.285,.18]);
+  loft(coat,0,'coat',bodyWeight,bodyRegion);
   if(!female){ // stand collar
     loft([[1.55,.074,.073],[1.51,.077,.075]],0,'coat',fixed('spine'),3,20);
     ellipsoid(V(0,1.55,0),V(.059,.08,.058),'skin',fixed('head'),1,16,8);
@@ -114,13 +120,13 @@ function mkChar(gender, pal) {
     const x=s*.245, armId=s===1?7:8;
     loft([[1.465,.012,.025],[1.44,.071,.081],[1.36,.078,.083],[1.20,.068,.071],[1.15,.065,.071],[1.04,.059,.061],[.91,.051,.054]],x,'coat',p=>limbWeight(side,'arm',p),p=>p.y>1.37?2:armId,18);
     // Hand is a soft palm + thumb, not an oval bead. Fingers are intentionally grouped.
-    ellipsoid(V(x,.849,.007),V(.036,.073,.024),'skin',fixed('hand'+side),13,16,10);
-    ellipsoid(V(x-s*.032,.862,.018),V(.017,.038,.018),'skin',fixed('hand'+side),13,12,8);
+    if(opt.hands!==false){ ellipsoid(V(x,.849,.007),V(.036,.073,.024),'skin',fixed('hand'+side),13,16,10);
+    ellipsoid(V(x-s*.032,.862,.018),V(.017,.038,.018),'skin',fixed('hand'+side),13,12,8); }
     const lx=s*.115;
     loft([[1.00,.10,.102],[.88,.105,.109],[.70,.094,.099],[.55,.088,.091],[.47,.087,.090],[.30,.084,.087],[.115,.083,.084]],lx,'pants',p=>limbWeight(side,'leg',p),p=>p.y>.55?(s===1?9:10):(s===1?11:12),18);
     // Closed, rounded shoes with a distinct low sole.
-    ellipsoid(V(lx,.067,.049),V(.09,.065,.158),'shoe',fixed('foot'+side),14,20,10);
-    ellipsoid(V(lx,.025,.049),V(.091,.025,.159),'sole',fixed('foot'+side),14,20,8);
+    if(!opt.bare){ ellipsoid(V(lx,.067,.049),V(.09,.065,.158),'shoe',fixed('foot'+side),14,20,10);
+    ellipsoid(V(lx,.025,.049),V(.091,.025,.159),'sole',fixed('foot'+side),14,20,8); }
   }
   // Blank faces and head coverings have non-intersecting, explicit apertures.
   if(female){
@@ -204,8 +210,8 @@ var P2REG={lengan:[7,8,13],bahu:[2],dada:[3],perut:[4],belakang:[5],punggung:[6]
 function palOf(sex, c){ var fem=sex==="f"; c=c||{};
   return {coat:COAT[c.top!=null?c.top:9]||COAT[9], pants:PANTS[c.pants!=null?c.pants:9]||PANTS[9], scarf:HIJ[c.hj!=null?c.hj:9]||HIJ[9], skin:SKIN[c.sk==null?1:c.sk]||SKIN[1],
     hair:"#302923", shoe:fem?"#c2b9a8":"#a89d89", sole:fem?"#e7e1d6":"#e0dbce"}; }
-function buildFigure(sex, col){
-  var fem=sex==="f", ch=mkChar(fem?"female":"male", palOf(sex,col)), b=ch.bones, spin=grp(); spin.add(ch.mesh);
+function buildFigure(sex, col, opt){
+  var fem=sex==="f", ch=mkChar(fem?"female":"male", palOf(sex,col), opt), b=ch.bones, spin=grp(); spin.add(ch.mesh);
   var J={spin:spin, root:b.hip, spine:b.spine, neck:b.head}, probes=[];
   ["L","R"].forEach(function(s){ J["sh"+s]=b["arm"+s]; J["el"+s]=b["elbow"+s]; J["hp"+s]=b["leg"+s]; J["kn"+s]=b["knee"+s]; J["an"+s]=b["foot"+s];
     var pt=grp(0,-0.1,0.2), pm=grp(0,-0.12,0.05), ph=grp(0,-0.1,-0.09); b["foot"+s].add(pt); b["foot"+s].add(pm); b["foot"+s].add(ph); probes.push(pt,pm,ph); J["heel"+s]=ph;
@@ -459,7 +465,7 @@ function mount(box, o){
   };
 }
 var MV=null; function ANIM_OF(id){ if(A[id]) return id; if(!MV){ MV={}; (window.FIT_MOVES||[]).concat(window.FIT_WARM||[],window.FIT_COOL||[]).forEach(function(m){ MV[m[0]]=m; }); } var m=MV[id]; return m?m[6]:"idle"; }
-return {mount:mount, COAT:COAT, PANTS:PANTS, HIJ:HIJ, SKIN:SKIN,
+return {mount:mount, figure:buildFigure, palOf:palOf, COAT:COAT, PANTS:PANTS, HIJ:HIJ, SKIN:SKIN,
   moveProp:function(id){ if(!MV) ANIM_OF("x"); var m=MV[id]; return m?(m[10]||""):""; },
   moveYaw:function(id){ var a=ANIM_OF(id); return {lunge:1.0,lungetwist:0.9,lungejump:1.0,squat:0.75,chairsquat:1.1,squatjump:0.7,squatpunch:0.6,kickback:1.1,hinge:1.1,wallpush:1.0,frontkick:0.8,buttkick:0.8,highknee:0.6,sprint:0.7,swim:0.6,inchworm:1.25,toetap:0.8,sidelunge:0.2,cossack:0.15,crossjack:0.35,rdl1:1.2,pistol:0.8,curtsy:0.9,lungekick:0.9,squatkick:0.7,hikneepunch:0.6,powerskip:0.7,legraise:0.2,standcrunch:0.3}[a]||0.35; },
   anim:ANIM_OF};

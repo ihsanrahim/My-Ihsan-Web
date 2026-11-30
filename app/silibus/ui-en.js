@@ -22,7 +22,7 @@ var W = {"Kemajuan":"Progress","☰ Kemajuan":"☰ Progress","Kertas baharu":"Ne
   "Kandungan ini ditulis sendiri dan belum disemak oleh guru dan ustaz. Sila laporkan kesilapan.":"Written for this app and not yet checked by a teacher and an ustaz. Please report mistakes.","Mula":"Start","Main lagi":"Play again","Kembali":"Back","Seterusnya":"Next","Tamat":"Finished","Tanpa masa":"No time limit",
   "Kira jawapan":"Work it out","Kelaskan":"Sort","Betul / Salah":"True / False","Isi tempat kosong":"Fill in the blank","Padankan":"Match","Susun":"Put in order","Lengkapkan jadual":"Complete the table","Kira turus":"Column sums","Eja":"Spell","Lisan":"Oral","Kira":"Count"};
 var P = [[/^(\d+)\/(\d+) dijawab · (\d+) betul$/, "$1/$2 answered · $3 correct"], [/^(\d+) soalan$/, "$1 questions"], [/^(.*) · (\d+) topik$/, function(m, a, n){ return (W[a] || a) + " · " + n + " topics"; }],
-  [/^SOALAN (\d+)$/, "QUESTION $1"], [/^✔ Semak (\d+) jawapan$/, "✔ Check $1 answers"], [/^(\d+) soalan belum dijawab\.$/, "$1 questions not answered yet."],
+  [/^SOALAN (\d+)$/, "QUESTION $1"], [/^🧹 Padam semua (\d+) subtopik$/, "🧹 Clear all $1 subtopics"], [/^✔ Semak (\d+) jawapan$/, "✔ Check $1 answers"], [/^(\d+) soalan belum dijawab\.$/, "$1 questions not answered yet."],
   [/^Semak — (.*)$/, "Check — $1"], [/^Pusingan (\d+)/, "Round $1"], [/^Bertulis \/(\d+) · Lisan \/(\d+) · tiada pemasa$/, "Written /$1 · Oral /$2 · no timer"]];
 var SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/;
 function tr(n){ var t = n.nodeValue, k = t.trim(); if(!k || k.length > 90) return; var p = n.parentNode; if(!p || SKIP.test(p.nodeName)) return;
