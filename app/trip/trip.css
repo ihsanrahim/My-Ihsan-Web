@@ -313,3 +313,11 @@ html[data-th=white],html[data-th=lightgy],html[data-th=teman],html[data-th=waktu
 .tpCkI.drag{position:relative;z-index:5;opacity:.9;background:var(--card2);border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 .tpCkI.over{box-shadow:0 -2px 0 var(--gold) inset}
 .tpCkNew{margin-top:8px;width:100%;padding:9px;border-radius:12px;border:1px dashed var(--line);background:none;color:var(--gold);font:inherit;font-size:14px}
+/* 0.8.19 Explore <city>: major attractions, halal food, mosques (end of the itinerary) */
+.tpXs .tpDh small{display:block;font-weight:400;opacity:.75;margin-top:2px}
+.tpXc{display:flex;gap:6px;overflow-x:auto;padding:6px 10px 8px;scrollbar-width:none}.tpXc::-webkit-scrollbar{display:none}.tpXc .chip{flex:0 0 auto;white-space:nowrap}
+.tpXgo{padding:8px 10px 12px}
+.tpXr{cursor:pointer}.tpXr .tpRb small{display:block}.tpXr .tpTags{margin-top:3px}
+.tpXa{font-size:18px;font-weight:700}
+.tpXsw button{text-align:left}
+.tpXs{border-left:4px solid var(--gold,#d4a94a)}

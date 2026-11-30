@@ -592,7 +592,7 @@ function wxLine(t, i){ var d0=parseYmd(t.start); if(!d0) return ""; var c=cityOf
 function prayLine(t, i){ var d=t.days[i], c=cityOf(t, d.city); if(!c.lat || !H.calcDay) return ""; var dt=dateOf(t,i)||addD(new Date(), i), tz=c.tz!=null?c.tz:Math.round(c.lon/15);
   try{ var p=H.calcDay(dt, c.lat, c.lon, {fa:18, ia:17, tz:tz, ik:2}); return '<div class="tpPl">🕌 '+[["subuh",L("Subuh","Fajr")],["zohor",L("Zohor","Dhuhr")],["asar",L("Asar","Asr")],["maghrib",L("Maghrib","Maghrib")],["isyak",L("Isyak","Isha")]].map(function(x){ return x[1]+' <b>'+p[x[0]]+'</b>'; }).join(" · ")+'</div>'; }catch(e){ return ""; } }
 function dayInfo(t, i){ var w=wxLine(t,i); return prayLine(t,i)+(w?'<div class="tpPl">'+w+'</div>':(!t.start&&i===0?'<div class="tpPl"><button class="chip" data-k="dates">📅 '+L("Tetapkan tarikh untuk cuaca","Set the dates for the weather")+'</button></div>':'')); }
-function chipsHtml(t){ return '<button class="tpAllD'+(st.day<0?' on':'')+'" data-day="-1" aria-label="'+esc(L("Semua hari","All days"))+'">▦</button>'+t.days.map(function(x,k){ return '<button class="'+(k===st.day?'on':'')+'" data-day="'+k+'" style="--dc:'+dcol(k)+'">'+L("Hari","Day")+' '+(k+1)+'</button>'; }).join(""); }
+function chipsHtml(t){ return '<button class="tpAllD'+(st.day<0?' on':'')+'" data-day="-1" aria-label="'+esc(L("Semua hari","All days"))+'">▦</button>'+t.days.map(function(x,k){ return '<button class="'+(k===st.day?'on':'')+'" data-day="'+k+'" style="--dc:'+dcol(k)+'">'+L("Hari","Day")+' '+(k+1)+'</button>'; }).join("")+(xCities(t).length?'<button class="tpXj" data-xj="1" aria-label="'+esc(L("Terokai","Explore"))+'">🧭 '+L("Terokai","Explore")+'</button>':''); }
 // 0.7.24 (owner): the distance to the next stop (straight line × 1.3 for roads), walking under 1.2 km
 function legHtml(a, b){ if(!a || !b) return ""; var d=km(a,b)*1.3; if(d<0.05) return ""; var fly=d>400, walk=d<1.2, m=Math.max(1,Math.round(fly?km(a,b)/800*60+40:walk?d/4.5*60:d/30*60+6)); if(fly) d=km(a,b);
   return '<div class="tpLeg">'+(fly?"✈️":walk?"🚶":"🚗")+' '+(d<10?d.toFixed(1):Math.round(d))+' km · ~'+(m>=60?Math.floor(m/60)+L("j","h")+" "+(m%60)+"m":m+" min")+'</div>'; }
@@ -619,7 +619,7 @@ function daysHtml(t){ var h=""; REP=repeats(t);
       h+=rowHtml(t,i,k,s,cur,far); });
     if(d.stay && d.stay.hotel) h+='<div class="tpRow stay"><div class="tpRt">'+L("Malam","Night")+'</div><span class="tpRn h">🏨</span><span class="tpRi"></span><div class="tpRb"><b>'+esc(d.stay.hotel)+'</b><small class="mut">'+esc(d.stay.area||"")+(d.stay.price?' · ':'')+'</small>'+(d.stay.price?money(t,d.stay.price,cur,L("semalam","per night")):'')+(d.stay.mine?' <span class="tpTags"><span class="tpTg">📎 '+L("Tempahan anda","Your booking")+'</span></span>':'')+'</div><button class="tpRg" data-hgm="'+i+'" aria-label="Google Maps">📍</button><button class="tpRm" data-hch="'+i+'" aria-label="'+esc(L("Lagi","More"))+'">⋯</button></div>';
     h+='</section>'; });
-  return h; }
+  return h+xHtml(t); }
 function dayMenu(t, i){ var ov=H.showSheet(L("Hari","Day")+" "+(i+1)+" · "+esc(t.days[i].city), '<div class="tpMenu"><button data-x="route:'+i+'">🗺 '+L("Laluan hari ini di Google Maps","Today's route in Google Maps")+'</button><button data-x="mosq:'+i+'">🕌 '+L("Masjid berdekatan","Mosques nearby")+'</button><button data-x="halal:'+i+'">🍽 '+L("Makanan halal berdekatan","Halal food nearby")+'</button><button data-x="add:'+i+'">＋ '+L("Tambah tempat","Add a place")+'</button></div>'+
   '<div class="mut small" style="margin:12px 0 6px">✨ '+L("Ubah hari ini dengan AI","Change this day with AI")+'</div><div class="tpChips"><button class="chip" data-x="regen:'+i+'">🔁 '+L("Jana semula","Regenerate")+'</button><button class="chip" data-x="light:'+i+'">🌿 '+L("Lebih santai","Lighter")+'</button><button class="chip" data-x="full:'+i+'">⚡ '+L("Lebih padat","Fuller")+'</button><button class="chip" data-x="rain:'+i+'">☔ '+L("Hari hujan","Rainy day")+'</button><button class="chip" data-x="cheap:'+i+'">🪙 '+L("Lebih jimat","Cheaper")+'</button><button class="chip" data-x="kids:'+i+'">🎢 '+L("Mesra anak","Kid-friendly")+'</button></div>');
   ov.querySelectorAll("[data-x]").forEach(function(b){ b.onclick=function(){ var a=b.getAttribute("data-x").split(":"); H.closeOverlay(); dayAct(getT(t.id)||t, a[0], +a[1]); }; }); }
@@ -774,10 +774,77 @@ function dayRoute(t, i){ var d=t.days[i], c=cityOf(t,d.city), pts=(d.stops||[]).
 function nearby(t, i, what){ var d=t.days[i], c=cityOf(t,d.city), s=(d.stops||[]).filter(function(x){ return x.ll; })[0], ll=s?s.ll:[c.lat,c.lon];
   if(window.Native && H.N.openMaps) H.N.openMaps(what, ll[0], ll[1]); else openU("https://www.google.com/maps/search/"+encodeURIComponent(what)+"/@"+ll[0]+","+ll[1]+",14z"); }
 
+// ---------- 0.8.19 (owner "in trip, can also list all other major attractions, halal place, mosque, in that place, and can swap any from itinerary, also show [it] last in itinerary") ----------
+// 🧭 Explore <city>, at the end of the itinerary: the major attractions (AI, each found on the map), halal food (OpenStreetMap diet:halal + AI's
+// well-known halal / Muslim-owned places) and mosques (OpenStreetMap, nearest the centre first, + the famous ones from the AI).
+// Saved on the trip (t.exp[city]) so it syncs with the trip. Any place can be added to a day or swapped for a stop; ⋯ › Swap also offers them.
+var XK=[["see","🏛","Tarikan utama","Major attractions"],["food","🍽","Makanan halal","Halal food"],["mosque","🕌","Masjid","Mosques"]], XJ={};
+st.xc=st.xc||{};
+function xkey(c){ return str(c).toLowerCase(); }
+function xCities(t){ var seen={}, out=[]; (t.days||[]).forEach(function(d){ var c=cityOf(t, d.city), k=xkey(c.n); if(c.n && !seen[k] && !(c.lat && nearHome(t,[c.lat,c.lon]))){ seen[k]=1; out.push(c); } }); return out; }
+function xSame(a, b){ if(str(a).toLowerCase()===str(b).toLowerCase()) return true; var w=sig(a), v=sig(b); if(!w.length || !v.length) return false; var n=w.filter(function(x){ return v.indexOf(x)>=0; }).length; return n>=Math.min(2, w.length, v.length); }
+function inItin(t, n){ var out=-1; (t.days||[]).forEach(function(d,i){ if(out<0) (d.stops||[]).forEach(function(s){ if(out<0 && xSame(s.n, n)) out=i; }); }); return out; }
+function xOsm(ll, kind){ if(!ll || !ll[0]) return Promise.resolve([]);
+  var r=kind==="mosque"?8000:6000, sel=kind==="mosque"?'["amenity"="place_of_worship"]["religion"="muslim"]':'["amenity"~"^(restaurant|fast_food|cafe|food_court)$"]["diet:halal"~"^(yes|only)$"]';
+  var q='[out:json][timeout:25];(node'+sel+'(around:'+r+','+ll[0]+','+ll[1]+');way'+sel+'(around:'+r+','+ll[0]+','+ll[1]+'););out center 120;';
+  return jget("https://overpass-api.de/api/interpreter?data="+encodeURIComponent(q)).then(function(j){ var out=[];
+    ((j&&j.elements)||[]).forEach(function(e){ var g=e.tags||{}, n=g["name:en"]||g["name:ms"]||g.name; if(!n) return; var la=e.lat||(e.center&&e.center.lat), lo=e.lon||(e.center&&e.center.lon); if(la==null) return;
+      out.push({id:rid(), t:"", n:String(n).slice(0,120), loc:g.name&&g.name!==n?String(g.name).slice(0,80):"", type:kind, note:kind==="food"?(g["diet:halal"]==="only"?L("Semua halal","All halal")+" · ":"")+String(g.cuisine||"").replace(/[;_]/g,", ").slice(0,80):"",
+        dur:kind==="mosque"?30:60, price:0, wiki:"", halal:kind==="food"?"options":"", lock:0, addr:[[g["addr:housenumber"],g["addr:street"]].filter(Boolean).join(" "), g["addr:city"]].filter(Boolean).join(", ").slice(0,160), ll:[la,lo], ok:1, osm:1, km:+km(ll,[la,lo]).toFixed(1)}); });
+    out.sort(function(a,b){ return a.km-b.km; }); var seen=[]; return out.filter(function(o){ if(seen.some(function(x){ return xSame(x, o.n); })) return false; seen.push(o.n); return true; }).slice(0,20); }, function(){ return []; }); }
+function xFind(list, c){ var cl=c.lat?[c.lat,c.lon]:null, out=[], i=0;
+  var next=function(){ if(i>=list.length) return Promise.resolve(out); var part=list.slice(i, i+6); i+=6;
+    return Promise.all(part.map(function(o){ if(o.ai && cl && km(o.ai,cl)>80) return null; return findPlace(o.n, c, cl, 60, o.ai, o.addr).then(function(r){ if(!r || r.approx===2) return null; if(cl && km(r.ll,cl)>60) return null; o.ll=r.ll; o.ok=r.approx?2:1; o.gaddr=r.a||""; if(cl) o.km=+km(cl,r.ll).toFixed(1); return o; }, function(){ return null; }); }))
+      .then(function(r){ r.forEach(function(o){ if(o) out.push(o); }); return next(); }); };
+  return next(); }
+function xRun(t, c){ var key=xkey(c.n), id=t.id; if(XJ[id+key]) return; XJ[id+key]={msg:L("Mencari tarikan, makanan halal dan masjid…","Finding attractions, halal food and mosques…")}; drawTrip();
+  var cl=c.lat?[c.lat,c.lon]:null, osm=Promise.all([xOsm(cl,"food"), xOsm(cl,"mosque")]);
+  var aiP=ai("Trip: "+t.dest+". City: "+c.n+(c.country?", "+c.country:"")+". Travellers: "+who(t)+".\nList, in or near "+c.n+" only (within about 40 km):\n- see: the 12 to 15 MAJOR tourist attractions (the best-known landmarks, old town, museums, viewpoints, nature, theme parks, markets, Islamic heritage), most famous first;\n- food: 8 well-known halal or Muslim-friendly restaurants (certified halal or Muslim-owned first; say which in \"halal\");\n- mosque: the main mosques a visitor would go to (up to 6, the famous or central ones first).\nReal places only, named as on Google Maps. Write the notes in "+langName()+'.\nReturn JSON {"see":['+stopSchema()+'],"food":['+stopSchema()+'],"mosque":['+stopSchema()+']}', 7000)
+    .then(function(j){ var norm=function(a, ty){ return (Array.isArray(a)?a:[]).map(function(x){ var o=normStop(x); if(o){ o.type=ty==="see"?(TYPE[o.type]&&o.type!=="food"&&o.type!=="mosque"&&o.type!=="hotel"&&o.type!=="transport"?o.type:"sight"):ty; o.t=""; } return o; }).filter(Boolean).slice(0,16); };
+      return Promise.all([xFind(norm(j.see,"see"),c), xFind(norm(j.food,"food"),c), xFind(norm(j.mosque,"mosque"),c)]); }, function(e){ XJ[id+key].err=errTxt(e); return [[],[],[]]; });
+  Promise.all([aiP, osm]).then(function(r){ var A=r[0], O=r[1], mix=function(a, b){ var out=a.slice(); b.forEach(function(o){ if(!out.some(function(x){ return xSame(x.n,o.n) || (x.ll && o.ll && km(x.ll,o.ll)<0.08); })) out.push(o); }); return out.slice(0,24); };
+    var T=getT(id); var err=XJ[id+key] && XJ[id+key].err; delete XJ[id+key]; if(!T) return;
+    var X={at:Date.now(), see:A[0], food:mix(A[1], O[0]), mosque:mix(A[2], O[1])};
+    if(!X.see.length && !X.food.length && !X.mosque.length){ H.toast("⚠ "+(err||L("Tiada tempat ditemui. Cuba lagi.","No places found. Try again."))); drawTrip(); return; }
+    T.exp=T.exp||{}; T.exp[key]=X; putT(T); if(st.id===id) drawTrip(); }); }
+function xRowHtml(t, key, cat, n, o, c){ var d=inItin(t, o.n);
+  return '<div class="tpRow tpXr" data-xo="'+key+':'+cat+':'+n+'"><span class="tpRi">'+(cat==="mosque"?"🕌":cat==="food"?"🍽":(TYPE[o.type]||"🏛"))+'</span><div class="tpRb"><b>'+esc(o.n)+'</b>'+(o.loc&&o.loc!==o.n?'<small class="mut">'+esc(o.loc)+'</small>':'')+(o.note?'<small>'+esc(o.note)+'</small>':'')+
+    '<span class="tpTags">'+(o.km!=null&&o.km>=0?'<span>📏 '+o.km+' km</span>':'')+(o.price?'<span>'+money(t,o.price,c.cur||home(),L("seorang","pp"))+'</span>':'')+(cat==="food"&&o.halal?'<span class="'+(o.halal==="certified"?'tpTg':'tpTw')+'">'+halalTxt(o.halal).replace(/^\S+\s/,"")+'</span>':'')+(o.osm?'<span>OpenStreetMap</span>':'')+(d>=0?'<span class="tpTg">✓ '+L("Hari","Day")+' '+(d+1)+'</span>':'')+'</span></div>'+
+    '<button class="tpRg" data-xg="'+key+':'+cat+':'+n+'" aria-label="Google Maps">📍</button><button class="tpRm tpXa" data-xa="'+key+':'+cat+':'+n+'" aria-label="'+esc(L("Tambah atau tukar","Add or swap"))+'">'+(d>=0?'⇄':'＋')+'</button></div>'; }
+function xHtml(t){ var cs=xCities(t); if(!cs.length || !(t.days||[]).length) return ""; var h='';
+  cs.forEach(function(c){ var key=xkey(c.n), X=(t.exp||{})[key], j=XJ[t.id+key], cat=st.xc[key]||"see";
+    h+='<section class="tpXs" data-xs="'+esc(key)+'"><div class="tpDh"><div><b>🧭 '+L("Terokai ","Explore ")+esc(c.n)+'</b><small>'+L("Tarikan utama, makanan halal dan masjid. Tambah ke mana-mana hari atau tukar dengan hentian.","Major attractions, halal food and mosques. Add to any day or swap with a stop.")+'</small></div>'+(X&&!j?'<button class="tpRm" data-xr="'+esc(key)+'" aria-label="'+esc(L("Cari semula","Search again"))+'">↻</button>':'')+'</div>';
+    if(j) h+='<div class="tpRow"><div class="tpRb mut">⏳ '+esc(j.msg)+'</div></div>';
+    else if(!X) h+='<div class="tpXgo"><button class="btn gold full g3d" data-xr="'+esc(key)+'">🧭 '+L("Senaraikan tarikan, makanan halal & masjid di ","List attractions, halal food & mosques in ")+esc(c.n)+'</button></div>';
+    else { h+='<div class="tpXc">'+XK.map(function(x){ return '<button class="chip'+(cat===x[0]?' on':'')+'" data-xc="'+esc(key)+':'+x[0]+'">'+x[1]+' '+L(x[2],x[3])+' · '+(X[x[0]]||[]).length+'</button>'; }).join("")+'</div>';
+      var L0=X[cat]||[]; h+=L0.length?L0.map(function(o,n){ return xRowHtml(t, esc(key), cat, n, o, c); }).join(""):'<div class="tpRow"><div class="tpRb mut">'+L("Tiada ditemui. Ketik ↻ untuk cari semula.","None found. Tap ↻ to search again.")+'</div></div>'; }
+    h+='</section>'; });
+  return h; }
+function xItem(t, a){ var q=String(a).split(":"), cat=q[q.length-2], n=+q[q.length-1], key=q.slice(0,q.length-2).join(":"), X=(t.exp||{})[key]; return X && X[cat] && X[cat][n] ? {key:key, cat:cat, o:X[cat][n]} : null; }
+function xStop(o, tm){ var s={}; for(var k in o) if(k!=="km" && k!=="osm") s[k]=o[k]; s.id=rid(); s.t=tm||""; s.mine=0; return s; }
+function xDays(t, key){ var a=[]; t.days.forEach(function(d,i){ if(xkey(cityOf(t,d.city).n)===key) a.push(i); }); return a.length?a:t.days.map(function(d,i){ return i; }); }
+function xEnd(d){ var ss=(d.stops||[]).filter(function(s){ return s.t && s.type!=="transport"; }), last=ss[ss.length-1]; if(!last) return "10:00"; var m=/^(\d\d):(\d\d)$/.exec(last.t); if(!m) return ""; var v=+m[1]*60+ +m[2]+(last.dur||60)+20; v=Math.min(v, 22*60); return pad(Math.floor(v/60))+":"+pad(v%60); }
+function xSheet(t, a){ var it=xItem(t, a); if(!it) return; var o=it.o, ds=xDays(t, it.key), cat=it.cat;
+  var sw=[]; ds.forEach(function(i){ (t.days[i].stops||[]).forEach(function(s,k){ if(s.type==="transport" || s.home) return; sw.push([i,k,s]); }); });
+  sw.sort(function(x,y){ var p=catOf(x[2].type)===catOf(o.type)?0:1, q2=catOf(y[2].type)===catOf(o.type)?0:1; return p-q2 || x[0]-y[0] || x[1]-y[1]; });
+  var ov=H.showSheet((cat==="mosque"?"🕌 ":cat==="food"?"🍽 ":"🏛 ")+esc(o.n), (o.note?'<div class="mut small">'+esc(o.note)+'</div>':'')+
+    '<div class="plQ">＋ '+L("Tambah ke hari","Add to a day")+'</div><div class="tpChips">'+ds.map(function(i){ return '<button class="chip" data-xd="'+i+'">'+L("Hari","Day")+' '+(i+1)+'</button>'; }).join("")+'</div>'+
+    '<div class="plQ">🔁 '+L("Tukar dengan hentian","Swap with a stop")+'</div><div class="tpMenu tpXsw">'+(sw.length?sw.map(function(x,n){ return '<button data-xw="'+n+'">'+L("Hari","Day")+' '+(x[0]+1)+' · '+esc(x[2].t||"")+' '+(TYPE[x[2].type]||"📍")+' '+esc(x[2].n)+(x[2].lock?' 🔒':'')+'</button>'; }).join(""):'<div class="mut small">'+L("Tiada hentian untuk ditukar.","No stops to swap.")+'</div>')+'</div>'+
+    '<div class="row" style="gap:6px;margin-top:8px"><button class="chip" data-xm="1">📍 Google Maps</button>'+(o.wiki?'<button class="chip" data-xwk="1">📖 Wikipedia</button>':'')+'</div>');
+  ov.querySelectorAll("[data-xd]").forEach(function(b){ b.onclick=function(){ var T=getT(t.id)||t, i=+b.getAttribute("data-xd"), d=T.days[i]; d.stops=d.stops||[]; var tm=xEnd(d); d.stops.push(xStop(o, tm)); d.stops.sort(byTime); putT(T); H.closeOverlay(); H.toast("✓ "+L("Ditambah ke hari ","Added to day ")+(i+1)); st.day=i; drawTrip(); }; });
+  ov.querySelectorAll("[data-xw]").forEach(function(b){ b.onclick=function(){ var x=sw[+b.getAttribute("data-xw")], T=getT(t.id)||t, s0=T.days[x[0]].stops[x[1]]; if(!s0) return; if(s0.lock && !confirm(L("Hentian ini dikunci. Tukar juga?","This stop is locked. Swap anyway?"))) return;
+    T.days[x[0]].stops[x[1]]=xStop(o, s0.t); putT(T); H.closeOverlay(); H.toast("🔁 "+L("Ditukar","Swapped")+": "+s0.n+" → "+o.n); st.day=x[0]; drawTrip(); }; });
+  var gm=ov.querySelector("[data-xm]"); if(gm) gm.onclick=function(){ xMaps(t, it); };
+  var wk=ov.querySelector("[data-xwk]"); if(wk) wk.onclick=function(){ openU("https://en.wikipedia.org/wiki/"+encodeURIComponent(o.wiki.replace(/ /g,"_"))); }; }
+function xMaps(t, it){ var c=cityOf(t, it.key), o=it.o; if(window.Native && H.N.openMaps && o.ll) H.N.openMaps(o.n+(c.n?", "+c.n:""), o.ll[0], o.ll[1]); else openU(gmUrl(o.n, c.n, o.ll)); }
+// the Explore places of a city that fit a stop being swapped (same kind first, not already in the trip)
+function xAlts(t, i, s){ var key=xkey(cityOf(t, t.days[i].city).n), X=(t.exp||{})[key]; if(!X) return []; var want=catOf(s.type)==="food"?"food":catOf(s.type)==="mosque"?"mosque":"see";
+  return (X[want]||[]).filter(function(o){ return inItin(t, o.n)<0; }).slice(0,8); }
+
 // ---------- clicks ----------
 function onTripClick(e, t){ var wd=e.target.closest && e.target.closest("[data-wxd]"); if(wd){ wxTip(getT(t.id)||t, +wd.getAttribute("data-wxd")); return; }
   var b=e.target.closest("button,[data-tab2],input[data-chk]");
-  if(!b){ var rw=e.target.closest("[data-row]"); if(rw){ var q0=rw.getAttribute("data-row").split(":"); openRow(+q0[0], +q0[1]); } return; } t=getT(t.id)||t; var a;
+  if(!b){ var xo=e.target.closest("[data-xo]"); if(xo){ xSheet(getT(t.id)||t, xo.getAttribute("data-xo")); return; } var rw=e.target.closest("[data-row]"); if(rw){ var q0=rw.getAttribute("data-row").split(":"); openRow(+q0[0], +q0[1]); } return; } t=getT(t.id)||t; var a;
   if(b.hasAttribute("data-chk")){ t.chk=t.chk||{}; t.chk[b.getAttribute("data-chk")]=b.checked?1:0; putT(t); var gp=b.closest("details"); if(gp){ var all=gp.querySelectorAll("[data-chk]"), n=0; [].forEach.call(all, function(x){ if(x.checked) n++; }); var ct=gp.querySelector(".tpCatT"); if(ct){ ct.textContent=n+"/"+all.length; ct.classList.toggle("ok", n===all.length); } } return; }
   if((a=b.getAttribute("data-pe"))){ priceSheet(t, a); return; }
   if((a=b.getAttribute("data-ckd"))){ var qd=a.split(":"); cklEdit(t, +qd[0], +qd[1], ""); drawTrip(); return; }
@@ -788,6 +855,11 @@ function onTripClick(e, t){ var wd=e.target.closest && e.target.closest("[data-w
   if((a=b.getAttribute("data-walk"))){ walk(+a); return; }
   if((a=b.getAttribute("data-goto"))){ var qg=a.split(":"); st.tab="itin"; st.day=+qg[0]; st.open=+qg[1]>=0?a:null; drawTrip(); setTimeout(function(){ goDay(+qg[0]); if(+qg[1]>=0) openRow(+qg[0], +qg[1], true); }, 60); return; }
   if((a=b.getAttribute("data-dm"))!=null){ dayMenu(t, +a); return; }
+  if(b.hasAttribute("data-xj")){ var xs0=EL.querySelector(".tpXs"), pn=EL.querySelector("#tpPane"); if(xs0 && pn) pn.scrollTop=xs0.offsetTop-pn.offsetTop; return; }
+  if((a=b.getAttribute("data-xr"))){ var xc0=xCities(t).filter(function(c){ return xkey(c.n)===a; })[0]; if(xc0) xRun(t, xc0); return; }
+  if((a=b.getAttribute("data-xc"))){ var qc=a.split(":"); st.xc[qc.slice(0,-1).join(":")]=qc[qc.length-1]; drawTrip(); return; }
+  if((a=b.getAttribute("data-xa"))){ xSheet(t, a); return; }
+  if((a=b.getAttribute("data-xg"))){ var xi=xItem(t, a); if(xi) xMaps(t, xi); return; }
   if((a=b.getAttribute("data-gm"))){ var q=a.split(":"); gmaps(t, +q[0], +q[1]); return; }
   if((a=b.getAttribute("data-hgm"))!=null){ gmaps(t, +a, -1); return; }
   if((a=b.getAttribute("data-hbk"))!=null){ var d0=t.days[+a], dt=dateOf(t,+a); openU("https://www.google.com/travel/hotels?q="+encodeURIComponent(d0.stay.hotel+" "+d0.city)+(dt?"&checkin="+ymd(dt)+"&checkout="+ymd(addD(dt,1)):"")); return; }
@@ -874,7 +946,8 @@ function editStop(t,i,k){ var s=t.days[i].stops[k];
     s0.t=ov.querySelector("#esT").value; s0.note=ov.querySelector("#esO").value; s0.price=num(ov.querySelector("#esP").value); t.days[i].stops.sort(byTime); putT(t); H.closeOverlay(); resolve(t); drawTrip(); }; }
 function moveStop(t,i,k){ var ov=H.showSheet("↕ "+L("Pindah ke hari","Move to day"), '<div class="tpChips">'+t.days.map(function(d,j){ return '<button class="chip'+(j===i?' on':'')+'" data-mv="'+j+'">'+(j+1)+' · '+esc(d.city)+'</button>'; }).join("")+'</div><label class="tpL">'+L("Masa","Time")+'</label><input id="mvT" class="rin" type="time" value="'+esc(t.days[i].stops[k].t)+'">');
   ov.querySelectorAll("[data-mv]").forEach(function(b){ b.onclick=function(){ t=getT(t.id)||t; var j=+b.getAttribute("data-mv"), s=t.days[i].stops.splice(k,1)[0]; s.t=ov.querySelector("#mvT").value||s.t; t.days[j].stops.push(s); t.days[j].stops.sort(byTime); putT(t); H.closeOverlay(); st.day=j; drawTrip(); }; }); }
-function swapStop(t,i,k){ var s=t.days[i].stops[k], d=t.days[i], ov=H.showSheet("🔁 "+esc(s.n), '<div id="swB" class="mut">⏳ '+L("AI sedang mencari pilihan…","AI is finding options…")+'</div>'), B=ov.querySelector("#swB");
+function swapStop(t,i,k){ var s=t.days[i].stops[k], d=t.days[i], XA=xAlts(t,i,s), ov=H.showSheet("🔁 "+esc(s.n), (XA.length?'<div class="plQ">🧭 '+L("Dari senarai Terokai","From the Explore list")+'</div><div class="tpMenu tpXsw">'+XA.map(function(o,n){ return '<button data-xu="'+n+'">'+(TYPE[o.type]||"📍")+' '+esc(o.n)+(o.km!=null?' <small class="mut">· '+o.km+' km</small>':'')+'</button>'; }).join("")+'</div><div class="plQ">✨ '+L("Pilihan AI","AI options")+'</div>':'')+'<div id="swB" class="mut">⏳ '+L("AI sedang mencari pilihan…","AI is finding options…")+'</div>'), B=ov.querySelector("#swB");
+  ov.querySelectorAll("[data-xu]").forEach(function(b){ b.onclick=function(){ var o=XA[+b.getAttribute("data-xu")], T=getT(t.id)||t, s0=T.days[i].stops[k]; if(!s0) return; T.days[i].stops[k]=xStop(o, s0.t); putT(T); H.closeOverlay(); drawTrip(); }; });
   var sc=destCityOf(t,i);
   ai("Trip: "+t.dest+". Day "+(i+1)+" in "+sc.n+(sc.country?", "+sc.country:"")+" (every option must be in or near "+sc.n+"). Travellers: "+who(t)+". Style: "+STYLE[t.style||"n"][2]+".\nOther stops that day: "+d.stops.filter(function(x,j){ return j!==k; }).map(function(x){ return x.t+" "+x.n; }).join("; ")+
     "\nSuggest 3 different real alternatives to \""+s.n+"\" ("+s.type+", around "+s.t+"), close to the other stops. Write descriptions in "+langName()+'.\nReturn JSON {"alts":['+stopSchema()+']}', 2500)
