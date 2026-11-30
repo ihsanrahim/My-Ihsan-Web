@@ -82,6 +82,10 @@ h1 em,h2 em{font-style:normal;color:var(--gold)}
 .gp:hover{transform:translateY(-2px)}.gp svg{width:26px;height:29px;flex:0 0 auto}.gp>span{display:flex;flex-direction:column;gap:3px;font-family:"Figtree",system-ui,sans-serif}
 .gp small{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600}.gp b{font-size:21px;font-weight:600;letter-spacing:-.2px}
 .gp.as svg{width:24px;height:27px}.gp.as small{text-transform:none;letter-spacing:.01em;font-size:12px}.gp.as b{font-size:18.5px}
+/* the two store badges side by side (Google Play, then the iPhone badge); they shrink a little on narrow phones */
+.stores{display:flex;gap:10px;flex-wrap:nowrap;width:100%;max-width:440px}.stores .gp{flex:1 1 0;min-width:0;padding:7px 10px;gap:8px}.stores .gp.as{flex-grow:1.14}.stores .gp>span{min-width:0}.stores .gp b,.stores .gp small{white-space:nowrap}
+@media (max-width:420px){ .stores .gp svg{width:21px;height:24px} .stores .gp b{font-size:clamp(12px,4.1vw,17px)} .stores .gp small{font-size:clamp(8px,2.45vw,10.5px)} .stores .gp.as b{font-size:clamp(11.5px,3.75vw,16px)} .stores{gap:8px} .stores .gp{padding:7px 8px;gap:7px} }
+@media (max-width:390px){ .stores{gap:6px} .stores .gp{padding:6px 6px;gap:5px} .stores .gp svg{width:17px;height:19px} .stores .gp b{font-size:3.5vw} .stores .gp.as b{font-size:3.1vw} .stores .gp small{font-size:2.15vw;letter-spacing:.02em} }
 .ayah{margin:22px 0 0;color:var(--mut2);font-size:14px;max-width:48ch}
 .ayah .ar{display:block;font-family:"Amiri","Scheherazade New",serif;font-size:26px;color:var(--fg);direction:rtl;text-align:left;margin-bottom:6px;line-height:1.6}
 .scrollhint{margin-top:22px;font-size:13px;color:var(--mut2);display:flex;gap:8px;align-items:center}
@@ -289,7 +293,7 @@ var html = "";
 // Google Play badge (Play logo + "GET IT ON / Google Play") and the iPhone badge (Apple logo + "Use web app now. / App Store soon.", opens the web app)
 var GP_URL = "https://play.google.com/store/apps/details?id=com.myihsan.myapp";
 var GPB = '<a class="gp" href="' + GP_URL + '" target="_blank" rel="noopener" aria-label="Get it on Google Play"><svg viewBox="0 0 36 40" aria-hidden="true"><path fill="#4285F4" d="M1.6 1.2 19 20 1.6 38.8C1.2 38.4 1 37.7 1 37V3c0-.7.2-1.4.6-1.8z"/><path fill="#34A853" d="M1.6 1.2c.6-.6 1.6-.7 2.5-.2L25.6 13.4 19 20z"/><path fill="#FBBC04" d="M25.6 13.4l7.6 4.4c1.7 1 1.7 3.4 0 4.4l-7.6 4.4L19 20z"/><path fill="#EA4335" d="M19 20l6.6 6.6L4.1 39c-.9.5-1.9.4-2.5-.2z"/></svg><span><small data-ms>Dapatkannya di</small><small data-en>Get it on</small><b>Google Play</b></span></a>';
-var IOSN = '<a class="gp as" href="app/" aria-label="Use the web app now. App Store soon."><svg viewBox="0 0 22 24" aria-hidden="true"><path fill="#fff" d="M18.1 12.7c0-2.9 2.4-4.3 2.5-4.4-1.4-2-3.5-2.3-4.2-2.3-1.8-.2-3.5 1.1-4.4 1.1-.9 0-2.3-1-3.8-1-2 0-3.8 1.2-4.8 2.9-2 3.5-.5 8.7 1.5 11.6 1 1.4 2.1 3 3.6 2.9 1.5-.1 2-.9 3.8-.9 1.8 0 2.3.9 3.8.9 1.6 0 2.6-1.4 3.5-2.8 1.1-1.6 1.6-3.2 1.6-3.3 0 0-3.1-1.2-3.1-4.7zM15.2 4.1c.8-1 1.4-2.3 1.2-3.7-1.2 0-2.6.8-3.4 1.8-.8.9-1.4 2.2-1.2 3.6 1.3.1 2.6-.7 3.4-1.7z"/></svg><span><small data-ms>Guna aplikasi web kini.</small><small data-en>Use web app now.</small><b data-ms>App Store akan datang.</b><b data-en>App Store soon.</b></span></a>';   // iPhone: App Store-style badge that opens the web app until the App Store version is out
+var IOSN = '<a class="gp as" href="app/" aria-label="Use the web app now. App Store soon."><svg viewBox="0 0 22 24" aria-hidden="true"><path fill="#fff" d="M18.1 12.7c0-2.9 2.4-4.3 2.5-4.4-1.4-2-3.5-2.3-4.2-2.3-1.8-.2-3.5 1.1-4.4 1.1-.9 0-2.3-1-3.8-1-2 0-3.8 1.2-4.8 2.9-2 3.5-.5 8.7 1.5 11.6 1 1.4 2.1 3 3.6 2.9 1.5-.1 2-.9 3.8-.9 1.8 0 2.3.9 3.8.9 1.6 0 2.6-1.4 3.5-2.8 1.1-1.6 1.6-3.2 1.6-3.3 0 0-3.1-1.2-3.1-4.7zM15.2 4.1c.8-1 1.4-2.3 1.2-3.7-1.2 0-2.6.8-3.4 1.8-.8.9-1.4 2.2-1.2 3.6 1.3.1 2.6-.7 3.4-1.7z"/></svg><span><small data-ms>Guna web app kini.</small><small data-en>Use web app now.</small><b data-ms>App Store segera.</b><b data-en>App Store soon.</b></span></a>';   // iPhone: App Store-style badge that opens the web app until the App Store version is out
 SECTIONS.forEach(function(s, si){
   var cls = "hour" + (s.promise || s.web ? " short" : "");
   html += '<section class="' + cls + '" id="' + s.id + '" data-si="' + si + '"><div class="stick"><div class="card glass">';
@@ -297,7 +301,7 @@ SECTIONS.forEach(function(s, si){
   html += s.hero ? '<h1>' + bi(s.title) + '</h1>' : '<h2>' + bi(s.title) + '</h2>';
   if(s.lead) html += '<p class="lead">' + bi(s.lead) + '</p>';
   if(s.hero){
-    html += '<div class="cta">' + GPB + '<a class="btn gold" href="app/">🌐 ' + bi(["Buka aplikasi web","Open the web app"]) + '</a>' + IOSN + '</div>';
+    html += '<div class="cta"><div class="stores">' + GPB + IOSN + '</div><a class="btn gold" href="app/">🌐 ' + bi(["Buka aplikasi web","Open the web app"]) + '</a></div>';
     html += '<p class="ayah"><span class="ar" lang="ar">فَأَخْبِرْنِي عَنْ الْإِحْسَانِ. قَالَ: أَنْ تَعْبُدَ اللَّهَ كَأَنَّك تَرَاهُ، فَإِنْ لَمْ تَكُنْ تَرَاهُ فَإِنَّهُ يَرَاك.</span>' + bi(['"Khabarkan kepadaku tentang ihsan." Baginda bersabda: "Engkau menyembah Allah seolah-olah engkau melihat-Nya; jika engkau tidak melihat-Nya, maka sesungguhnya Dia melihatmu." (Hadis 40 Imam Nawawi, no. 2; Sahih Muslim 8)','"Tell me about ihsan." He said: "That you worship Allah as though you see Him; and if you do not see Him, then indeed He sees you." (An-Nawawi\'s Forty Hadith, no. 2; Sahih Muslim 8)']) + '</p>';
     html += '<p class="scrollhint"><span class="ms"></span>' + bi(["Tatal untuk melalui hari anda","Scroll through your day"]) + '</p>';
   } else if(s.themes){
