@@ -212,7 +212,7 @@ function vRasd(){ var p = loc(), now = new Date(), y = now.getFullYear(), list =
   tick(); timers.push(setInterval(tick, 1000));
   cd.querySelector("#rR").onclick = function(){ list.forEach(function(t, i){ if(H.xrem) H.xrem("fkrasd" + t.toISOString().slice(0, 10), t.getTime() - 600000, "🕋 Rasd al-Qiblah", L("Dalam 10 minit matahari tepat di atas Kaabah. Sediakan objek tegak.", "In 10 minutes the sun is straight above the Kaaba. Get an upright stick ready."), "learn"); }); H.toast("🔔 " + list.length + L(" peringatan", " reminders")); };
   // any sunny day: qibla from the sun's direction right now
-  var sc = card("fkSunQ", '<h3>☀️ ' + L("Kiblat dari matahari, sekarang", "Qibla from the sun, right now") + '</h3><div id="rS"></div><div class="fkMut" id="rT"></div><button class="fkBig alt" id="rP">📷 ' + L("Guna gambar bayang-bayang", "Use a photo of a shadow") + '</button><div id="rPh"></div>');
+  var sc = card("fkSunQ", '<h3>☀️ ' + L("Kiblat dari matahari, sekarang", "Qibla from the sun, right now") + '</h3><div id="rS"></div><div class="fkMut" id="rT"></div><button class="fkBig alt" id="rP">📷 ' + L("Guna gambar bayang-bayang", "Use a photo of a shadow") + '</button><div id="rPh"></div><div id="rPs"></div>');
   var draw = function(){ var t = new Date(), s = A.horiz(A.sun(t), t, p[0], p[1]), el = sc.querySelector("#rS"); el.innerHTML = "";
     if(s.alt < 5){ sc.querySelector("#rT").textContent = L("Matahari terlalu rendah atau sudah terbenam. Cuba ketika matahari terang.", "The sun is too low or has set. Try when the sun is bright."); return; }
     var shadow = A.nrm(s.az + 180), ang = A.nrm(qb - shadow), c = cvs(el, 240, 240), g = c.g, X = 120, Y = 120;
@@ -222,8 +222,10 @@ function vRasd(){ var p = loc(), now = new Date(), y = now.getFullYear(), list =
     g.fillStyle = "#fff"; g.beginPath(); g.arc(X, Y, 6, 0, 7); g.fill();
     sc.querySelector("#rT").innerHTML = L("Pacak sebatang kayu tegak. Kiblat ialah <b>", "Stand a stick upright. The qibla is <b>") + Math.round(ang) + L("° ikut arah jam</b> dari garis bayang (gambar di atas: bayang menghala ke atas).", "° clockwise</b> from its shadow (in the picture the shadow points up)."); };
   draw(); timers.push(setInterval(draw, 30000));
+  // 0.8.14: the shadow photos are kept (Settings › Photos); the last ones show here, tap to see one again
+  var showPs = function(){ var b = sc.querySelector("#rPs"); if(!b || !window.Att) return; var l = Att.list("qibla").slice(0, 8).map(function(x){ return x.id; }); b.innerHTML = l.length ? Att.strip(l, {del:true}) : ""; Att.bind(b, {onDel:showPs}); }; showPs();
   sc.querySelector("#rP").onclick = function(){ var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.setAttribute("capture", "environment");
-    inp.onchange = function(){ var f = inp.files[0]; if(!f) return; var rd = new FileReader(); rd.onload = function(){ var im = new Image(); im.onload = function(){ photoQibla(sc.querySelector("#rPh"), im, qb); }; im.src = rd.result; }; rd.readAsDataURL(f); }; inp.click(); }; }
+    inp.onchange = function(){ var f = inp.files[0]; if(!f) return; var rd = new FileReader(); rd.onload = function(){ if(window.Att){ Att.keep(rd.result, {src:"qibla", ai:true}); setTimeout(showPs, 700); } var im = new Image(); im.onload = function(){ photoQibla(sc.querySelector("#rPh"), im, qb); }; im.src = rd.result; }; rd.readAsDataURL(f); }; inp.click(); }; }
 function photoQibla(el, im, qb){ el.innerHTML = '<div class="fkMut">' + L("Ambil gambar terus dari atas. Seret jari dari pangkal kayu sepanjang bayang-bayang.", "Take the photo straight down from above. Drag from the foot of the stick along its shadow.") + '</div>';
   var W = Math.min(el.clientWidth || 320, 600), Hh = Math.round(W*im.height/im.width), c = cvs(el, W, Hh), g = c.g, a = null, b = null;
   var draw = function(){ g.drawImage(im, 0, 0, W, Hh); if(!a || !b) return; g.strokeStyle = "#555b7a"; g.lineWidth = 6; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();

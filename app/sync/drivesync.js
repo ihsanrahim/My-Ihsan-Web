@@ -28,6 +28,7 @@ var SECTIONS = [
   ["finance", "💰", "Kewangan", "Finance", "e", ["ihsan_vault","ihsan_car","ihsan_fin","ihsan_expense","ihsan_receipts","ihsan_receipt","ihsan_split","ihsan_splitev_*","ihsan_zcalc","ihsan_zstate","ihsan_gold","ihsan_saham","ihsan_fx","ihsan_donate"]],
   ["hajj", "🕋", "Haji & Umrah", "Hajj & Umrah", "e", ["ihsan_umrahdiy","ihsan_hajj","ihsan_umdocs","ihsan_tawaf","ihsan_umrah_live","ihsan_hjtrace"]],
   ["groups", "👥", "Kumpulan", "Groups", "e", ["ihsan_groups","ihsan_gset","ihsan_gblock","ihsan_gposts_*"]],
+  ["photos", "🖼", "Gambar", "Photos", "e", ["ihsan_att"]],   // 0.8.14: thumbnails of every kept photo (att/att.js); the full pictures are separate Drive files att_<id>.txt
   ["care", "🌸", "Haid & Jaga (pilihan)", "Period & Care (opt-in)", "p", ["ihsan_period","ihsan_care","ihsan_meds"]],
   ["misc", "🧭", "Lain-lain", "Other", "v", ["ihsan_falak","ihsan_log","ihsan_tour","ihsan_news","ihsan_util"]]];
 // never synced, whatever the map says (settings, caches, secrets, outboxes, this file's own state)
@@ -128,6 +129,11 @@ function upload(name, id, obj){ var data = JSON.stringify(obj);
   var b = "ihsan" + Math.random().toString(36).slice(2), body = "--" + b + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify({name:name, parents:["appDataFolder"]}) + "\r\n--" + b + "\r\nContent-Type: application/json\r\n\r\n" + data + "\r\n--" + b + "--";
   return req("POST", "/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime", body, "multipart/related; boundary=" + b); }
 function remove(id){ return req("DELETE", "/drive/v3/files/" + id); }
+// 0.8.14: full photos as plain-text files (the image's data URL) next to the sections, for att/att.js
+function upText(name, text){ var b = "ihsan" + Math.random().toString(36).slice(2), body = "--" + b + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify({name:name, parents:["appDataFolder"]}) + "\r\n--" + b + "\r\nContent-Type: text/plain\r\n\r\n" + text + "\r\n--" + b + "--";
+  return req("POST", "/upload/drive/v3/files?uploadType=multipart&fields=id", body, "multipart/related; boundary=" + b); }
+function downText(id){ return req("GET", "/drive/v3/files/" + id + "?alt=media").then(function(t){ return typeof t === "string" ? t : ""; }); }
+function attApi(){ return {up:upText, down:downText, del:remove, meta:meta}; }
 
 // ---------- one section ----------
 function doSection(sec, file, tries){ var m = meta(), now = Date.now();
@@ -157,6 +163,7 @@ function sync(opts){ opts = opts || {}; if(S.busy) return S.busy; var m = meta()
         chain = chain.then(function(){ return doSection(id, f); }); });
       return chain.then(function(){ var man = {v:1, by:m.dev, at:Date.now(), sections:{}}; SECTIONS.forEach(function(s){ if(m.fid[s[0]]) man.sections[s[0]] = {fileId:m.fid[s[0]], updatedAt:m.rm[s[0]]}; });
         if(JSON.stringify(man.sections) !== JSON.stringify(m.lastMan || {})){ m.lastMan = man.sections; return upload("manifest.json", files["manifest.json"] && files["manifest.json"].id, man); } }); })
+    .then(function(){ var A = root.Att; if(!A || !A.push || !sectionOn("photos")) return; return A.push(attApi()).then(function(ch){ if(ch) S.changed = true; }, function(){}); })   /* 0.8.14: full photos to Drive; a failure never stops the sync */
     .then(function(){ Object.keys(m.dirty).forEach(function(k){ if(m.dirty[k] <= start) delete m.dirty[k]; }); m.last = Date.now(); m.err = ""; S.fail = 0; saveMeta(); status("ok"); if(S.changed && S.opt.onChanged) S.opt.onChanged(); })
     .catch(function(e){ m.err = e && e.code || "net"; saveMeta(); S.fail++; status(m.err === "signin" ? "signin" : m.err === "full" ? "full" : "err");
       if(m.auto && m.err !== "signin") schedule(Math.min(15 * 60000, 10000 * Math.pow(2, S.fail))); })
@@ -177,7 +184,7 @@ function watch(){ if(S.watched || typeof Storage === "undefined" || typeof local
 
 var DriveSync = {
   SECTIONS:SECTIONS, sectionOf:sectionOf, itemize:itemize, build:build, hash:hash,
-  init:function(opt){ S.opt = opt || {}; S.opt.store = S.opt.store || lsStore(); S.meta = null; meta(); if(!S.opt.store.watchless) watch(); S.inited = true; status(); return DriveSync; },
+  init:function(opt){ S.opt = opt || {}; S.opt.store = S.opt.store || lsStore(); S.meta = null; meta(); if(!S.opt.store.watchless) watch(); S.inited = true; status(); if(root.Att && root.Att.drive) root.Att.drive(attApi()); return DriveSync; },
   sync:function(o){ return sync(o || {manual:true}); }, auto:function(){ return sync({}); }, status:function(){ return status(); },
   touch:markDirty, pending:pending, meta:meta, saveMeta:saveMeta, sectionOn:sectionOn,
   setOn:function(sec, on){ meta().on[sec] = !!on; if(on){ delete meta().rm[sec]; } saveMeta(); status(); },

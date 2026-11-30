@@ -304,8 +304,13 @@ function runChain(id, img, only){ var c=cfg(), f=FEAT[id]||{}, out=[], seen={};
   var first=featCfg(id); add(first.prov, first.model);
   if(c.backup!==false){ ORDER.forEach(function(p){ add(p, modelFor(c, p, img)); }); if(!f.priv) add("pollinations", "openai"); }
   return out; }
-function run(id, messages, opt, step){ opt=opt||{}; var f=FEAT[id]||FEAT.ask, img=hasImg(messages), list=runChain(id, img, opt.only), i=0, errs=[], t0=Date.now(), L2=opt.L2||function(a,b){ return b; };
-  var job=window.AIRun && window.AIRun.start ? window.AIRun.start(id) : null;
+// 0.8.16 (owner "show & keep in phone & drive all uploaded for all ai"): every picture sent to any AI feature is kept in the shared photo store
+// (att/att.js: phone + Drive + web app, thumbnail in Settings › Photos). The same picture is kept once (id from its content), so retries,
+// steps and features that keep it themselves add nothing. Pages the app draws itself (Books OCR) are not uploads and are skipped.
+var NOKEEP={bookocr:1};
+function keepImgs(id, messages){ var out=[]; if(!window.Att || !Att.keep || NOKEEP[id]) return out; (messages||[]).forEach(function(m){ if(!Array.isArray(m.content)) return; m.content.forEach(function(p){ var u=p && p.type==="image_url" && p.image_url ? String(p.image_url.url||"") : ""; if(/^data:image\//.test(u)) out.push(Att.keep(u, {src:id, ai:true})); }); }); return out; }
+function run(id, messages, opt, step){ opt=opt||{}; var kept=[]; try{ kept=keepImgs(id, messages); }catch(e){} var f=FEAT[id]||FEAT.ask, img=hasImg(messages), list=runChain(id, img, opt.only), i=0, errs=[], t0=Date.now(), L2=opt.L2||function(a,b){ return b; };
+  var job=window.AIRun && window.AIRun.start ? window.AIRun.start(id) : null; if(job) job.att=kept;   /* the progress pill shows the picture being read */
   var fin=function(ok){ if(job) job.end(ok); };
   if(!list.length){ fin(false); return Promise.reject(new Error(L2("Tiada AI yang sesuai. Tambah kunci dalam Tetapan › AI.","No suitable AI. Add a key in Settings › AI."))); }
   var tryOne=function(e, k, again){

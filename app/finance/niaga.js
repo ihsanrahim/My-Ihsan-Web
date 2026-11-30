@@ -9,7 +9,7 @@
 var N = window.NiagaDoc, TP = window.NiagaTpl, H, root, D, ST = {pg:"papan", seg:"all", q:"", per:"month", all:false, ed:null, vw:null, cust:null, wiz:0, prev:false};
 function L(a, b){ return H.L2x(a, b); }
 function E(s){ return H.esc(s == null ? "" : String(s)); }
-function ld(){ D = N.fix(H.load(N.KEY, null)); return D; }
+function ld(){ D = N.fix(H.load(N.KEY, null)); try{ attMigrate(); }catch(e){} return D; }
 function sv(){ H.save(N.KEY, D); if(window.NiagaSheet && D.cur) NiagaSheet.kick(D.cur); }
 function NS(){ return window.NiagaSheet || null; }
 function staff(){ var p = prof(); return !!(p && NS() && NS().role(p.id) === "staff"); }
@@ -26,8 +26,20 @@ function css(){ if(document.getElementById("ngCss")) return; var l = document.cr
 
 // ---------- images (app files) ----------
 var IMC = {};
-function imgPut(id, data){ IMC[id] = data; if(window.Native && H.N.qWrite) H.N.qWrite("biz/" + id + ".txt", data); else try{ localStorage.setItem("ihsan_bizimg_" + id, data); }catch(e){ H.toast(L("Storan penuh", "Storage is full")); } }
-function imgGet(id){ if(!id) return ""; if(IMC[id] != null) return IMC[id]; var v = ""; if(window.Native && H.N.qRead){ try{ v = H.N.qRead("biz/" + id + ".txt") || ""; }catch(e){} } else v = localStorage.getItem("ihsan_bizimg_" + id) || ""; IMC[id] = v; return v; }
+function imgPut(id, data){ IMC[id] = data; if(window.Native && H.N.qWrite) H.N.qWrite("biz/" + id + ".txt", data); else try{ localStorage.setItem("ihsan_bizimg_" + id, data); }catch(e){ H.toast(L("Storan penuh", "Storage is full")); }
+  if(window.Att && /^data:image\//.test(String(data || ""))) Att.put(data, {id: id, src: "biz"}); }   /* 0.8.14: also kept in the shared photo store, so it goes to Drive (the Google Sheet copy carries on) */
+function imgGet(id){ if(!id) return ""; if(IMC[id] != null) return IMC[id]; var v = ""; if(window.Native && H.N.qRead){ try{ v = H.N.qRead("biz/" + id + ".txt") || ""; }catch(e){} } else v = localStorage.getItem("ihsan_bizimg_" + id) || "";
+  // 0.8.14: not on this device (the web app, a new phone): show the synced thumbnail now and the full picture from Drive when it arrives
+  if(!v && window.Att && Att.rec(id)){ v = Att.thumb(id) || ""; Att.get(id).then(function(f){ if(f && /^data:image\//.test(f) && f !== IMC[id]){ IMC[id] = f; draw(); } }); }
+  IMC[id] = v; return v; }
+// 0.8.14: once per business data, the images saved before the shared photo store are copied into it (logo, QR, stamp, signatures, item photos, receipts, proofs)
+function attMigrate(){ if(!window.Att || D._attMig) return; var ids = {};
+  D.profiles.forEach(function(p){ [p.logo, p.qr, p.stamp].forEach(function(x){ if(x) ids[x] = 1; }); (p.sigs || []).forEach(function(g){ if(g.img) ids[g.img] = 1; }); if(p.pos && p.pos.qr) ids[p.pos.qr] = 1; });
+  D.items.forEach(function(it){ if(it.img) ids[it.img] = 1; }); D.expenses.forEach(function(e){ if(e.photo) ids[e.photo] = 1; });
+  (D.bookings || []).forEach(function(b){ (b.pays || []).forEach(function(x){ if(x.img) ids[x.img] = 1; }); if(b.img) ids[b.img] = 1; });
+  D.docs.forEach(function(d){ if(d.csig && d.csig.img) ids[d.csig.img] = 1; if(d.recv && d.recv.img) ids[d.recv.img] = 1; });
+  Object.keys(ids).forEach(function(id){ if(Att.rec(id)) return; var v = imgGet(id); if(/^data:image\//.test(v)) Att.put(v, {id: id, src: "biz"}); });
+  D._attMig = 1; H.save(N.KEY, D); }
 function shrink(data, max, type, cb){ var im = new Image(); im.onload = function(){ var s = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL(type || "image/png", .85)); }; im.onerror = function(){ cb(null); }; im.src = data; }
 function pickImg(mode, cb){ var got = function(d){ if(d) shrink(d, 1400, "image/png", function(x){ if(x) cb(x); else H.toast(L("Gambar tidak dapat dibuka", "The image could not be opened")); }); };
   if(window.Native && H.N.pickImage){ var go = function(){ var h = function(r){ H.off("image", h); if(r.cancel) return; if(r.error || !r.data){ H.toast(L("Gambar tidak dapat dibuka", "The image could not be opened")); return; } got(r.data); }; H.on("image", h); H.N.pickImage(mode); };

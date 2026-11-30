@@ -61,7 +61,7 @@ function drawTax(){ if(!window.ExpTax) return; var y = ST.ym.slice(0, 4);
   root.innerHTML = '<div class="card exHead"><div class="exNav"><button class="chip g3d" data-ty="-1" aria-label="‹">‹</button><b>YA ' + y + '</b><button class="chip g3d" data-ty="1" aria-label="›">›</button></div></div>' + ExpTax.page(api());
   root.querySelectorAll("[data-ty]").forEach(function(b){ b.onclick = function(){ ST.ym = shiftYm(ST.ym, 12 * +b.getAttribute("data-ty")); drawTax(); }; }); ExpTax.bind(root, api()); }
 function row(t, cur){ var c = catOf(t.cat), p = PAY.filter(function(x){ return x[0] === t.pay; })[0];
-  return '<button class="exRow" data-tx="' + t.id + '"><span class="exI">' + c[1] + '</span><span class="exT"><b>' + E(t.note || cname(c)) + '</b><small>' + E(cname(c)) + (p ? ' · ' + p[1] + ' ' + E(L(p[2], p[3])) : '') + (t.rep ? ' · 🔁' : '') + (t.src === "receipt" ? ' · 📷' : t.src === "statement" ? ' · 🏦' : '') + '</small></span><b class="' + (t.t === "in" ? 'exIn' : 'exOut') + '">' + (t.t === "in" ? '+' : '−') + money(t.amt, cur).replace(/^−/, "") + '</b></button>'; }
+  return '<button class="exRow" data-tx="' + t.id + '"><span class="exI">' + (t.rcpt && window.Att && Att.rec(t.rcpt) ? '<img data-att="' + t.rcpt + '" src="' + Att.thumb(t.rcpt) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">' : c[1]) + '</span><span class="exT"><b>' + E(t.note || cname(c)) + '</b><small>' + E(cname(c)) + (p ? ' · ' + p[1] + ' ' + E(L(p[2], p[3])) : '') + (t.rep ? ' · 🔁' : '') + (t.src === "receipt" ? ' · 📷' : t.src === "statement" ? ' · 🏦' : '') + '</small></span><b class="' + (t.t === "in" ? 'exIn' : 'exOut') + '">' + (t.t === "in" ? '+' : '−') + money(t.amt, cur).replace(/^−/, "") + '</b></button>'; }
 function pageList(d, inM){ var q = ST.q.toLowerCase(), L2 = inM.filter(function(t){ return (ST.f === "all" || t.t === ST.f) && (!q || (t.note + " " + cname(catOf(t.cat))).toLowerCase().indexOf(q) >= 0); });
   L2.sort(function(a, b){ return b.date.localeCompare(a.date) || (b.id > a.id ? 1 : -1); });
   var h = '<div class="exTools"><input type="search" id="exQ" class="rin" placeholder="🔍 ' + L("Cari", "Search") + '" value="' + E(ST.q) + '"><div class="exF">' + [["all", L("Semua", "All")], ["out", L("Keluar", "Out")], ["in", L("Masuk", "In")]].map(function(f){ return '<button class="chip g3d' + (ST.f === f[0] ? ' on' : '') + '" data-f="' + f[0] + '">' + f[1] + '</button>'; }).join("") + '</div></div>';
@@ -183,7 +183,7 @@ function scanReceipt(){ var ov = H.showSheet("📷 " + L("Imbas resit", "Scan a 
   ov.querySelectorAll("[data-sm]").forEach(function(b){ b.onclick = function(){ H.closeOverlay(); needAI(function(){ pickImg(b.getAttribute("data-sm"), function(img){ busy = L("AI sedang membaca resit…", "The AI is reading the receipt…"); draw();
     shrink(img, 1600).then(function(u){ return window.HalalAI.complete([{role:"user", content:[{type:"text", text:"Read this receipt. Reply ONLY with JSON: {\"shop\": \"merchant name\", \"date\": \"YYYY-MM-DD or empty\", \"total\": 12.34 (the final amount paid, a number), \"category\": one of " + CATS_EN + " (use the id), \"payment\": cash|card|ewallet|bank or empty}."}, {type:"image_url", image_url:{url:u}}]}], 600, L, "", "receipt"); }).then(function(r){
       busy = ""; var j = parseJson(r.text); if(!j || !j.total) throw new Error(L("Jumlah tidak dijumpai. Cuba gambar yang lebih jelas.", "No total found. Try a clearer photo."));
-      draw(); shrink(img, 320, 0.6).then(function(th){ form(null, {t:"out", amt:c2(j.total), note:String(j.shop || ""), cat:OUT.some(function(c){ return c[0] === j.category; }) ? j.category : "other",
+      draw(); shrink(img, 1600, 0.82).then(function(th){   /* 0.8.14: the scanned receipt is kept full size */ form(null, {t:"out", amt:c2(j.total), note:String(j.shop || ""), cat:OUT.some(function(c){ return c[0] === j.category; }) ? j.category : "other",
         date:/^\d{4}-\d{2}-\d{2}$/.test(j.date || "") ? j.date : ymd(), pay:PAY.some(function(p){ return p[0] === j.payment; }) ? j.payment : "card", src:"receipt", img:th}); }); }).catch(function(e){ busy = ""; draw(); H.toast("⚠️ " + (e && e.message || e)); }); }); }); }; }); }
 // bank statement: PDF (pages -> pictures) or photos
 function pdfPages(b64){ var LIB = "books/lib/"; var ld = function(src){ return new Promise(function(res, rej){ if(src.indexOf("worker") < 0 && window.pdfjsLib){ res(); return; } var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); };
@@ -193,14 +193,14 @@ function pdfPages(b64){ var LIB = "books/lib/"; var ld = function(src){ return n
       return pg.render({canvasContext:c.getContext("2d"), viewport:vp}).promise.then(function(){ out.push(c.toDataURL("image/jpeg", 0.8)); }); }); })(k);
     return chain.then(function(){ return out; }); }); }
 function statement(){ var ov = H.showSheet("🏦 " + L("Baca penyata bank", "Read a bank statement"), '<div class="small">' + L("Pilih PDF penyata bulanan (sehingga 8 muka surat) atau ambil gambar setiap muka surat. AI akan senaraikan setiap transaksi untuk anda semak.", "Choose your monthly statement PDF (up to 8 pages) or photograph each page. The AI lists every transaction for you to check.") + '</div>' +
-    '<div class="btns" style="margin-top:10px"><button class="btn gold g3d" id="exPdf" style="flex:1">📄 ' + L("PDF atau gambar", "PDF or picture") + '</button><button class="btn alt g3d" id="exPh" style="flex:1">📷 ' + L("Ambil gambar", "Take photos") + '</button></div>');
+    '<div class="btns" style="margin-top:10px"><button class="btn gold g3d" id="exPdf" style="flex:1">📄 ' + L("PDF atau gambar", "PDF or picture") + '</button><button class="btn alt g3d" id="exPh" data-up="expense,receipt" style="flex:1">📷 ' + L("Ambil gambar", "Take photos") + '</button></div>');
   ov.querySelector("#exPdf").onclick = function(){ H.closeOverlay(); needAI(function(){ var N = H.N;
     if(window.Native && N && N.pickBin){ var h = function(r){ H.off("binfile", h); if(!r || r.cancel) return; if(r.error || !r.b64){ H.toast(L("Fail tidak dapat dibuka", "The file could not be opened")); return; }
       if(/pdf/.test(r.mime)){ busy = L("Membuka PDF…", "Opening the PDF…"); draw(); pdfPages(r.b64).then(readPages).catch(function(e){ busy = ""; draw(); H.toast("⚠️ " + (e && e.message || e)); }); } else readPages(["data:" + r.mime + ";base64," + r.b64]); };
       H.on("binfile", h); N.pickBin(); return; }
     var inp = document.createElement("input"); inp.type = "file"; inp.accept = "application/pdf,image/*"; inp.onchange = function(){ var f = inp.files && inp.files[0]; if(!f) return; var rd = new FileReader();
       rd.onload = function(){ var u = rd.result; if(/^data:application\/pdf/.test(u)){ busy = L("Membuka PDF…", "Opening the PDF…"); draw(); pdfPages(u.split(",")[1]).then(readPages).catch(function(e){ busy = ""; draw(); H.toast("⚠️ " + (e && e.message || e)); }); } else readPages([u]); }; rd.readAsDataURL(f); }; inp.click(); }); };
-  ov.querySelector("#exPh").onclick = function(){ H.closeOverlay(); needAI(function(){ var pages = [], more = function(){ pickImg("camera", function(img){ pages.push(img);
+  ov.querySelector("#exPh").onclick = function(){ H.closeOverlay(); needAI(function(){ var pages = [], more = function(){ pickImg("camera", function(img){ pages.push(img); if(window.Att) Att.put(img, {src: "expense:stmt", ai: true});   /* 0.8.14: statement photos kept (AI photos: 30-day option) */
     var o2 = H.showSheet("🏦 " + pages.length + " " + L("muka surat", "page(s)"), '<div class="btns"><button class="btn alt g3d" id="exMore" style="flex:1">📷 ' + L("Tambah muka surat", "Add a page") + '</button><button class="btn gold g3d" id="exGo" style="flex:1">✓ ' + L("Baca sekarang", "Read now") + '</button></div>');
     o2.querySelector("#exMore").onclick = function(){ H.closeOverlay(); more(); }; o2.querySelector("#exGo").onclick = function(){ H.closeOverlay(); readPages(pages); }; }); }; more(); }); }; }
 function readPages(pages){ if(!pages.length) return; busy = L("AI sedang membaca penyata (", "The AI is reading the statement (") + pages.length + L(" muka surat)…", " page(s))…"); draw();
@@ -225,8 +225,11 @@ function csv(){ var d = db(), rows = [["date","type","amount","category","paymen
   var text = rows.map(function(r){ return r.map(function(x){ return /[",\n]/.test(x) ? '"' + x + '"' : x; }).join(","); }).join("\n");
   if(window.Native && H.N.shareFile) H.N.shareFile("my-ihsan-expenses.csv", text, "text/csv", ""); else { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type:"text/csv"})); a.download = "my-ihsan-expenses.csv"; a.click(); } }
 // 0.6.70: receipt photos kept with each expense (app files exp/<id>.txt; localStorage on the web) and the LHDN tax page (finance/tax.js)
-function imgPut(id, du){ try{ if(window.Native && H.N.qWrite) H.N.qWrite("exp/" + id + ".txt", du); else localStorage.setItem("ihsan_expimg_" + id, du); }catch(e){} }
-function imgGet(id){ if(!id) return ""; var v = ""; try{ if(window.Native && H.N.qRead) v = H.N.qRead("exp/" + id + ".txt") || ""; if(!v) v = localStorage.getItem("ihsan_expimg_" + id) || ""; }catch(e){} return v; }
+function imgPut(id, du){ try{ if(window.Native && H.N.qWrite) H.N.qWrite("exp/" + id + ".txt", du); else localStorage.setItem("ihsan_expimg_" + id, du); }catch(e){}
+  if(window.Att && /^data:image\//.test(String(du || ""))) Att.put(du, {id: id, src: "expense"}); }   /* 0.8.14: also in the shared photo store (Drive, web app) */
+function imgGet(id){ if(!id) return ""; var v = ""; try{ if(window.Native && H.N.qRead) v = H.N.qRead("exp/" + id + ".txt") || ""; if(!v) v = localStorage.getItem("ihsan_expimg_" + id) || ""; }catch(e){}
+  if(!v && window.Att && Att.rec(id)) v = Att.thumb(id) || "";   /* 0.8.14: another device / the web app: the synced thumbnail (the full one opens from Drive) */
+  return v; }
 function csvOut(name, rows){ var text = rows.map(function(r){ return r.map(function(x){ x = String(x == null ? "" : x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, "'") + '"' : x; }).join(","); }).join("\n");
   if(window.Native && H.N.shareFile) H.N.shareFile(name, text, "text/csv", ""); else { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type:"text/csv"})); a.download = name; a.click(); } }
 function api(){ return {L:L, E:E, H:H, ST:ST, db:db, save:save, rid:rid, ymd:ymd, draw:draw, imgGet:imgGet, imgPut:imgPut, pickImg:pickImg, shrink:shrink, csvOut:csvOut, openTx:function(t){ form(JSON.parse(JSON.stringify(t))); },
@@ -235,6 +238,7 @@ function bind(){ var q = function(s){ return root.querySelector(s); };
   root.querySelectorAll("[data-ym]").forEach(function(b){ b.onclick = function(){ ST.ym = shiftYm(ST.ym, (ST.page >= 2 ? 12 : 1) * +b.getAttribute("data-ym")); draw(); }; });
   root.querySelectorAll("[data-pg]").forEach(function(b){ b.onclick = function(){ ST.page = +b.getAttribute("data-pg"); draw(); }; });
   root.querySelectorAll("[data-add]").forEach(function(b){ b.onclick = function(){ var t = b.getAttribute("data-add"); form(null, {t:t, cat:t === "in" ? "salary" : "food", date:ST.ym === ymd().slice(0, 7) ? ymd() : ST.ym + "-01"}); }; });
+  if(window.Att) Att.bind(root);   /* 0.8.14: tap a receipt thumbnail to see it */
   root.querySelectorAll("[data-tx]").forEach(function(b){ b.onclick = function(){ var t = db().tx.filter(function(x){ return x.id === b.getAttribute("data-tx"); })[0]; if(t) form(JSON.parse(JSON.stringify(t))); }; });
   root.querySelectorAll("[data-f]").forEach(function(b){ b.onclick = function(){ ST.f = b.getAttribute("data-f"); draw(); }; });
   root.querySelectorAll("[data-bud]").forEach(function(b){ b.onclick = function(){ budget(b.getAttribute("data-bud")); }; });
@@ -247,6 +251,9 @@ function bind(){ var q = function(s){ return root.querySelector(s); };
 window.ExpenseView = {canPage:function(sd){ return MODE === "exp" && root && document.body.contains(root) ? (sd < 0 ? ST.page < 2 : ST.page > 0) : false; }, turn:function(sd){ ST.page = Math.max(0, Math.min(2, ST.page + (sd < 0 ? 1 : -1))); draw(); },
   _st:function(){ return ST; }, _review:review, _read:readPages, _db:function(){ return db(); }};
 window.FinMore = window.FinMore || {};
-window.FinMore.cukai = function(el, A){ H = A.H; root = el; MODE = "tax"; if(!ST.ym) ST.ym = ymd().slice(0, 7); drawTax(); };
-window.FinMore.belanja = function(el, A){ H = A.H; root = el; MODE = "exp"; if(ST.page > 2) ST.page = 0; if(!ST.ym) ST.ym = ymd().slice(0, 7); recurring(); draw(); };
+// 0.8.15: receipts kept before the shared photo store (expenses and tax claims) are copied into it once, so they sync and open in the web app
+function attMig(){ if(!window.Att) return; var f = H.load("ihsan_attmig", {}) || {}; if(f.exp) return; f.exp = 1; H.save("ihsan_attmig", f); var seen = {};
+  (function walk(o){ if(!o || typeof o !== "object") return; for(var k in o){ var v = o[k]; if((k === "rcpt" || k === "img") && typeof v === "string" && /^[a-z0-9_]{3,40}$/i.test(v) && !seen[v]){ seen[v] = 1; var u = imgGet(v); if(/^data:image\//.test(u)) Att.mirror(v, u, {src: "expense"}); } else if(typeof v === "object") walk(v); } })(db()); }
+window.FinMore.cukai = function(el, A){ H = A.H; try{ attMig(); }catch(e){} root = el; MODE = "tax"; if(!ST.ym) ST.ym = ymd().slice(0, 7); drawTax(); };
+window.FinMore.belanja = function(el, A){ H = A.H; try{ attMig(); }catch(e){} root = el; MODE = "exp"; if(ST.page > 2) ST.page = 0; if(!ST.ym) ST.ym = ymd().slice(0, 7); recurring(); draw(); };
 })();

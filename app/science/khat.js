@@ -29,11 +29,11 @@ function draw(){ var c = cur(), d = db(), best = d.h.filter(function(x){ return 
     '<div class="khMode"><button class="chip g3d' + (st.mode === "pad" ? ' on' : '') + '" data-km="pad">✍️ ' + L("Tulis di skrin", "Write on screen") + '</button><button class="chip g3d' + (st.mode === "cam" ? ' on' : '') + '" data-km="cam">📷 ' + L("Foto kertas", "Photo of paper") + '</button></div>' +
     (st.mode === "pad" ? '<div class="khPad"><canvas id="khCv"></canvas><div class="khGhost" dir="rtl">' + E(c[0]) + '</div></div><div class="btns"><button class="btn alt g3d" id="khClr">🧽 ' + L("Padam", "Clear") + '</button><button class="btn alt g3d" id="khGh">👻 ' + (st.ghost ? L("Sorok panduan", "Hide guide") : L("Tunjuk panduan", "Show guide")) + '</button></div>'
       : '<button class="khShot" id="khF">' + (st.img ? '<img src="' + st.img + '" alt="">' : '<span>📷<br>' + L("Ketik untuk ambil gambar tulisan anda pada kertas", "Tap to take a photo of your writing on paper") + '</span>') + '</button>' +
-      '<div class="khMode"><button class="chip g3d" id="khGal">🖼️ ' + L("Pilih dari galeri", "Pick from the gallery") + '</button></div>') +
+      '<div class="khMode"><button class="chip g3d" id="khGal" data-up="khat">🖼️ ' + L("Pilih dari galeri", "Pick from the gallery") + '</button></div>') +
     '<button class="btn gold full g3d" id="khGo" style="margin-top:10px">🔍 ' + L("Semak tulisan saya", "Check my writing") + '</button>' +
     '<div class="mut tiny" style="margin-top:6px">' + L("Gambar dihantar hanya kepada AI yang dipilih dalam Tetapan › AI dalam talian, dan tidak disimpan. Panduan latihan sahaja; guru khat tetap rujukan utama.", "The picture goes only to the AI chosen in Settings › Online AI and is not stored. A practice guide only; your khat teacher is still the main reference.") + '</div></div>' +
     '<div class="aiBtnRow">'+(window.AIRun?AIRun.btn("khat"):"")+'</div><div id="khRes">' + (st.res ? resHtml(st.res) : '') + '</div>' +
-    (d.h.length ? '<div class="card khC"><h3>📈 ' + L("Latihan terakhir", "Recent practice") + '</h3><div class="khHist">' + d.h.slice(-12).reverse().map(function(x){ return '<span dir="rtl"><b>' + E(x.g) + '</b> ' + x.s + '</span>'; }).join("") + '</div></div>' : '');
+    (d.h.length ? '<div class="card khC"><h3>📈 ' + L("Latihan terakhir", "Recent practice") + '</h3><div class="khHist">' + d.h.slice(-12).reverse().map(function(x){ return '<span dir="rtl">' + (x.a && window.Att && Att.rec(x.a) ? '<img data-att="' + E(x.a) + '" src="' + Att.thumb(x.a) + '" alt="" style="width:34px;height:34px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-left:4px">' : '') + '<b>' + E(x.g) + '</b> ' + x.s + '</span>'; }).join("") + '</div></div>' : '');
   bind(); }
 function ring(s){ var r = 26, c = 2*Math.PI*r, k = Math.max(0, Math.min(100, s))/100, col = s >= 80 ? "#2e9d6b" : s >= 55 ? "#e0a21e" : "#c8413b";
   return '<svg viewBox="0 0 64 64" class="khRing"><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="rgba(127,127,127,.25)" stroke-width="7"/><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (k*c).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor">' + Math.round(s) + '</text></svg>'; }
@@ -76,7 +76,7 @@ function check(){ var c = cur(), raw = st.mode === "pad" ? padImage() : st.img;
     return window.HalalAI.complete([{role:"user", content:[{type:"text", text:prompt(c)}, {type:"image_url", image_url:{url:img}}]}], 1200, L2, "", "khat"); }).then(function(r){
     var j = parseJson(r.text); if(!j || j.score == null) throw new Error(L("Jawapan AI tidak lengkap. Cuba lagi.", "The AI reply was incomplete. Try again."));
     j.score = Math.max(0, Math.min(100, +j.score || 0)); j.by = r.provider + " · " + r.model; st.res = j;
-    var d = db(); d.h.push({g:c[0], s:Math.round(j.score), t:Date.now()}); d.h = d.h.slice(-100); saveDb(d); draw();
+    var d = db(); d.h.push({g:c[0], s:Math.round(j.score), t:Date.now(), a:st.img ? (st.att || "") : ""}); d.h = d.h.slice(-100); saveDb(d); draw();
     var rb = root.querySelector("#khRes"); if(rb) rb.scrollIntoView({block:"start", behavior:"smooth"}); }).catch(function(e){
     box.innerHTML = '<div class="card khC">⚠️ ' + E(e && e.message || e) + (window.AIRun ? '<div class="aiBtnRow" style="margin-top:8px;justify-content:flex-start">' + AIRun.btn("khat") + '</div>' : '') + '</div>'; }); }); }
 function bind(){ var q = function(s){ return root.querySelector(s); };
@@ -85,9 +85,9 @@ function bind(){ var q = function(s){ return root.querySelector(s); };
   root.querySelectorAll("[data-km]").forEach(function(b){ b.onclick = function(){ st.mode = b.getAttribute("data-km"); st.res = null; draw(); }; });
   if(q("#khClr")) q("#khClr").onclick = function(){ st.strokes = null; st.res = null; draw(); };
   if(q("#khGh")) q("#khGh").onclick = function(){ st.ghost = !st.ghost; draw(); };
-  var got = function(d){ st.img = d; st.res = null; draw(); };
+  var got = function(d){ st.img = d; st.res = null; st.att = window.Att ? Att.keep(d, {src:"khat", ai:true}) : ""; draw(); };   // 0.8.14: the practice photo is kept
   if(q("#khF")) q("#khF").onclick = function(){ pickImg("camera", got); }; if(q("#khGal")) q("#khGal").onclick = function(){ pickImg("gallery", got); };
-  q("#khGo").onclick = check; pad(); }
+  q("#khGo").onclick = check; pad(); if(window.Att) Att.bind(root); }
 window.KhatCoach = {render:function(box, h){ H = h; root = box; st = st || {word:false, i:0, mode:"pad", ghost:true}; draw(); },
   stop:function(){ root = null; }, _st:function(){ return st; }};
 })();

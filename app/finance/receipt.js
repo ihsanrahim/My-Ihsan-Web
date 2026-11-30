@@ -96,8 +96,8 @@ function draw(){ if(!ov) return; var C = calc(), has = R.items.length > 0, diff 
   if(!aiKey()) h += keyHtml();
   if(window.AIRun) h += '<div class="aiBtnRow">' + AIRun.btn("receipt") + '</div>';
   if(busy) h += '<div class="rcWait"><span class="rcSpin"></span>' + L("AI sedang membaca resit…", "The AI is reading the receipt…") + '</div>' + (window.AIRun ? AIRun.card("receipt") : '');
-  h += '<div class="rcScan"><button class="btn gold g3d" data-pick="camera">📷 ' + (has ? L("Imbas semula", "Scan again") : L("Ambil gambar resit", "Photo of the receipt")) + '</button>' +
-    '<button class="btn alt g3d" data-pick="gallery">🖼️ ' + L("Galeri", "Gallery") + '</button></div>';
+  h += '<div class="rcScan"><button class="btn gold g3d" data-pick="camera" data-up="receipt">📷 ' + (has ? L("Imbas semula", "Scan again") : L("Ambil gambar resit", "Photo of the receipt")) + '</button>' +
+    '<button class="btn alt g3d" data-pick="gallery" data-up="receipt">🖼️ ' + L("Galeri", "Gallery") + '</button></div>';
   if(err) h += '<div class="rcErr">⚠️ ' + E(err) + (window.AIRun ? '<div class="aiBtnRow" style="margin-top:8px;justify-content:flex-start">' + AIRun.btn("receipt") + '</div>' : '') + '</div>';
   if(img && !has) h += '<img class="rcImg" src="' + img + '" alt="">';
   if(has || !busy) h += '<div class="rcItems">' + R.items.map(function(it, i){ return '<div class="rcIt' + (it.all || (it.who || []).length ? '' : ' none') + '"><div class="rcRow"><input class="rcIn rcName" data-n="' + i + '" value="' + E(it.n) + '" placeholder="' + L("Item", "Item") + '">' +

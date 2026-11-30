@@ -104,7 +104,7 @@ function tableHtml(r){
     '</div>';
 }
 function histLoad(){ return H.load(HIST_KEY, []); }
-function histAdd(r){ var h=histLoad(); if(h[0] && h[0].text===st.text.slice(0,2000)) return; var first=r.items.slice(0,3).map(function(x){return x.en;}).join(", "); h.unshift({t:Date.now(), v:r.verdict, text:st.text.slice(0,2000), s:first, p:(st.prod&&st.prod.found)?(st.prod.name||st.prod.brand||st.prod.code):null}); h=h.slice(0,12); H.save(HIST_KEY, h); }
+function histAdd(r){ var h=histLoad(); if(h[0] && h[0].text===st.text.slice(0,2000)) return; var first=r.items.slice(0,3).map(function(x){return x.en;}).join(", "); h.unshift({t:Date.now(), v:r.verdict, text:st.text.slice(0,2000), s:first, p:(st.prod&&st.prod.found)?(st.prod.name||st.prod.brand||st.prod.code):null, a:st.img?(st.att||""):""}); h=h.slice(0,12); H.save(HIST_KEY, h); }   /* 0.8.14: a = the photo kept in att/att.js */
 
 function render(el){
   var RP = window.HalalRecipe;
@@ -118,7 +118,7 @@ function render(el){
       '<button class="hOpt" id="hUp"><span>🖼️</span>'+L2("Muat naik gambar","Upload image")+'</button>'+
       '<button class="hOpt" id="hType"><span>⌨️</span>'+L2("Taip ramuan","Type ingredients")+'</button>'+
     '</div><div class="mut tiny hTip">'+L2("Gambar dibaca oleh AI dalam talian (apa-apa bahasa). Tanpa internet? Taip ramuan atau cari dalam senarai ramuan.","Photos are read by the online AI (any language). No internet? Type the ingredients or search the ingredient list.")+'</div></div>'+
-    '<input type="file" accept="image/*" id="hFile" style="display:none"><input type="file" accept="image/*" capture="environment" id="hFileCam" style="display:none"></div>';
+    '<input type="file" accept="image/*" id="hFile" style="display:none"><input type="file" accept="image/*" capture="environment" id="hFileCam" style="display:none"><div class="attUp" data-up="halal"></div></div>';
   if(!st.busy && !st.img && !st.res && !st.typing && !st.prod) html += listHtml();
   if(st.img && !st.busy && !st.ai && !AI().ready()) html += needAiHtml();
   if(st.img || st.busy) html += '<div class="card hprev">'+(st.img?'<img src="'+st.img+'" alt="">':'')+(st.busy?'<div class="hbusy"><div class="hspin"></div><div>'+H.esc(st.msg)+'</div><div class="bar"><div style="width:'+Math.round(st.prog*100)+'%"></div></div></div>':'')+'</div>';
@@ -131,7 +131,7 @@ function render(el){
   if(!st.busy && (st.img || st.res || st.typing || st.prod)) html += listHtml();
   if(!st.busy) html += jakimHtml();
   var hist = histLoad();
-  if(hist.length && !st.busy) html += '<div class="card"><h3>'+L2("Semakan lepas","Previous checks")+'</h3>'+hist.slice(0,6).map(function(h,i){ var d=new Date(h.t); return '<button class="hhist" data-h="'+i+'"><span class="hp '+h.v.replace("?","Q")+'">'+stName(h.v)+'</span><span class="hhs">'+(h.p?'📦 '+H.esc(h.p):H.esc(h.text.slice(0,60))+'…')+'</span><span class="mut">'+d.getDate()+"/"+(d.getMonth()+1)+'</span></button>'; }).join("")+'<button class="chip" id="hClr" style="margin-top:6px">'+L2("Padam sejarah","Clear history")+'</button></div>';
+  if(hist.length && !st.busy) html += '<div class="card"><h3>'+L2("Semakan lepas","Previous checks")+'</h3>'+hist.slice(0,6).map(function(h,i){ var d=new Date(h.t); return '<button class="hhist" data-h="'+i+'">'+(h.a && window.Att && Att.rec(h.a)?'<img class="hhTh" data-att="'+h.a+'" src="'+Att.thumb(h.a)+'" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:8px;flex:0 0 auto">':'')+'<span class="hp '+h.v.replace("?","Q")+'">'+stName(h.v)+'</span><span class="hhs">'+(h.p?'📦 '+H.esc(h.p):H.esc(h.text.slice(0,60))+'…')+'</span><span class="mut">'+d.getDate()+"/"+(d.getMonth()+1)+'</span></button>'; }).join("")+'<button class="chip" id="hClr" style="margin-top:6px">'+L2("Padam sejarah","Clear history")+'</button></div>';
   html += aiSettingsHtml();   // 0.7.28 (owner): the ✨ AI panel stays on every AI feature; it opens Settings › Online AI
   html += '<div class="card hdisc"><h3>⚖️ '+L2("Panduan sahaja, bukan fatwa","A guide only, not a fatwa")+'</h3><div class="small">'+
     L2("Keputusan dibuat oleh komputer daripada teks label dan pangkalan data ramuan di dalam aplikasi (mengikut amalan halal Malaysia dan mazhab Syafi'i). Ia boleh tersalah baca atau terlepas ramuan. Logo halal JAKIM yang sah lebih utama daripada keputusan ini; jika ragu, tinggalkan, atau semak di laman Halal Malaysia (myehalal.halal.gov.my) atau tanya pihak berautoriti agama.",
@@ -203,6 +203,7 @@ function bindAI(el){
 function aiText(r){ return r.items.map(function(i){ var o=String(i.original||"").trim(), n=String(i.name||"").trim(); return n + (o && n.toLowerCase().indexOf(o.toLowerCase())<0 && /^[\x20-\x7e\u00c0-\u024f]+$/.test(o) ? " ("+o+")" : ""); }).filter(Boolean).join(", "); }
 function gotImage(dataUrl){
   st.prod = null; st.img = dataUrl; st.res = null; st.text = ""; st.typing = false; st.ai = null;
+  st.att = ""; if(window.Att) Promise.resolve(Att.keep(dataUrl, {src:"halal", ai:true})).then(function(id){ st.att = id; var h=histLoad(); if(h[0] && st.img && !h[0].a && Date.now()-h[0].t < 120000){ h[0].a = id; H.save(HIST_KEY, h); } });   // 0.8.14: the label photo is kept
   if(AI().ready()) askAI(); else rerender();
   setTimeout(function(){ var v=document.querySelector(".hneed")||document.querySelector(".hprev"); if(v) v.scrollIntoView({behavior:"smooth", block:"start"}); }, 80);
 }
@@ -246,6 +247,7 @@ function bind(el){
   el.querySelector("#hUp").onclick = function(){ pick("gallery", el); };
   el.querySelector("#hType").onclick = function(){ st.open=false; st.prod=null; st.typing=true; st.res=null; st.img=null; st.text=""; rerender(); setTimeout(function(){ var t=document.getElementById("hTxt"); if(t) t.focus(); },50); };
   var re = el.querySelector("#hRe"); if(re) re.onclick = function(){ var v=el.querySelector("#hTxt").value; if(!v.trim()){ H.toast(L2("Sila taip ramuan dahulu","Please type the ingredients first")); return; } check(v); };
+  if(window.Att) Att.bind(el, {onDel:function(){ rerender(); }});
   el.querySelectorAll("[data-h]").forEach(function(b){ b.onclick=function(){ var h=histLoad()[+b.getAttribute("data-h")]; if(h){ st.img=null; st.prod=null; check(h.text); } }; });
   bindAI(el);
   var clr = el.querySelector("#hClr"); if(clr) clr.onclick = function(){ H.save(HIST_KEY, []); rerender(); };

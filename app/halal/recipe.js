@@ -311,7 +311,8 @@ function start(inp){
   var p;
   try{
     if(inp.kind==="video") p = fromVideo(inp);
-    else if(inp.kind==="images") p = viaAI({kind:"image", text:(inp.text ? "Text shared with the photos:\n"+inp.text+"\n\n" : "")+"Recipe photo(s), screenshot(s) or cookbook page(s) are attached in order.", images:inp.images.slice(0,6), thumb:inp.images[0]});
+    else if(inp.kind==="images"){ var aids = window.Att ? inp.images.slice(0,6).map(function(d){ return Att.keep(d, {src:"recipe", ai:true}); }) : [];   // 0.8.14: the photos the recipe was read from are kept
+      p = viaAI({kind:"image", text:(inp.text ? "Text shared with the photos:\n"+inp.text+"\n\n" : "")+"Recipe photo(s), screenshot(s) or cookbook page(s) are attached in order.", images:inp.images.slice(0,6), thumb:inp.images[0]}).then(function(rec){ if(rec && aids.length) rec.atts = aids; return rec; }); }
     else { var u = inp.url || firstUrl(inp.text); p = u ? fromUrl(u, (inp.text||"").replace(u, "").trim()) : fromText(inp.text||"", inp.subject||""); }
   }catch(e){ p = Promise.reject(e); }
   p.then(finish, fail);
@@ -719,7 +720,7 @@ function render(el){
   else if(p==="shop") body = shopHtml();
   else if(p==="kal") body = window.Kalori ? Kalori.html(H) : "";
   else body = listHtml();
-  el.innerHTML = tabs() + '<div class="rcp">'+body+'</div>';
+  el.innerHTML = tabs() + '<div class="rcp">'+body+'</div>'; if(window.Att) Att.bind(el);
   bindTabs(el); if(p==="kal"){ if(window.Kalori) Kalori.bind(el, H, function(){ render(el); }); } else bindAll(el);
 }
 function impHtml(){
@@ -755,7 +756,7 @@ function addHtml(){
     '<button class="btn gold g3d rAddS" data-ra="add">'+(R.add ? '▲ ' : '➕ ')+L2("Tambah resepi","Add a recipe")+'</button>'+(info ? '<div class="mut rhD">' : '<div class="mut rhD" hidden>')+
     L2("Dari TikTok, Instagram, YouTube, Facebook, Pinterest atau mana-mana laman resepi: tekan Kongsi › My Ihsan Recipe. Resepi disusun, bahan haram atau syubhah ditukar kepada pilihan halal yang paling hampir, dan cara memasak ditulis semula.","From TikTok, Instagram, YouTube, Facebook, Pinterest or any recipe website: tap Share › My Ihsan Recipe. The recipe is laid out, haram or doubtful ingredients are swapped for the closest halal choice, and the method is rewritten.")+
     '</div></div></div>'+
-    '<div class="hDrop'+(R.add ? ' open' : '')+'"><div class="hOpts r3">'+opt("link","🔗","Tampal pautan","Paste a link")+opt("cam","📷","Kamera","Camera")+opt("img","🖼️","Gambar","Photo")+opt("vid","🎬","Video","Video")+opt("text","⌨️","Taip / tampal","Type / paste")+opt("new","✏️","Tulis sendiri","Write my own")+'</div></div>'+
+    '<div class="hDrop'+(R.add ? ' open' : '')+'"><div class="hOpts r3">'+opt("link","🔗","Tampal pautan","Paste a link")+opt("cam","📷","Kamera","Camera")+opt("img","🖼️","Gambar","Photo")+opt("vid","🎬","Video","Video")+opt("text","⌨️","Taip / tampal","Type / paste")+opt("new","✏️","Tulis sendiri","Write my own")+'</div></div><div class="attUp" data-up="recipe"></div>'+
     '<input type="file" accept="image/*" multiple id="rFile" style="display:none"><input type="file" accept="video/*" id="rVid" style="display:none"></div>';
   if(R.mode==="link") h += '<div class="card"><h3>🔗 '+L2("Pautan resepi atau hantaran","Recipe or post link")+'</h3><input id="rUrl" type="url" class="rin" placeholder="https://…" autocomplete="off"><button class="btn gold full" data-ra="linkgo" style="margin-top:8px">'+L2("Import","Import")+'</button><div class="mut tiny" style="margin-top:6px">'+L2("Laman resepi, TikTok, YouTube, Instagram, Facebook atau Pinterest.","A recipe website, TikTok, YouTube, Instagram, Facebook or Pinterest.")+'</div></div>';
   if(R.mode==="paste") h += '<div class="card"><h3>⌨️ '+L2("Taip atau tampal resepi","Type or paste a recipe")+'</h3><textarea id="rTxt" class="htxt" rows="8" placeholder="'+L2("Tajuk\nBahan-bahan:\n2 cawan tepung\n…\nCara:\n1. …","Title\nIngredients:\n2 cups flour\n…\nMethod:\n1. …")+'"></textarea><button class="btn gold full" data-ra="textgo" style="margin-top:8px">'+L2("Jadikan resepi","Make the recipe")+'</button><div class="mut tiny" style="margin-top:6px">'+(AI().ready() ? L2("Disusun oleh AI dalam talian.","Laid out by the online AI.") : L2("AI dalam talian tutup: teks disusun di dalam telefon mengikut tajuk Bahan dan Cara.","Online AI is off: the text is sorted on the phone by its Ingredients and Method headings."))+'</div></div>';
@@ -809,6 +810,7 @@ function detailHtml(r){
   var v = verdict(r), mode = R.view, units = R.units || cfgS().units, base = r.serves || 0, sv = curServes(r), f = scaleF(r);
   var h = '<div class="rtop"><button class="chip" data-ra="back">‹ '+L2("Resepi","Recipes")+'</button></div>';
   if(r.img) h += '<img class="rhimg" src="'+esc(r.img)+'" alt="" onerror="this.remove()">';
+  if(r.atts && r.atts.length && window.Att) h += '<div class="small mut" style="margin:4px 2px 0">📷 '+L2("Gambar asal","The original photos")+'</div>'+Att.strip(r.atts);
   var meta = [];
   if(r.author) meta.push(esc(r.author));
   if(r.prep || r.cook || r.total) meta.push("⏱ "+(r.total || (r.prep + r.cook))+" min");

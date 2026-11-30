@@ -37,3 +37,6 @@
 .aiS details summary{cursor:pointer;margin:6px 0}
 /* 0.7.28: the ✨ AI panel on every AI feature */
 .aiPanel{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* 0.8.16: thumbnail of the picture being read */
+.aiTh{width:24px;height:24px;border-radius:6px;object-fit:cover;flex:0 0 auto;vertical-align:middle;margin:0 6px 0 2px;border:1px solid rgba(255,255,255,.35)}

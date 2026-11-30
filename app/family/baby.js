@@ -35,7 +35,9 @@ var VX=[
 // optional vaccines from private clinics (not in the free programme)
 var XV=[["Rotavirus","Rotavirus",2],["Influenza (tahunan)","Influenza (yearly)",6],["Cacar air (varisela)","Chickenpox (varicella)",12],["Hepatitis A","Hepatitis A",12],["Meningokokal","Meningococcal",12],["Denggi","Dengue",108]];
 
-function ld(){ B=H.load("ihsan_baby",null)||{}; ["kids","al","ph"].forEach(function(k){ if(!Array.isArray(B[k])) B[k]=[]; }); if(B.rem==null) B.rem=true; if(B.pre==null) B.pre=3; return B; }
+function ld(){ B=H.load("ihsan_baby",null)||{}; ["kids","al","ph"].forEach(function(k){ if(!Array.isArray(B[k])) B[k]=[]; }); if(B.rem==null) B.rem=true; if(B.pre==null) B.pre=3;
+  if(window.Att) Att.own(B.ph.map(function(p){ return p.id; }), "baby");   /* 0.8.15: every baby photo also in the shared photo store (Drive, web app); once per photo */
+  return B; }
 function sv(){ H.save("ihsan_baby",B); remSync(); }
 function K(id){ for(var i=0;i<B.kids.length;i++) if(B.kids[i].id===id) return B.kids[i]; return null; }
 function A(id){ for(var i=0;i<B.al.length;i++) if(B.al[i].id===id) return B.al[i]; return null; }
@@ -78,8 +80,9 @@ window.BabyRemSync=function(h){ H=H||h; L2=L2||h.L2x; U=U||FamView.util(); ld();
 // ---------- photos: files in the app's storage on a phone; small data URLs in the browser preview ----------
 var PDIR=null;
 function pdir(){ if(PDIR==null) PDIR=(window.Native && H.N.photoDir)?H.N.photoDir():""; return PDIR; }
-function src(id, full){ if(pdir()) return pdir()+(full?"":"t/")+id+".jpg"; try{ return localStorage.getItem("ihsan_phx_"+id)||""; }catch(e){ return ""; } }
-function img(id, cls){ return '<img class="'+(cls||"")+'" loading="lazy" src="'+E(src(id))+'" alt="">'; }
+function src(id, full){ if(pdir()) return pdir()+(full?"":"t/")+id+".jpg"; var v=""; try{ v=localStorage.getItem("ihsan_phx_"+id)||""; }catch(e){} return window.Att ? Att.pic(id, v) : v; }
+/* 0.8.15: a photo taken on another phone (or seen in the web app) shows the synced thumbnail; tapping a photo opens it full size from Drive */
+function img(id, cls){ return '<img class="'+(cls||"")+'" loading="lazy" src="'+E(src(id))+'" data-pid="'+E(id)+'" onerror="this.onerror=null;if(window.Att)this.src=Att.thumb(this.getAttribute(\'data-pid\'))||\'\'" alt="">'; }
 function addPhotos(mode, tag, done){
   if(window.Native && H.N.photoAdd){ var hl=function(r){ if(!r || r.tag!==tag) return; H.off("photos",hl); if(r.error) H.toast(L2("Gambar gagal disimpan","Could not save the photo")); if(r.list && r.list.length) done(r.list); }; H.on("photos",hl); H.N.photoAdd(mode, tag); return; }
   var inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; if(mode==="camera") inp.setAttribute("capture","environment"); if(mode==="gallery") inp.multiple=true;
@@ -89,12 +92,12 @@ function addPhotos(mode, tag, done){
           out.push({id:id, t:f.lastModified||0, w:c.width, h:c.height}); if(out.length===n) done(out); }; im.src=rd.result; }; rd.readAsDataURL(f); }); };
   inp.click(); }
 function delPhoto(id){ B.ph=B.ph.filter(function(p){ return p.id!==id; }); B.kids.forEach(function(k){ if(k.av===id) k.av=null; }); B.al.forEach(function(a){ if(a.cov===id) a.cov=null; });
-  if(window.Native && H.N.photoDel) H.N.photoDel(id); else try{ localStorage.removeItem("ihsan_phx_"+id); }catch(e){} }
+  if(window.Att) Att.del(id); if(window.Native && H.N.photoDel) H.N.photoDel(id); else try{ localStorage.removeItem("ihsan_phx_"+id); }catch(e){} }
 function pickSrc(tag, done, one){
   var ov=H.showSheet("📷 "+L2("Tambah gambar","Add photos"), '<div class="btns"><button class="btn gold g3d" id="bpC">📷 '+L2("Kamera","Camera")+'</button><button class="btn alt g3d" id="bpG">🖼 '+(one?L2("Pilih dari galeri","Choose from gallery"):L2("Galeri (boleh pilih banyak)","Gallery (pick many)"))+'</button></div><div class="mut tiny" style="margin-top:8px">'+L2("Gambar disalin ke storan aplikasi ini sahaja, tidak dimuat naik ke mana-mana.","Photos are copied into this app's own storage only and are not uploaded anywhere.")+'</div>');
   ov.querySelector("#bpC").onclick=function(){ H.closeOverlay(); addPhotos("camera", tag, done); };
   ov.querySelector("#bpG").onclick=function(){ H.closeOverlay(); addPhotos(one?"one":"gallery", tag, done); }; }
-function newPh(x, o){ var p={id:x.id, t:x.t||0, at:Date.now()}; for(var k in o) p[k]=o[k]; B.ph.push(p); return p; }
+function newPh(x, o){ var p={id:x.id, t:x.t||0, at:Date.now()}; for(var k in o) p[k]=o[k]; B.ph.push(p); if(window.Att) Att.own([x.id], "baby"); return p; }
 function phDate(p){ return p.t||p.at||0; }
 
 // ---------- page: children ----------
@@ -255,7 +258,7 @@ function pAlbum(el){
 // full-screen viewer: swipe to the next photo, caption, date, child, album, share, save, cover, delete
 function viewer(ids, id){
   var i=Math.max(0, ids.indexOf(id)), ov=document.getElementById("overlay");
-  var slide=function(j){ var p=PH(ids[j]); return '<div class="bbvwI"><img src="'+E(src(ids[j],true))+'" alt=""></div><div class="bbvwC">'+(p&&p.cap?E(p.cap):'')+'</div>'; };
+  var slide=function(j){ var p=PH(ids[j]); return '<div class="bbvwI"><img src="'+E(src(ids[j],true))+'" data-pid="'+E(ids[j])+'" onerror="this.onerror=null;if(window.Att)this.src=Att.thumb(this.getAttribute(\'data-pid\'))||\'\'" onload="if(window.Att&&this.naturalWidth&&this.naturalWidth<=200){var m=this;Att.get(m.getAttribute(\'data-pid\')).then(function(u){if(u&&u!==m.src)m.src=u;});}" alt=""></div><div class="bbvwC">'+(p&&p.cap?E(p.cap):'')+'</div>'; };
   var paint=function(){ var p=PH(ids[i]); if(!p){ close(); return; } var k=p.kid?K(p.kid):null, a=p.al?A(p.al):null;
     ov.className="bbvw"; ov.innerHTML='<div class="bbvwT"><button class="chip" id="vwX">✕</button><span class="small">'+(i+1)+' / '+ids.length+'</span><button class="chip" id="vwM">⋯</button></div>'+
       '<div class="bbvwS" id="vwS">'+slide(i)+'</div>'+

@@ -249,9 +249,11 @@ function vZakat(el){
   var s=el.querySelector("#fzShare"); if(s) s.onclick=function(){ share(L2("Rekod zakat ","Zakat record ")+st.zy+"\n"+li.map(function(z){ var t=zt(z.t); return "• "+dstr(z.d)+" "+L2(t[2],t[3])+(z.to?" ("+z.to+")":"")+(z.ref?" #"+z.ref:"")+": "+rm(z.amt); }).join("\n")+"\n"+L2("Jumlah: ","Total: ")+rm(yrs[st.zy]||0)); };
 }
 // receipt photos: full image in an app file, a small thumbnail in the record
-function imgPut(id, data){ if(window.Native && H.N.qWrite) H.N.qWrite("fin/"+id+".txt", data); else H.save("ihsan_finimg_"+id, data); }
+function imgPut(id, data){ if(window.Native && H.N.qWrite) H.N.qWrite("fin/"+id+".txt", data); else H.save("ihsan_finimg_"+id, data); if(window.Att) Att.mirror(id, data, {src:"zakat"}); }   /* 0.8.15: zakat receipts also sync (shared photo store) */
 function imgGet(id){ if(window.Native && H.N.qRead){ try{ return H.N.qRead("fin/"+id+".txt")||""; }catch(e){ return ""; } } return H.load("ihsan_finimg_"+id,""); }
-function imgDel(id){ if(window.Native && H.N.qDelete) try{ H.N.qDelete("fin/"+id+".txt"); }catch(e){} else try{ localStorage.removeItem("ihsan_finimg_"+id); }catch(e){} }
+// 0.8.15: zakat receipts kept before the shared photo store are copied into it once
+function attMig(){ if(!window.Att) return; var f=H.load("ihsan_attmig",{})||{}; if(f.fin) return; f.fin=1; H.save("ihsan_attmig",f); var D0=H.load("ihsan_fin",null)||{}; (D0.zakat||[]).forEach(function(z){ (z.ph||[]).forEach(function(pid){ var v=imgGet(pid); if(v) Att.mirror(pid, v, {src:"zakat"}); }); }); }
+function imgDel(id){ if(window.Att) Att.del(id); if(window.Native && H.N.qDelete) try{ H.N.qDelete("fin/"+id+".txt"); }catch(e){} else try{ localStorage.removeItem("ihsan_finimg_"+id); }catch(e){} }
 function shrink(data, max, q, cb){ var im=new Image(); im.onload=function(){ var s=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext("2d").drawImage(im,0,0,c.width,c.height); cb(c.toDataURL("image/jpeg",q)); }; im.onerror=function(){ cb(null); }; im.src=data; }
 function pickImg(mode, cb){
   var N=H.N, got=function(d){ if(!d) return; shrink(d,1400,0.72,function(full){ shrink(d,160,0.6,function(th){ if(full) cb(full,th); else H.toast(L2("Gambar tidak dapat dibuka","The image could not be opened")); }); }); };
@@ -289,7 +291,7 @@ function zOpen(id){
     '<div class="fphv">'+(z.ph||[]).map(function(pid,i){ return '<img data-zpi="'+i+'" src="'+((z.th||[])[i]||"")+'" alt="">'; }).join("")+'</div>'+
     '<div class="btns" style="margin-top:10px"><button class="btn alt g3d" id="fzE">✎ '+L2("Ubah","Edit")+'</button><button class="btn alt g3d" id="fzX">🗑 '+L2("Padam","Delete")+'</button></div>');
   // load the full receipt images
-  setTimeout(function(){ ov.querySelectorAll("[data-zpi]").forEach(function(im){ var d=imgGet(z.ph[+im.getAttribute("data-zpi")]); if(d) im.src=d; im.onclick=function(){ zFull(im.src); }; }); }, 30);
+  setTimeout(function(){ ov.querySelectorAll("[data-zpi]").forEach(function(im){ var pid=z.ph[+im.getAttribute("data-zpi")], d=imgGet(pid); if(d) im.src=d; im.onclick=function(){ if(!d && window.Att && Att.rec(pid)){ Att.view(pid, {del:false}); return; } zFull(im.src); }; }); }, 30);
   ov.querySelector("#fzE").onclick=function(){ zEdit(id); };
   ov.querySelector("#fzX").onclick=function(){ if(!confirm(L2("Padam rekod zakat ini dan resitnya?","Delete this zakat record and its receipts?"))) return; (z.ph||[]).forEach(imgDel); D.zakat=D.zakat.filter(function(y){ return y.id!==id; }); sv(); H.closeOverlay(); draw(); };
 }
@@ -298,7 +300,7 @@ function zFull(src){ if(window.IbView){ IbView(src); return; } var d=document.cr
 // ================= view =================
 var host=null;
 function draw(){ if(!host || !document.body.contains(host)) return; var y=document.getElementById("view").scrollTop; render(host); document.getElementById("view").scrollTop=y; }
-function render(el){ ld(); var f={hutang:vHutang, komitmen:vKomitmen, zakat:vZakat}[pg]; if(window.FinMore && FinMore[pg]) f=function(e){ FinMore[pg](e, api()); }; (f||vHutang)(el); }
+function render(el){ ld(); try{ attMig(); }catch(e){} var f={hutang:vHutang, komitmen:vKomitmen, zakat:vZakat}[pg]; if(window.FinMore && FinMore[pg]) f=function(e){ FinMore[pg](e, api()); }; (f||vHutang)(el); }
 function api(){ return {H:H, D:D, sv:sv, draw:draw, rm:rm, num:num, uid:uid, ymd:ymd, pd:pd, dstr:dstr, fld:fld, seg:seg, share:share, byId:byId, today:today, days:days, ayat:ayat, AY:AY, st:st}; }
 window.FinView=function(el, page, h){ H=h; L2=h.L2x; E=h.esc; if(h.cur) CUR=h.cur(); /* 0.6.3: RM in Malaysia, the local currency abroad or in Arabic */ pg=page||"hutang"; host=el; el.classList.add("finv"); render(el); };
 window.FinUI={fld:function(){ return fld.apply(null,arguments); }, seg:function(){ return seg.apply(null,arguments); }, ayat:function(r,x){ return ayat(r,x); }, AY:AY, setH:function(h){ if(!H){ H=h; L2=h.L2x; E=h.esc; } }};

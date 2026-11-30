@@ -20,16 +20,17 @@ function rgba(hex, a){ var m = /^#?([0-9a-f]{6})$/i.exec(hex||""); if(!m) return
 
 // ---------------- photos (the app's own photo store, or the browser when there is no Android bridge) ----------------
 function pdir(){ try{ return (window.Native && H.N.photoDir) ? H.N.photoDir() : ""; }catch(e){ return ""; } }
-function imgSrc(id, thumb){ if(!id) return ""; if(/^data:/.test(id)) return id; var d = pdir(); if(d && !/^f/.test(id)) return d+(thumb?"t/":"")+id+".jpg"; try{ return localStorage.getItem("ihsan_phx_"+id) || ""; }catch(e){ return ""; } }
+function imgSrc(id, thumb){ if(!id) return ""; if(/^data:/.test(id)) return id; var d = pdir(); if(d && !/^f/.test(id)) return d+(thumb?"t/":"")+id+".jpg"; var v = ""; try{ v = localStorage.getItem("ihsan_phx_"+id) || ""; }catch(e){} return window.Att ? Att.pic(id, v) : v; }
 function pickPhotos(mode, done){ var tag = "tvd"+Date.now();
-  if(window.Native && H.N.photoAdd){ var hl = function(r){ if(!r || r.tag!==tag) return; H.off("photos", hl); if(r.error) H.toast(L("Gambar gagal disimpan","Could not save the photo")); if(r.list && r.list.length) done(r.list.map(function(x){ return x.id; })); }; H.on("photos", hl); H.N.photoAdd(mode, tag); return; }
+  if(window.Native && H.N.photoAdd){ var hl = function(r){ if(!r || r.tag!==tag) return; H.off("photos", hl); if(r.error) H.toast(L("Gambar gagal disimpan","Could not save the photo")); if(r.list && r.list.length){ var ids = r.list.map(function(x){ return x.id; }); if(window.Att) Att.own(ids, "tv"); done(ids); } }; H.on("photos", hl); H.N.photoAdd(mode, tag); return; }
   var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; if(mode==="camera") inp.setAttribute("capture", "environment"); if(mode==="gallery") inp.multiple = true;
   inp.onchange = function(){ var fs = [].slice.call(inp.files||[]), out = [], n = fs.length; if(!n) return;
     fs.forEach(function(f){ var rd = new FileReader(); rd.onload = function(){ var im = new Image(); im.onload = function(){ var k = Math.min(1, 1280/Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width*k); c.height = Math.round(im.height*k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
           var id = "f"+Date.now().toString(36)+Math.random().toString(36).slice(2, 5); try{ localStorage.setItem("ihsan_phx_"+id, c.toDataURL("image/jpeg", 0.8)); out.push(id); }catch(e){ H.toast(L("Storan pelayar penuh","Browser storage is full")); }
-          if(--n===0) done(out); }; im.onerror = function(){ if(--n===0) done(out); }; im.src = rd.result; }; rd.readAsDataURL(f); }); };
+          if(--n===0){ if(window.Att) Att.own(out, "tv"); done(out); } }; im.onerror = function(){ if(--n===0) done(out); }; im.src = rd.result; }; rd.readAsDataURL(f); }); };
   inp.click(); }
 function dropPhoto(id){ if(!id || /^data:/.test(id)) return; var used = JSON.stringify(cfg()); if(used.split('"'+id+'"').length > 2) return;
+  if(window.Att) Att.del(id);   /* 0.8.15: also out of the shared photo store */
   try{ if(/^f/.test(id)) localStorage.removeItem("ihsan_phx_"+id); else if(H.N.photoDel) H.N.photoDel(id); }catch(e){} }
 
 // ---------------- backgrounds ----------------

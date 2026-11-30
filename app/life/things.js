@@ -19,11 +19,16 @@ function fmtD(s){ if(!s) return "–"; return pd(s).toLocaleDateString(L("ms-MY"
 function left(s){ var n = days(ymd(), s); return n < 0 ? {c: "x", t: L("tamat ", "ended ") + (-n) + L(" hari lalu", " days ago")} : n <= 30 ? {c: "w", t: n + L(" hari lagi", " days left")} : {c: "ok", t: n > 365 ? Math.round(n / 30.4) + L(" bulan lagi", " months left") : n + L(" hari lagi", " days left")}; }
 function rem(id, date, title, body, before){ if(!H.xrem) return; var t = pd(date); t.setDate(t.getDate() - (before || 0)); t.setHours(9, 0, 0, 0); H.xrem(id, t.getTime() > Date.now() ? t.getTime() : 0, title, body, "alat"); }
 function img(key){ return H.load(key, {}) || {}; }
-function putImg(key, id, url){ var m = img(key); if(url) m[id] = url; else delete m[id]; try{ H.save(key, m); return true; }catch(e){ H.toast(L("Ruang storan penuh", "Storage is full")); return false; } }
+// 0.8.15: warranty and plant photos are also in the shared photo store (att/att.js) as va_<id> / pl_<key>, so they sync and show in the web app
+var ATP = {ihsan_vault_img: ["va_", "vault"], ihsan_plant_img: ["pl_", "plant"]};
+function attSet(key, id, url){ var a = ATP[key]; if(!window.Att || !a) return; if(url) Att.mirror(a[0] + id, url, {src: a[1]}); else Att.del(a[0] + id); }
+// imgV(key): for showing: this phone's photos, plus the synced thumbnails of photos taken elsewhere
+function imgV(key){ var m = img(key), a = ATP[key]; if(window.Att && a){ Att.list(a[1]).forEach(function(r){ var k = r.id.slice(a[0].length); if(!m[k]) m[k] = r.t; }); if(!H.load("ihsan_attmig", {})[a[1]]){ var f = H.load("ihsan_attmig", {}) || {}; f[a[1]] = 1; H.save("ihsan_attmig", f); var m0 = img(key); Object.keys(m0).forEach(function(k){ attSet(key, k, m0[k]); }); } } return m; }
+function putImg(key, id, url){ var m = img(key); if(url) m[id] = url; else delete m[id]; try{ H.save(key, m); attSet(key, id, url); return true; }catch(e){ H.toast(L("Ruang storan penuh", "Storage is full")); return false; } }
 function field(id, lb, type, val, extra){ return '<label class="thF"><span>' + lb + '</span><input class="rin" id="' + id + '" type="' + type + '" value="' + E(val == null ? "" : val) + '"' + (extra || "") + '></label>'; }
 
 // ---------------- 🧾 Warranty vault ----------------
-function vault(el){ var D = H.load("ihsan_vault", null) || {list: []}, q = (vault.q || "").toLowerCase(), M = img("ihsan_vault_img");
+function vault(el){ var D = H.load("ihsan_vault", null) || {list: []}, q = (vault.q || "").toLowerCase(), M = imgV("ihsan_vault_img");
   var list = D.list.filter(function(x){ return !q || (x.n + " " + (x.shop || "")).toLowerCase().indexOf(q) >= 0; }).sort(function(a, b){ return (a.end || "9") < (b.end || "9") ? -1 : 1; });
   var act = D.list.filter(function(x){ return x.end && x.end >= ymd(); }), val = act.reduce(function(s, x){ return s + (+x.price || 0); }, 0);
   el.innerHTML = '<div class="card thSum"><div><b>' + act.length + '</b><small>' + L("waranti aktif", "active warranties") + '</small></div><div><b>' + money(val) + '</b><small>' + L("nilai dilindungi", "value covered") + '</small></div><button class="btn gold" id="vaAdd">＋ ' + L("Tambah", "Add") + '</button></div>' +
@@ -32,7 +37,7 @@ function vault(el){ var D = H.load("ihsan_vault", null) || {list: []}, q = (vaul
   var qi = el.querySelector("#vaQ"); if(qi) qi.oninput = function(){ vault.q = qi.value; vault(el); var n = el.querySelector("#vaQ"); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
   el.querySelector("#vaAdd").onclick = function(){ vaultEdit(el, D, null); };
   el.querySelectorAll("[data-va]").forEach(function(b){ b.onclick = function(){ vaultEdit(el, D, D.list.filter(function(x){ return x.id === b.getAttribute("data-va"); })[0]); }; }); }
-function vaultEdit(el, D, x){ var isNew = !x; x = x || {id: uid(), date: ymd(), months: 12}; var M = img("ihsan_vault_img"), photo = M[x.id] || null;
+function vaultEdit(el, D, x){ var isNew = !x; x = x || {id: uid(), date: ymd(), months: 12}; var M = imgV("ihsan_vault_img"), photo = M[x.id] || null;
   var body = '<div class="thPh">' + (photo ? '<img src="' + photo + '" id="vaImg" alt="">' : '') + '<button class="chip" data-vp="camera">📷 ' + L("Ambil gambar resit", "Photo the receipt") + '</button><button class="chip" data-vp="gallery">🖼 ' + L("Muat naik", "Upload") + '</button></div>' +
     field("vaN", L("Barang", "Item"), "text", x.n, ' maxlength="60" placeholder="' + E(L("cth. Peti sejuk", "e.g. Fridge")) + '"') + field("vaS", L("Kedai", "Shop"), "text", x.shop, ' maxlength="50"') +
     '<div class="thG2">' + field("vaP", L("Harga", "Price"), "number", x.price, ' inputmode="decimal" step="0.01"') + field("vaD", L("Tarikh beli", "Bought on"), "date", x.date) + '</div>' +
@@ -41,7 +46,7 @@ function vaultEdit(el, D, x){ var isNew = !x; x = x || {id: uid(), date: ymd(), 
     '<div class="thBtns">' + (isNew ? '' : '<button class="btn alt" id="vaDel">🗑</button>') + '<button class="btn gold" id="vaOk">' + L("Simpan", "Save") + '</button></div>';
   var ov = H.showSheet((isNew ? "＋ " : "🧾 ") + L("Waranti & resit", "Warranty & receipt"), body);
   ov.querySelectorAll("[data-vp]").forEach(function(b){ b.onclick = function(){ if(!window.ibPickImage) return; window.ibPickImage(b.getAttribute("data-vp"), 1000, function(u){ photo = u; var im = ov.querySelector("#vaImg"); if(im) im.src = u; else ov.querySelector(".thPh").insertAdjacentHTML("afterbegin", '<img src="' + u + '" id="vaImg" alt="">'); }); }; });
-  var im0 = ov.querySelector("#vaImg"); if(im0) im0.onclick = function(){ var w = window.open(""); if(w) w.document.write('<img src="' + photo + '" style="max-width:100%">'); };
+  var im0 = ov.querySelector("#vaImg"); if(im0) im0.onclick = function(){ if(window.Att && Att.rec("va_" + x.id) && photo === (img("ihsan_vault_img")[x.id] || Att.thumb("va_" + x.id))){ Att.view("va_" + x.id, {del: false}); return; } var w = window.open(""); if(w) w.document.write('<img src="' + photo + '" style="max-width:100%">'); };
   ov.querySelector("#vaOk").onclick = function(){ var n = ov.querySelector("#vaN").value.trim(); if(!n){ H.toast(L("Isi nama barang", "Fill in the item")); return; }
     x.n = n; x.shop = ov.querySelector("#vaS").value.trim(); x.price = parseFloat(ov.querySelector("#vaP").value) || 0; x.date = ov.querySelector("#vaD").value || ymd(); x.months = Math.max(0, parseInt(ov.querySelector("#vaM").value, 10) || 0); x.sn = ov.querySelector("#vaSn").value.trim(); x.note = ov.querySelector("#vaNo").value.trim();
     x.end = x.months ? addM(x.date, x.months) : ""; if(isNew) D.list.push(x); H.save("ihsan_vault", D); if(photo) putImg("ihsan_vault_img", x.id, photo);
@@ -81,7 +86,7 @@ function carEdit(el, D, c){ var isNew = !c; c = c || {id: uid()};
 // ---------------- 🪴 Plants ----------------
 var PIC = ["🪴","🌵","🌿","🌺","🌻","🌹","🌶️","🍅","🍋","🌱","🎋","🌼"];
 function due(p, kind){ var last = kind === "w" ? p.lw : p.lf, every = kind === "w" ? p.ew : p.ef; if(!every) return null; return last ? addD(last, every) : ymd(); }
-function plants(el){ var D = H.load("ihsan_plants", null) || {list: []}, M = img("ihsan_plant_img"), t = ymd();
+function plants(el){ var D = H.load("ihsan_plants", null) || {list: []}, M = imgV("ihsan_plant_img"), t = ymd();
   var need = D.list.filter(function(p){ var d = due(p, "w"); return d && d <= t; });
   el.innerHTML = '<div class="card thSum"><div><b>' + D.list.length + '</b><small>' + L("pokok", "plants") + '</small></div><div><b>' + need.length + '</b><small>' + L("perlu disiram hari ini", "need water today") + '</small></div><button class="btn gold" id="plAdd">＋ ' + L("Tambah", "Add") + '</button></div>' +
     (need.length > 1 ? '<button class="btn alt full" id="plAll">💧 ' + L("Siram semua yang perlu", "Water all that need it") + '</button>' : '') +
@@ -96,8 +101,8 @@ function plants(el){ var D = H.load("ihsan_plants", null) || {list: []}, M = img
   el.querySelectorAll("[data-pe]").forEach(function(b){ b.onclick = function(){ plantEdit(el, D, find(b.getAttribute("data-pe"))); }; });
   el.querySelectorAll("[data-pw]").forEach(function(b){ b.onclick = function(){ var p = find(b.getAttribute("data-pw")); p.lw = t; save(); H.toast("💧 " + p.n); plants(el); }; });
   el.querySelectorAll("[data-pf]").forEach(function(b){ b.onclick = function(){ var p = find(b.getAttribute("data-pf")); p.lf = t; save(); H.toast("🧪 " + p.n); plants(el); }; });
-  el.querySelectorAll("[data-pp]").forEach(function(b){ b.onclick = function(){ var p = find(b.getAttribute("data-pp")); if(!window.ibPickImage) return; window.ibPickImage("ask", 600, function(u){ var k = p.id + "_" + Date.now().toString(36); if(!putImg("ihsan_plant_img", k, u)) return; p.ph = (p.ph || []).concat([{d: t, k: k}]); var M2 = img("ihsan_plant_img"); while(p.ph.length > 12){ var o = p.ph.shift(); delete M2[o.k]; } H.save("ihsan_plant_img", M2); save(); plants(el); }); }; }); save(); }
-function plantEdit(el, D, p){ var isNew = !p; p = p || {id: uid(), ic: "🪴", ew: 3, ef: 30}; var M = img("ihsan_plant_img");
+  el.querySelectorAll("[data-pp]").forEach(function(b){ b.onclick = function(){ var p = find(b.getAttribute("data-pp")); if(!window.ibPickImage) return; window.ibPickImage("ask", 600, function(u){ var k = p.id + "_" + Date.now().toString(36); if(!putImg("ihsan_plant_img", k, u)) return; p.ph = (p.ph || []).concat([{d: t, k: k}]); var M2 = img("ihsan_plant_img"); while(p.ph.length > 12){ var o = p.ph.shift(); delete M2[o.k]; attSet("ihsan_plant_img", o.k, null); } H.save("ihsan_plant_img", M2); save(); plants(el); }); }; }); save(); }
+function plantEdit(el, D, p){ var isNew = !p; p = p || {id: uid(), ic: "🪴", ew: 3, ef: 30}; var M = imgV("ihsan_plant_img");
   var body = '<div class="chips thIcs">' + PIC.map(function(c){ return '<button class="chip' + (p.ic === c ? " on" : "") + '" data-pi="' + c + '">' + c + '</button>'; }).join("") + '</div>' + field("ptN", L("Nama", "Name"), "text", p.n, ' maxlength="30" placeholder="' + E(L("cth. Pokok cili", "e.g. Chilli plant")) + '"') +
     '<div class="thG2">' + field("ptW", L("Siram setiap (hari)", "Water every (days)"), "number", p.ew, ' inputmode="numeric" min="1" max="60"') + field("ptF", L("Baja setiap (hari, 0 = tiada)", "Feed every (days, 0 = none)"), "number", p.ef, ' inputmode="numeric" min="0" max="365"') + '</div>' + field("ptNo", L("Nota", "Note"), "text", p.note, ' maxlength="100" placeholder="' + E(L("cth. suka cahaya pagi", "e.g. likes morning sun")) + '"') +
     ((p.ph || []).length ? '<div class="thGal">' + p.ph.map(function(x){ return M[x.k] ? '<figure><img src="' + M[x.k] + '" alt=""><figcaption>' + fmtD(x.d) + '</figcaption></figure>' : ''; }).join("") + '</div>' : '') +
@@ -105,7 +110,7 @@ function plantEdit(el, D, p){ var isNew = !p; p = p || {id: uid(), ic: "🪴", e
   var ov = H.showSheet((isNew ? "＋ " : "") + (p.ic || "🪴") + " " + (p.n ? E(p.n) : L("Pokok baharu", "New plant")), body), ic = p.ic;
   ov.querySelectorAll("[data-pi]").forEach(function(b){ b.onclick = function(){ ic = b.getAttribute("data-pi"); ov.querySelectorAll("[data-pi]").forEach(function(x){ x.classList.toggle("on", x === b); }); }; });
   ov.querySelector("#ptOk").onclick = function(){ var n = ov.querySelector("#ptN").value.trim(); if(!n){ H.toast(L("Isi nama", "Fill in a name")); return; } p.n = n; p.ic = ic; p.ew = Math.max(1, parseInt(ov.querySelector("#ptW").value, 10) || 3); p.ef = Math.max(0, parseInt(ov.querySelector("#ptF").value, 10) || 0); p.note = ov.querySelector("#ptNo").value.trim(); if(isNew){ p.lw = ymd(); p.lf = ymd(); D.list.push(p); } H.save("ihsan_plants", D); H.closeOverlay(); plants(el); };
-  var dl = ov.querySelector("#ptDel"); if(dl) dl.onclick = function(){ if(!confirm(L("Padam pokok ini?", "Delete this plant?"))) return; var M2 = img("ihsan_plant_img"); (p.ph || []).forEach(function(x){ delete M2[x.k]; }); H.save("ihsan_plant_img", M2); D.list = D.list.filter(function(x){ return x.id !== p.id; }); if(H.xrem) H.xrem("pl_" + p.id, 0); H.save("ihsan_plants", D); H.closeOverlay(); plants(el); }; }
+  var dl = ov.querySelector("#ptDel"); if(dl) dl.onclick = function(){ if(!confirm(L("Padam pokok ini?", "Delete this plant?"))) return; var M2 = img("ihsan_plant_img"); (p.ph || []).forEach(function(x){ delete M2[x.k]; attSet("ihsan_plant_img", x.k, null); }); H.save("ihsan_plant_img", M2); D.list = D.list.filter(function(x){ return x.id !== p.id; }); if(H.xrem) H.xrem("pl_" + p.id, 0); H.save("ihsan_plants", D); H.closeOverlay(); plants(el); }; }
 
 window.Things = {render: function(el, h, kind){ H = h; if(!document.querySelector('link[href="life/things.css"]')){ var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "life/things.css"; document.head.appendChild(l); } (kind === "car" ? car : kind === "plant" ? plants : vault)(el); },
   _t: {addM: addM, fuelStats: fuelStats, due: due, left: left}};

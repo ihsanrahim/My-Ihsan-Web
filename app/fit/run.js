@@ -81,7 +81,7 @@ function finish(){ if(!R) return; if(R.st === "pause") resume(); stopGps(); clea
   var id = R.id; R = null; openRun = id; if(api.redraw) api.redraw(); else draw(); }
 function photo(){ if(!R) return; var l = R.pts[R.pts.length-1] || R.here, at = {lat: l ? l[0] : 0, lon: l ? l[1] : 0, s: Math.round(R.mov)};
   if(!(window.Native && H.N.photoAdd)){ H.toast(L2("Kamera hanya dalam aplikasi telefon.","The camera works in the phone app only.")); return; }
-  var tag = "run"+now(), hl = function(r){ if(!r || r.tag !== tag) return; H.off("photos", hl); if(!r.list || !r.list.length || !R) return; r.list.forEach(function(p){ R.ph.push({id: p.id, lat: at.lat, lon: at.lon, s: at.s}); }); H.toast("📷 "+L2("Gambar disimpan pada ","Photo saved at ")+km(R.dist)+" km"); paint(); };
+  var tag = "run"+now(), hl = function(r){ if(!r || r.tag !== tag) return; H.off("photos", hl); if(!r.list || !r.list.length || !R) return; r.list.forEach(function(p){ R.ph.push({id: p.id, lat: at.lat, lon: at.lon, s: at.s}); if(window.Att) Att.own([p.id], "run"); }); H.toast("📷 "+L2("Gambar disimpan pada ","Photo saved at ")+km(R.dist)+" km"); paint(); };
   H.on("photos", hl); H.N.photoAdd("camera", tag); }
 function status(t){ var s = box0 && box0.querySelector("#rnSt"); if(s) s.textContent = t; }
 
@@ -269,7 +269,7 @@ function summaryHtml(id){ var r = runs().filter(function(x){ return x.id === id;
     '<div class="rnRow rn4"><div><b>'+km(r.dist)+'</b><span>km</span></div><div><b>'+hms(r.mov)+'</b><span>'+L2("masa","time")+'</span></div><div><b>'+rate(rt, r.mov, r.dist)+'</b><span>'+rateU(rt)+'</span></div><div><b>'+r.gain+' m</b><span>'+L2("naik","climb")+'</span></div></div>'+
     '<div class="mut small">🔥 ≈ '+r.kcal+' kcal'+(r.pz.length ? ' · ⏸ '+r.pz.length+' '+L2("rehat","rests") : '')+(r.ph.length ? ' · 📷 '+r.ph.length : '')+'</div>'+
     (r.splits.length ? '<h4>'+L2("Pecahan setiap km","Splits per km")+'</h4><div class="rnSplits">'+r.splits.map(function(s, i){ return '<div class="rnSpl'+(s === mn ? " best" : "")+'"><span>'+(i+1)+'</span><i style="width:'+Math.round(40+60*s/mx)+'%"></i><b>'+(rt === "ride" ? kmh(s, 1000)+" km/h" : hms(s))+'</b></div>'; }).join("")+'</div>' : '')+
-    (r.ph.length && hasPhotos() ? '<div class="rnPhs">'+r.ph.map(function(p){ return '<img src="'+H.N.photoDir()+'t/'+p.id+'.jpg" alt="">'; }).join("")+'</div>' : '')+
+    (r.ph.length && window.Att ? (Att.own(r.ph.map(function(p){ return p.id; }), "run"), Att.strip(r.ph.map(function(p){ return p.id; }))) : r.ph.length && hasPhotos() ? '<div class="rnPhs">'+r.ph.map(function(p){ return '<img src="'+H.N.photoDir()+'t/'+p.id+'.jpg" alt="">'; }).join("")+'</div>' : '')+
     '<div class="btns" style="margin-top:10px"><button class="btn gold g3d" id="rnVid">🎬 '+L2("Video","Video")+'</button><button class="btn alt g3d" id="rnImg">🖼 '+L2("Kongsi gambar","Share picture")+'</button><button class="btn alt g3d" id="rnDel">🗑</button></div><div class="btns" style="margin-top:6px"><button class="btn alt g3d" id="rnSeg">⭐ '+L2("Buat segmen","Make a segment")+'</button><button class="btn alt g3d" id="rnGpxO">📤 GPX</button></div></div>'; }
 function hasPhotos(){ return !!(window.Native && H.N.photoDir); }
 function bind(){ var q = function(s){ return box0.querySelector(s); }, setC = function(k, v){ var c = cfg(); c[k] = v; H.save("ihsan_run_cfg", c); };
@@ -280,6 +280,7 @@ function bind(){ var q = function(s){ return box0.querySelector(s); }, setC = fu
   if(q("#rnPause")) q("#rnPause").onclick = function(){ pauseRun(false); };
   if(q("#rnRes")) q("#rnRes").onclick = resume;
   if(q("#rnPh")) q("#rnPh").onclick = photo;
+  if(window.Att) Att.bind(box0, {});   /* 0.8.15: run photos open full size (from Drive in the web app) */
   if(q("#rnStop")) q("#rnStop").onclick = function(){ if(confirm(L2("Tamatkan rakaman ini?","Finish this recording?"))) finish(); };
   box0.querySelectorAll("[data-rn]").forEach(function(b){ b.onclick = function(){ openRun = b.getAttribute("data-rn"); draw(); var v = document.getElementById("view"); if(v) v.scrollTop = 0; }; });
   if(q("#rnBack")) q("#rnBack").onclick = function(){ openRun = null; draw(); };

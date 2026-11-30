@@ -252,10 +252,10 @@ function readLink(url){ return new Promise(function(res){ var g=/\/maps\/place\/
 function factSheet(kind, title, hint, onAdd, onBusy){
   var bz=onBusy||function(m){ if(st.pg==="view" && st.id){ if(m) jobs[st.id]={msg:m, pct:15}; else delete jobs[st.id]; draw(); } else if(m) H.toast(m); };
   var ov=H.showSheet(title, '<div class="mut small">'+hint+'</div><textarea id="tfT" class="rin" rows="3" style="margin-top:8px" placeholder="'+esc(L("Taip butiran atau tampal pautan (pilihan)","Type details or paste a link (optional)"))+'"></textarea><div id="tfM" class="mut small" style="margin-top:6px"></div>'+
-    '<div class="tpTwo"><button class="btn alt g3d" id="tfS">📷 '+L("Tangkapan skrin","Screenshot")+'</button><button class="btn gold g3d" id="tfGo">✨ '+L("Tambah & rancang semula","Add & re-plan")+'</button></div>');
+    '<div class="tpTwo"><button class="btn alt g3d" id="tfS" data-up="trip">📷 '+L("Tangkapan skrin","Screenshot")+'</button><button class="btn gold g3d" id="tfGo">✨ '+L("Tambah & rancang semula","Add & re-plan")+'</button></div>');
   var ta=ov.querySelector("#tfT"), msg=ov.querySelector("#tfM");
-  ov.querySelector("#tfS").onclick=function(){ var typed=str(ta.value); pickImg(function(d){ H.closeOverlay(); bz(L("AI sedang membaca gambar…","AI is reading the picture…"));
-    readShot(d).then(function(j){ bz(null); var tx=str(j.text); if(!tx){ H.toast(L("Tiada butiran dalam gambar","No details found in the picture")); return; } onAdd({k:j.kind||kind, txt:((typed?typed+"\n":"")+tx).slice(0,1500), at:Date.now(), shot:1}); })
+  ov.querySelector("#tfS").onclick=function(){ var typed=str(ta.value); pickImg(function(d){ var aid=window.Att?Att.keep(d,{src:"trip",ai:true}):""; H.closeOverlay(); bz(L("AI sedang membaca gambar…","AI is reading the picture…"));
+    readShot(d).then(function(j){ bz(null); var tx=str(j.text); if(!tx){ H.toast(L("Tiada butiran dalam gambar","No details found in the picture")); return; } onAdd({k:j.kind||kind, txt:((typed?typed+"\n":"")+tx).slice(0,1500), at:Date.now(), shot:1, a:aid}); })
     .catch(function(e){ bz(null); H.toast("⚠ "+errTxt(e)); }); }); };
   ov.querySelector("#tfGo").onclick=function(){ var v=str(ta.value); if(!v){ H.toast(L("Taip butiran, tampal pautan, atau pilih tangkapan skrin","Type details, paste a link, or pick a screenshot")); return; }
     var urls=v.match(/https?:\/\/\S+/g)||[], go=function(txt){ H.closeOverlay(); onAdd({k:kind, txt:txt.slice(0,1500), at:Date.now()}); };
@@ -278,7 +278,7 @@ function drawList(){ killMap(); var a=trips();
   a.forEach(function(t){ var d=parseYmd(t.start);
     h+='<button class="tpCard" data-tp-open="'+t.id+'"><span class="tpTh">✈️</span><span class="tpCt"><b>'+esc(t.title||t.dest)+'</b><small>'+esc(t.dest)+' · '+t.n+' '+L("hari","days")+' · '+((t.ad||0)+(t.kd||0))+' '+L("orang","people")+(d?' · '+esc(dateTxt(d)):'')+'</small>'+
       (jobs[t.id]&&!jobs[t.id].err?'<small class="tpBusy">⏳ '+esc(jobs[t.id].msg)+'</small>':t.status!=="ok"?'<small class="tpWarn">⚠ '+L("Belum siap","Not finished")+'</small>':'')+'</span><span class="shGo">›</span></button>'; });
-  h+='</div>'; EL.innerHTML=h;
+  h+='</div>'; EL.innerHTML=h; if(window.Att) Att.bind(EL);
   EL.onclick=function(e){ var b=e.target.closest("[data-tp],[data-tp-open],[data-umrah]"); if(!b) return;
     if(b.hasAttribute("data-umrah")){ e.stopPropagation(); e.preventDefault(); if(H.openUmrah) H.openUmrah(); return; }
     if(b.hasAttribute("data-tp-open")){ st.pg="view"; st.id=b.getAttribute("data-tp-open"); st.tab="itin"; st.day=0; draw(); EL.scrollIntoView(); return; }
@@ -355,10 +355,10 @@ function drawNew(){ var f=H.load(DRAFT,null)||blankForm(); if(!f.facts) f.facts=
    '<label class="tpL">❤️ '+L("Minat","Interests")+'</label><div class="tpChips">'+INTS.map(function(x){ return '<button class="chip'+(f.ints.indexOf(x[0])>=0?' on':'')+'" data-int="'+x[0]+'">'+x[1]+' '+esc(L(x[2],x[3]))+'</button>'; }).join("")+'</div>'+
    '<label class="tpL">📝 '+L("Hajat / mesti ada","Wishes / must include")+'</label><textarea id="tfNotes" class="rin" rows="2" placeholder="'+esc(L("cth. Disneyland Tokyo hari ke-2, ibu 70 tahun, tiada mendaki","e.g. Tokyo Disneyland on day 2, mother is 70, no hiking"))+'">'+esc(f.notes)+'</textarea>'+
    '<label class="tpL">📎 '+L("Tempahan yang sudah ada","Bookings you already have")+'</label><div class="mut small">'+L("Penerbangan, hotel, restoran atau tempat: taip, tampal pautan atau tangkapan skrin. AI ikut masa dan tempat ini.","Flights, hotels, restaurants or places: type, paste a link or a screenshot. AI plans around these times and places.")+'</div>'+
-   f.facts.map(function(x,i){ return '<div class="tpFact"><span>'+factIc(x.k)+'</span><small>'+esc(x.txt.slice(0,160))+'</small><button class="chip" data-fx="'+i+'">✕</button></div>'; }).join("")+
+   f.facts.map(function(x,i){ return '<div class="tpFact"><span>'+(x.a && window.Att && Att.rec(x.a) ? '<img data-att="'+esc(x.a)+'" src="'+Att.thumb(x.a)+'" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:8px">' : factIc(x.k))+'</span><small>'+esc(x.txt.slice(0,160))+'</small><button class="chip" data-fx="'+i+'">✕</button></div>'; }).join("")+
    ADDALL()+
    '</div></div></div>';
-  EL.innerHTML=h;
+  EL.innerHTML=h; if(window.Att) Att.bind(EL);
   var sv=function(){ f.dest=EL.querySelector("#tfDest").value; var nf=EL.querySelector("#tfFrom").value, toE=EL.querySelector("#tfTo"); if(toE && (toE.value===f.from || !toE.value)) toE.value=nf; f.from=nf; f.to=toE?toE.value:nf; f.notes=EL.querySelector("#tfNotes").value; H.save(DRAFT,f); };
   apAttach(EL.querySelector("#tfFrom"), function(){ sv(); }); apAttach(EL.querySelector("#tfTo"), function(){ sv(); });
   rangeCal(EL.querySelector("#tfCal"), f, function(){ f.n=f.end?spanDays(f.start,f.end):0; H.save(DRAFT,f); });
@@ -469,7 +469,7 @@ function drawTrip(){ var t=getT(st.id); if(!t){ st.pg="list"; draw(); return; } 
     var pane=B.querySelector("#tpPane"), y=pane.scrollTop; paintChips(); pane.innerHTML=daysHtml(t); pane.scrollTop=y;
     if(first){ fitItin(); setTimeout(fitItin, 60); setTimeout(fitItin, 400); setTimeout(fitItin, 1000); mapInit(t); if(st.day>0) setTimeout(function(){ goDay(st.day); }, 0); } else { mapData(); fitItin(); } updStat(); return; }
   var ask=B.querySelector("#tpAsk"), keep=ask?ask.value:"", fq=B.querySelector("#tpFact"), keepF=fq?fq.value:"";
-  B.innerHTML=st.tab==="ov"?ovHtml(t):bookHtml(t); updStat();
+  B.innerHTML=st.tab==="ov"?ovHtml(t):bookHtml(t); updStat(); if(window.Att) Att.bind(B);
   if(keep && B.querySelector("#tpAsk")) B.querySelector("#tpAsk").value=keep; if(keepF && B.querySelector("#tpFact")) B.querySelector("#tpFact").value=keepF;
 }
 function chipRow(t){ var d=parseYmd(t.start); return '<div class="tpMeta"><span>🗓 '+t.n+' '+L("hari","days")+(d?' · '+esc(dateTxt(d))+' – '+esc(dateTxt(addD(d,t.n-1))):'')+'</span><span>👥 '+(t.ad||0)+' '+L("dewasa","adults")+(t.kd?' + '+t.kd+' '+L("kanak-kanak","children"):'')+'</span><span class="noico">'+(t.style==="b"?"🪙":t.style==="c"?"💰":"💵")+' '+esc(L(STYLE[t.style||"n"][0],STYLE[t.style||"n"][1]))+'</span></div>'; }
@@ -558,13 +558,13 @@ function askHtml(t){ var f=t.facts||[];
   return '<div class="card tpAsk"><div class="tpAskH"><h3>💬 '+L("Beritahu AI atau tambah tempahan","Tell AI or add a booking")+'</h3>'+(window.AIRun?AIRun.btn("trip"):'')+'</div>'+
     '<div class="tpKinds"><span>'+L("Penerbangan","Flight")+'</span><span>'+L("Hotel","Hotel")+'</span><span>'+L("Restoran","Restaurant")+'</span><span>'+L("Tempat","Place")+'</span></div>'+
     '<textarea id="tpAsk" class="rin" rows="3" placeholder="'+esc(L("cth. \"hotel lebih murah\", \"tambah Universal Studios\", nombor penerbangan, nama hotel atau pautan","e.g. \"cheaper hotels\", \"add Universal Studios\", a flight number, a hotel name or a link"))+'"></textarea>'+
-    '<div class="tpTwo"><button class="btn alt g3d" data-k="fshot">📷 '+L("Tangkapan skrin","Screenshot")+'</button><button class="btn gold g3d" data-k="ask">✨ '+L("Kemas kini trip","Update the trip")+'</button></div>'+
-    (f.length?'<div class="tpSub">📎 '+L("Tempahan anda","Your bookings")+'</div>'+f.map(function(x,i){ var lines=String(x.txt||"").split(/\n|(?<=\.)\s/).filter(Boolean); return '<div class="tpFact"><span>'+factIc(x.k)+'</span><div><b>'+esc((lines[0]||"").slice(0,90))+'</b><small>'+esc(lines.slice(1).join(" ").slice(0,300))+'</small></div><button class="chip" data-fdel="'+i+'">🗑</button></div>'; }).join(""):'')+
+    '<div class="tpTwo"><button class="btn alt g3d" data-k="fshot" data-up="trip">📷 '+L("Tangkapan skrin","Screenshot")+'</button><button class="btn gold g3d" data-k="ask">✨ '+L("Kemas kini trip","Update the trip")+'</button></div>'+
+    (f.length?'<div class="tpSub">📎 '+L("Tempahan anda","Your bookings")+'</div>'+f.map(function(x,i){ var lines=String(x.txt||"").split(/\n|(?<=\.)\s/).filter(Boolean); return '<div class="tpFact"><span>'+(x.a && window.Att && Att.rec(x.a) ? '<img data-att="'+esc(x.a)+'" src="'+Att.thumb(x.a)+'" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px">' : factIc(x.k))+'</span><div><b>'+esc((lines[0]||"").slice(0,90))+'</b><small>'+esc(lines.slice(1).join(" ").slice(0,300))+'</small></div><button class="chip" data-fdel="'+i+'">🗑</button></div>'; }).join(""):'')+
     ((t.log||[]).length?'<details class="tpLog"><summary>'+L("Perubahan lalu","Past changes")+' ('+t.log.length+')</summary>'+t.log.slice().reverse().map(function(x){ return '<div class="small"><b>'+esc(x.q)+'</b><br><span class="mut">'+esc(x.a||"")+'</span></div>'; }).join("")+'</details>':'')+'</div>'; }
 function factsHtml(t){ var f=t.facts||[];
   return '<div class="tpFacts"><h3>📎 '+L("Tempahan & butiran anda","Your bookings & details")+'</h3><div class="tpKinds"><span>✈️ '+L("Penerbangan","Flight")+'</span><span>🏨 '+L("Hotel","Hotel")+'</span><span>🍽 '+L("Restoran","Restaurant")+'</span><span>📍 '+L("Tempat","Place")+'</span></div>'+
     '<textarea id="tpFact" class="rin" rows="3" placeholder="'+esc(L("Taip butiran, tampal pautan, atau pilih tangkapan skrin","Type the details, paste a link, or pick a screenshot"))+'"></textarea>'+
-    '<div class="tpTwo"><button class="btn alt g3d" data-k="fshot">📷 '+L("Tangkapan skrin","Screenshot")+'</button><button class="btn gold g3d" data-k="fadd">✨ '+L("Tambah & rancang semula","Add & re-plan")+'</button></div>'+
+    '<div class="tpTwo"><button class="btn alt g3d" data-k="fshot" data-up="trip">📷 '+L("Tangkapan skrin","Screenshot")+'</button><button class="btn gold g3d" data-k="fadd">✨ '+L("Tambah & rancang semula","Add & re-plan")+'</button></div>'+
     f.map(function(x,i){ var lines=String(x.txt||"").split(/\n|(?<=\.)\s/).filter(Boolean); return '<div class="tpFact"><span>'+factIc(x.k)+'</span><div><b>'+esc((lines[0]||"").slice(0,90))+'</b><small>'+esc(lines.slice(1).join(" ").slice(0,300))+'</small></div><button class="chip" data-fdel="'+i+'">🗑</button></div>'; }).join("")+'</div>'; }
 function flightsHtml(t){ var f=t.flights||[], fx=(t.facts||[]).filter(function(x){ return x.k==="flight"; });
   return '<div class="card"><h3>✈️ '+L("Penerbangan","Flights")+'</h3>'+(f.length?f.map(function(x, fi){ return '<div class="tpFl"><b>'+esc(x.from)+' → '+esc(x.to)+'</b><small>'+esc([x.when,x.airline].filter(Boolean).join(" · "))+'</small>'+('<button class="tpCiP fl" data-pe="f:'+fi+'">'+(x.price?money(t,x.price,home(),L("seorang","pp")):'<small class="mut">—</small>')+'<i>✎</i></button>')+(x.note?'<small class="mut">'+esc(x.note)+'</small>':'')+'</div>'; }).join(""):'<div class="mut small">'+L("Tiada penerbangan.","No flights.")+'</div>')+
@@ -821,8 +821,8 @@ function onTripClick(e, t){ var wd=e.target.closest && e.target.closest("[data-w
   else if(k==="fadd"){ var fv=str((EL.querySelector("#tpFact")||{}).value); if(!fv){ H.toast(L("Taip butiran, tampal pautan, atau pilih tangkapan skrin","Type details, paste a link, or pick a screenshot")); return; } if(busyT(t)) return;
     var urls=fv.match(/https?:\/\/\S+/g)||[], addIt=function(txt){ var fe=EL.querySelector("#tpFact"); if(fe) fe.value=""; addFact(t, {k:"auto", txt:txt.slice(0,1500), at:Date.now()}); };
     if(urls.length){ jobs[t.id]={msg:L("Membuka pautan…","Opening the link…"), pct:10}; drawTrip(); Promise.all(urls.slice(0,3).map(readLink)).then(function(r){ delete jobs[t.id]; addIt(fv.replace(/https?:\/\/\S+/g,"").trim()+"\n"+r.join("\n")); }); } else addIt(fv); }
-  else if(k==="fshot"){ if(busyT(t)) return; var typed=str((EL.querySelector("#tpAsk")||{}).value); pickImg(function(d){ jobs[t.id]={msg:L("AI sedang membaca gambar…","AI is reading the picture…"), pct:15}; drawTrip();
-    readShot(d).then(function(j){ delete jobs[t.id]; var tx=str(j.text); if(!tx){ H.toast(L("Tiada butiran dalam gambar","No details found in the picture")); drawTrip(); return; } var fe=EL.querySelector("#tpAsk"); if(fe) fe.value=""; addFact(getT(t.id)||t, {k:j.kind||"auto", txt:((typed?typed+"\n":"")+tx).slice(0,1500), at:Date.now(), shot:1}); })
+  else if(k==="fshot"){ if(busyT(t)) return; var typed=str((EL.querySelector("#tpAsk")||{}).value); pickImg(function(d){ var aid=window.Att?Att.keep(d,{src:"trip",ai:true}):""; jobs[t.id]={msg:L("AI sedang membaca gambar…","AI is reading the picture…"), pct:15}; drawTrip();
+    readShot(d).then(function(j){ delete jobs[t.id]; var tx=str(j.text); if(!tx){ H.toast(L("Tiada butiran dalam gambar","No details found in the picture")); drawTrip(); return; } var fe=EL.querySelector("#tpAsk"); if(fe) fe.value=""; addFact(getT(t.id)||t, {k:j.kind||"auto", txt:((typed?typed+"\n":"")+tx).slice(0,1500), at:Date.now(), shot:1, a:aid}); })
     .catch(function(e){ jobs[t.id]={err:errTxt(e), soft:1}; drawTrip(); }); }); }
   else if(k==="split"){ if(H.goSplit) H.goSplit(); }
 }

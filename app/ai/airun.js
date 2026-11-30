@@ -16,6 +16,8 @@ function btn(feat){ return '<button type="button" class="aiBtn" data-aiset="' + 
 // 0.7.28 (owner): the same "✨ AI · provider · model ⚙" panel on every AI feature; it opens Settings › Online AI
 function panel(feat){ return '<div class="card aiPanel"><b>✨ AI</b>' + btn(feat) + '</div>'; }
 function card(feat){ return '<div class="aiRun" data-airun="' + feat + '">' + cardHtml(feat) + '</div>'; }
+// 0.8.16: a small thumbnail of the picture the AI is reading (kept in the shared photo store)
+function th(j){ var id = j && j.att && j.att[0], t = id && window.Att ? Att.thumb(id) : ""; return t ? '<img class="aiTh" src="' + esc(t) + '" alt="">' : ""; }
 function secs(j){ return Math.floor((Date.now() - j.t0) / 1000); }
 function cardHtml(feat){ var j = jobs[feat]; if(!j) return "";
   var s = secs(j), e = j.info || {}, a = j.ta ? (Date.now() - j.ta) / 1000 : 0, who = esc(e.name || label(feat)) + (e.model && e.prov !== "pollinations" ? " · " + esc(shortModel(e.model)) : ""), verb = esc(e.verb || L("bekerja", "working")), msg, cls = "";
@@ -26,14 +28,14 @@ function cardHtml(feat){ var j = jobs[feat]; if(!j) return "";
   else if(a < 75){ msg = "⏳ " + who + L(" lambat. Akan beralih jika tiada jawapan.", " is slow. Will switch if there is no answer."); cls = " slow"; }
   else { msg = "⚠️ " + L("Tiada jawapan lagi. Semak internet atau tetapan AI.", "No answer yet. Check the internet or the AI settings."); cls = " stuck"; }
   var pct = Math.min(95, 8 + s * 1.5);
-  return '<div class="aiSt' + cls + '" role="status" aria-live="polite"><div class="aiStT"><span class="aiDot"></span><span class="aiMsg">' + msg + '</span><b class="aiSec">' + s + 's</b></div>' +
+  return '<div class="aiSt' + cls + '" role="status" aria-live="polite"><div class="aiStT"><span class="aiDot"></span>' + th(j) + '<span class="aiMsg">' + msg + '</span><b class="aiSec">' + s + 's</b></div>' +
     '<div class="aiBar"><i style="width:' + pct + '%"></i></div><div class="aiStB"><button type="button" class="aiTool" data-aicancel="' + feat + '">✕ ' + L("Batal", "Cancel") + '</button><button type="button" class="aiTool" data-aiset="' + feat + '">⚙ ' + L("Tetapan AI", "AI settings") + '</button></div></div>'; }
 function floatEl(){ var f = document.getElementById("aiFloat"); if(!f){ f = document.createElement("button"); f.type = "button"; f.id = "aiFloat"; f.className = "aiFloat"; document.body.appendChild(f); } return f; }
 function paint(){ var any = Object.keys(jobs);
   document.querySelectorAll("[data-airun]").forEach(function(el){ el.innerHTML = cardHtml(el.getAttribute("data-airun")); });
   var f = floatEl();
   if(any.length){ var j = jobs[any[any.length - 1]], e = j.info || {}; f.setAttribute("data-aiset", j.feat); f.className = "aiFloat on work";
-    f.innerHTML = '<span class="aiDot"></span>✨ ' + esc(e.name || label(j.feat)) + (e.model && e.prov !== "pollinations" ? " · " + esc(shortModel(e.model)) : "") + ' · ' + secs(j) + 's <i>⚙</i>'; }
+    f.innerHTML = '<span class="aiDot"></span>' + th(j) + '✨ ' + esc(e.name || label(j.feat)) + (e.model && e.prov !== "pollinations" ? " · " + esc(shortModel(e.model)) : "") + ' · ' + secs(j) + 's <i>⚙</i>'; }
   else if(done && Date.now() - done.t < 2500){ f.setAttribute("data-aiset", done.feat); f.className = "aiFloat on" + (done.ok ? "" : " err"); f.innerHTML = (done.ok ? "✅ " : "⚠️ ") + esc(done.name) + (done.ok ? " · " + done.s + "s" : "") + ' <i>⚙</i>'; }
   else { f.className = "aiFloat"; if(tick && !any.length){ clearInterval(tick); tick = null; } } }
 function start(feat){ var j = {feat: feat, t0: Date.now(), info: null, dead: false};
