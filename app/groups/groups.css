@@ -126,3 +126,5 @@
 .gpUn+.gpDots{margin-left:6px}
 .gpRow .gpTx{flex:1;min-width:0}
 .gpMoreB{font-size:18px;font-weight:800;padding:4px 12px}
+/* 0.8.22 Plan together */
+.gpCd{font-weight:700;margin:4px 0 6px;padding:6px 10px;border-radius:12px;background:color-mix(in srgb,var(--gold) 14%,transparent)}

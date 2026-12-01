@@ -1,4 +1,4 @@
-/* My Ihsan 0.7.95 (owner #18): Suite › Business › 🧑‍💼 Staff.
+/* My Ihsan 0.7.95 (owner #18): Suite › Business › 🧑‍💼 Staff. 0.8.22: the 💰 Pay tab is niaga_pay.js (monthly / yearly pay, commission rules, PDF payslips).
    👥 Staff: add / edit / remove (kept as "left" for past records), role, phone, pay per hour / day / week / month, overtime ×, commission % on sales.
    📅 Roster: a week of shifts per person, copy last week, hours per person, share the roster on WhatsApp.
    ⏱ Clock: clock in / out per person (who is on duty now), corrections.
@@ -54,6 +54,7 @@ function view(el, x){ X = x; H = x.H; var lim = X.staff && X.staff(); if(lim && 
   el.querySelectorAll("[data-stt]").forEach(function(b){ b.onclick = function(){ ST.tab = b.getAttribute("data-stt"); view(el, x); }; });
   var b = el.querySelector("#stB"), redraw = function(){ view(el, x); };
   if(!people(true).length && ST.tab !== "list"){ b.innerHTML = '<div class="card mut small">' + L("Tambah staf dahulu di tab Staf.", "Add staff first in the Staff tab.") + '</div>'; return; }
+  if(ST.tab === "pay" && window.NiagaPay){ NiagaPay.view(b, x); return; }   // 0.8.22: the full monthly / yearly pay system
   ({list: pList, roster: pRoster, clock: pClock, pay: pPay, sales: pSales}[ST.tab] || pList)(b, redraw); }
 function pList(el, re){ var L0 = people(true);
   el.innerHTML = (L0.length ? L0.map(function(s){ var pt = PAY.filter(function(p){ return p[0] === s.pay; })[0] || PAY[0]; return '<button class="card stRow' + (s.left ? " left" : "") + '" data-se="' + s.id + '"><span class="stAv">' + E((s.n || "?").charAt(0).toUpperCase()) + '</span><span class="stM"><b>' + E(s.n) + (s.left ? ' · ' + L("sudah berhenti", "left") : '') + '</b><small>' + E(s.role || "") + (s.role ? " · " : "") + m(+s.rate || 0) + " " + L(pt[1], pt[2]) + (s.comm ? " · " + s.comm + "% " + L("komisen", "commission") : "") + '</small></span>' + (s.phone ? '<span class="mut tiny">📞</span>' : '') + '</button>'; }).join("") : '<div class="card mut small">' + L("Belum ada staf.", "No staff yet.") + '</div>') +
@@ -65,12 +66,14 @@ function edit(s, re){ var isNew = !s; s = s || {id: uid(), pid: P().id, pay: "h"
   var body = f("seN", L("Nama", "Name"), "text", s.n, ' maxlength="40"') + '<div class="stG2">' + f("seR", L("Jawatan", "Role"), "text", s.role, ' maxlength="30" placeholder="' + E(L("cth. Juruwang", "e.g. Cashier")) + '"') + f("seP", L("Telefon", "Phone"), "tel", s.phone, ' maxlength="20"') + '</div>' +
     '<div class="stF"><span>' + L("Gaji", "Pay") + '</span><div class="chips">' + PAY.map(function(p){ return '<button class="chip' + (s.pay === p[0] ? " on" : "") + '" data-sp="' + p[0] + '">' + L(p[1], p[2]) + '</button>'; }).join("") + '</div></div>' +
     '<div class="stG3">' + f("seA", L("Kadar (RM)", "Rate (RM)"), "number", s.rate ? (s.rate / 100).toFixed(2) : "", ' inputmode="decimal" step="0.01"') + f("seO", L("Lebih masa ×", "Overtime ×"), "number", s.ot, ' inputmode="decimal" step="0.1"') + f("seC", L("Komisen %", "Commission %"), "number", s.comm, ' inputmode="decimal" step="0.1"') + '</div>' +
+    (isNew || !window.NiagaPay ? '' : '<button class="btn alt full" id="seP2" style="margin:8px 0">💼 ' + L("Butiran gaji: KP, KWSP, bank, elaun, potongan", "Pay details: IC, EPF, bank, allowances, deductions") + '</button>') +
     '<div class="stBtns">' + (isNew ? '' : '<button class="btn alt" id="seX">' + (s.left ? "↩ " + L("Kembali bekerja", "Rejoined") : "🚪 " + L("Berhenti", "Left")) + '</button><button class="btn alt" id="seDel">🗑</button>') + '<button class="btn gold" id="seOk">' + L("Simpan", "Save") + '</button></div>';
   var ov = H.showSheet("👔 " + (isNew ? L("Staf baharu", "New staff") : E(s.n)), body), pay = s.pay;
   ov.querySelectorAll("[data-sp]").forEach(function(b){ b.onclick = function(){ pay = b.getAttribute("data-sp"); ov.querySelectorAll("[data-sp]").forEach(function(x){ x.classList.toggle("on", x === b); }); }; });
   ov.querySelector("#seOk").onclick = function(){ var n = ov.querySelector("#seN").value.trim(); if(!n){ H.toast(L("Isi nama", "Fill in the name")); return; }
     s.n = n; s.role = ov.querySelector("#seR").value.trim(); s.phone = ov.querySelector("#seP").value.trim(); s.pay = pay; s.rate = Math.round((parseFloat(ov.querySelector("#seA").value) || 0) * 100); s.ot = parseFloat(ov.querySelector("#seO").value) || 1.5; s.comm = Math.max(0, Math.min(100, parseFloat(ov.querySelector("#seC").value) || 0));
     if(isNew) arr("staffL").push(s); save(); H.closeOverlay(); re(); };
+  var p2 = ov.querySelector("#seP2"); if(p2) p2.onclick = function(){ H.closeOverlay(); NiagaPay.staffSheet(s, re); };
   var lx = ov.querySelector("#seX"); if(lx) lx.onclick = function(){ s.left = s.left ? null : ymd(new Date()); save(); H.closeOverlay(); re(); };
   var dl = ov.querySelector("#seDel"); if(dl) dl.onclick = function(){ if(!confirm(L("Padam staf ini? Jadual dan rekod masa mereka juga dipadam. (Pilih Berhenti untuk simpan rekod.)", "Delete this person? Their roster and clock records go too. (Choose Left to keep records.)"))) return;
     ["staffL", "roster", "clock", "adv"].forEach(function(k){ D()[k] = arr(k).filter(function(x){ return k === "staffL" ? x.id !== s.id : x.sid !== s.id; }); }); save(); H.closeOverlay(); re(); }; }

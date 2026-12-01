@@ -170,7 +170,9 @@ function pInfo(el, e){
   bindF(el, e, function(k){ if(k==="ty"||k==="d"||k==="d2") draw(); });
   el.querySelector("#efRem").onchange=function(){ e.rem=this.checked; sv(); };
   el.querySelectorAll("[data-pre]").forEach(function(b){ b.onclick=function(){ var n=+b.getAttribute("data-pre"); e.pre=e.pre||[]; var i=e.pre.indexOf(n); if(i>=0) e.pre.splice(i,1); else e.pre.push(n); sv(); b.classList.toggle("on", i<0); }; });
-  el.querySelector("#efLoc").onclick=function(){ var b=this; b.textContent="⏳"; var hl=function(r){ H.off("location",hl); b.textContent="📍 "+L2("Lokasi saya sekarang","My location now"); if(r.error||r.lat==null){ H.toast(L2("Lokasi tidak tersedia","Location unavailable")); return; } e.lat=+(+r.lat).toFixed(5); e.lon=+(+r.lon).toFixed(5); sv(); draw(); };
+  el.querySelector("#efLoc").onclick=function(){ var b=this; b.textContent="⏳"; var hl=function(r){ H.off("location",hl); b.textContent="📍 "+L2("Lokasi saya sekarang","My location now"); if(r.error||r.lat==null){ H.toast(L2("Lokasi tidak tersedia","Location unavailable")); return; } e.lat=+(+r.lat).toFixed(5); e.lon=+(+r.lon).toFixed(5); sv(); draw();
+    // 0.8.21: an empty venue gets the place's name and address from OpenStreetMap (Nominatim)
+    if(!e.loc && window.oaRun) window.oaRun(function(O){ var id=e.id; O.where(e.lat, e.lon, function(a){ var x=(D.list||[]).filter(function(y){ return y.id===id; })[0]; if(!a || !x || x.loc) return; x.loc=(a.short||a.addr).slice(0,120); if(!x.addr) x.addr=a.addr.slice(0,200); sv(); draw(); }); }); };
     H.on("location",hl); H.N.getLocation(); };
   el.querySelector("#efMap").onclick=function(){ if(e.lat==null && !e.addr && !e.loc){ H.toast(L2("Isi alamat dahulu","Fill in the address first")); return; } H.N.openUrl(U.mapUrl(e.lat!=null?{lat:e.lat,lon:e.lon}:{addr:e.addr||e.loc})); };
   bind(el,"#efLLx",function(){ delete e.lat; delete e.lon; sv(); draw(); });

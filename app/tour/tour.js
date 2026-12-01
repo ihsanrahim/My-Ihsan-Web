@@ -88,12 +88,14 @@ var S0=[
   ["k.parent","tab:learn/sekolah","~⚙","Ibu bapa memilih berapa kali cuba sebelum 💡 Jawapan muncul.","Parents choose how many tries before 💡 Answer appears."],
   ["k.lock", "tab:learn/sekolah", "~⚙", "Kunci telefon kepada Sekolah untuk seorang anak. Mereka hanya boleh belajar; PIN ibu bapa membukanya.", "Lock the phone to School for one child. They can only study; a parent PIN unlocks it."],
   ["k.games","tab:learn/sekolah","","Dalam setiap subjek, 🎮 Main menukar soalan yang sama menjadi permainan.","Inside each subject, 🎮 Games turn the same questions into learning games."],
+  ["k.guru","tab:learn/sekolah",".guStrip [data-guru=\"t\"]","👩‍🏫 Guru: sediakan kelas dalam seminit. Kehadiran, senarai semak untuk 100 ciri (TASKA hingga SPM, tahfiz, tuisyen, NGO), ulasan automatik, kad laporan PDF dan analitik penggal.","👩‍🏫 Teacher: set up a class in a minute. Attendance, checklists for 100 features (nursery to SPM, tahfiz, tuition, NGO), automatic comments, PDF report cards and term analytics."],
+  ["k.ibubapa","tab:learn/sekolah",".guStrip [data-guru=\"p\"]","👪 Ibu bapa: ikuti guru anak anda dengan pautan jemputan. Terima rekod anak anda sahaja, hantar MC, tekan 🚗 Saya di pagar, dan simpan kenangan dalam folder.","👪 Parents: follow your child's teacher with an invite link. Get only your own child's records, send an MC, tap 🚗 I'm at the gate, and keep keepsakes in folders."],
   ["b.books","tab:learn/buku","#view","PDF dan buku teks anda dalam folder.","Your PDFs and textbooks in folders."],
   ["b.text","tab:learn/sekolah","","Tekan 📘 pada mana-mana kad subjek untuk memuat turun buku teks rasminya. Wifi disyorkan.","Tap 📘 on any subject card to download its official textbook. Wifi recommended."],
   ["b.tools","tab:learn/buku","~📂,~Open,~Buka","Buka PDF, imbas halaman dengan kamera, tukar gambar jadi PDF, atau gabung PDF.","Open a PDF, scan pages with the camera, turn photos into a PDF, or merge PDFs."],
   ["b.reader","tab:learn/buku","","Dalam pembaca, ✏️ di kanan bawah membuka pen dan penyerlah. Halaman buku ke teks guna AI.","In the reader, ✏️ at the bottom right opens the pen and highlighter. Book page to text uses AI.","ai"],
   ["k.basics","tab:learn/bahasa","#view","Iqra, tajwid, huruf Arab dan perkataan Al-Quran.","Iqra, tajwid, Arabic letters and Quran words."],
-  ["k.explore","tab:learn/panduan","#view","Panduan, peta minda fiqh, falak, catur dan 20 teka-teki IQ.","Guides, the fiqh mind map, astronomy, chess and 20 IQ puzzles."],
+  ["k.explore","tab:learn/panduan","#view","Panduan, peta minda fiqh, falak, catur (dengan kursus langkah demi langkah) dan 20 teka-teki IQ.","Guides, the fiqh mind map, astronomy, chess (with a step-by-step course) and 20 IQ puzzles."],
   ["l3.done","close","","Siap ✓","Done ✓"]
  ]],
  ["l4",[
@@ -114,6 +116,7 @@ var S0=[
   ["n.bnew", "nav:alat/niaga/book", "[data-nbv=\"list\"],#nbOwn", "Pilih pelanggan di atas: cari, terkini atau kerap. Tambah unit lain untuk kumpulan. Tarikh ditahan sehingga deposit diterima.", "Pick the customer at the top: search, recent or frequent. Add more units for a group. The dates are held until the deposit comes in."],
   ["n.bpay", "nav:alat/niaga/book", "", "Deposit menjadi resit dan terus dikira dalam Kutipan. Terima baki kemudian; ia bertukar 💚 Dibayar.", "A deposit becomes a receipt and counts in Collected at once. Take the balance later; it turns 💚 Paid."],
   ["n.bcancel", "nav:alat/niaga/book", "", "Pembatalan ikut polisi bayaran balik anda: pulangkan dengan nota kredit, atau simpan sebagai kredit untuk penginapan pelanggan seterusnya.", "Cancelling follows your refund policy: refund with a credit note, or keep it as credit for the customer's next stay."],
+  ["n.payroll","tab:alat/niaga","","Staf: gaji bulanan dengan KWSP, PERKESO dan EIS, komisen setiap barang atau unit untuk setiap staf, slip gaji PDF dan ringkasan tahunan.","Staff: monthly pay with KWSP, PERKESO and EIS, commissions per item or unit for each staff member, PDF payslips and a yearly summary."],
   ["n.online", "nav:alat/niaga/book", "[data-nbv=\"set\"],#nbOwn", "Kongsi pautan atau QR tempahan anda. Pelanggan nampak tarikh kosong sahaja, menempah, dan memuat naik bukti bayaran. Tambah kod promosi dan pautan bayaran anda sendiri (ToyyibPay, Billplz…). Mereka bayar terus kepada anda.", "Share your booking link or QR. Customers see free dates only, book, and upload the payment proof. Add promo codes and your own payment link (ToyyibPay, Billplz…). They pay you directly."],
   ["l4.done","close","","Siap ✓","Done ✓"]
  ]],

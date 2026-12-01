@@ -186,3 +186,8 @@ input.bad{border-color:var(--red,#e0533b)!important}input.warn{border-color:#e0a
 /* 0.7.76 (owner): every icon sits in the same box so all labels line up (colour emoji are taller than the drawn icons) */
 .ngNav button{justify-content:flex-start}.ngNav button span{height:20px;width:100%;display:flex;align-items:center;justify-content:center;line-height:1;font-size:16px;overflow:visible}
 .ngNav button span img,.ngNav button span svg{max-height:18px;width:auto}
+/* 0.8.22 Staff › Pay (niaga_pay.js) */
+.pyCard details summary{cursor:pointer;margin:4px 0}
+.pyCard.locked{border-left:4px solid var(--gold,#0f7b5f)}
+.pyCard .snl{margin-top:8px}
+.pyRule{width:100%;background:none;border:0;padding:8px 2px;border-bottom:1px solid rgba(127,127,127,.15);cursor:pointer;color:inherit;font:inherit;text-align:left}

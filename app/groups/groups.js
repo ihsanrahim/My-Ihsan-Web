@@ -29,6 +29,8 @@ var GTYPES = [
   ["class","📖","Usrah / halaqah / kelas","Usrah / Quran circle / class",["ann","event","task","roster","quran","doc"],true,true],
   ["masjid","🕌","Kariah Masjid / Surau","Masjid / Surau community",["ann","event","death","collect","signup","roster","alert"],true,false],
   ["school","🏫","Sekolah / Tadika / Tahfiz","School / Kindergarten / Tahfiz",["ann","task","event","permit","collect","alert"],true,false],
+  // 0.8.22 (owner: "make sure parents group are very useful so everyone can plan things together easily")
+  ["parents","👪","Ibu bapa kelas / PIBG","Class parents / PTA",["plan","event","signup","poll","collect","todo","roster","permit","ann","loc","album"],false,true],
   ["hood","🏘️","Kejiranan","Neighbourhood",["ann","alert","event","signup","roster"],false,true],
   ["travel","🕋","Jemaah Haji, Umrah & lawatan","Hajj, Umrah & trips",["ann","event","loc","checkin","bill","todo","alert","doc"],true,false],
   ["wedding","💍","Majlis / kenduri","Wedding / kenduri",["todo","event","signup","collect","bill","roster","poll"],false,true],
@@ -45,6 +47,7 @@ var TDESC = {couple:["Berdua sahaja. Tugas, peringatan, status","Just the two of
   class:["Bacaan Quran, giliran tadarus, nota","Quran log, tadarus roster, notes"],
   masjid:["Notis, acara, giliran, kutipan","Notices, events, roster, collections"],
   school:["Kerja sekolah, borang kebenaran, yuran","Homework, permission slips, fees"],
+  parents:["Rancang bersama: tarikh, siapa bawa apa, tugas, kutipan, kiraan hari","Plan together: dates, who brings what, jobs, collections, countdowns"],
   hood:["Amaran, rondaan, gotong-royong","Alerts, patrol roster, gotong-royong"],
   travel:["Jadual, tempat berkumpul, perbelanjaan","Itinerary, meeting point, expenses"],
   wedding:["Tugas AJK, bajet, RSVP, kiraan hari","Committee tasks, budget, RSVP, countdown"],
@@ -63,7 +66,8 @@ var PKINDS = [
   // 0.5.62 everyday kinds for couples, families with kids, trips and caregiving
   ["todo","☑️","Tugasan","To-do"], ["grocery","🛒","Senarai barang","Grocery list"], ["rem","⏰","Peringatan","Reminder"], ["bill","🧾","Bil","Bill"],
   ["checkin","📲","Status / daftar masuk","Status / check-in"], ["solat","🕌","Solat","Solat log"], ["quran","📖","Bacaan Quran","Quran log"],
-  ["chore","🧹","Kerja rumah","Chore"], ["reward","🎁","Ganjaran","Reward"], ["help","🙋","Perlu bantuan","Need help",1], ["pnote","🔒","Ibu bapa sahaja","Parents only"]
+  ["chore","🧹","Kerja rumah","Chore"], ["reward","🎁","Ganjaran","Reward"], ["help","🙋","Perlu bantuan","Need help",1], ["pnote","🔒","Ibu bapa sahaja","Parents only"],
+  ["plan","🗓️","Rancang bersama","Plan together"]   // 0.8.22: date vote + RSVP + bring-list + jobs + money + countdown in one card
 ];
 var CHILD_K = ["checkin","solat","quran","help","album","doa"];   // what a child may post in a Parents & kids group
 var PRAY = [["subuh","🌅","Subuh","Subuh","S"],["zohor","☀️","Zohor","Zohor","Z"],["asar","🌤️","Asar","Asar","A"],["maghrib","🌇","Maghrib","Maghrib","M"],["isyak","🌙","Isyak","Isyak","I"]];
@@ -386,6 +390,19 @@ function board(el, g){
 function when(at){ var d = new Date(at*1000), t = Date.now()/1000 - at; if(t < 3600) return Math.max(1, Math.round(t/60))+L(" min lalu"," min ago"); if(t < 86400) return Math.round(t/3600)+L(" jam lalu"," h ago"); return d.toLocaleDateString(undefined, {day: "numeric", month: "short"}); }
 function fmtDT(s){ if(!s) return ""; var d = new Date(s); if(isNaN(d)) return esc(s); if(/T00:00$/.test(String(s))) return d.toLocaleDateString(undefined, {weekday: "short", day: "numeric", month: "short"});   // date only (time unticked)
   return d.toLocaleString(undefined, {weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}); }
+// 0.8.22 "Plan together": everything a class needs to agree on, in one card
+function planHtml(g, st, p, adm){ var f = p.f, m = me().pub, h = '', w = f.when ? new Date(f.when) : null, days = w && !isNaN(w) ? Math.ceil((w - new Date(new Date().toDateString())) / 864e5) : null;
+  if(days != null) h += '<div class="gpCd">'+(days > 0 ? '⏳ '+days+L(" hari lagi"," days to go") : days === 0 ? '🎉 '+L("Hari ini!","Today!") : '✓ '+L("Sudah berlalu","Done"))+' · '+fmtDT(f.when)+(f.place?' · 📍 <a href="#" data-gmap="'+esc(f.place)+'">'+esc(f.place)+'</a>':'')+'</div>';
+  else if(f.place) h += '<div class="small">📍 <a href="#" data-gmap="'+esc(f.place)+'">'+esc(f.place)+'</a></div>';
+  if((f.dates||[]).length){ var vs = st.votes[p.id]||{}, myv = vs[m]||[], cn = f.dates.map(function(){ return 0; }); Object.keys(vs).forEach(function(x){ (vs[x]||[]).forEach(function(i){ if(cn[i]!=null) cn[i]++; }); }); var best = Math.max.apply(null, cn.concat([0]));
+    h += '<div class="snl">🗳 '+L("Tarikh yang sesuai (pilih semua yang boleh)","Dates that suit you (pick all that work)")+'</div><div class="gpPoll">'+f.dates.map(function(d, i){ var tot = Object.keys(vs).length, pc = tot ? Math.round(cn[i]*100/tot) : 0; return '<button class="gpOpt'+(myv.indexOf(i)>=0?' on':'')+'" data-gvote="'+i+'"><span class="gpBarF" style="width:'+pc+'%"></span><span>'+(cn[i] && cn[i]===best?'⭐ ':'')+esc(d)+'</span><b>'+cn[i]+'</b></button>'; }).join("")+'</div>'; }
+  var rs = st.rsvp[p.id]||{}, cnt = {y:0,m:0,n:0}; Object.keys(rs).forEach(function(x){ cnt[rs[x]]++; });
+  h += '<div class="btns">'+[["y","✅",L("Hadir","Going")],["m","🤔",L("Mungkin","Maybe")],["n","❌",L("Tidak","Can't")]].map(function(o){ return '<button class="chip'+(rs[m]===o[0]?' on':'')+'" data-grsvp="'+o[0]+'">'+o[1]+' '+o[2]+' '+cnt[o[0]]+'</button>'; }).join("")+(f.when?'<button class="chip" data-gcal>📆</button>':'')+'</div>';
+  if((f.slots||[]).length){ var sl = st.slots[p.id]||{}, need = 0, got = 0; h += '<div class="snl">🧺 '+L("Siapa bawa apa","Who brings what")+'</div><div class="gpSlots">'+f.slots.map(function(x, i){ var who = sl[i]||[], full = who.length >= (x.n||1), inS = who.indexOf(m)>=0; need += x.n||1; got += who.length;
+      return '<div class="gpSlot"><span>'+esc(x.l)+' <small class="mut">('+who.length+'/'+(x.n||1)+')</small></span><small class="mut">'+who.map(function(y){ return esc(nameOf(st, y)); }).join(", ")+'</small><button class="chip'+(inS?' on':'')+'" data-gslot="'+i+'"'+(full&&!inS?' disabled':'')+'>'+(inS?'✓ '+L("Saya","Me"):full?L("Penuh","Full"):L("Saya bawa","I'll bring"))+'</button></div>'; }).join("")+'</div><div class="mut tiny">'+got+'/'+need+L(" sudah ada orang"," covered")+'</div>'; }
+  if((f.jobs||[]).length){ var tk = st.ticks[p.id]||{}; h += '<div class="snl">🙋 '+L("Tugas","Jobs")+'</div>'+f.jobs.map(function(x, i){ var t = tk[i]; return '<div class="gtRow'+(t?' done':'')+'">'+chk(!!t, 'data-gtick="'+p.id+'|'+i+'"', x)+'<span class="gtTx">'+esc(x)+'</span>'+(t?'<small class="gtWho">'+esc(nameOf(st, t.pub))+'</small>':'<small class="gtWho">'+L("ketik untuk ambil","tap to take it")+'</small>')+'</div>'; }).join(""); }
+  if(+f.target){ var got2 = st.tally[p.id]||0, pc2 = Math.min(100, Math.round(got2*100/(+f.target))); h += '<div class="snl">💰 '+L("Kutipan","Collection")+'</div><div class="gpCollect"><div class="gpProg"><i style="width:'+pc2+'%"></i></div><div class="small">RM '+got2.toLocaleString()+' / RM '+(+f.target).toLocaleString()+' ('+pc2+'%)</div>'+((p.pub===m||adm)?'<button class="chip" data-gtally>✏️ '+L("Kemas kini jumlah","Update total")+'</button>':'')+'</div>'; }
+  return h; }
 function card(g, st, p, adm){
   var k = pk(p.k), f = p.f, m = me().pub, mine = p.pub===m, urgent = k[4] || f.imp;
   var h = '<div class="card gpPost'+(p.pin?' pin':'')+(urgent?' urg':'')+'" data-pid="'+p.id+'"><div class="gpPh"><span>'+k[1]+'</span><b>'+esc(L(k[2], k[3]))+'</b>'+(p.pin?' 📌':'')+(f.imp?' ❗':'')+'<span class="mut tiny" style="margin-left:auto">'+esc(nameOf(st, p.pub))+(st.meta.roles && st.meta.roles[p.pub]?' ('+esc(st.meta.roles[p.pub])+')':'')+' · '+when(p.at)+(p.edited?' · '+L("disunting","edited"):'')+'</span></div>';
@@ -402,6 +419,7 @@ function card(g, st, p, adm){
     h += '<div class="gpPoll">'+(f.opts||[]).map(function(o, i){ var pc = tot ? Math.round(cnts[i]*100/tot) : 0; return '<button class="gpOpt'+(myv.indexOf(i)>=0?' on':'')+'" data-gvote="'+i+'"'+(cl?' disabled':'')+'><span class="gpBarF" style="width:'+(showR?pc:0)+'%"></span><span>'+esc(o)+'</span>'+(showR?'<b>'+cnts[i]+'</b>':'')+'</button>'; }).join("")+
       '<div class="mut tiny">'+tot+' '+L("undi","votes")+(f.multi?' · '+L("pilih beberapa","pick several"):'')+(f.named?' · '+L("bernama","named"):' · '+L("tanpa nama","anonymous"))+(f.close?' · '+(cl?L("ditutup","closed"):L("tutup ","closes ")+fmtDT(f.close)):'')+'</div>'+
       (f.named && showR && tot?'<div class="mut tiny">'+Object.keys(vs).map(function(x){ return esc(nameOf(st, x))+': '+(vs[x]||[]).map(function(i){ return esc((f.opts||[])[i]||""); }).join(", "); }).join(" · ")+'</div>':'')+'</div>'; }
+  if(p.k==="plan") h += planHtml(g, st, p, adm);
   if(p.k==="signup"){ var sl = st.slots[p.id]||{};
     h += '<div class="gpSlots">'+(f.slots||[]).map(function(s, i){ var who = sl[i]||[], full = who.length >= (s.n||1), inS = who.indexOf(m)>=0;
       return '<div class="gpSlot"><span>'+esc(s.l)+' <small class="mut">('+who.length+'/'+(s.n||1)+')</small></span><small class="mut">'+who.map(function(x){ return esc(nameOf(st, x)); }).join(", ")+'</small><button class="chip'+(inS?' on':'')+'" data-gslot="'+i+'"'+(full&&!inS?' disabled':'')+'>'+(inS?L("Batal","Cancel"):full?L("Penuh","Full"):L("Ambil","Take"))+'</button></div>'; }).join("")+'</div>'; }
@@ -442,7 +460,7 @@ function bindCards(el, g, st){
     q("[data-grsvp]", function(b){ var v = b.getAttribute("data-grsvp"); publish(g, {t: "rsvp", ref: id, v: v}); if(v==="y" && !remOn(g, p)) setRem(g, p, true); if(v==="n" && remOn(g, p)) setRem(g, p, false); draw(); });
     q("[data-grem]", function(){ var on = !remOn(g, p); if(on && !nextWhen(p.f)){ H.toast(L("Acara sudah berlalu","The event has passed")); return; } setRem(g, p, on); H.toast(on?L("Peringatan 1 jam sebelum dan malam sebelumnya","Reminder 1 hour before and the evening before"):L("Peringatan dibuang","Reminder removed")); draw(); });
     q("[data-gvote]", function(b){ var i = +b.getAttribute("data-gvote"), cur = ((st.votes[id]||{})[m]||[]).slice();
-      if(f.multi){ var j = cur.indexOf(i); if(j>=0) cur.splice(j, 1); else cur.push(i); } else cur = cur[0]===i ? [] : [i]; publish(g, {t: "vote", ref: id, o: cur}); draw(); });
+      if(f.multi || p.k==="plan"){ var j = cur.indexOf(i); if(j>=0) cur.splice(j, 1); else cur.push(i); } else cur = cur[0]===i ? [] : [i]; publish(g, {t: "vote", ref: id, o: cur}); draw(); });
     q("[data-gslot]", function(b){ var i = +b.getAttribute("data-gslot"); publish(g, {t: "slot", ref: id, s: i, on: ((st.slots[id]||{})[i]||[]).indexOf(m)<0}); draw(); });
     q("[data-gdone]", function(){ var was = (st.done[id]||{})[m], on = p.k==="rem" ? !(was && dkey(was*1000)===today()) : !was; publish(g, {t: "done", ref: id, on: on}); if(p.k==="rem") remsSchedule(g, state(g)); draw(); });
     q("[data-gdoa]", function(){ if((st.doa[id]||{})[m]) return; publish(g, {t: "doa", ref: id}); H.toast(L("Semoga Allah memperkenankan","May Allah accept it")); draw(); });
@@ -608,6 +626,7 @@ var FIELDS = {
   good: [["title","t","Tajuk, cth. Kelahiran cucu","Title, e.g. A grandchild is born"],["text","a","Teks","Text"],["img","img","Gambar","Photo"]],
   bday: [["title","t","Siapa & apa, cth. Hari jadi Mak Long","Who & what, e.g. Mak Long's birthday"],["when","d","Tarikh","Date"],["text","a","Ucapan","Message"]],
   poll: [["title","t","Soalan","Question"],["opts","list","Pilihan (satu setiap baris)","Options (one per line)"],["multi","b","Boleh pilih beberapa","Allow several choices"],["named","b","Tunjuk nama pengundi","Show voters' names"],["after","b","Tunjuk keputusan selepas tutup","Show results after closing"],["close","dt","Tutup undian (pilihan)","Closes (optional)"]],
+  plan: [["title","t","Apa, cth. Jamuan akhir tahun 4 Bestari","What, e.g. 4 Bestari year-end party"],["when","dt","Tarikh & masa (jika sudah tetap)","Date & time (if fixed)"],["dates","list","Atau undi tarikh: satu pilihan setiap baris","Or vote on a date: one choice per line"],["place","t","Tempat","Place"],["slots","slots","Siapa bawa apa: satu setiap baris, cth. Nasi lemak x2","Who brings what: one per line, e.g. Nasi lemak x2"],["jobs","list","Tugas untuk dituntut: satu setiap baris","Jobs to claim: one per line"],["target","n","Kutipan sasaran (RM, pilihan)","Collection target (RM, optional)"],["text","a","Nota","Notes"]],
   signup: [["title","t","Tajuk, cth. Bawa lauk","Title, e.g. Potluck"],["slots","slots","Slot: satu setiap baris, cth. Nasi x2","Slots: one per line, e.g. Rice x2"],["text","a","Nota","Notes"]],
   collect: [["title","t","Tujuan kutipan","Purpose"],["target","n","Sasaran (RM)","Target (RM)"],["acct","a","Akaun bank / DuitNow (teks)","Bank account / DuitNow (text)"],["img","img","Gambar kod QR DuitNow (pilihan)","DuitNow QR picture (optional)"],["text","a","Nota","Notes"]],
   task: [["title","t","Tugasan","Task"],["due","dt","Tarikh akhir","Due"],["who","t","Untuk siapa, cth. Kelas 3A","For whom, e.g. Class 3A"],["text","a","Butiran","Details"]],

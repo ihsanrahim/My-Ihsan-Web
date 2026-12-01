@@ -85,9 +85,12 @@ function view(el){
     '<div class="fxres" id="fxRes"></div><div class="fxrate" id="fxRate"></div>'+
     '<div class="fxchips">'+RANGES.map(function(r){ return '<button class="chip'+(r[0]===(s.range||s.set.range) ? ' on' : '')+'" data-rg="'+r[0]+'">'+r[0]+'</button>'; }).join("")+'<span style="flex:1"></span><button class="chip fxstar'+(fav ? ' on' : '')+'" id="fxStar">'+(fav ? '★' : '☆')+'</button></div>'+
     '<div class="fxchart" id="fxChart"><div class="mut small">…</div></div><div class="mut tiny fxsrc">'+L("Kadar harian (kadar rujukan bank pusat, Frankfurter). Bukan kadar masa nyata; kadar penukar wang berbeza.","Daily rate (central-bank reference rates, Frankfurter). Not live; money changers' rates differ.")+(PEG[b]||PEG[q] ? ' '+L("SAR/AED/QAR/OMR/BHD/JOD ditambat pada USD, BND pada SGD.","SAR/AED/QAR/OMR/BHD/JOD are pegged to USD, BND to SGD.") : '')+(EXT[b]||EXT[q] ? ' '+L("PKR dikira melalui USD dengan kadar harian terkini (open.er-api); carta mengikut pergerakan USD.","PKR goes through USD at the latest daily rate (open.er-api); the chart follows the USD movement.") : '')+'</div></div>'+
+    // 0.8.21 (phone only): Bank Negara's own buying / selling rates for the ringgit
+    (window.Native && window.oaRun ? '<button class="btn alt full g3d" id="fxBnm" style="margin-bottom:10px">🏦 '+L("Kadar Bank Negara hari ini (beli / jual)","Bank Negara rates today (buying / selling)")+'</button>' : '')+
     '<div class="card"><h3>🔔 '+L("Amaran kadar","Rate alerts")+'</h3><div id="fxAl"></div></div>'+
     '<div class="card"><h3>⭐ '+L("Pasangan kegemaran","Favourite pairs")+'</h3><div id="fxFavs"></div><div class="mut tiny" style="margin-top:6px">'+L("Ketik untuk buka. Tekan lama untuk alih atau buang. Widget telefon: tekan lama skrin utama › Widget › Kadar mata wang.","Tap to open. Long-press to move or remove. Phone widget: long-press the home screen › Widgets › Currency rate.")+'</div></div>';
   el.innerHTML = h; bind(el); calc(); rateLine(); chart(); favs(); alertsUi();
+  var bn = el.querySelector("#fxBnm"); if(bn) bn.onclick = function(){ window.oaRun(function(O){ O.fxSheet(); }); };
   if(!c || Date.now() - (c.upd||0) > 3*3600e3) refresh(b, q);
 }
 function fmtIn(v){ return String(v==null ? "" : v); }

@@ -91,7 +91,7 @@ function view(el){
   var tool = function(k, ic, ms, en){ return '<button class="hOpt" data-bk="'+k+'"><span>'+ic+'</span>'+L2(ms, en)+'</button>'; };
   var h = '<div class="card bkhero"><div class="hhTop"><div class="hhIc">📚</div><div><b>'+L2("Buku & PDF","Books & PDF")+'</b><div class="mut">'+L2("Baca, serlah, tandatangan dan sunting PDF. Dari mana-mana aplikasi: Kongsi atau Buka dengan › My Ihsan Books.","Read, highlight, sign and edit PDFs. From any app: Share or Open with › My Ihsan Books.")+'</div></div></div>'+
     '<div class="hOpts r4 bksm">'+tool("open","📂","Buka PDF","Open PDF")+tool("scan","📷","Imbas","Scan")+tool("imgs","🖼️","Gambar","Photos")+tool("merge","🔗","Gabung","Merge")+'</div>'+
-    '<input type="file" id="bkFile" accept="application/pdf,.pdf" multiple style="display:none"><input type="file" id="bkImg" accept="image/*" multiple style="display:none"></div>';
+    (window.oaRun ? '<button class="btn alt full g3d" data-bk="olib" style="margin-top:8px">📚 '+L2("Cari buku & senarai bacaan (Open Library)","Find a book & reading list (Open Library)")+'</button>' : '')+'<input type="file" id="bkFile" accept="application/pdf,.pdf" multiple style="display:none"><input type="file" id="bkImg" accept="image/*" multiple style="display:none"></div>';
   if(last) h += '<div class="card bkcont" data-open="'+last.id+'"><div class="bkcov sm">'+(last.cover ? '<img src="'+last.cover+'" alt="">' : '📄')+'</div><div><div class="mut tiny">'+L2("Sambung membaca","Continue reading")+'</div><b>'+esc(baseName(last.name))+'</b><div class="bkpb"><i style="width:'+prog(last)+'%"></i></div><div class="mut tiny">'+L2("Halaman ","Page ")+last.page+(last.pages ? " / "+last.pages : "")+' · '+prog(last)+'%</div></div></div>';
   if(l.length){
     h += '<input id="bkQ" class="rin" type="search" placeholder="🔎 '+L2("Cari buku","Search books")+'" value="'+esc(B.q)+'" style="margin:8px 0">';
@@ -133,6 +133,7 @@ function bindLib(el){
   el.querySelectorAll("[data-more]").forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); moreSheet(b.getAttribute("data-more"), el); }; });
   el.querySelectorAll("[data-bk]").forEach(function(b){ b.onclick = function(){ var k = b.getAttribute("data-bk");
     if(k==="guide"){ openGuide(el); return; }
+    if(k==="olib"){ window.oaRun(function(O){ O.books(); }); return; }
     if(k==="open") pickPdf(el); else if(k==="scan") scan(el); else if(k==="imgs") pickImages(el); else if(k==="merge") mergeSheet(el);
     else if(k==="sort"){ B.sort = B.sort==="recent" ? "name" : B.sort==="name" ? "prog" : "recent"; view(el); }
     else if(k==="help") H.showSheet("💡 "+L2("Cara guna","How to"), '<ul class="ul small">'+[
@@ -589,7 +590,7 @@ function selChanged(){
   var box = pg.getBoundingClientRect(), rects = [].slice.call(r.getClientRects()).filter(function(x){ return x.width > 1 && x.height > 1; }).map(function(x){ return [(x.left-box.left)/box.width, (x.top-box.top)/box.height, x.width/box.width, x.height/box.height]; });
   var from = null, sp = (r.startContainer.nodeType===1 ? r.startContainer : r.startContainer.parentNode); if(pg._tdivs && pg._m){ var ix = pg._tdivs.indexOf(sp); if(ix>=0 && pg._m.its[ix]) from = pg._m.its[ix][0] + (r.startContainer.nodeType===3 ? r.startOffset : 0); }
   RD.sel = {p:+pg.getAttribute("data-pg"), r:mergeRects(rects), tx:t, from:from};
-  m.innerHTML = HLC.map(function(c){ return '<button class="bkdot c-'+c+'" data-hc="'+c+'"></button>'; }).join("")+'<button data-sa="note">📝</button><button data-sa="copy">📋</button><button data-sa="say">🔊</button><button data-sa="here" title="'+esc(L2("Baca dari sini","Read from here"))+'">▶</button><button data-sa="tr" title="'+esc(L2("Terjemah","Translate"))+'">🌐</button><button data-sa="find">🔍</button>';
+  m.innerHTML = HLC.map(function(c){ return '<button class="bkdot c-'+c+'" data-hc="'+c+'"></button>'; }).join("")+'<button data-sa="note">📝</button><button data-sa="copy">📋</button><button data-sa="say">🔊</button><button data-sa="here" title="'+esc(L2("Baca dari sini","Read from here"))+'">▶</button><button data-sa="tr" title="'+esc(L2("Terjemah","Translate"))+'">🌐</button><button data-sa="find">🔍</button>'+(window.oaRun && t.split(/\s+/).length <= 3 ? '<button data-sa="def" title="'+esc(L2("Makna perkataan","Word meaning"))+'">📖</button>' : '');
   m.classList.add("on");
   m.querySelectorAll("[data-hc]").forEach(function(b){ b.onmousedown = b.ontouchstart = function(e){ e.preventDefault(); addHl(b.getAttribute("data-hc")); }; });
   m.querySelectorAll("[data-sa]").forEach(function(b){ b.onmousedown = b.ontouchstart = function(e){ e.preventDefault(); var a = b.getAttribute("data-sa"), s = RD.sel; if(!s) return;
@@ -598,6 +599,7 @@ function selChanged(){
     else if(a==="here"){ var p = s.p, f = s.from||0; window.getSelection().removeAllRanges(); m.classList.remove("on"); pageModel(p).then(function(md){ var k = 0; md.sents.forEach(function(sn, i){ if(sn.b <= f) k = i+1; }); ttsStart(p, Math.min(k, Math.max(0, md.sents.length-1))); }); }
     else if(a==="tr"){ var u = "https://translate.google.com/?sl=auto&tl="+(H.S && H.S.lang==="en" ? "en" : "ms")+"&op=translate&text="+encodeURIComponent(s.tx.slice(0, 1500)); if(N().openUrl) N().openUrl(u); else window.open(u); }
     else if(a==="find"){ RD.lastQ = s.tx.slice(0, 60); window.getSelection().removeAllRanges(); searchSheet(); }
+    else if(a==="def"){ var w = s.tx; window.getSelection().removeAllRanges(); m.classList.remove("on"); window.oaRun(function(O){ O.define(w); }); }   // 0.8.21: Free Dictionary / Wiktionary
     else if(a==="note"){ var n = prompt(L2("Nota untuk teks ini","Note for this text")); if(n!=null) addHl("y", n); } }; });
 }
 function mergeRects(rs){ var out = []; rs.sort(function(a, b){ return a[1]-b[1] || a[0]-b[0]; }).forEach(function(r){ var l = out[out.length-1]; if(l && Math.abs(l[1]-r[1]) < r[3]*0.5 && r[0] <= l[0]+l[2]+0.01){ var x2 = Math.max(l[0]+l[2], r[0]+r[2]); l[2] = x2-l[0]; l[3] = Math.max(l[3], r[3]); } else out.push(r.slice()); }); return out; }

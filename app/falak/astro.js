@@ -140,8 +140,10 @@ function cross(body, t0, lat, lon, h0, up, hrs){ var step = 600000, a = t0.getTi
   return null; }
 function localMidnight(date, tz){ var d = new Date(date.getTime() + tz*3600000); d.setUTCHours(0, 0, 0, 0); return new Date(d.getTime() - tz*3600000); }
 // searched around the place's own solar noon, so a phone set to another time zone still gets the right day
-function sunset(day, lat, lon, tz){ return cross("sun", solarNoon(day, lat, lon, tz), lat, lon, -0.833, false, 13); }
-function sunrise(day, lat, lon, tz){ return cross("sun", new Date(solarNoon(day, lat, lon, tz).getTime() - 13*3600000), lat, lon, -0.833, true, 13); }
+// 0.8.21: the observer's height above sea level (Open Topo Data, phone only) lowers the horizon: sunset later, sunrise earlier
+var ELEV = 0; function setElev(m){ ELEV = Math.max(0, Math.min(9000, +m || 0)); } function dip(){ return 0.0347*Math.sqrt(ELEV); }
+function sunset(day, lat, lon, tz){ return cross("sun", solarNoon(day, lat, lon, tz), lat, lon, -0.833 - dip(), false, 13); }
+function sunrise(day, lat, lon, tz){ return cross("sun", new Date(solarNoon(day, lat, lon, tz).getTime() - 13*3600000), lat, lon, -0.833 - dip(), true, 13); }
 // solar noon and the times the sun is h degrees below the horizon (twilight), for one day
 function solarNoon(day, lat, lon, tz){ var t = localMidnight(day, tz).getTime() + (12 - lon/15 + tz)*3600000; for(var i = 0; i < 3; i++){ var s = sun(new Date(t)), H = nrm(gmst(jdOf(new Date(t))) + lon - s.ra); if(H > 180) H -= 360; t -= H/360*86164000; } return new Date(t); }
 function twilight(day, lat, lon, tz, dep){ var n = solarNoon(day, lat, lon, tz); return {am: cross("sun", new Date(n.getTime() - 14*3600000), lat, lon, -dep, true, 14), pm: cross("sun", n, lat, lon, -dep, false, 14)}; }
@@ -156,7 +158,7 @@ function moonInfo(date){ var m = moon(date), s = sun(date), e = sep(m, s), k = (
 
 // ---------- hilal criteria at one place, on the evening of `day` ----------
 function hilal(day, lat, lon, tz){ var ss = sunset(day, lat, lon, tz); if(!ss) return null;
-  var ms = cross("moon", new Date(ss.getTime() - 3*3600000), lat, lon, 0.125, false, 30), nm = newMoonBefore(new Date(ss.getTime() + 3600000));
+  var ms = cross("moon", new Date(ss.getTime() - 3*3600000), lat, lon, 0.125 - dip(), false, 30), nm = newMoonBefore(new Date(ss.getTime() + 3600000));
   var lag = ms ? (ms - ss)/60000 : 0, best = new Date(ss.getTime() + Math.max(0, lag)*4/9*60000);
   var at = function(t){ var s0 = sun(t), m0 = moon(t), mt = topo(m0, t, lat, lon), hs = horiz(s0, t, lat, lon), hmg = horiz(m0, t, lat, lon), hm = horiz(mt, t, lat, lon);
     var arcl = sep(mt, s0), w = mt.sd*60*(1 - cs(arcl)), arcv = hmg.alt - hs.alt; // W in arc minutes; ARCV airless geocentric moon - sun (Odeh/Yallop)
@@ -232,5 +234,5 @@ function qibla(lat, lon){ var p1 = lat*R, p2 = KAABA[0]*R, dl = (KAABA[1] - lon)
 
 window.Astro = {sun: sun, moon: moon, planet: planet, PLANETS: PLANETS, STARS: STARS, LINES: LINES, horiz: horiz, topo: topo, refr: refr, sep: sep, altOf: altOf, cross: cross,
   sunset: sunset, sunrise: sunrise, solarNoon: solarNoon, twilight: twilight, localMidnight: localMidnight, nextPhase: nextPhase, newMoonBefore: newMoonBefore, moonInfo: moonInfo,
-  hilal: hilal, hilalFast: hilalFast, gradeFast: gradeFast, eclipses: eclipses, overlap: overlap, rasd: rasd, qibla: qibla, KAABA: KAABA, jdOf: jdOf, gmst: gmst, nrm: nrm};
+  hilal: hilal, hilalFast: hilalFast, setElev: setElev, elev: function(){ return ELEV; }, gradeFast: gradeFast, eclipses: eclipses, overlap: overlap, rasd: rasd, qibla: qibla, KAABA: KAABA, jdOf: jdOf, gmst: gmst, nrm: nrm};
 })();

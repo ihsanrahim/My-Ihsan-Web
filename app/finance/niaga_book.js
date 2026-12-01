@@ -84,6 +84,9 @@ var TPL = [["home","🏡","Homestay","Homestay",null],
   ["svc","💇","Servis ikut slot (salun, tuisyen)","Services by slot (salon, tuition)",function(){ return [{ic:"💇", name:L("Gunting rambut", "Haircut"), mode:"slot", price:2500, cap:2, slot:30, open:"10:00", close:"20:00"}]; }]];
 var ADD_TPL = [["🔊","Sistem PA","PA system",15000,"bk",1],["📽","Projektor","Projector",8000,"bk",1],["🍖","Set BBQ","BBQ set",5000,"bk",2],["🍳","Sarapan","Breakfast",1500,"paxnight",0],["🛏","Tilam tambahan","Extra mattress",2000,"night",4],["🎈","Hiasan","Decoration",20000,"bk",1]];
 function mode(m){ return MODES.filter(function(x){ return x[0] === m; })[0] || MODES[1]; }
+// 0.8.22: who handled the booking (for booking commission in Staff › Pay)
+function staffSel(b){ var ppl = (X.D().staffL || []).filter(function(s){ return s.pid === X.prof().id && !s.del && (!s.left || s.id === b.sf); }); if(!ppl.length || (X.staff && X.staff())) return "";
+  return '<label class="fl" style="margin-top:8px">👔 ' + L("Staf yang uruskan (komisen)", "Staff who handled it (commission)") + '<select id="nkSf" class="rin"><option value="">–</option>' + ppl.map(function(s){ return '<option value="' + E(s.id) + '"' + (s.id === b.sf ? " selected" : "") + '>' + E(s.n) + '</option>'; }).join("") + '</select></label>'; }
 function unitOf(id){ return B().units.filter(function(u){ return u.id === id; })[0] || null; }
 function addOf(id){ return B().addons.filter(function(a){ return a.id === id; })[0] || null; }
 function live(){ return B().bk.filter(function(b){ return !b.del && b.st !== "cancel" && b.st !== "expired"; }); }
@@ -421,13 +424,13 @@ function bookSheet(id, pre, draft){ var bb = B(), b0 = id ? bb.bk.filter(functio
       (!closed ? '<button class="btn alt full" id="nkPay" style="margin-top:6px">💳 ' + (pd ? (bal > 0 ? L("Terima baki", "Take the balance") : L("Rekod bayaran", "Record a payment")) : L("Terima deposit", "Take the deposit")) + '</button>' : '') +
       (!closed && (b.st === "paid" || b.st === "done") && b.total > 0 && bal > 0 ? '<div class="nbOwe">⚠ ' + L("Ditanda " + stl(b.st) + " tetapi " + money(bal) + " belum direkod sebagai bayaran, jadi tidak dikira dalam Kutipan di Ringkasan. Tekan 💳 di atas untuk merekodnya.", "Marked " + stl(b.st) + " but " + money(bal) + " has no payment recorded, so it is not counted in Collected on the Summary. Tap 💳 above to record it.") + '</div>' : '') +
       '<div class="plQ">' + L("Status", "Status") + '</div><div class="rseg">' + (closed ? '<span class="chip on">' + stl(b.st) + '</span>' : ["hold", "dep", "ok", "paid", "done"].map(function(s){ return '<button class="chip' + (b.st === s ? ' on' : '') + '" data-nks="' + s + '">' + stl(s) + '</button>'; }).join("")) + '</div>' +
-      '<textarea id="nkNo" class="rin" rows="2" style="margin-top:8px" placeholder="' + E(L("Nota", "Notes")) + '">' + E(b.note) + '</textarea>') +
+      '<textarea id="nkNo" class="rin" rows="2" style="margin-top:8px" placeholder="' + E(L("Nota", "Notes")) + '">' + E(b.note) + '</textarea>' + staffSel(b)) +
       '<div class="btns" style="margin-top:12px;flex-wrap:wrap"><button class="btn gold" id="nkS">' + L("Simpan", "Save") + '</button>' + (!blk && b0 ? '<button class="btn alt" id="nkWa">💬 WhatsApp</button>' + (b.inv ? '<button class="btn alt" id="nkInv">🧾 ' + L("Invois", "Invoice") + '</button>' : '') : '') + (b0 && !blk && !closed ? '<button class="btn alt" id="nkCan">❌ ' + L("Batal tempahan", "Cancel booking") + '</button>' : '') + (b0 && (blk || !paidIn(b)) ? delBtn("nkDel") : '') + '</div>' +
       (!b0 && !blk ? '<div class="mut tiny" style="margin-top:6px">⏳ ' + L("Tarikh ditahan " + (bb.set.hold || 24) + " jam sehingga deposit diterima.", "Dates are held for " + (bb.set.hold || 24) + " hours until a deposit comes in.") + '</div>' : '');
     bindB(); };
   var grab = function(){ var q = function(s){ return ov.querySelector(s); }; if(q("#nkU")){ var nu = q("#nkU").value; if(nu !== b.us[0]){ b.us = [nu].concat(b.us.slice(1).filter(function(x){ return x !== nu; })); } }
     if(q("#nkF")) b.from = q("#nkF").value || b.from; if(q("#nkT") && !q("#nkT").disabled) b.to = q("#nkT").value || b.to;
-    if(q("#nkN")) b.name = q("#nkN").value.trim(); if(q("#nkP")) b.phone = q("#nkP").value.trim(); if(q("#nkG")) b.guests = q("#nkG").value.trim(); if(q("#nkNo")) b.note = q("#nkNo").value.trim();
+    if(q("#nkN")) b.name = q("#nkN").value.trim(); if(q("#nkP")) b.phone = q("#nkP").value.trim(); if(q("#nkG")) b.guests = q("#nkG").value.trim(); if(q("#nkNo")) b.note = q("#nkNo").value.trim(); if(q("#nkSf")) b.sf = q("#nkSf").value;
     if(q("#nkPr")){ var pc = q("#nkPr").value.trim().toUpperCase(); if(pc !== (b.promo || "")){ var pe = pc ? promoErr(pc, b) : ""; if(pe){ H.toast("⚠ " + pe); q("#nkPr").value = b.promo || ""; } else b.promo = pc ? promoOf(pc).code : ""; } }
     if(q("#nkDv")){ var dv = q("#nkDv").value; b.disc = dv !== "" && +dv ? {t:q("#nkDt").value, v:+dv} : null; }
     ov.querySelectorAll("[data-nkg]").forEach(function(c){ var id = c.getAttribute("data-nkg"); var i = b.us.indexOf(id); if(c.checked && i < 0) b.us.push(id); if(!c.checked && i > 0) b.us.splice(i, 1); });

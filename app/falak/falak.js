@@ -29,7 +29,8 @@ var TOOLS = [
   ["laporan","📡","Laporan hilal","Hilal reports","Siapa nampak anak bulan?","Who saw the new moon?","#0d5b4f","#2ee6b0"],
   ["kalendar","📅","Kalendar bulan","Moon calendar","Hijri, fasa bulan & bulan hari lahir","Hijri, moon phases & your birthday moon","#0f4c75","#3fc5f0"],
   ["astrolab","🧭","Astrolab & jam matahari","Astrolabe & sundial","Putar langit & cetak jam matahari","Spin the sky & print a sundial","#4a2c0f","#d9a441"],
-  ["kisah","📜","Kisah ahli falak","Astronomer stories","Al-Battani, Al-Sufi, Al-Biruni…","Al-Battani, Al-Sufi, Al-Biruni…","#3a0f4a","#c86bff"]];
+  ["kisah","📜","Kisah ahli falak","Astronomer stories","Al-Battani, Al-Sufi, Al-Biruni…","Al-Battani, Al-Sufi, Al-Biruni…","#3a0f4a","#c86bff"],
+  ["nasa","🛰️","Gambar NASA","NASA pictures","Bulan, Matahari, planet & galaksi","Moon, Sun, planets & galaxies","#0b1d51","#3d7bff"]];   // 0.8.21: NASA Image Library (no key)
 
 // ---------- moon picture ----------
 function moonDraw(g, x, y, r, phase, glow){ // phase: elongation 0..360 (0 new, 180 full)
@@ -50,13 +51,29 @@ function open(h, opt){ H = h; opt = opt || {}; close(true);
   document.body.appendChild(root); body = root.querySelector("#fkBody");
   root.querySelector("#fkBack").onclick = function(){ if(scr === "home") close(); else go("home"); };
   var p = loc(); root.querySelector("#fkLoc").textContent = "📍 " + p[0].toFixed(2) + ", " + p[1].toFixed(2);
+  // 0.8.21 (phone only): height above sea level from Open Topo Data, for sunset, sunrise and the new moon here
+  if(window.oaRun) window.oaRun(function(O){ O.elev(p[0], p[1], function(m){ if(m == null || !root) return; A.setElev(m); var lc = root.querySelector("#fkLoc"); if(lc) lc.textContent = "📍 " + p[0].toFixed(2) + ", " + p[1].toFixed(2) + " · ⛰ " + m + " m"; }); });
   go(opt.tool || "home", opt); }
 function close(quiet){ clear(); if(root){ root.remove(); root = null; } if(!quiet && H && H.onClose) H.onClose(); }
 function go(s, opt){ clear(); scr = s; opt = opt || {}; body.scrollTop = 0; body.innerHTML = ""; var t = TOOLS.filter(function(x){ return x[0] === s; })[0];
   root.querySelector("#fkTitle").textContent = t ? t[1] + " " + L(t[2], t[3]) : "🪐 " + L("Falak", "Astronomy");
   root.className = "fk-" + s; if(t) seen(s);
-  ({home: home, bumi3d: vEarth3D, hilal: vHilal, langit: vSky, rasd: vRasd, bayang: vShadow, senja: vTwilight, gerhana: vEclipse, laporan: vReports, kalendar: vCalendar, astrolab: vAstrolabe, kisah: vStories}[s] || home)(opt); }
+  ({home: home, bumi3d: vEarth3D, hilal: vHilal, langit: vSky, rasd: vRasd, bayang: vShadow, senja: vTwilight, gerhana: vEclipse, laporan: vReports, kalendar: vCalendar, astrolab: vAstrolabe, kisah: vStories, nasa: vNasa}[s] || home)(opt); }
 function card(cls, html){ var d = document.createElement("div"); d.className = "fkCard " + (cls || ""); d.innerHTML = html; body.appendChild(d); return d; }
+
+// ---------- 0.8.21: NASA pictures (NASA Image Library, images-api.nasa.gov, no key) ----------
+var NQ = [["moon","🌙","Bulan","Moon","crescent moon"],["eclipse","🌑","Gerhana","Eclipses","solar eclipse"],["sun","☀️","Matahari","Sun","sun solar dynamics observatory"],["planets","🪐","Planet","Planets","saturn jupiter cassini juno"],["galaxy","🌌","Galaksi","Galaxies","galaxy hubble"],["earth","🌍","Bumi dari angkasa","Earth from space","earth from space"]];
+function vNasa(){ var q = ST.nq || "moon", chips = card("", '<div class="fkChips" id="nq">' + NQ.map(function(x){ return '<button class="fkChip' + (q === x[0] ? ' on' : '') + '" data-q="' + x[0] + '">' + x[1] + ' ' + E(L(x[2], x[3])) + '</button>'; }).join("") + '</div>');
+  var grid = card("fkNasa", '<div class="fkMut">⏳ ' + L("Memuatkan…", "Loading…") + '</div>');
+  card("fkNote", '<small>' + L("Gambar & keterangan (bahasa Inggeris) daripada NASA Image and Video Library. Gambar NASA bebas digunakan untuk pembelajaran; sebut sumbernya.", "Pictures & captions from the NASA Image and Video Library. NASA pictures are free to use for learning; credit the source.") + '</small>');
+  chips.querySelectorAll("[data-q]").forEach(function(b){ b.onclick = function(){ ST.nq = b.getAttribute("data-q"); go("nasa"); }; });
+  var qq = NQ.filter(function(x){ return x[0] === q; })[0];
+  if(!window.oaRun){ grid.innerHTML = '<div class="fkMut">—</div>'; return; }
+  window.oaRun(function(O){ O.nasa(qq[4], function(r){ if(scr !== "nasa" || !document.body.contains(grid)) return;
+    if(!r || !r.length){ grid.innerHTML = '<div class="fkMut">⚠️ ' + L("Tidak dapat dicapai sekarang. Cuba lagi bila ada internet.", "Could not be reached now. Try again when online.") + '</div>'; return; }
+    grid.innerHTML = '<div class="fkNg">' + r.slice(0, 18).map(function(x, i){ return '<button class="fkNi" data-n="' + i + '"><img loading="lazy" src="' + E(x.th) + '" alt=""><span>' + E(x.t) + '</span></button>'; }).join("") + '</div>';
+    grid.querySelectorAll("[data-n]").forEach(function(b){ b.onclick = function(){ var x = r[+b.getAttribute("data-n")];
+      H.showSheet("🛰️ " + E(x.t), '<img src="' + E(x.im) + '" alt="" style="width:100%;border-radius:12px"><div class="small" style="margin-top:8px">' + E(x.d) + '</div><div class="mut tiny" style="margin-top:6px">' + E(x.cr) + (x.y ? ' · ' + E(x.y) : '') + ' · NASA · <a class="hlink" target="_blank" rel="noopener" href="https://images.nasa.gov/details/' + encodeURIComponent(x.id) + '">images.nasa.gov ↗</a></div>'); }; }); }); }); }
 
 // ---------- home ----------
 function home(){ var p = loc(), now = new Date(), mi = A.moonInfo(now), nm = A.nextPhase(now, 0), fm = A.nextPhase(now, 180), d = data(), n = Object.keys(d.seen || {}).length;

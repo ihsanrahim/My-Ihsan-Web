@@ -547,7 +547,10 @@ function prayWxHtml(t){ if(!H.calcDay || !(t.days||[]).length) return ""; var P=
   // day 1's destination city (not the home airport city where the trip starts)
   for(var k=0;k<t.days.length && !(c.lat && !nearHome(t,[c.lat,c.lon]));k++) c=cityOf(t,t.days[k].city);
   if(c.lat){ var dt=dateOf(t,0)||new Date(), tz=c.tz!=null?c.tz:Math.round(c.lon/15), p=null; try{ p=H.calcDay(dt, c.lat, c.lon, {fa:18, ia:17, tz:tz, ik:2}); }catch(e){}
-    if(p) h+='<div class="card tpPrC"><div class="tpWxHd"><b>🕌 '+L("Waktu solat","Prayer times")+'</b><span>'+(t.start?esc(dateTxt(dt))+' · ':L("Hari ini","Today")+' · ')+esc(c.n)+'</span></div><div class="tpPwG">'+P.map(function(x){ return '<span class="'+(x[0]==="syuruk"||x[0]==="imsak"?'sub':'')+'"><small>'+esc(L(x[1],x[2]))+'</small><b>'+p[x[0]]+'</b></span>'; }).join("")+'</div></div>'; }
+    if(p) h+='<div class="card tpPrC"><div class="tpWxHd"><b>🕌 '+L("Waktu solat","Prayer times")+'</b><span>'+(t.start?esc(dateTxt(dt))+' · ':L("Hari ini","Today")+' · ')+esc(c.n)+'</span></div><div class="tpPwG">'+P.map(function(x){ return '<span class="'+(x[0]==="syuruk"||x[0]==="imsak"?'sub':'')+'"><small>'+esc(L(x[1],x[2]))+'</small><b>'+p[x[0]]+'</b></span>'; }).join("")+'</div>'+
+      // 0.8.21: the country's own method from SalahTable beside the app's own times (only for cities SalahTable knows)
+      (c.country&&window.oaRun?'<div data-salah="'+esc(c.n+'|'+c.country+'|'+ymd(dt))+'"></div>':'')+'</div>';
+    if(c.country&&window.oaRun) setTimeout(function(){ window.oaRun(function(O){ O.fillSalah(document); }); }, 0); }
   h+=wxChart(t);
   if(!t.start) h+='<div class="mut small" style="margin:-4px 2px 10px">'+L("Tetapkan tarikh trip untuk melihat cuaca.","Set the trip dates to see the weather.")+' <button class="chip" data-k="dates">📅 '+L("Tetapkan tarikh","Set dates")+'</button></div>';
   return h; }

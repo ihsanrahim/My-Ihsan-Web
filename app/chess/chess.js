@@ -15,7 +15,7 @@ var FIN = {k:["Tikaman keris diraja","Royal keris thrust"], q:["Pusaran selendan
 
 // ---------------- setup screen ----------------
 function setupHtml(c){ var s = c.set, seg = function(k, list){ return '<div class="chSeg">'+list.map(function(x){ return '<button class="chip g3d'+(String(s[k])===String(x[0])?' on':'')+'" data-cs="'+k+'|'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>'; };
-  return '<div class="card chSet"><h3>♟️ '+L("Catur 3D","3D chess")+'</h3>'+
+  return (window.ChessCourse ? '<button class="ccHero" id="chCourse"><span class="ccHi">🎓</span><span><b>'+L("Belajar catur: 28 pelajaran","Learn chess: 28 lessons")+'</b><small>'+L("Langkah demi langkah seperti permainan: XP, streak, bintang. 2D atau 3D.","Step by step like a game: XP, streaks, stars. 2D or 3D.")+'</small></span><em>›</em></button>' : '')+'<div class="card chSet"><h3>♟️ '+L("Catur 3D","3D chess")+'</h3>'+
     '<div class="chL">'+L("Lawan","Opponent")+'</div>'+seg("mode", [["ai","🤖 "+L("Robot","Robot")],["2p","👥 "+L("2 pemain","2 players")]])+
     (s.mode==="ai" ? '<div class="chL">'+L("Tahap robot","Robot level")+'</div>'+seg("level", [[1,"1 · "+L("Mudah","Easy")],[2,"2 · "+L("Sederhana","Medium")],[3,"3 · "+L("Sukar","Hard")]])+
       '<div class="chL">'+L("Saya main","I play")+'</div>'+seg("side", [["w","⚪ "+L("Putih","White")],["b","⚫ "+L("Hitam","Black")],["r","🔀 "+L("Rawak","Random")]]) :
@@ -33,10 +33,14 @@ function render(el, helpers){ H = helpers; T = window.THREE; en = !!H.en(); E = 
   el.querySelector("#chStart").onclick = function(){ var c2 = cfg(); c2.saved = null; saveCfg(c2); start(c2.set, null); };
   var rs = el.querySelector("#chResume"); if(rs) rs.onclick = function(){ var c2 = cfg(); start(c2.saved.set, c2.saved); };
   el.querySelector("#chGuide").onclick = guide;
+  var cc = el.querySelector("#chCourse"); if(cc) cc.onclick = course;
 }
+// 0.8.22 (owner): 🎓 the lessons as a game (chess_course.js)
+var inCourse = false;
+function course(){ if(!window.ChessCourse) return; if(G && st && !over) try{ persist(); }catch(e){} stop(); G = null; st = null; inCourse = true; ChessCourse.open(root, H, {back:function(){ inCourse = false; ChessCourse.leave(); render(root, H); }}); }
 // 0.6.66: 📖 the chess guide; a line from it can carry on here (2 players, or the robot playing the other side)
 var inGuide = false;
-function guide(){ if(!window.ChessGuide) return; if(G && st && !over) try{ persist(); }catch(e){} stop(); G = null; st = null; inGuide = true;
+function guide(){ if(!window.ChessGuide) return; if(inCourse && window.ChessCourse){ inCourse = false; ChessCourse.leave(); } if(G && st && !over) try{ persist(); }catch(e){} stop(); G = null; st = null; inGuide = true;
   ChessGuide.open(root, H, {back:function(){ inGuide = false; render(root, H); }, play:function(moves, mode, turn){ inGuide = false; var s = Object.assign({}, cfg().set, {mode:mode, time:"none"}); if(mode === "ai") s.side = turn; else s.view2p = s.view2p || "default";
     start(s, {side:mode === "ai" ? turn : "w", moves:moves}); }}); }
 
@@ -295,5 +299,5 @@ function animMove(mv, done){ var pm = S3.pieces[mv.from], victim = mv.flag==="ep
   if(anims.length && !anims[0].t0) anims[0].t0 = performance.now(); }
 function stop(){ cancelAnimationFrame(raf); raf = 0; if(S3){ try{ S3.r.dispose(); S3.r.forceContextLoss(); }catch(e){} } S3 = null; anims = []; }
 function leave(){ if(G && st && !over) try{ persist(); }catch(e){} stop(); }
-return {back:function(){ if(inGuide && root){ inGuide = false; render(root, H); return true; } return false; }, guide:function(){ guide(); }, render:render, stop:leave, _g:function(){ return G; }, _click:function(s){ click(s); }, _st:function(){ return st; }, _cam:function(){ return S3 && S3.cam; }};
+return {back:function(){ if(inCourse && root){ inCourse = false; ChessCourse.leave(); render(root, H); return true; } if(inGuide && root){ inGuide = false; render(root, H); return true; } return false; }, course:function(){ course(); }, guide:function(){ guide(); }, render:render, stop:leave, _g:function(){ return G; }, _click:function(s){ click(s); }, _st:function(){ return st; }, _cam:function(){ return S3 && S3.cam; }};
 })();

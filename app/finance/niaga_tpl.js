@@ -321,6 +321,32 @@ function renderSOA(D, p, S, getImg){ var doc = {id:"soa", type:"INV", no:"SOA-" 
   var m = model(D, doc, p, {status:"sent"}); m.title = m.L("PENYATA AKAUN", "STATEMENT OF ACCOUNT"); if(m.design === "thermal") m.design = "moden";
   return fontsReady().then(function(){ return images(p, doc, getImg); }).then(function(im){ return drawSOA(m, im, S); }); }
 
+// ---------- 0.8.22 (owner): payslip / yearly pay statement for Business › Staff (NiagaPay). S = a locked payslip snapshot (money in sen)
+function drawSlip(m, im, S){ var pg = new A4(m), P, L = m.L, N = ND(), cur = m.cur;
+  header(pg, m, im); P = pg.P; var y = pg.y;
+  P.text(L("Pekerja", "Employee").toUpperCase(), M, y + 18, {s:16, w:700, col:m.color, sp:1.5}); P.text(S.name || "", M, y + 52, {s:28, w:700, col:"#111", max:600}); var yy = y + 62;
+  [S.role, S.ic ? L("No. KP: ", "IC No.: ") + S.ic : "", S.kwspNo ? L("No. KWSP: ", "EPF No.: ") + S.kwspNo : "", S.socsoNo ? L("No. PERKESO: ", "SOCSO No.: ") + S.socsoNo : "", S.bank ? S.bank + (S.acct ? " · " + S.acct : "") : ""].filter(Boolean).forEach(function(l){ yy += P.lines(P.wrap(l, 600, {s:19}), M, yy + 22, 26, {s:19, col:"#40454d"}); });
+  var meta = [[L("No. slip", "Slip no."), S.no || "-"], [L("Tempoh", "Period"), S.year ? String(S.year) : dateStr(S.from, m.lang) + " – " + dateStr(S.to, m.lang)], [L("Tarikh bayar", "Pay date"), S.payDate ? dateStr(S.payDate, m.lang) : "-"]];
+  if(S.hours) meta.push([L("Jam / hari", "Hours / days"), (Math.round(S.hours * 100) / 100) + " · " + (S.days || 0)]);
+  P.box(760 - 22, y - 8, W - M - 760 + 22, meta.length * 36 + 22, hexA(m.color, .07), 12); var ry = y;
+  meta.forEach(function(r){ P.text(r[0], 760, ry + 22, {s:18, col:"#6b7280"}); P.text(String(r[1]), W - M - 8, ry + 22, {s:18.5, w:600, al:"right", col:"#111", max:280}); ry += 36; });
+  pg.y = Math.max(yy, ry) + 40;
+  var table = function(title, rows, total, totLabel){ if(!rows.length) return; var cols = [["n", title, W - 2 * M - 260, "l"], ["a", cur || "RM", 260, "r"]];
+    var head = function(){ tableHead(pg, m, cols); }; head();
+    rows.forEach(function(r){ pg.need(44, head); var y2 = pg.y; P = pg.P; P.text(r[0], M + 12, y2 + 30, {s:19, col:"#111", max:cols[0][2] - 24}); P.text(N.fmt(r[1], ""), W - M - 12, y2 + 30, {s:19, al:"right", col:"#111"}); P.rule(M, y2 + 44, W - M, "#e6e8eb", 1); pg.y += 44; });
+    pg.need(50); P = pg.P; P.text(totLabel, M + 12, pg.y + 32, {s:19.5, w:700, col:"#111"}); P.text(N.fmt(total, ""), W - M - 12, pg.y + 32, {s:19.5, w:700, al:"right", col:"#111"}); pg.y += 64; };
+  table(L("Pendapatan", "Earnings"), S.earn || [], S.gross || 0, L("Jumlah pendapatan kasar", "Gross earnings"));
+  table(L("Potongan", "Deductions"), S.ded || [], S.dtot || 0, L("Jumlah potongan", "Total deductions"));
+  pg.need(130); P = pg.P; y = pg.y;
+  P.box(M, y, W - 2 * M, 96, hexA(m.color, .1), 14); P.text(L("GAJI BERSIH", "NET PAY"), M + 28, y + 58, {s:26, w:800, col:m.color, sp:2}); P.text(N.fmt(S.net || 0, cur), W - M - 28, y + 62, {s:40, w:800, al:"right", col:"#111"}); pg.y = y + 126;
+  if((S.er || []).length){ pg.need(60 + S.er.length * 34); P = pg.P; y = pg.y; P.text(L("Caruman majikan (tidak dipotong daripada gaji)", "Employer contributions (not taken from pay)").toUpperCase(), M, y + 16, {s:15, w:700, col:"#6b7280", sp:.6}); y += 30;
+    S.er.forEach(function(r){ P.text(r[0], M + 12, y + 24, {s:18, col:"#40454d"}); P.text(N.fmt(r[1], ""), W - M - 12, y + 24, {s:18, al:"right", col:"#40454d"}); y += 34; }); pg.y = y + 20; }
+  if(S.note){ pg.need(80); P = pg.P; pg.y += P.lines(P.wrap(S.note, W - 2 * M, {s:18}), M, pg.y + 22, 26, {s:18, col:"#40454d"}) + 10; }
+  footer(pg.pages, m); return pg.pages; }
+function renderSlip(D, p, S, getImg){ var doc = {id:"slip", type:"INV", no:S.no || "SLIP", date:S.payDate || S.to || "", cust:{name:S.name}, lines:[], status:"sent", sig:"none"};
+  var m = model(D, doc, p, {status:"sent"}); m.title = S.year ? m.L("PENYATA GAJI TAHUNAN", "YEARLY PAY STATEMENT") : m.L("SLIP GAJI", "PAYSLIP"); if(m.design === "thermal") m.design = "moden";
+  return fontsReady().then(function(){ return images(p, doc, getImg); }).then(function(im){ return drawSlip(m, im, S); }); }
+
 // ---------- public ----------
 function images(p, doc, getImg){ var sig = (p.sigs || []).filter(function(s){ return s.id === doc.sig; })[0];
   return Promise.all([loadImg(getImg(p.logo)), loadImg(sig && sig.img ? getImg(sig.img) : ""), loadImg(getImg(p.stamp)), loadImg(getImg(p.qr)), loadImg(doc.csig && doc.csig.img ? getImg(doc.csig.img) : "")])
@@ -365,5 +391,5 @@ function trimLogo(src){ return loadImg(src).then(function(im){ if(!im) return nu
   for(var y = 0; y < h; y++) for(var x = 0; x < w; x++){ var j = (y * w + x) * 4; if(px[j + 3] > 20 && (px[j] + px[j + 1] + px[j + 2]) / 3 < 245){ if(x < minX) minX = x; if(x > maxX) maxX = x; if(y < minY) minY = y; if(y > maxY) maxY = y; } }
   if(maxX < 0) return cv.toDataURL("image/png"); var cw = maxX - minX + 1, ch = maxY - minY + 1, o = document.createElement("canvas"); o.width = cw; o.height = ch; o.getContext("2d").drawImage(cv, minX, minY, cw, ch, 0, 0, cw, ch); return o.toDataURL("image/png"); }); }
 
-window.NiagaTpl = {renderSOA:renderSOA, DESIGNS:DESIGNS, COLORS:COLORS, SIGF:SIGF, render:render, pdf:pdf, picture:picture, cleanInk:cleanInk, trimLogo:trimLogo, dateStr:dateStr, fontsReady:fontsReady, W:W, H:HH};
+window.NiagaTpl = {renderSOA:renderSOA, renderSlip:renderSlip, DESIGNS:DESIGNS, COLORS:COLORS, SIGF:SIGF, render:render, pdf:pdf, picture:picture, cleanInk:cleanInk, trimLogo:trimLogo, dateStr:dateStr, fontsReady:fontsReady, W:W, H:HH};
 })();

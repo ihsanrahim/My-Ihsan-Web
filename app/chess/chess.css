@@ -38,3 +38,65 @@
 .cgNo{color:var(--mut);margin-left:4px}.cgMv{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:1px 5px;cursor:pointer;font:inherit}.cgMv.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}.cgMv.pre{opacity:.55}
 .cgGo{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cgGo .btn{font-size:12.5px;padding:8px 4px}
 .cgPN{margin:10px 0 14px}
+/* 0.8.22 🎓 lessons as a game (chess_course.js) */
+.ccHero{display:flex !important;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:18px;padding:14px 16px;margin:0 0 10px;color:#fff !important;cursor:pointer;background:linear-gradient(135deg,#58cc02,#1cb0f6) !important;box-shadow:0 5px 0 #3c8d00}
+.ccHero .ccHi{font-size:34px}.ccHero b{display:block;font-size:16px}.ccHero small{opacity:.92;font-size:12.5px}.ccHero em{margin-left:auto;font-style:normal;font-size:26px}
+.ccHome{padding-bottom:40px}
+.ccTop,.ccLTop{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 2px}
+.ccSt{font-size:15px;white-space:nowrap}.ccSt b{font-weight:800}
+.ccTop .ccSt:first-of-type{margin-left:auto}
+.ccGoal{display:flex;align-items:center;gap:12px;margin:6px 0 14px;padding:12px;border-radius:18px;background:var(--card);border:2px solid var(--line)}
+.ccGoal .chip{margin-left:auto}
+.ccRing{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ffc800 calc(var(--p)*1%),var(--line) 0);flex:none}
+.ccRing b{width:38px;height:38px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:14px}
+.ccUnit{display:flex;align-items:center;gap:10px;background:var(--c);color:#fff;border-radius:18px;padding:14px 16px;margin:18px 0 8px;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+.ccUnit small{display:block;opacity:.85;font-weight:800;letter-spacing:1.5px;font-size:11px}.ccUnit b{display:block;font-size:17px}.ccUnit span{font-size:12.5px;opacity:.92}
+.ccUnit em{margin-left:auto;font-style:normal;font-weight:800;background:rgba(255,255,255,.22);padding:4px 10px;border-radius:12px}
+.ccPath{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
+.ccRow{display:flex;flex-direction:column;align-items:center;width:120px}
+.ccNode{position:relative;width:70px;height:64px;border-radius:50%;border:0;font-size:30px;cursor:pointer;background:var(--c);color:#fff;box-shadow:0 7px 0 rgba(0,0,0,.25);transition:transform .08s}
+.ccNode:active{transform:translateY(4px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.ccNode.lock{background:#c8c8c8;filter:grayscale(1);font-size:24px;box-shadow:0 7px 0 #9a9a9a}
+.ccNode.cur{outline:6px solid color-mix(in srgb,var(--c) 30%,transparent);animation:ccPulse 1.6s ease-in-out infinite}
+@keyframes ccPulse{50%{transform:translateY(-4px)}}
+.ccBub{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:#fff;color:var(--c);font:800 12px sans-serif;padding:4px 10px;border-radius:10px;border:2px solid #e5e5e5;white-space:nowrap}
+.ccStars{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap}
+.ccNl{font-size:11.5px;font-weight:700;text-align:center;margin:12px 0 6px;color:var(--mut);max-width:120px}
+.ccLTop .ccBar{flex:1;height:16px;border-radius:9px;background:var(--line);overflow:hidden}.ccLTop .ccBar i{display:block;height:100%;border-radius:9px;transition:width .3s}
+.ccStep{padding:6px 0 18px;display:flex;flex-direction:column;align-items:center}
+.ccQ{align-self:stretch;margin:6px 0 10px}.ccQ small{display:block;font-weight:800;letter-spacing:1.5px;color:#ce82ff;font-size:11.5px}.ccQ b{display:block;font-size:19px;line-height:1.3;margin-top:4px}
+.ccCard{align-self:stretch;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;font-size:15.5px;line-height:1.5;margin-bottom:10px}
+.ccBd{flex:none;display:flex;justify-content:center}
+.ccB{display:grid;grid-template-columns:repeat(8,var(--s));grid-template-rows:repeat(8,var(--s));flex:none;position:relative;border-radius:10px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.ccB i{position:relative;display:flex;align-items:center;justify-content:center;font-style:normal;cursor:pointer;width:var(--s);height:var(--s)}
+.ccB i.l{background:#ecd9b6}.ccB i.d{background:#a97a4f}
+.ccB i.hl{box-shadow:inset 0 0 0 999px rgba(255,214,0,.45)}.ccB i.lm{box-shadow:inset 0 0 0 999px rgba(233,196,106,.6)}.ccB i.sel{box-shadow:inset 0 0 0 999px rgba(124,211,107,.7)}
+.ccB i.pk{box-shadow:inset 0 0 0 999px rgba(28,176,246,.55)}.ccB i.ok{box-shadow:inset 0 0 0 999px rgba(88,204,2,.7)}.ccB i.no{box-shadow:inset 0 0 0 999px rgba(255,75,75,.7)}
+.ccB b{font-size:calc(var(--s)*.78);line-height:1;font-weight:400;font-family:"DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols2",serif;pointer-events:none}
+.ccB b.w{color:#fff;text-shadow:0 0 1px #000,0 0 2px #000,0 1px 2px #000}.ccB b.k{color:#141414}
+.ccB u{position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(28,176,246,.7);pointer-events:none}.ccB u.cap{width:86%;height:86%;background:none;border:4px solid rgba(28,176,246,.75)}
+.ccB em{position:absolute;font:700 9px sans-serif;font-style:normal;color:rgba(0,0,0,.5);pointer-events:none}.ccB em.rk{left:2px;top:1px}.ccB em.fl{right:2px;bottom:0}
+.ccAr{position:absolute;left:0;top:0;pointer-events:none}.ccAr line{stroke:rgba(88,204,2,.85);stroke-width:7;stroke-linecap:round;marker-end:url(#ccH)}.ccAr path{fill:rgba(88,204,2,.95)}
+.cc3{position:relative;border-radius:10px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#2b3a55,#0d1424);flex:none}.cc3 canvas{display:block;touch-action:none}
+.cc3L{position:absolute;inset:0;pointer-events:none}.cc3L span{position:absolute;transform:translate(-50%,-100%);font:700 9.5px sans-serif;padding:2px 5px;border-radius:6px;white-space:nowrap}
+.cc3L span.w{background:rgba(255,255,255,.9);color:#222}.cc3L span.k{background:rgba(20,20,20,.85);color:#fff}
+.ccTools{display:flex;gap:6px;justify-content:center;margin:10px 0 4px}
+.ccInf{align-self:stretch}.ccInfC{background:var(--card);border:2px solid #1cb0f6;border-radius:14px;padding:8px 12px;margin-top:6px}
+.ccOpts{align-self:stretch;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ccOpt{border:2px solid var(--line);border-bottom-width:4px;background:var(--card);color:var(--fg);border-radius:16px;padding:14px;font-size:15.5px;font-weight:700;text-align:left;cursor:pointer}
+.ccOpt.on{border-color:#1cb0f6;background:color-mix(in srgb,#1cb0f6 12%,var(--card))}.ccOpt.ok{border-color:#58cc02;background:color-mix(in srgb,#58cc02 15%,var(--card))}.ccOpt.no{border-color:#ff4b4b;background:color-mix(in srgb,#ff4b4b 14%,var(--card))}
+.ccFoot{position:sticky;bottom:0;z-index:5;margin:auto -14px 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--line)}
+.ccFoot.good{background:#d7ffb8;color:#2b7a0b;border-color:#d7ffb8}.ccFoot.bad{background:#ffdfe0;color:#c0262b;border-color:#ffdfe0}
+.ccFb{margin-bottom:10px}.ccFb b{font-size:18px}.ccMv{font:600 13px ui-monospace,monospace}
+.ccGo{display:block;width:100%;max-width:520px;margin:0 auto;border:0;border-radius:16px;padding:15px;font:800 15px sans-serif;letter-spacing:1px;color:#fff;background:#58cc02;box-shadow:0 5px 0 #3c8d00;cursor:pointer}
+.ccGo:disabled{background:#cfcfcf;box-shadow:0 5px 0 #a8a8a8;color:#f6f6f6}
+.ccFoot.bad .ccGo{background:#ff4b4b;box-shadow:0 5px 0 #c0262b}
+.ccDone{text-align:center;padding:30px 4px 40px}.ccBig{font-size:84px;animation:ccPop .5s ease-out}@keyframes ccPop{0%{transform:scale(.3)}80%{transform:scale(1.15)}}
+.ccDone h2{margin:6px 0}.ccStarsB{font-size:34px;margin:6px 0 14px}.ccStarsB span{opacity:.35}
+.ccRes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 18px}.ccRes div{border:2px solid var(--c);border-radius:16px;overflow:hidden}.ccRes small{display:block;background:var(--c);color:#fff;font-weight:800;font-size:10.5px;padding:4px}.ccRes b{display:block;padding:10px 4px;font-size:18px}
+.ccGoalOk{font-weight:800;color:#58a700;margin-bottom:14px}
+
+/* 0.8.23 the course is a full-screen layer: the bottom bar sits at the very bottom */
+#ccLayer{position:fixed;inset:0;z-index:44;background:var(--bg);color:var(--fg);overflow-y:auto;overflow-x:hidden;padding:env(safe-area-inset-top) 14px 0;display:flex;flex-direction:column}
+#ccLayer .ccStep{flex:1;padding-bottom:16px}
+#ccLayer .ccLTop,#ccLayer .ccTop{margin:0 -14px;padding:10px 14px}

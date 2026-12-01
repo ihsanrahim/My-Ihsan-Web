@@ -201,6 +201,7 @@ var ZT=[["pendapatan","💼","Pendapatan","Income"],["simpanan","🏦","Simpanan
 var ZTO=["LZS (Selangor)","PPZ-MAIWP (WP)","MAIJ (Johor)","PZNS (N. Sembilan)","ZPP (P. Pinang)","MAIK (Kelantan)","PUZ (Kedah)","MAIDAM (Terengganu)","PKZ (Pahang)","MAIPk (Perak)","PZM (Melaka)","LZNK (Kedah)","MAIS (Sarawak)","PZS (Sabah)","MAIPs (Perlis)"];
 /* 0.6.3 Phase 2: a general zakat mode when the money is not in ringgit (abroad or in Arabic): no Malaysian zakat centres, no KWSP or LHDN,
    and a simple calculator: zakatable wealth held a lunar year, less debts due now; if it reaches the nisab (85 g gold, or 595 g silver), 2.5% is due. */
+function zEsc(x){ return String(x==null?"":x).replace(/[&<>"']/g,function(c){ return "&#"+c.charCodeAt(0)+";"; }); }   // 0.8.21
 function zGen(){ return CUR!=="RM"; }
 function zTypes(){ return zGen() ? ZT.filter(function(x){ return x[0]!=="kwsp"; }) : ZT; }
 function zCalcHtml(){ var c=H.load("ihsan_zcalc",{})||{}, v=function(k){ return c[k]==null?"":c[k]; };
@@ -236,6 +237,8 @@ function vZakat(el){
   h+='<div class="chips fseg">'+ys.map(function(y){ return '<button class="chip g3d'+(y===st.zy?" on":"")+'" data-zy="'+y+'">'+y+' <small>'+(yrs[y]?rm(yrs[y]).replace(CUR+" ",""):"–")+'</small></button>'; }).join("")+'</div>';
   h+='<button class="btn gold full g3d" id="fzAdd">＋ '+L2("Rekod bayaran zakat","Record a zakat payment")+'</button>';
   if(zGen()) h+=zCalcHtml();
+  // 0.8.21 (Malaysia, phone only: Bank Negara's server does not allow browser calls): today's gold price and the nisab
+  if(!zGen() && window.Native && window.oaRun) h+='<div class="card zcBnm"><button class="btn alt full g3d" id="zcBnm">🏦 '+L2("Harga emas hari ini & nisab (Bank Negara)","Today's gold price & the nisab (Bank Negara)")+'</button><div class="small" id="zcBnmT"></div></div>';
   if(Object.keys(byT).length) h+='<div class="card"><h3>'+L2("Mengikut jenis","By type")+'</h3>'+Object.keys(byT).sort(function(a,b){ return byT[b]-byT[a]; }).map(function(k){ var t=zt(k); return '<div class="fzb"><span>'+t[1]+' '+L2(t[2],t[3])+'</span><b>'+rm(byT[k])+'</b><i style="width:'+Math.round(byT[k]*100/mx)+'%"></i></div>'; }).join("")+'</div>';
   h+=li.length?'<div class="card flist">'+li.map(function(z){ var t=zt(z.t); return '<button class="frow fbtn" data-zop="'+z.id+'">'+(z.th&&z.th[0]?'<img class="fth" src="'+z.th[0]+'" alt="">':'<span class="fic">'+t[1]+'</span>')+'<span class="fmain"><b>'+L2(t[2],t[3])+'</b><small>'+dstr(z.d)+(z.to?' · '+E(z.to):'')+(z.ref?' · #'+E(z.ref):'')+((z.ph||[]).length?' · 🧾 '+z.ph.length:'')+'</small></span><span class="famt fpos">'+rm(z.amt)+'</span></button>'; }).join("")+
       '<div class="ftot"><span>'+L2("Jumlah ","Total ")+st.zy+' ('+li.length+')</span><b>'+rm(yrs[st.zy]||0)+'</b></div></div><button class="btn alt full g3d" id="fzShare">📤 '+L2("Kongsi ringkasan tahun ini","Share this year's summary")+'</button>'
@@ -245,6 +248,10 @@ function vZakat(el){
   el.innerHTML=h;
   el.querySelectorAll("[data-zy]").forEach(function(b){ b.onclick=function(){ st.zy=+b.getAttribute("data-zy"); draw(); }; }); zCalcBind(el);
   el.querySelector("#fzAdd").onclick=function(){ zEdit(null); };
+  var bn=el.querySelector("#zcBnm"); if(bn) bn.onclick=function(){ var t=el.querySelector("#zcBnmT"); t.innerHTML='<span class="mut">⏳</span>'; window.oaRun(function(O){ O.gold(function(r){
+    if(!r){ t.innerHTML='<span class="mut">'+L2("Tidak dapat dicapai sekarang.","Could not be reached now.")+'</span>'; return; }
+    t.innerHTML='<div class="zcRow"><span>'+L2("Emas 1 g (Kijang Emas)","Gold 1 g (Kijang Emas)")+'</span><b>'+rm(r.g)+'</b></div><div class="zcRow"><span>'+L2("Nisab 85 g","Nisab 85 g")+'</span><b>'+rm(Math.round(r.g*85*100)/100)+'</b></div>'+
+      '<div class="mut tiny">'+L2("Harga jual Kijang Emas 1 oz RM","Kijang Emas 1 oz selling price RM")+zEsc(r.sell)+" ÷ 31.1035 g · "+zEsc(r.date)+". "+L2("Termasuk premium syiling. Pejabat zakat negeri menetapkan nisab rasmi; semak di laman mereka.","It includes the coin premium. Your state zakat office sets the official nisab; check its site.")+'</div>'; }); }); };
   el.querySelectorAll("[data-zop]").forEach(function(b){ b.onclick=function(){ zOpen(b.getAttribute("data-zop")); }; });
   var s=el.querySelector("#fzShare"); if(s) s.onclick=function(){ share(L2("Rekod zakat ","Zakat record ")+st.zy+"\n"+li.map(function(z){ var t=zt(z.t); return "• "+dstr(z.d)+" "+L2(t[2],t[3])+(z.to?" ("+z.to+")":"")+(z.ref?" #"+z.ref:"")+": "+rm(z.amt); }).join("\n")+"\n"+L2("Jumlah: ","Total: ")+rm(yrs[st.zy]||0)); };
 }
