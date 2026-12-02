@@ -14,22 +14,25 @@ var NM = {classic:{k:["Raja","King"], q:["Menteri","Queen"], b:["Gajah","Bishop"
 var FIN = {k:["Tikaman keris diraja","Royal keris thrust"], q:["Pusaran selendang","Selendang whirl"], b:["Titah Bendahara","The Bendahara's decree"], n:["Lompatan kuda perang","War-horse leap"], r:["Serbuan perahu Laksamana","The Laksamana's boat charge"], p:["Tendangan silat","Silat kick"]};
 
 // ---------------- setup screen ----------------
-function setupHtml(c){ var s = c.set, seg = function(k, list){ return '<div class="chSeg">'+list.map(function(x){ return '<button class="chip g3d'+(String(s[k])===String(x[0])?' on':'')+'" data-cs="'+k+'|'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>'; };
-  return (window.ChessCourse ? '<button class="ccHero" id="chCourse"><span class="ccHi">🎓</span><span><b>'+L("Belajar catur: 28 pelajaran","Learn chess: 28 lessons")+'</b><small>'+L("Langkah demi langkah seperti permainan: XP, streak, bintang. 2D atau 3D.","Step by step like a game: XP, streaks, stars. 2D or 3D.")+'</small></span><em>›</em></button>' : '')+'<div class="card chSet"><h3>♟️ '+L("Catur 3D","3D chess")+'</h3>'+
-    '<div class="chL">'+L("Lawan","Opponent")+'</div>'+seg("mode", [["ai","🤖 "+L("Robot","Robot")],["2p","👥 "+L("2 pemain","2 players")]])+
-    (s.mode==="ai" ? '<div class="chL">'+L("Tahap robot","Robot level")+'</div>'+seg("level", [[1,"1 · "+L("Mudah","Easy")],[2,"2 · "+L("Sederhana","Medium")],[3,"3 · "+L("Sukar","Hard")]])+
-      '<div class="chL">'+L("Saya main","I play")+'</div>'+seg("side", [["w","⚪ "+L("Putih","White")],["b","⚫ "+L("Hitam","Black")],["r","🔀 "+L("Rawak","Random")]]) :
-      '<div class="chL">📱 '+L("Pandangan 2 pemain","2-player view")+'</div>'+seg("view2p", [["default",L("Biasa","Default")],["rotate","🔄 "+L("Pusing 180° ikut giliran","Turn 180° each move")],["tilt","↕️ "+L("Telefon rata: hitam baca dari atas","Phone flat: black reads from the top")],["plan","🗺 "+L("Pelan atas, tidak bergerak","Top plan view, no moving")]])+
-      '<div class="mut tiny" style="margin:4px 0">'+({"default":L("Papan tetap dari sisi putih. Butang Pusing papan bila perlu.","The board stays on white's side; use Flip board when needed."), rotate:L("Kamera berpusing ke sisi pemain yang akan bergerak.","The camera swings round to the player whose turn it is."), tilt:L("Letak telefon rata di antara pemain. Giliran hitam, papan terbalik supaya hitam di hujung atas telefon membacanya dengan betul.","Lay the phone flat between you. On black's turn the view turns upside down so black, at the top end of the phone, reads it the right way up."), plan:L("Pandangan atas yang rata dan tetap, seperti papan sebenar.","A flat, fixed top-down view, like a real board.")}[s.view2p||"default"])+'</div>')+
-    '<div class="chL">⏱ '+L("Masa (minit + saat setiap langkah)","Clock (minutes + seconds per move)")+'</div>'+seg("time", [["none",L("Tiada","None")],["3+2","3+2"],["5+0","5+0"],["10+0","10+0"],["15+10","15+10"],["30+0","30+0"]])+
-    '<div class="chL">🎨 '+L("Tema","Theme")+'</div>'+seg("theme", [["classic","📚 "+L("Klasik: perpustakaan","Classic: library")],["malay","👑 "+L("Istana Melayu: kampung","Malay court: kampung")]])+
-    '<div class="mut tiny" style="margin:6px 0">'+(s.theme==="malay" ? L("Sultan (raja), Permaisuri (menteri), Bendahara (gajah), Hulubalang (kuda), Laksamana (tir) dan Pesilat (bidak). Setiap buah ada gerakan penamat apabila menangkap.","Sultan (king), Permaisuri (queen), Bendahara (bishop), Hulubalang (knight), Laksamana (rook) and Pesilat (pawns). Each piece has a finishing move when it captures.") : L("Papan kayu, buah gading dan kayu hitam berkilat di atas meja oak dalam perpustakaan.","A wooden board with glossy ivory and ebony pieces on an oak table in a library."))+'</div>'+
-    '<button class="btn alt full g3d" id="chGuide" style="margin-bottom:8px">📖 '+L("Panduan catur: perangkap, pembukaan, strategi, pelan latihan","Chess guide: traps, openings, strategy, training plan")+'</button>'+
+// 0.8.25b (owner: "Organize the main page, banner at top, 3d moving chess board below it, and start game under it, and all the settings,
+// compact and cleaner below it"): hero → a turning 3D board replaying the Opera Game → Start / Resume → one compact settings card
+function setupHtml(c){ var s = c.set, seg = function(k, list){ return '<div class="chSeg">'+list.map(function(x){ return '<button class="chip'+(String(s[k])===String(x[0])?' on':'')+'" data-cs="'+k+'|'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>'; },
+    row = function(lb, k, list){ return '<div class="chRow"><span>'+lb+'</span>'+seg(k, list)+'</div>'; };
+  return (window.ChessCourse ? '<button class="ccHero" id="chCourse"><span class="ccHi">🏰</span><span><b>'+L("Istana Catur: belajar & panduan","Chess Palace: lessons & the guide")+'</b><small>'+L("28 pelajaran asas dan 35 pelajaran pendek panduan, dengan permainan mini, di dewan istana 3D.","28 basic lessons and 35 short guide lessons, with mini games, in 3D palace halls.")+'</small></span><em>›</em></button>' : '')+
+    '<div class="chPrevW"><div class="chPrev" id="chPrev"></div><small>♟ '+L("Permainan Opera · Morphy, 1858","The Opera Game · Morphy, 1858")+'</small></div>'+
     '<button class="btn gold full g3d" id="chStart">▶ '+L("Mula permainan baharu","Start a new game")+'</button>'+(c.saved ? '<button class="btn alt full g3d" id="chResume" style="margin-top:8px">↩ '+L("Sambung permainan tersimpan","Resume the saved game")+'</button>' : '')+
-    '</div><div class="card mut small">'+L("Peraturan penuh: istana (castling), en passant, kenaikan pangkat, sah/mat, buntu, peraturan 50 langkah, ulangan tiga kali dan bahan tidak cukup. Seret untuk pusing, cubit untuk zum, dua jari untuk anjak, ⟲ untuk asal, ⛶ untuk skrin penuh.","Full rules: castling, en passant, promotion, check and mate, stalemate, the 50-move rule, threefold repetition and insufficient material. Drag to turn, pinch to zoom, two fingers to pan, ⟲ to reset, ⛶ for full screen.")+'</div>'; }
+    '<div class="card chSet chCompact"><div class="chSetH">⚙ '+L("Tetapan permainan","Game settings")+'</div>'+
+    row(L("Lawan","Opponent"), "mode", [["ai","🤖 "+L("Robot","Robot")],["2p","👥 "+L("2 pemain","2 players")]])+
+    (s.mode==="ai" ? row(L("Tahap","Level"), "level", [[1,L("Mudah","Easy")],[2,L("Sederhana","Medium")],[3,L("Sukar","Hard")]])+row(L("Saya","I play"), "side", [["w",L("Putih","White")],["b",L("Hitam","Black")],["r",L("Rawak","Random")]])
+      : row(L("Pandangan","View"), "view2p", [["default",L("Biasa","Default")],["rotate",L("Pusing","Turn")],["tilt",L("Rata","Flat")],["plan",L("Pelan","Plan")]]))+
+    row(L("Masa","Clock"), "time", [["none",L("Tiada","None")],["3+2","3+2"],["5+0","5+0"],["10+0","10+0"],["15+10","15+10"],["30+0","30+0"]])+
+    row(L("Tema","Theme"), "theme", [["classic","📚 "+L("Perpustakaan","Library")],["malay","👑 "+L("Istana Melayu","Malay court")]])+
+    '<div class="chFoot"><button class="chip" id="chGuide">📖 '+L("Panduan penuh","Full guide")+'</button><span class="mut tiny">'+L("Peraturan penuh · seret untuk pusing, cubit untuk zum","Full rules · drag to turn, pinch to zoom")+'</span></div></div>'; }
 function render(el, helpers){ H = helpers; T = window.THREE; en = !!H.en(); E = window.ChessEngine; stop(); root = el; var c = cfg();
   el.innerHTML = setupHtml(c);
-  el.querySelectorAll("[data-cs]").forEach(function(b){ b.onclick = function(){ var p = b.getAttribute("data-cs").split("|"), c2 = cfg(); c2.set[p[0]] = p[0]==="level" ? +p[1] : p[1]; saveCfg(c2); render(el, H); }; });
+  el.querySelectorAll("[data-cs]").forEach(function(b){ b.onclick = function(){ var p = b.getAttribute("data-cs").split("|"), c2 = cfg(); c2.set[p[0]] = p[0]==="level" ? +p[1] : p[1]; saveCfg(c2);
+    if(p[0] === "mode"){ render(el, H); return; } b.parentNode.querySelectorAll(".chip").forEach(function(x){ x.classList.toggle("on", x === b); }); }; });
+  var pv = el.querySelector("#chPrev"); if(pv && window.ChessCourse && ChessCourse.preview) setTimeout(function(){ if(document.body.contains(pv)) ChessCourse.preview(pv, H); }, 60);
   el.querySelector("#chStart").onclick = function(){ var c2 = cfg(); c2.saved = null; saveCfg(c2); start(c2.set, null); };
   var rs = el.querySelector("#chResume"); if(rs) rs.onclick = function(){ var c2 = cfg(); start(c2.saved.set, c2.saved); };
   el.querySelector("#chGuide").onclick = guide;
@@ -37,12 +40,13 @@ function render(el, helpers){ H = helpers; T = window.THREE; en = !!H.en(); E = 
 }
 // 0.8.22 (owner): 🎓 the lessons as a game (chess_course.js)
 var inCourse = false;
-function course(){ if(!window.ChessCourse) return; if(G && st && !over) try{ persist(); }catch(e){} stop(); G = null; st = null; inCourse = true; ChessCourse.open(root, H, {back:function(){ inCourse = false; ChessCourse.leave(); render(root, H); }}); }
+function course(){ if(!window.ChessCourse) return; if(G && st && !over) try{ persist(); }catch(e){} stop(); G = null; st = null; inCourse = true; ChessCourse.open(root, H, {back:function(){ inCourse = false; ChessCourse.leave(); render(root, H); }, play:guidePlay}); }
 // 0.6.66: 📖 the chess guide; a line from it can carry on here (2 players, or the robot playing the other side)
 var inGuide = false;
 function guide(){ if(!window.ChessGuide) return; if(inCourse && window.ChessCourse){ inCourse = false; ChessCourse.leave(); } if(G && st && !over) try{ persist(); }catch(e){} stop(); G = null; st = null; inGuide = true;
-  ChessGuide.open(root, H, {back:function(){ inGuide = false; render(root, H); }, play:function(moves, mode, turn){ inGuide = false; var s = Object.assign({}, cfg().set, {mode:mode, time:"none"}); if(mode === "ai") s.side = turn; else s.view2p = s.view2p || "default";
-    start(s, {side:mode === "ai" ? turn : "w", moves:moves}); }}); }
+  ChessGuide.open(root, H, {back:function(){ inGuide = false; render(root, H); }, play:guidePlay}); }
+function guidePlay(moves, mode, turn){ inGuide = false; if(inCourse && window.ChessCourse){ inCourse = false; ChessCourse.leave(); } var s = Object.assign({}, cfg().set, {mode:mode, time:"none"}); if(mode === "ai") s.side = turn; else s.view2p = s.view2p || "default";
+  start(s, {side:mode === "ai" ? turn : "w", moves:moves}); }
 
 // ---------------- game ----------------
 function tc(t){ if(t==="none") return null; var p = t.split("+"); return {base:+p[0]*60000, inc:+p[1]*1000}; }

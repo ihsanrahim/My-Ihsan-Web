@@ -95,7 +95,7 @@ var S0=[
   ["b.tools","tab:learn/buku","~📂,~Open,~Buka","Buka PDF, imbas halaman dengan kamera, tukar gambar jadi PDF, atau gabung PDF.","Open a PDF, scan pages with the camera, turn photos into a PDF, or merge PDFs."],
   ["b.reader","tab:learn/buku","","Dalam pembaca, ✏️ di kanan bawah membuka pen dan penyerlah. Halaman buku ke teks guna AI.","In the reader, ✏️ at the bottom right opens the pen and highlighter. Book page to text uses AI.","ai"],
   ["k.basics","tab:learn/bahasa","#view","Iqra, tajwid, huruf Arab dan perkataan Al-Quran.","Iqra, tajwid, Arabic letters and Quran words."],
-  ["k.explore","tab:learn/panduan","#view","Panduan, peta minda fiqh, falak, catur (dengan kursus langkah demi langkah) dan 20 teka-teki IQ.","Guides, the fiqh mind map, astronomy, chess (with a step-by-step course) and 20 IQ puzzles."],
+  ["k.explore","tab:learn/panduan","#view","Panduan, peta minda fiqh, falak, catur dan 20 teka-teki IQ. 🏰 Istana Catur: 28 pelajaran asas dan 35 pelajaran pendek panduan, dengan teka-teki (petunjuk, undur) dan permainan mini, di dewan istana 3D.","Guides, the fiqh mind map, astronomy, chess and 20 IQ puzzles. 🏰 Chess Palace: 28 basic lessons and 35 short guide lessons, with puzzles (hint, undo) and mini games, in 3D palace halls."],
   ["l3.done","close","","Siap ✓","Done ✓"]
  ]],
  ["l4",[
@@ -187,7 +187,7 @@ var S0=[
  ["l10",[
   ["x.bell","close","#hBell","🔔 Pemberitahuan: setiap kemas kini oleh orang lain (majlis dikongsi, bahagi bil, kumpulan, perniagaan) masuk ke sini. Leret ke kanan untuk arkib, ke kiri untuk padam. Pilih apa yang diberitahu, dan sembunyikan butiran pada telefon jika mahu.","🔔 Notifications: every update by someone else (shared events, split bills, groups, business) lands here. Swipe right to archive, left to delete. Choose what to be told about, and hide the details on the phone if you like."],
   ["x.stories","tab:learn/kisah","#view","Garis masa Sirah, 25 nabi, para sahabat dan Hadis 40.","The Sirah timeline, the 25 prophets, the companions and 40 Hadith."],
-  ["x.listen","tab:learn/dengar","#view","Radio Islam dari seluruh dunia, dan 82 penceramah podcast.","Islamic radio from around the world, and 82 podcast speakers."],
+  ["x.listen","tab:learn/dengar","#view","Tab Sebut ada dua sub-tab di bawah. 🗣 Bertutur: pelajaran Bahasa Arab merentas gurun 3D. Belajar dahulu, kemudian dengar, eja, susun ayat, permainan ingatan dan sebut. 🎧 Dengar: radio Islam dan 82 penceramah podcast.","The Say tab has two sub-tabs at the bottom. 🗣 Speak: Arabic lessons across a 3D desert. Learn first, then listen, spell, build sentences, a memory game and speak. 🎧 Listen: Islamic radio and 82 podcast speakers."],
   ["x.hajj","tab:learn/bahasa","[data-guide=\"haji\"]","Lalui Haji dan Umrah dalam 3D, rancang umrah sendiri, kemudian guna mod Umrah Langsung dan pembilang tawaf pada harinya.","Walk through Hajj and Umrah in 3D, plan a DIY umrah, then use Live Umrah mode and the tawaf counter on the day."],
   ["x.falak","tab:learn/panduan",".falakHero","Langit malam ini, fasa bulan dan laluan matahari.","The sky tonight, moon phases and the sun's path."],
   ["x.cal","tab:cal/bulan","#view","Kedua-dua kalendar dengan cuti umum dan sekolah. Segerak waktu solat ke Google Calendar.","Both calendars with public and school holidays. Sync prayer times to Google Calendar."],

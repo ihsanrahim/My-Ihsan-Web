@@ -39,7 +39,7 @@
 .cgGo{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cgGo .btn{font-size:12.5px;padding:8px 4px}
 .cgPN{margin:10px 0 14px}
 /* 0.8.22 🎓 lessons as a game (chess_course.js) */
-.ccHero{display:flex !important;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:18px;padding:14px 16px;margin:0 0 10px;color:#fff !important;cursor:pointer;background:linear-gradient(135deg,#58cc02,#1cb0f6) !important;box-shadow:0 5px 0 #3c8d00}
+.ccHero{display:flex !important;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-radius:18px;padding:14px 16px;margin:0 0 10px;color:#fff !important;cursor:pointer;background:linear-gradient(135deg,#0f2f5c,#1f4e8c 55%,#b07a2a) !important;box-shadow:0 5px 0 #5c3a0c;border:2px solid #d9a441 !important}
 .ccHero .ccHi{font-size:34px}.ccHero b{display:block;font-size:16px}.ccHero small{opacity:.92;font-size:12.5px}.ccHero em{margin-left:auto;font-style:normal;font-size:26px}
 .ccHome{padding-bottom:40px}
 .ccTop,.ccLTop{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 2px}
@@ -100,3 +100,53 @@
 #ccLayer{position:fixed;inset:0;z-index:44;background:var(--bg);color:var(--fg);overflow-y:auto;overflow-x:hidden;padding:env(safe-area-inset-top) 14px 0;display:flex;flex-direction:column}
 #ccLayer .ccStep{flex:1;padding-bottom:16px}
 #ccLayer .ccLTop,#ccLayer .ccTop{margin:0 -14px;padding:10px 14px}
+
+/* 0.8.25 Chess Palace: a 3D palace map (extra/pathworld.js) and palace colours (lapis, gold, carved wood) instead of the old bright game look */
+#ccLayer{background:linear-gradient(#f7f0e1,#efe2c6);--bg:#f7f0e1;--fg:#2a1a0c;--card:#fffbf2;--line:#d9c08a;--mut:#6b5a45;color:#2a1a0c;color-scheme:light}
+#ccLayer .ccInfC{border-color:#1f4e8c}
+.ccHome2{flex:1;display:flex;flex-direction:column;margin:0 -14px;min-height:0}
+.ccTop2{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(#3a1f0c,#5c3416);color:#f6e2b4;border-bottom:2px solid #d9a441}.ccTop2 b{font-size:16px}.ccTop2 .ccSt:first-of-type{margin-left:auto}.ccTop2 .chip{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(217,164,65,.6)}
+.ccMode{display:grid;grid-template-columns:1fr 1fr;background:#5c3416;padding:0 10px 10px}.ccMode button{border:2px solid #d9a441;background:rgba(0,0,0,.22);color:#f6e2b4;font:700 12.5px sans-serif;padding:9px 6px;cursor:pointer}
+.ccMode button:first-child{border-radius:12px 0 0 12px}.ccMode button:last-child{border-radius:0 12px 12px 0;border-left:0}.ccMode button.on{background:linear-gradient(#1f4e8c,#0f2f5c);color:#fff}
+.ccGoal2{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#f3e6c8;border-bottom:2px solid #c9962e;font-size:12.5px;color:#3a1f0c}.ccGoal2 .ccRing{width:38px;height:38px}.ccGoal2 .ccRing b{width:28px;height:28px;font-size:12px;background:#f3e6c8}
+.ccWorld{flex:1;min-height:320px}
+.ccGuide{padding:6px 0 30px}
+#ccLayer .ccLTop{background:linear-gradient(#3a1f0c,#5c3416);color:#f6e2b4;border-bottom:2px solid #d9a441}#ccLayer .ccLTop .chip{background:rgba(255,255,255,.14);color:#fff}
+#ccLayer .ccLTop .ccBar{background:rgba(255,255,255,.18)}#ccLayer .ccLTop .ccBar i{background:linear-gradient(90deg,#d9a441,#f3d27a) !important}
+#ccLayer .ccQ small{color:#1f4e8c}#ccLayer .ccCard,#ccLayer .ccOpt{background:#fffbf2;border-color:#d9c08a;border-radius:10px}
+#ccLayer .ccOpt.on{border-color:#1f4e8c;background:#e6eef8}#ccLayer .ccOpt.ok{border-color:#16775a;background:#e2f2ea}#ccLayer .ccOpt.no{border-color:#9b2335;background:#f8e1e3}
+#ccLayer .ccFoot{background:#f3e6c8;border-top-color:#c9962e}#ccLayer .ccFoot.good{background:#dff0e6;color:#0c4434;border-color:#a9d4bd}#ccLayer .ccFoot.bad{background:#f6dde0;color:#5e1220;border-color:#e3b0b7}
+#ccLayer .ccGo{background:linear-gradient(#2a62ad,#0f2f5c);box-shadow:0 4px 0 #071a36;border-radius:10px;letter-spacing:2px;border:1px solid #d9a441}#ccLayer .ccGo:disabled{background:#cfc6b4;box-shadow:0 4px 0 #a89c83;color:#fffaf0;border-color:#cfc6b4}
+#ccLayer .ccFoot.good .ccGo{background:linear-gradient(#1f8a68,#0c4434);box-shadow:0 4px 0 #062a20}#ccLayer .ccFoot.bad .ccGo{background:linear-gradient(#b8344a,#5e1220);box-shadow:0 4px 0 #3a0a13}
+#ccLayer .ccB{border:5px solid #5c3416;outline:2px solid #d9a441;border-radius:4px;box-shadow:0 6px 16px rgba(40,20,0,.4)}#ccLayer .ccB i.l{background:#f1e4c6}#ccLayer .ccB i.d{background:#6f93c4}
+#ccLayer .ccB i.d em{color:rgba(255,255,255,.6)}#ccLayer .ccRes div{border-radius:10px}#ccLayer .ccGoalOk{color:#16775a}
+
+/* 0.8.25b chess page: hero → turning 3D board → Start → compact settings */
+.chPrevW{display:flex;flex-direction:column;align-items:center;margin:4px 0 10px}.chPrev{width:100%;max-width:420px;aspect-ratio:1;display:flex;justify-content:center;border-radius:16px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#3a2a18,#120c06)}
+.chPrev .cc3{background:none;border-radius:0}.chPrevW small{color:var(--mut);margin-top:4px;font-size:11.5px}
+.chCompact{padding:10px 12px;margin-top:10px}.chSetH{font:700 13px sans-serif;color:var(--mut);margin-bottom:4px}
+.chRow{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}.chRow>span{flex:0 0 64px;font-size:12.5px;font-weight:700;color:var(--mut)}
+.chRow .chSeg{flex:1;margin:0;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chRow .chSeg::-webkit-scrollbar{display:none}.chRow .chSeg .chip{flex:1 0 auto;padding:6px 9px;font-size:12.5px;min-height:0}
+.chFoot{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+/* the guide's 2D board stays square (rows were shrinking to their content) */
+.cgBoard{grid-template-rows:repeat(8,1fr)}.cgBoard i{aspect-ratio:1;min-width:0;min-height:0;overflow:hidden}.cgBoard b{font-size:min(7.5vw,32px)}
+.cgB3{display:flex;justify-content:center;margin:8px auto}
+.ccMvs{align-self:stretch;font:600 13px ui-monospace,monospace;margin:4px 0;line-height:1.7;display:flex;flex-wrap:wrap;gap:2px 6px}.ccMvs i{color:var(--mut);font-style:normal}.ccMvs b{font-weight:700}
+
+/* 0.8.27 shaded SVG pieces (chess/pieces.js) on the 2D boards */
+.ccB b.pc,.cgBoard b.pc{display:block;width:92%;height:92%;font-size:0;text-shadow:none}.ccB b.pc svg,.cgBoard b.pc svg{display:block;width:100%;height:100%;overflow:visible}
+/* 0.8.27 cards: bigger, bolder, highlights, lists as rows; puzzles: title, explainer, the move sequence with played moves crossed out */
+#ccLayer .ccCard{font:500 18px/1.55 "Nunito","Trebuchet MS",system-ui,sans-serif;padding:16px 18px;letter-spacing:.1px}
+#ccLayer .ccCard p{margin:0 0 10px}#ccLayer .ccCard p:last-child{margin-bottom:0}#ccLayer .ccCard h4{margin:12px 0 6px;font-size:17px;color:#1f4e8c}
+#ccLayer .ccCard mark{background:linear-gradient(transparent 45%,#f7d774 45%);color:inherit;font-weight:800;padding:0 2px}
+#ccLayer .ccCard u{text-decoration-color:#c0612b;text-decoration-thickness:3px;text-underline-offset:3px;font-weight:700}
+#ccLayer .ccCard .ccQt{border-left:4px solid #d9a441;padding-left:10px;font-style:italic}
+.ccList{margin:6px 0 10px;padding:0;list-style:none;counter-reset:cc}.ccList li{position:relative;padding:8px 10px 8px 40px;margin:0 0 6px;background:#f6edd8;border-radius:10px;font-weight:600}
+.ccList li::before{content:"♟";position:absolute;left:12px;top:7px;color:#1f4e8c;font-size:17px}ol.ccList li{counter-increment:cc}ol.ccList li::before{content:counter(cc);left:9px;top:7px;width:22px;height:22px;border-radius:50%;background:#1f4e8c;color:#fff;font:800 13px/22px sans-serif;text-align:center}
+.ccRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:7px 10px;border-radius:8px}.ccRow:nth-child(even){background:#f6edd8}.ccRow.hd{background:#1f4e8c;color:#fff;font-weight:800}.ccRow span{min-width:0;overflow-wrap:anywhere}
+.mvc{display:inline-block;font:700 15px ui-monospace,monospace;background:#1f4e8c;color:#fff;border-radius:7px;padding:1px 7px;margin:1px 2px}
+.ccT{display:block;font:800 13px sans-serif;font-style:normal;color:#6b2d7a;margin:2px 0 2px}.ccEx{font-size:15px;line-height:1.45;background:#fffbf0;border:1px dashed #d9a441;border-radius:10px;padding:8px 10px;margin:8px 0 0}
+.ccSeq{align-self:stretch;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:0 0 10px;font:700 15px ui-monospace,monospace}.ccSeq i{color:#6b5a45;font-style:normal;font-size:13px}
+.ccSeq span{padding:3px 8px;border-radius:8px;background:#efe3c6;color:#5c4a33}.ccSeq span.me{background:#dbe6f5;color:#0f2f5c}
+.ccSeq span.done{text-decoration:line-through;text-decoration-thickness:2px;opacity:.45}.ccSeq span.cur{background:#d9a441;color:#2a1a0c;box-shadow:0 0 0 2px #8a6216;animation:ccNext 1.4s ease-in-out infinite}
+@keyframes ccNext{50%{transform:scale(1.08)}}

@@ -11,7 +11,7 @@
 function T(ms, en){ return {ms: ms, en: en}; }
 var E0 = "4k3/8/8/8/8/8/8/4K3 w - - 0 1";
 window.CHESS_COURSE = {ch: [
- {id: "c1", ic: "♟️", col: "#58cc02", t: T("Papan & buah catur", "The board & the pieces"), d: T("Kenali setiap buah dan cara ia bergerak", "Meet every piece and how it moves"), ls: [
+ {id: "c1", ic: "♟️", col: "#1f4e8c", t: T("Papan & buah catur", "The board & the pieces"), d: T("Kenali setiap buah dan cara ia bergerak", "Meet every piece and how it moves"), ls: [
   {id: "c1l1", ic: "🔲", t: T("Papan catur", "The chessboard"), steps: [
    {t: "card", h: T("64 petak, 2 tentera", "64 squares, 2 armies"), b: T("Papan catur ada 8 lajur (a hingga h) dan 8 baris (1 hingga 8). Setiap petak ada nama, seperti alamat rumah: e4 ialah lajur e, baris 4.", "The board has 8 files (a to h) and 8 ranks (1 to 8). Every square has a name, like a house address: e4 is file e, rank 4."), fen: "8/8/8/8/8/8/8/8 w - - 0 1", hl: ["e4"]},
    {t: "tap", q: T("Ketik petak e4", "Tap the square e4"), fen: "8/8/8/8/8/8/8/8 w - - 0 1", ans: ["e4"]},
@@ -52,7 +52,7 @@ window.CHESS_COURSE = {ch: [
    {t: "tap", q: T("Bidak menawan serong. Ketik semua petak bidak e4", "Pawns capture diagonally. Tap all squares of the pawn on e4"), fen: "4k3/8/8/3p1p2/4P3/8/8/4K3 w - - 0 1", pc: "e4"},
    {t: "card", h: T("Tiada jalan berundur", "No way back"), b: T("Bidak tidak pernah bergerak ke belakang, dan tidak boleh menawan lurus ke hadapan. Bidak yang tersekat terus berhenti.", "A pawn never moves backwards and cannot capture straight ahead. A blocked pawn simply stops."), fen: "4k3/8/8/4p3/4P3/8/8/4K3 w - - 0 1", hl: ["e4", "e5"]},
    {t: "move", q: T("Tawan kuda dengan bidak", "Capture the knight with a pawn"), fen: "4k3/8/8/2n5/1P6/8/8/4K3 w - - 0 1", goal: {to: "c5"}}]}]},
- {id: "c2", ic: "👑", col: "#1cb0f6", t: T("Sah & mat", "Check & checkmate"), d: T("Matlamat permainan: tangkap raja", "The goal of the game: trap the king"), ls: [
+ {id: "c2", ic: "👑", col: "#16775a", t: T("Sah & mat", "Check & checkmate"), d: T("Matlamat permainan: tangkap raja", "The goal of the game: trap the king"), ls: [
   {id: "c2l1", ic: "⚠️", t: T("Sah (Check)", "Check"), steps: [
    {t: "card", h: T("Raja diserang!", "The king is attacked!"), b: T("Sah bermaksud raja diserang. Pemain itu MESTI menyelamatkan rajanya pada langkah seterusnya. Perkataan 'shah' datang dari bahasa Parsi: raja.", "Check means the king is attacked. That player MUST save the king with their next move. 'Shah' is Persian for king."), fen: "4k3/8/8/8/8/8/8/R3K3 w - - 0 1", ar: [["a1", "a8"]]},
    {t: "move", q: T("Berikan sah kepada raja hitam", "Give check to the black king"), fen: "4k3/8/8/8/8/8/8/R3K3 w - - 0 1", goal: "check"},
@@ -73,7 +73,7 @@ window.CHESS_COURSE = {ch: [
    {t: "card", h: T("Tiada langkah, tetapi bukan sah", "No moves, but not in check"), b: T("Jika giliran anda, raja anda TIDAK disah, tetapi anda tiada langkah sah langsung, itu stalemate: permainan seri. Hati-hati semasa hampir menang!", "If it is your turn, your king is NOT in check, but you have no legal move at all, it is stalemate: a draw. Careful when you are winning!"), fen: "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1", hl: ["h8"]},
    {t: "mc", q: T("Hitam bergerak. Apakah ini?", "Black to move. What is this?"), fen: "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1", o: [T("Mat", "Checkmate"), T("Stalemate (seri)", "Stalemate (draw)"), T("Sah biasa", "Just check")], a: 1, why: T("Raja h8 tidak disah tetapi tiada petak selamat.", "The h8 king is not in check but has no safe square.")},
    {t: "move", q: T("Menangkan dengan mat, jangan stalemate!", "Win with checkmate, not stalemate!"), fen: "7k/8/6K1/5Q2/8/8/8/8 w - - 0 1", goal: "mate"}]}]},
- {id: "c3", ic: "✨", col: "#ce82ff", t: T("Langkah istimewa", "Special moves"), d: T("Kastling, en passant dan promosi", "Castling, en passant and promotion"), ls: [
+ {id: "c3", ic: "✨", col: "#6b2d7a", t: T("Langkah istimewa", "Special moves"), d: T("Kastling, en passant dan promosi", "Castling, en passant and promotion"), ls: [
   {id: "c3l1", ic: "🏰", t: T("Kastling", "Castling"), steps: [
    {t: "card", h: T("Raja berlindung", "The king takes shelter"), b: T("Sekali sahaja: raja bergerak dua petak ke arah tir, dan tir melompat ke sebelah lagi. Raja dan tir itu belum pernah bergerak, petak di antara kosong, dan raja tidak disah.", "Once a game: the king moves two squares towards a rook and the rook hops over to the other side. Neither has moved yet, the squares between are empty, and the king is not in check."), fen: "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", ar: [["e1", "g1"], ["h1", "f1"]]},
    {t: "move", q: T("Buat kastling sebelah raja (O-O)", "Castle kingside (O-O)"), fen: "r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", goal: {san: ["O-O"]}},
@@ -86,7 +86,7 @@ window.CHESS_COURSE = {ch: [
    {t: "card", h: T("Bidak jadi menteri", "A pawn becomes a queen"), b: T("Bidak yang sampai ke baris terakhir mesti bertukar: biasanya menjadi menteri, tetapi boleh juga tir, gajah atau kuda.", "A pawn that reaches the last rank must change: usually into a queen, but a rook, bishop or knight is allowed too."), fen: "8/4P1k1/8/8/8/8/8/4K3 w - - 0 1", ar: [["e7", "e8"]]},
    {t: "move", q: T("Promosikan bidak!", "Promote the pawn!"), fen: "8/4P1k1/8/8/8/8/8/4K3 w - - 0 1", goal: "promo"},
    {t: "mc", q: T("Bidak boleh menjadi raja?", "Can a pawn become a king?"), o: [T("Ya", "Yes"), T("Tidak", "No")], a: 1, why: T("Hanya ada satu raja bagi setiap pihak.", "Each side has only one king.")}]}]},
- {id: "c4", ic: "🎯", col: "#ff9600", t: T("Mat pertama", "First checkmates"), d: T("Corak mat yang mesti tahu", "Mating patterns everyone should know"), ls: [
+ {id: "c4", ic: "🎯", col: "#9b2335", t: T("Mat pertama", "First checkmates"), d: T("Corak mat yang mesti tahu", "Mating patterns everyone should know"), ls: [
   {id: "c4l1", ic: "🧱", t: T("Mat barisan belakang", "Back-rank mate"), steps: [
    {t: "card", h: T("Raja terkurung", "A boxed-in king"), b: T("Raja yang dikelilingi bidaknya sendiri di baris belakang mudah dimat oleh tir atau menteri. Tips: buka 'tingkap' dengan h3 atau h6.", "A king boxed in by its own pawns on the back rank is easy to mate with a rook or queen. Tip: open a 'window' with h3 or h6."), fen: "6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1", ar: [["a1", "a8"]]},
    {t: "move", q: T("Mat dalam 1", "Mate in 1"), fen: "1r4k1/5ppp/8/8/8/8/8/1R1R2K1 w - - 0 1", goal: "mate"},
@@ -103,7 +103,7 @@ window.CHESS_COURSE = {ch: [
   {id: "c4l4", ic: "🐴", t: T("Mat tercekik", "Smothered mate"), steps: [
    {t: "card", h: T("Kuda yang licik", "The sneaky knight"), b: T("Raja dikepung buahnya sendiri, dan kuda memberi mat. Tiada siapa boleh menghalang lompatan kuda!", "The king is surrounded by its own pieces and a knight gives mate. Nobody can block a knight's jump!"), fen: "6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1", ar: [["g5", "f7"]]},
    {t: "move", q: T("Mat dalam 1 dengan kuda", "Mate in 1 with the knight"), fen: "6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1", goal: "mate"}]}]},
- {id: "c5", ic: "⚔️", col: "#ff4b4b", t: T("Taktik", "Tactics"), d: T("Menang buah dengan helah", "Win pieces with tricks"), ls: [
+ {id: "c5", ic: "⚔️", col: "#1c8c94", t: T("Taktik", "Tactics"), d: T("Menang buah dengan helah", "Win pieces with tricks"), ls: [
   {id: "c5l1", ic: "🍴", t: T("Serangan cabang (fork)", "The fork"), steps: [
    {t: "card", h: T("Satu buah, dua sasaran", "One piece, two targets"), b: T("Fork ialah satu buah menyerang dua buah lawan serentak. Lawan hanya boleh menyelamatkan satu. Kuda ialah raja fork!", "A fork is one piece attacking two enemy pieces at once. Only one can be saved. The knight is the king of forks!"), fen: "q3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", ar: [["b5", "c7"]]},
    {t: "move", q: T("Fork raja dan menteri dengan kuda!", "Fork the king and queen with the knight!"), fen: "q3k3/8/8/1N6/8/8/8/4K3 w - - 0 1", goal: {san: ["Nc7+"]}},
@@ -120,7 +120,7 @@ window.CHESS_COURSE = {ch: [
    {t: "card", h: T("Buka tirai", "Open the curtain"), b: T("Alihkan satu buah supaya buah di belakangnya menyerang. Jika kedua-duanya memberi sah, itu sah berganda: raja MESTI lari.", "Move one piece out of the way so the piece behind it attacks. If both give check, it is a double check: the king MUST run."), fen: "4k3/8/8/8/4N3/8/8/4R1K1 w - - 0 1", ar: [["e1", "e8"]]},
    {t: "move", q: T("Gerakkan kuda dan beri sah terbuka", "Move the knight and give a discovered check"), fen: "4k3/8/8/8/4N3/8/8/4R1K1 w - - 0 1", goal: "check", from: "e4"},
    {t: "move", q: T("Sah berganda! Kuda juga beri sah", "Double check! The knight checks too"), fen: "4k3/8/8/8/4N3/8/8/4R1K1 w - - 0 1", goal: {san: ["Nd6+", "Nf6+"]}}]}]},
- {id: "c6", ic: "📖", col: "#2b70c9", t: T("Pembukaan & perangkap", "Openings & traps"), d: T("Mula permainan dengan betul", "Start the game the right way"), ls: [
+ {id: "c6", ic: "📖", col: "#2a62ad", t: T("Pembukaan & perangkap", "Openings & traps"), d: T("Mula permainan dengan betul", "Start the game the right way"), ls: [
   {id: "c6l1", ic: "🧭", t: T("3 prinsip pembukaan", "3 opening principles"), steps: [
    {t: "card", h: T("Tengah, bangun, lindung", "Centre, develop, castle"), b: T("1) Kawal pusat (e4, d4, e5, d5). 2) Bangunkan kuda dan gajah awal. 3) Buat kastling supaya raja selamat. Jangan gerakkan buah yang sama dua kali tanpa sebab!", "1) Control the centre (e4, d4, e5, d5). 2) Bring out knights and bishops early. 3) Castle so the king is safe. Do not move the same piece twice without a reason!"), fen: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", hl: ["d4", "e4", "d5", "e5"]},
    {t: "mc", q: T("Langkah pertama terbaik antara ini?", "The best first move of these?"), o: T3("a4", "e4", "h4"), a: 1, why: T("e4 menguasai pusat dan membuka laluan untuk menteri dan gajah.", "e4 takes the centre and opens lines for the queen and bishop.")},
@@ -138,7 +138,7 @@ window.CHESS_COURSE = {ch: [
    {t: "line", q: T("Ruy Lopez (anda putih)", "The Ruy Lopez (you are white)"), mv: ["e4", "e5", "Nf3", "Nc6", "Bb5"], you: "w"},
    {t: "line", q: T("Pertahanan Sicilian (anda hitam)", "The Sicilian Defence (you are black)"), mv: ["e4", "c5", "Nf3", "d6"], you: "b"},
    {t: "line", q: T("Gambit Menteri (anda putih)", "The Queen's Gambit (you are white)"), mv: ["d4", "d5", "c4"], you: "w"}]}]},
- {id: "c7", ic: "🏆", col: "#ffc800", t: T("Penamat (endgame)", "Endgames"), d: T("Tukar bidak jadi menteri dan menang", "Turn pawns into queens and win"), ls: [
+ {id: "c7", ic: "🏆", col: "#b07a2a", t: T("Penamat (endgame)", "Endgames"), d: T("Tukar bidak jadi menteri dan menang", "Turn pawns into queens and win"), ls: [
   {id: "c7l1", ic: "🏃", t: T("Lumba bidak", "Pawn races"), steps: [
    {t: "card", h: T("Peraturan petak segi empat", "The rule of the square"), b: T("Lukis segi empat dari bidak ke baris terakhir. Jika raja lawan boleh masuk ke dalam segi empat itu, ia boleh mengejar bidak. Selepas f4, segi empatnya f4-f8-b8-b4.", "Draw a square from the pawn to the last rank. If the enemy king can step into that square, it can catch the pawn. After f4 the square is f4-f8-b8-b4."), fen: "8/8/8/8/8/8/k4P2/5K2 w - - 0 1", hl: ["f4", "f8", "b8", "b4"]},
    {t: "mc", q: T("Putih main f4. Bolehkah raja hitam a2 menangkap bidak?", "White plays f4. Can the a2 king catch the pawn?"), fen: "8/8/8/8/8/8/k4P2/5K2 w - - 0 1", o: [T("Ya", "Yes"), T("Tidak, bidak menang", "No, the pawn wins")], a: 1, why: T("Selepas f4, raja a2 tidak dapat masuk ke segi empat f4-f8-b8-b4 tepat pada masanya.", "After f4 the a2 king cannot step into the f4-f8-b8-b4 square in time.")},

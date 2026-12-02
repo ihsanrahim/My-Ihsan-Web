@@ -2924,3 +2924,4 @@ html[data-dz=s] body.ntTop #hBtns button,html[data-dz=s] body.ntTop #hMenu{trans
 .oaS .chip.ar,.oaS .mut.ar,.oaS .small.ar,.oaS .oaGr .ar{font-size:14px;line-height:1.6;display:inline}
 .oaS .oaD .small.ar{display:block;font-size:15px;line-height:1.8}
 .oaS .oaW b.ar{font-size:28px;display:inline}
+.sayD .chip.on{background:var(--gold);color:#111}   /* 0.8.25b Say › Speak | Listen dock */
