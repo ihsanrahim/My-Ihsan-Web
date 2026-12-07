@@ -266,6 +266,11 @@ button{font-family:inherit;font-size:inherit;color:inherit;border:none;backgroun
 .nombor.habis{background:var(--sorot)}
 .topik .nama{flex:1;min-width:0;font-size:15px;font-weight:500;line-height:1.3}
 .topik .skor{display:block;font-size:12px;color:var(--teks-lembut);margin-top:3px;font-weight:400}
+.topikNota{flex:0 0 15%;align-self:stretch;margin:-12px -13px -12px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  border-left:var(--sempadan) solid var(--tepi);border-radius:0 var(--r-besar) var(--r-besar) 0;background:var(--panel-3,rgba(255,255,255,.06));
+  color:var(--emas,#e8c86a);font-size:12px;font-weight:700;min-width:48px}
+.topikNota i{font-style:normal;font-size:17px}
+.topik.rtlPenuh .topikNota{margin:-12px 0 -12px -13px;border-left:0;border-right:var(--sempadan) solid var(--tepi);border-radius:var(--r-besar) 0 0 var(--r-besar)}
 
 /* ============================================================
    TAB
@@ -1592,6 +1597,10 @@ function skrinSubjek(){
     b.innerHTML = `<span class="nombor ${habis?'habis':''}">${habis?"★":(i+1)}</span>
       <span class="nama">${papar(t.nama)}<span class="skor">${papar(baris)}</span></span>
       <span class="tanda">▶</span>`;
+    if(MOD === "kuiz" && !(Array.isArray(t.nota) && !t.nota.length)){   // 0.8.33 owner: a Notes button at the right edge of every quiz topic (15%)
+      const nb = document.createElement("span"); nb.className = "topikNota"; nb.setAttribute("role", "button"); nb.tabIndex = 0;
+      nb.innerHTML = `<i>📖</i>${BAHASA === "en" ? "Notes" : bolehTukar() ? papar("Nota") : "Nota"}`;
+      nb.onclick = e=>{ e.stopPropagation(); lihatNota(t); }; b.appendChild(nb); }
     if(MOD === "nota" && dibaca) b.querySelector(".nombor").textContent = "✓";
     b.onclick = ()=> pergi({skrin:"topik", topik:t.id, tab: MOD === "nota" ? "nota" : "kuiz"});
     m.appendChild(b);
