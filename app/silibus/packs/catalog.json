@@ -11465,6 +11465,1104 @@
    "soalan": 547
   },
   {
+   "id": "f5-adab",
+   "tahap": "F5",
+   "nama": "Al-Adab wa Al-Balaghah",
+   "sk": "AWB",
+   "ikon": "📜",
+   "warna": "#8E24AA",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-adab-1",
+     "nama": "1. Ilmu Bayan: Majaz",
+     "n": 64
+    },
+    {
+     "id": "f5-adab-2",
+     "nama": "2. Kinayah",
+     "n": 64
+    },
+    {
+     "id": "f5-adab-3",
+     "nama": "3. Ilmu Badi': Muhassinat Lafziyyah",
+     "n": 64
+    },
+    {
+     "id": "f5-adab-4",
+     "nama": "4. Ilmu Badi': Muhassinat Ma'nawiyyah",
+     "n": 64
+    },
+    {
+     "id": "f5-adab-5",
+     "nama": "5. Sastera Arab Moden",
+     "n": 64
+    },
+    {
+     "id": "f5-adab-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-adab-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-adab-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-adab-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f5-syariah",
+   "tahap": "F5",
+   "nama": "Al-Syariah",
+   "sk": "SYR",
+   "ikon": "⚖️",
+   "warna": "#00695C",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-syariah-1",
+     "nama": "1. Puasa",
+     "n": 64
+    },
+    {
+     "id": "f5-syariah-2",
+     "nama": "2. Haji dan Umrah",
+     "n": 64
+    },
+    {
+     "id": "f5-syariah-3",
+     "nama": "3. Muamalat",
+     "n": 64
+    },
+    {
+     "id": "f5-syariah-4",
+     "nama": "4. Munakahat",
+     "n": 64
+    },
+    {
+     "id": "f5-syariah-5",
+     "nama": "5. Jenayah dan Kehakiman",
+     "n": 64
+    },
+    {
+     "id": "f5-syariah-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-syariah-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-syariah-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-syariah-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f5-lam",
+   "tahap": "F5",
+   "nama": "Bahasa Arab (LAM)",
+   "sk": "LAM",
+   "ikon": "🕌",
+   "warna": "#F9A825",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-lam-1",
+     "nama": "1. السفر والسياحة",
+     "n": 64
+    },
+    {
+     "id": "f5-lam-2",
+     "nama": "2. الاقتصاد والتجارة",
+     "n": 64
+    },
+    {
+     "id": "f5-lam-3",
+     "nama": "3. المرأة والأسرة",
+     "n": 64
+    },
+    {
+     "id": "f5-lam-4",
+     "nama": "4. قواعد: المبني للمجهول والعدد",
+     "n": 64
+    },
+    {
+     "id": "f5-lam-5",
+     "nama": "5. الإعلام",
+     "n": 64
+    },
+    {
+     "id": "f5-lam-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-lam-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-lam-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-lam-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f5-manahij",
+   "tahap": "F5",
+   "nama": "Manahij Al-Ulum Al-Islamiyah",
+   "sk": "MAN",
+   "ikon": "📚",
+   "warna": "#5D4037",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-manahij-1",
+     "nama": "1. Usul Fiqh",
+     "n": 64
+    },
+    {
+     "id": "f5-manahij-2",
+     "nama": "2. Qawaid Fiqhiyyah",
+     "n": 64
+    },
+    {
+     "id": "f5-manahij-3",
+     "nama": "3. Mazhab Fiqh",
+     "n": 64
+    },
+    {
+     "id": "f5-manahij-4",
+     "nama": "4. Ilmu Mustalah Hadith Lanjutan",
+     "n": 64
+    },
+    {
+     "id": "f5-manahij-5",
+     "nama": "5. Manhaj Dakwah",
+     "n": 64
+    },
+    {
+     "id": "f5-manahij-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-manahij-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-manahij-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-manahij-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f5-pqs",
+   "tahap": "F5",
+   "nama": "Pendidikan Al-Quran & Al-Sunnah",
+   "sk": "PQS",
+   "ikon": "📖",
+   "warna": "#2E7D32",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-pqs-1",
+     "nama": "1. Tajwid Lanjutan: Mad",
+     "n": 64
+    },
+    {
+     "id": "f5-pqs-2",
+     "nama": "2. Ulum al-Quran Lanjutan",
+     "n": 64
+    },
+    {
+     "id": "f5-pqs-3",
+     "nama": "3. Hadis: Kepimpinan dan Masyarakat",
+     "n": 64
+    },
+    {
+     "id": "f5-pqs-4",
+     "nama": "4. Tafsir Tematik",
+     "n": 64
+    },
+    {
+     "id": "f5-pqs-5",
+     "nama": "5. Amalan Sunnah Harian",
+     "n": 64
+    },
+    {
+     "id": "f5-pqs-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-pqs-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-pqs-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-pqs-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 30
+    }
+   ],
+   "soalan": 542
+  },
+  {
+   "id": "f5-psi",
+   "tahap": "F5",
+   "nama": "Pendidikan Syariah Islamiah",
+   "sk": "PSI",
+   "ikon": "🕋",
+   "warna": "#00838F",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-psi-1",
+     "nama": "1. Muamalat Kontemporari",
+     "n": 64
+    },
+    {
+     "id": "f5-psi-2",
+     "nama": "2. Faraid",
+     "n": 64
+    },
+    {
+     "id": "f5-psi-3",
+     "nama": "3. Wasiat dan Hibah",
+     "n": 64
+    },
+    {
+     "id": "f5-psi-4",
+     "nama": "4. Siyasah Syar'iyyah",
+     "n": 64
+    },
+    {
+     "id": "f5-psi-5",
+     "nama": "5. Isu Fiqh Semasa",
+     "n": 64
+    },
+    {
+     "id": "f5-psi-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-psi-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-psi-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-psi-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f5-tasawwur",
+   "tahap": "F5",
+   "nama": "Tasawwur Islam",
+   "sk": "TSI",
+   "ikon": "🌙",
+   "warna": "#283593",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-tasawwur-1",
+     "nama": "1. Akhlak dan Sistem Nilai",
+     "n": 64
+    },
+    {
+     "id": "f5-tasawwur-2",
+     "nama": "2. Sistem Politik Islam",
+     "n": 64
+    },
+    {
+     "id": "f5-tasawwur-3",
+     "nama": "3. Sistem Ekonomi Islam",
+     "n": 64
+    },
+    {
+     "id": "f5-tasawwur-4",
+     "nama": "4. Sistem Sosial Islam",
+     "n": 64
+    },
+    {
+     "id": "f5-tasawwur-5",
+     "nama": "5. Tamadun Islam",
+     "n": 64
+    },
+    {
+     "id": "f5-tasawwur-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-tasawwur-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-tasawwur-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-tasawwur-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 31
+    }
+   ],
+   "soalan": 543
+  },
+  {
+   "id": "f5-usul",
+   "tahap": "F5",
+   "nama": "Usul Al-Din",
+   "sk": "USD",
+   "ikon": "☪️",
+   "warna": "#4527A0",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-usul-1",
+     "nama": "1. Qada dan Qadar",
+     "n": 64
+    },
+    {
+     "id": "f5-usul-2",
+     "nama": "2. Hari Akhirat",
+     "n": 64
+    },
+    {
+     "id": "f5-usul-3",
+     "nama": "3. Perkara Merosakkan Akidah",
+     "n": 64
+    },
+    {
+     "id": "f5-usul-4",
+     "nama": "4. Ilmu Kalam: Kaedah Berhujah",
+     "n": 64
+    },
+    {
+     "id": "f5-usul-5",
+     "nama": "5. Tokoh dan Karya Usul al-Din di Alam Melayu",
+     "n": 64
+    },
+    {
+     "id": "f5-usul-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-usul-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-usul-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-usul-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f5-kelestarian",
+   "tahap": "F5",
+   "nama": "Asas Kelestarian",
+   "sk": "AKL",
+   "ikon": "🌱",
+   "warna": "#43A047",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-kelestarian-1",
+     "nama": "1. Matlamat Pembangunan Lestari (SDG)",
+     "n": 64
+    },
+    {
+     "id": "f5-kelestarian-2",
+     "nama": "2. Penggunaan dan Pengeluaran Lestari",
+     "n": 64
+    },
+    {
+     "id": "f5-kelestarian-3",
+     "nama": "3. Kelestarian Sosial",
+     "n": 64
+    },
+    {
+     "id": "f5-kelestarian-4",
+     "nama": "4. Ekonomi Hijau",
+     "n": 64
+    },
+    {
+     "id": "f5-kelestarian-5",
+     "nama": "5. Projek Kelestarian",
+     "n": 64
+    },
+    {
+     "id": "f5-kelestarian-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-kelestarian-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-kelestarian-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-kelestarian-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f5-geo",
+   "tahap": "F5",
+   "nama": "Geografi",
+   "sk": "GEO",
+   "ikon": "🌍",
+   "warna": "#2E8B57",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-geo-1",
+     "nama": "1. Penduduk",
+     "n": 64
+    },
+    {
+     "id": "f5-geo-2",
+     "nama": "2. Petempatan",
+     "n": 64
+    },
+    {
+     "id": "f5-geo-3",
+     "nama": "3. Kegiatan Ekonomi",
+     "n": 64
+    },
+    {
+     "id": "f5-geo-4",
+     "nama": "4. Isu Alam Sekitar",
+     "n": 64
+    },
+    {
+     "id": "f5-geo-5",
+     "nama": "5. Geografi Malaysia dan Dunia",
+     "n": 64
+    },
+    {
+     "id": "f5-geo-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-geo-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-geo-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-geo-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 31
+    }
+   ],
+   "soalan": 543
+  },
+  {
+   "id": "f5-gkt",
+   "tahap": "F5",
+   "nama": "Grafik Komunikasi Teknikal",
+   "sk": "GKT",
+   "ikon": "📐",
+   "warna": "#1565C0",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-gkt-1",
+     "nama": "1. Lukisan Kejuruteraan",
+     "n": 64
+    },
+    {
+     "id": "f5-gkt-2",
+     "nama": "2. Lukisan Seni Bina",
+     "n": 64
+    },
+    {
+     "id": "f5-gkt-3",
+     "nama": "3. Lukisan Elektrik dan Elektronik",
+     "n": 64
+    },
+    {
+     "id": "f5-gkt-4",
+     "nama": "4. Grafik Komputer (CAD)",
+     "n": 64
+    },
+    {
+     "id": "f5-gkt-5",
+     "nama": "5. Reka Bentuk Produk",
+     "n": 64
+    },
+    {
+     "id": "f5-gkt-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-gkt-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-gkt-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-gkt-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f5-muzik",
+   "tahap": "F5",
+   "nama": "Pendidikan Muzik",
+   "sk": "MUZ",
+   "ikon": "🎵",
+   "warna": "#C2185B",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-muzik-1",
+     "nama": "1. Harmoni dan Kord",
+     "n": 64
+    },
+    {
+     "id": "f5-muzik-2",
+     "nama": "2. Bentuk Muzik",
+     "n": 64
+    },
+    {
+     "id": "f5-muzik-3",
+     "nama": "3. Sejarah Muzik Barat",
+     "n": 64
+    },
+    {
+     "id": "f5-muzik-4",
+     "nama": "4. Orkestra dan Ensembel",
+     "n": 64
+    },
+    {
+     "id": "f5-muzik-5",
+     "nama": "5. Teknologi Muzik",
+     "n": 64
+    },
+    {
+     "id": "f5-muzik-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-muzik-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-muzik-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-muzik-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f5-tani",
+   "tahap": "F5",
+   "nama": "Pertanian",
+   "sk": "TANI",
+   "ikon": "🌾",
+   "warna": "#558B2F",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-tani-1",
+     "nama": "1. Ternakan Ruminan",
+     "n": 64
+    },
+    {
+     "id": "f5-tani-2",
+     "nama": "2. Ternakan Ayam",
+     "n": 64
+    },
+    {
+     "id": "f5-tani-3",
+     "nama": "3. Akuakultur",
+     "n": 64
+    },
+    {
+     "id": "f5-tani-4",
+     "nama": "4. Teknologi Pertanian",
+     "n": 64
+    },
+    {
+     "id": "f5-tani-5",
+     "nama": "5. Agribisnes",
+     "n": 64
+    },
+    {
+     "id": "f5-tani-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-tani-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-tani-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-tani-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f5-rbt",
+   "tahap": "F5",
+   "nama": "Reka Bentuk dan Teknologi",
+   "sk": "RBT",
+   "ikon": "🛠️",
+   "warna": "#6D4C41",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-rbt-1",
+     "nama": "1. Reka Bentuk Produk",
+     "n": 64
+    },
+    {
+     "id": "f5-rbt-2",
+     "nama": "2. Reka Bentuk Grafik",
+     "n": 64
+    },
+    {
+     "id": "f5-rbt-3",
+     "nama": "3. Reka Bentuk Fesyen dan Dalaman",
+     "n": 64
+    },
+    {
+     "id": "f5-rbt-4",
+     "nama": "4. Teknologi Pembuatan",
+     "n": 64
+    },
+    {
+     "id": "f5-rbt-5",
+     "nama": "5. Keusahawanan Reka Bentuk",
+     "n": 64
+    },
+    {
+     "id": "f5-rbt-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-rbt-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-rbt-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-rbt-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f5-rc",
+   "tahap": "F5",
+   "nama": "Reka Cipta",
+   "sk": "RC",
+   "ikon": "💡",
+   "warna": "#EF6C00",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-rc-1",
+     "nama": "1. Reka Cipta Teknologi",
+     "n": 64
+    },
+    {
+     "id": "f5-rc-2",
+     "nama": "2. Reka Cipta Mesra Alam",
+     "n": 64
+    },
+    {
+     "id": "f5-rc-3",
+     "nama": "3. Harta Intelek",
+     "n": 64
+    },
+    {
+     "id": "f5-rc-4",
+     "nama": "4. Pengkomersialan",
+     "n": 64
+    },
+    {
+     "id": "f5-rc-5",
+     "nama": "5. Penilaian Reka Cipta",
+     "n": 64
+    },
+    {
+     "id": "f5-rc-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-rc-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-rc-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-rc-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 31
+    }
+   ],
+   "soalan": 543
+  },
+  {
+   "id": "f5-srt",
+   "tahap": "F5",
+   "nama": "Sains Rumah Tangga",
+   "sk": "SRT",
+   "ikon": "🏠",
+   "warna": "#AD1457",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-srt-1",
+     "nama": "1. Perumahan dan Hiasan Dalaman",
+     "n": 64
+    },
+    {
+     "id": "f5-srt-2",
+     "nama": "2. Perkembangan Kanak-kanak",
+     "n": 64
+    },
+    {
+     "id": "f5-srt-3",
+     "nama": "3. Pengurusan Kewangan Keluarga",
+     "n": 64
+    },
+    {
+     "id": "f5-srt-4",
+     "nama": "4. Pemakanan Khas",
+     "n": 64
+    },
+    {
+     "id": "f5-srt-5",
+     "nama": "5. Keusahawanan Sains Rumah Tangga",
+     "n": 64
+    },
+    {
+     "id": "f5-srt-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-srt-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-srt-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-srt-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f5-ssukan",
+   "tahap": "F5",
+   "nama": "Sains Sukan",
+   "sk": "SSK",
+   "ikon": "🏃",
+   "warna": "#0277BD",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-ssukan-1",
+     "nama": "1. Biomekanik",
+     "n": 64
+    },
+    {
+     "id": "f5-ssukan-2",
+     "nama": "2. Pemakanan Sukan",
+     "n": 64
+    },
+    {
+     "id": "f5-ssukan-3",
+     "nama": "3. Psikologi Sukan",
+     "n": 64
+    },
+    {
+     "id": "f5-ssukan-4",
+     "nama": "4. Kejurulatihan",
+     "n": 64
+    },
+    {
+     "id": "f5-ssukan-5",
+     "nama": "5. Pengurusan Sukan",
+     "n": 64
+    },
+    {
+     "id": "f5-ssukan-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-ssukan-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-ssukan-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-ssukan-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f5-stam",
+   "tahap": "F5",
+   "nama": "Sains Tambahan",
+   "sk": "STM",
+   "ikon": "🔬",
+   "warna": "#00897B",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f5-stam-1",
+     "nama": "1. Bahan Api dan Tenaga",
+     "n": 64
+    },
+    {
+     "id": "f5-stam-2",
+     "nama": "2. Mikroorganisma",
+     "n": 64
+    },
+    {
+     "id": "f5-stam-3",
+     "nama": "3. Teknologi Makanan",
+     "n": 64
+    },
+    {
+     "id": "f5-stam-4",
+     "nama": "4. Sains Bahan dan Nanoteknologi",
+     "n": 64
+    },
+    {
+     "id": "f5-stam-5",
+     "nama": "5. Astronomi dan Teknologi Angkasa",
+     "n": 64
+    },
+    {
+     "id": "f5-stam-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-stam-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-stam-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-stam-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
    "id": "f4-bm",
    "tahap": "F4",
    "nama": "Bahasa Melayu",
@@ -12922,6 +14020,1104 @@
     }
    ],
    "soalan": 549
+  },
+  {
+   "id": "f4-adab",
+   "tahap": "F4",
+   "nama": "Al-Adab wa Al-Balaghah",
+   "sk": "AWB",
+   "ikon": "📜",
+   "warna": "#8E24AA",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-adab-1",
+     "nama": "1. Pengenalan Adab Arab",
+     "n": 64
+    },
+    {
+     "id": "f4-adab-2",
+     "nama": "2. Zaman Kesusasteraan Arab",
+     "n": 64
+    },
+    {
+     "id": "f4-adab-3",
+     "nama": "3. Ilmu Balaghah: Pengenalan",
+     "n": 64
+    },
+    {
+     "id": "f4-adab-4",
+     "nama": "4. Ilmu Bayan: Tasybih",
+     "n": 64
+    },
+    {
+     "id": "f4-adab-5",
+     "nama": "5. Ilmu Ma'ani: Khabar dan Insya'",
+     "n": 64
+    },
+    {
+     "id": "f4-adab-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-adab-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-adab-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-adab-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f4-syariah",
+   "tahap": "F4",
+   "nama": "Al-Syariah",
+   "sk": "SYR",
+   "ikon": "⚖️",
+   "warna": "#00695C",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-syariah-1",
+     "nama": "1. Pengenalan Syariah",
+     "n": 64
+    },
+    {
+     "id": "f4-syariah-2",
+     "nama": "2. Sumber Hukum Syarak",
+     "n": 64
+    },
+    {
+     "id": "f4-syariah-3",
+     "nama": "3. Thaharah",
+     "n": 64
+    },
+    {
+     "id": "f4-syariah-4",
+     "nama": "4. Solat",
+     "n": 64
+    },
+    {
+     "id": "f4-syariah-5",
+     "nama": "5. Zakat",
+     "n": 64
+    },
+    {
+     "id": "f4-syariah-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-syariah-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-syariah-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-syariah-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 30
+    }
+   ],
+   "soalan": 542
+  },
+  {
+   "id": "f4-lam",
+   "tahap": "F4",
+   "nama": "Bahasa Arab (LAM)",
+   "sk": "LAM",
+   "ikon": "🕌",
+   "warna": "#F9A825",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-lam-1",
+     "nama": "1. الدراسة في المعهد",
+     "n": 64
+    },
+    {
+     "id": "f4-lam-2",
+     "nama": "2. الصحة والرياضة",
+     "n": 64
+    },
+    {
+     "id": "f4-lam-3",
+     "nama": "3. البيئة",
+     "n": 64
+    },
+    {
+     "id": "f4-lam-4",
+     "nama": "4. قواعد: الفعل الماضي والمضارع",
+     "n": 64
+    },
+    {
+     "id": "f4-lam-5",
+     "nama": "5. التكنولوجيا",
+     "n": 64
+    },
+    {
+     "id": "f4-lam-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-lam-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-lam-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-lam-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f4-manahij",
+   "tahap": "F4",
+   "nama": "Manahij Al-Ulum Al-Islamiyah",
+   "sk": "MAN",
+   "ikon": "📚",
+   "warna": "#5D4037",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-manahij-1",
+     "nama": "1. Ulum al-Quran",
+     "n": 64
+    },
+    {
+     "id": "f4-manahij-2",
+     "nama": "2. Pengumpulan al-Quran",
+     "n": 64
+    },
+    {
+     "id": "f4-manahij-3",
+     "nama": "3. Ulum al-Hadith",
+     "n": 64
+    },
+    {
+     "id": "f4-manahij-4",
+     "nama": "4. Kitab Hadis Utama",
+     "n": 64
+    },
+    {
+     "id": "f4-manahij-5",
+     "nama": "5. Ilmu Tafsir",
+     "n": 64
+    },
+    {
+     "id": "f4-manahij-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-manahij-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-manahij-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-manahij-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f4-pqs",
+   "tahap": "F4",
+   "nama": "Pendidikan Al-Quran & Al-Sunnah",
+   "sk": "PQS",
+   "ikon": "📖",
+   "warna": "#2E7D32",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-pqs-1",
+     "nama": "1. Tilawah dan Tajwid",
+     "n": 64
+    },
+    {
+     "id": "f4-pqs-2",
+     "nama": "2. Hafazan dan Kefahaman Surah",
+     "n": 64
+    },
+    {
+     "id": "f4-pqs-3",
+     "nama": "3. Tafsir Ayat Pilihan",
+     "n": 64
+    },
+    {
+     "id": "f4-pqs-4",
+     "nama": "4. Hadis dan Kefahaman",
+     "n": 64
+    },
+    {
+     "id": "f4-pqs-5",
+     "nama": "5. Adab dengan al-Quran",
+     "n": 64
+    },
+    {
+     "id": "f4-pqs-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-pqs-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-pqs-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-pqs-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 31
+    }
+   ],
+   "soalan": 543
+  },
+  {
+   "id": "f4-psi",
+   "tahap": "F4",
+   "nama": "Pendidikan Syariah Islamiah",
+   "sk": "PSI",
+   "ikon": "🕋",
+   "warna": "#00838F",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-psi-1",
+     "nama": "1. Konsep Syariah Islamiah",
+     "n": 64
+    },
+    {
+     "id": "f4-psi-2",
+     "nama": "2. Ibadah Khusus",
+     "n": 64
+    },
+    {
+     "id": "f4-psi-3",
+     "nama": "3. Pengurusan Jenazah",
+     "n": 64
+    },
+    {
+     "id": "f4-psi-4",
+     "nama": "4. Makanan dan Minuman",
+     "n": 64
+    },
+    {
+     "id": "f4-psi-5",
+     "nama": "5. Akhlak Islamiah",
+     "n": 64
+    },
+    {
+     "id": "f4-psi-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-psi-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-psi-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-psi-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 31
+    }
+   ],
+   "soalan": 543
+  },
+  {
+   "id": "f4-tasawwur",
+   "tahap": "F4",
+   "nama": "Tasawwur Islam",
+   "sk": "TSI",
+   "ikon": "🌙",
+   "warna": "#283593",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-tasawwur-1",
+     "nama": "1. Konsep Tasawwur Islam",
+     "n": 64
+    },
+    {
+     "id": "f4-tasawwur-2",
+     "nama": "2. Hakikat Manusia",
+     "n": 64
+    },
+    {
+     "id": "f4-tasawwur-3",
+     "nama": "3. Hakikat Alam",
+     "n": 64
+    },
+    {
+     "id": "f4-tasawwur-4",
+     "nama": "4. Akidah",
+     "n": 64
+    },
+    {
+     "id": "f4-tasawwur-5",
+     "nama": "5. Ibadah dalam Islam",
+     "n": 64
+    },
+    {
+     "id": "f4-tasawwur-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-tasawwur-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-tasawwur-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-tasawwur-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f4-usul",
+   "tahap": "F4",
+   "nama": "Usul Al-Din",
+   "sk": "USD",
+   "ikon": "☪️",
+   "warna": "#4527A0",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-usul-1",
+     "nama": "1. Pengenalan Usul al-Din",
+     "n": 64
+    },
+    {
+     "id": "f4-usul-2",
+     "nama": "2. Sifat Allah",
+     "n": 64
+    },
+    {
+     "id": "f4-usul-3",
+     "nama": "3. Kenabian",
+     "n": 64
+    },
+    {
+     "id": "f4-usul-4",
+     "nama": "4. Perkara Ghaib",
+     "n": 64
+    },
+    {
+     "id": "f4-usul-5",
+     "nama": "5. Aliran Akidah",
+     "n": 64
+    },
+    {
+     "id": "f4-usul-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-usul-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-usul-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-usul-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f4-kelestarian",
+   "tahap": "F4",
+   "nama": "Asas Kelestarian",
+   "sk": "AKL",
+   "ikon": "🌱",
+   "warna": "#43A047",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-kelestarian-1",
+     "nama": "1. Konsep Kelestarian",
+     "n": 64
+    },
+    {
+     "id": "f4-kelestarian-2",
+     "nama": "2. Sumber Alam",
+     "n": 64
+    },
+    {
+     "id": "f4-kelestarian-3",
+     "nama": "3. Pencemaran",
+     "n": 64
+    },
+    {
+     "id": "f4-kelestarian-4",
+     "nama": "4. Pengurusan Sisa",
+     "n": 64
+    },
+    {
+     "id": "f4-kelestarian-5",
+     "nama": "5. Perubahan Iklim",
+     "n": 64
+    },
+    {
+     "id": "f4-kelestarian-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-kelestarian-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-kelestarian-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-kelestarian-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f4-geo",
+   "tahap": "F4",
+   "nama": "Geografi",
+   "sk": "GEO",
+   "ikon": "🌍",
+   "warna": "#2E8B57",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-geo-1",
+     "nama": "1. Kemahiran Geografi: Peta Topografi",
+     "n": 64
+    },
+    {
+     "id": "f4-geo-2",
+     "nama": "2. Bumi dan Sistem Suria",
+     "n": 64
+    },
+    {
+     "id": "f4-geo-3",
+     "nama": "3. Cuaca dan Iklim",
+     "n": 64
+    },
+    {
+     "id": "f4-geo-4",
+     "nama": "4. Geomorfologi",
+     "n": 64
+    },
+    {
+     "id": "f4-geo-5",
+     "nama": "5. Ekosistem dan Hidupan",
+     "n": 64
+    },
+    {
+     "id": "f4-geo-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-geo-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-geo-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-geo-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 31
+    }
+   ],
+   "soalan": 543
+  },
+  {
+   "id": "f4-gkt",
+   "tahap": "F4",
+   "nama": "Grafik Komunikasi Teknikal",
+   "sk": "GKT",
+   "ikon": "📐",
+   "warna": "#1565C0",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-gkt-1",
+     "nama": "1. Pengenalan GKT",
+     "n": 64
+    },
+    {
+     "id": "f4-gkt-2",
+     "nama": "2. Jenis Garisan dan Huruf",
+     "n": 64
+    },
+    {
+     "id": "f4-gkt-3",
+     "nama": "3. Geometri Satah",
+     "n": 64
+    },
+    {
+     "id": "f4-gkt-4",
+     "nama": "4. Unjuran Ortografik",
+     "n": 64
+    },
+    {
+     "id": "f4-gkt-5",
+     "nama": "5. Lukisan Keratan",
+     "n": 64
+    },
+    {
+     "id": "f4-gkt-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-gkt-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-gkt-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-gkt-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f4-muzik",
+   "tahap": "F4",
+   "nama": "Pendidikan Muzik",
+   "sk": "MUZ",
+   "ikon": "🎵",
+   "warna": "#C2185B",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-muzik-1",
+     "nama": "1. Teori Muzik Asas",
+     "n": 64
+    },
+    {
+     "id": "f4-muzik-2",
+     "nama": "2. Skel dan Interval",
+     "n": 64
+    },
+    {
+     "id": "f4-muzik-3",
+     "nama": "3. Alat Muzik",
+     "n": 64
+    },
+    {
+     "id": "f4-muzik-4",
+     "nama": "4. Muzik Tradisional Malaysia",
+     "n": 64
+    },
+    {
+     "id": "f4-muzik-5",
+     "nama": "5. Unsur Muzik",
+     "n": 64
+    },
+    {
+     "id": "f4-muzik-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-muzik-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-muzik-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-muzik-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f4-tani",
+   "tahap": "F4",
+   "nama": "Pertanian",
+   "sk": "TANI",
+   "ikon": "🌾",
+   "warna": "#558B2F",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-tani-1",
+     "nama": "1. Industri Pertanian",
+     "n": 64
+    },
+    {
+     "id": "f4-tani-2",
+     "nama": "2. Tanah dan Media Tanaman",
+     "n": 64
+    },
+    {
+     "id": "f4-tani-3",
+     "nama": "3. Pembiakan Tanaman",
+     "n": 64
+    },
+    {
+     "id": "f4-tani-4",
+     "nama": "4. Baja dan Nutrien",
+     "n": 64
+    },
+    {
+     "id": "f4-tani-5",
+     "nama": "5. Perlindungan Tanaman",
+     "n": 64
+    },
+    {
+     "id": "f4-tani-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-tani-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-tani-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-tani-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 31
+    }
+   ],
+   "soalan": 543
+  },
+  {
+   "id": "f4-rbt",
+   "tahap": "F4",
+   "nama": "Reka Bentuk dan Teknologi",
+   "sk": "RBT",
+   "ikon": "🛠️",
+   "warna": "#6D4C41",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-rbt-1",
+     "nama": "1. Asas Reka Bentuk",
+     "n": 64
+    },
+    {
+     "id": "f4-rbt-2",
+     "nama": "2. Proses Reka Bentuk",
+     "n": 64
+    },
+    {
+     "id": "f4-rbt-3",
+     "nama": "3. Ergonomik dan Antropometri",
+     "n": 64
+    },
+    {
+     "id": "f4-rbt-4",
+     "nama": "4. Bahan dan Proses",
+     "n": 64
+    },
+    {
+     "id": "f4-rbt-5",
+     "nama": "5. Komunikasi Reka Bentuk",
+     "n": 64
+    },
+    {
+     "id": "f4-rbt-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-rbt-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-rbt-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-rbt-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 31
+    }
+   ],
+   "soalan": 543
+  },
+  {
+   "id": "f4-rc",
+   "tahap": "F4",
+   "nama": "Reka Cipta",
+   "sk": "RC",
+   "ikon": "💡",
+   "warna": "#EF6C00",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-rc-1",
+     "nama": "1. Pengenalan Reka Cipta",
+     "n": 64
+    },
+    {
+     "id": "f4-rc-2",
+     "nama": "2. Proses Reka Cipta",
+     "n": 64
+    },
+    {
+     "id": "f4-rc-3",
+     "nama": "3. Mekanisme",
+     "n": 64
+    },
+    {
+     "id": "f4-rc-4",
+     "nama": "4. Elektronik Asas",
+     "n": 64
+    },
+    {
+     "id": "f4-rc-5",
+     "nama": "5. Bahan dan Alatan",
+     "n": 64
+    },
+    {
+     "id": "f4-rc-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-rc-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-rc-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-rc-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 31
+    }
+   ],
+   "soalan": 543
+  },
+  {
+   "id": "f4-srt",
+   "tahap": "F4",
+   "nama": "Sains Rumah Tangga",
+   "sk": "SRT",
+   "ikon": "🏠",
+   "warna": "#AD1457",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-srt-1",
+     "nama": "1. Pengurusan Diri dan Keluarga",
+     "n": 64
+    },
+    {
+     "id": "f4-srt-2",
+     "nama": "2. Makanan dan Pemakanan",
+     "n": 64
+    },
+    {
+     "id": "f4-srt-3",
+     "nama": "3. Penyediaan Makanan",
+     "n": 64
+    },
+    {
+     "id": "f4-srt-4",
+     "nama": "4. Tekstil dan Pakaian",
+     "n": 64
+    },
+    {
+     "id": "f4-srt-5",
+     "nama": "5. Reka Bentuk Pakaian",
+     "n": 64
+    },
+    {
+     "id": "f4-srt-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-srt-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-srt-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-srt-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 31
+    }
+   ],
+   "soalan": 543
+  },
+  {
+   "id": "f4-ssukan",
+   "tahap": "F4",
+   "nama": "Sains Sukan",
+   "sk": "SSK",
+   "ikon": "🏃",
+   "warna": "#0277BD",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-ssukan-1",
+     "nama": "1. Pengenalan Sains Sukan",
+     "n": 64
+    },
+    {
+     "id": "f4-ssukan-2",
+     "nama": "2. Sistem Rangka dan Otot",
+     "n": 64
+    },
+    {
+     "id": "f4-ssukan-3",
+     "nama": "3. Sistem Kardiorespiratori",
+     "n": 64
+    },
+    {
+     "id": "f4-ssukan-4",
+     "nama": "4. Prinsip Latihan",
+     "n": 64
+    },
+    {
+     "id": "f4-ssukan-5",
+     "nama": "5. Kecederaan Sukan",
+     "n": 64
+    },
+    {
+     "id": "f4-ssukan-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-ssukan-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-ssukan-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-ssukan-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
+  },
+  {
+   "id": "f4-stam",
+   "tahap": "F4",
+   "nama": "Sains Tambahan",
+   "sk": "STM",
+   "ikon": "🔬",
+   "warna": "#00897B",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "elektif": true,
+   "topik": [
+    {
+     "id": "f4-stam-1",
+     "nama": "1. Kaedah Saintifik",
+     "n": 64
+    },
+    {
+     "id": "f4-stam-2",
+     "nama": "2. Sel dan Bioteknologi",
+     "n": 64
+    },
+    {
+     "id": "f4-stam-3",
+     "nama": "3. Kimia dalam Industri",
+     "n": 64
+    },
+    {
+     "id": "f4-stam-4",
+     "nama": "4. Elektrik dan Tenaga",
+     "n": 64
+    },
+    {
+     "id": "f4-stam-5",
+     "nama": "5. Kesihatan dan Penyakit",
+     "n": 64
+    },
+    {
+     "id": "f4-stam-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f4-stam-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f4-stam-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f4-stam-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
   },
   {
    "id": "f1-psv",
