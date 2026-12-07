@@ -1,4 +1,4 @@
-/* My Ihsan app - prototype 0.8.31 */
+/* My Ihsan app - prototype 0.8.32 */
 /* 0.7.49 security: the AI keys inside ihsan_halal_ai are kept encrypted in the Android Keystore (Native.secSet/secGet); localStorage holds the settings without the keys. Every caller still reads and writes the same item. */
 (function(){ try{ var N=window.Native; if(!N || !N.secSet || !window.Storage) return; var K="ihsan_halal_ai", gi=Storage.prototype.getItem, si=Storage.prototype.setItem;
   function keysOf(c){ return c && c.keys && typeof c.keys==="object" ? c.keys : null; }
@@ -1915,7 +1915,7 @@ function vMore0(el){
    '<div class="set"><span>'+(S.lang==="en"?"Face threshold":"Ambang wajah")+'</span><b>'+S.sujud.threshold.toFixed(2)+'</b></div>'+
    '<button class="btn alt full" id="sCalib" style="margin-top:8px">🎯 '+T("calib")+'</button></div>';
   html+=mqCard();
-  html+='<div class="card" id="aboutCard"><h3>ℹ️ '+T("about")+'</h3><div class="small" style="line-height:1.55"><img src="logo.svg" alt="" width="56" height="56" style="border-radius:14px;float:right;margin:0 0 6px 10px">My Ihsan 0.8.31 ('+L2x("prototaip","prototype")+').<br>'+(S.lang==="en"?"Prayer times: JAKIM e-Solat (estimate shown until data loads). All Arabic text, translations and hadith references are pending review by a qualified ustaz. Please report errors. Camera frames are processed on the phone only and never saved or sent. Halal checker: the ingredient database and list work on the phone; label photos are read by the online AI you choose; its verdicts are a guide only, not a fatwa. Recipe builder: recipes are read from the shared page or post (or by the online AI you choose for posts, photos and videos); halal swaps come from the swap table in the app and are a guide only, not a fatwa. Hajj & Umrah 3D uses Three.js (MIT licence), bundled in the app; the scene is stylised and not to scale. Umrah DIY maps use MapLibre GL (BSD licence) with map data © OpenStreetMap contributors via OpenFreeMap; prices and distances are estimates. Al-Quran: KFGQPC Uthmani Hafs text and font (King Fahd Complex) via quran.ws (CC BY 4.0); tajwid text and word meanings from Quran.com; English by Saheeh International; Malay by Abdullah Muhammad Basmeih (downloaded from AlQuran Cloud); recitation by Mishary Rashid Alafasy (EveryAyah); tafsir, surah introductions and Indonesian word meanings from Quran.com; word roots from the Quranic Arabic Corpus, University of Leeds (GPL). Shafi'i Fiqh mind map: chapter tree, ayat references and hadith from Fiqh Syafii by H. Idris Ahmad (Pustaka Antara), read from a scan and pending ustaz review. Books: PDFs are shown with pdf.js (Mozilla, Apache-2.0) and written with pdf-lib (MIT), both inside the app. Kalori: product nutrition from Open Food Facts (ODbL, openfoodfacts.org); ideas and formulas inspired by openCalory (MIT).":"Waktu solat: JAKIM e-Solat (anggaran dipaparkan sehingga data dimuatkan). Semua teks Arab, terjemahan dan rujukan hadis sedang menunggu semakan ustaz bertauliah. Sila laporkan kesilapan. Imej kamera diproses dalam telefon sahaja dan tidak disimpan atau dihantar. Penyemak halal: pangkalan data dan senarai ramuan berjalan di dalam telefon; gambar label dibaca oleh AI dalam talian yang anda pilih; keputusannya panduan sahaja, bukan fatwa. Pembina resepi: resepi dibaca daripada laman atau hantaran yang dikongsi (atau oleh AI dalam talian pilihan anda untuk hantaran, gambar dan video); tukaran halal daripada jadual tukaran dalam aplikasi, panduan sahaja dan bukan fatwa. Haji & Umrah 3D menggunakan Three.js (lesen MIT) yang disertakan dalam aplikasi; paparannya ilustrasi dan tidak mengikut skala. Peta Umrah DIY menggunakan MapLibre GL (lesen BSD) dengan data peta © penyumbang OpenStreetMap melalui OpenFreeMap; harga dan jarak ialah anggaran. Al-Quran: teks dan fon KFGQPC Uthmani Hafs (Kompleks Raja Fahd) melalui quran.ws (CC BY 4.0); teks tajwid dan maksud perkataan daripada Quran.com; terjemahan Inggeris Saheeh International; terjemahan Melayu Abdullah Muhammad Basmeih (dimuat turun daripada AlQuran Cloud); bacaan Mishary Rashid Alafasy (EveryAyah); tafsir, pengenalan surah dan maksud perkataan Bahasa Indonesia daripada Quran.com; akar kata daripada Quranic Arabic Corpus, Universiti Leeds (GPL). Peta minda Fiqh Syafi'i: susunan bab, rujukan ayat dan hadis daripada Fiqh Syafii oleh H. Idris Ahmad (Pustaka Antara), dibaca daripada imbasan dan menunggu semakan ustaz. Buku: PDF dipaparkan dengan pdf.js (Mozilla, Apache-2.0) dan ditulis dengan pdf-lib (MIT), kedua-duanya dalam aplikasi. Kalori: nutrisi produk dari Open Food Facts (ODbL, openfoodfacts.org); idea dan formula diilhamkan oleh openCalory (MIT).")+'</div></div>';
+  html+='<div class="card" id="aboutCard"><h3>ℹ️ '+T("about")+'</h3><div class="small" style="line-height:1.55"><img src="logo.svg" alt="" width="56" height="56" style="border-radius:14px;float:right;margin:0 0 6px 10px">My Ihsan 0.8.32 ('+L2x("prototaip","prototype")+').<br>'+(S.lang==="en"?"Prayer times: JAKIM e-Solat (estimate shown until data loads). All Arabic text, translations and hadith references are pending review by a qualified ustaz. Please report errors. Camera frames are processed on the phone only and never saved or sent. Halal checker: the ingredient database and list work on the phone; label photos are read by the online AI you choose; its verdicts are a guide only, not a fatwa. Recipe builder: recipes are read from the shared page or post (or by the online AI you choose for posts, photos and videos); halal swaps come from the swap table in the app and are a guide only, not a fatwa. Hajj & Umrah 3D uses Three.js (MIT licence), bundled in the app; the scene is stylised and not to scale. Umrah DIY maps use MapLibre GL (BSD licence) with map data © OpenStreetMap contributors via OpenFreeMap; prices and distances are estimates. Al-Quran: KFGQPC Uthmani Hafs text and font (King Fahd Complex) via quran.ws (CC BY 4.0); tajwid text and word meanings from Quran.com; English by Saheeh International; Malay by Abdullah Muhammad Basmeih (downloaded from AlQuran Cloud); recitation by Mishary Rashid Alafasy (EveryAyah); tafsir, surah introductions and Indonesian word meanings from Quran.com; word roots from the Quranic Arabic Corpus, University of Leeds (GPL). Shafi'i Fiqh mind map: chapter tree, ayat references and hadith from Fiqh Syafii by H. Idris Ahmad (Pustaka Antara), read from a scan and pending ustaz review. Books: PDFs are shown with pdf.js (Mozilla, Apache-2.0) and written with pdf-lib (MIT), both inside the app. Kalori: product nutrition from Open Food Facts (ODbL, openfoodfacts.org); ideas and formulas inspired by openCalory (MIT).":"Waktu solat: JAKIM e-Solat (anggaran dipaparkan sehingga data dimuatkan). Semua teks Arab, terjemahan dan rujukan hadis sedang menunggu semakan ustaz bertauliah. Sila laporkan kesilapan. Imej kamera diproses dalam telefon sahaja dan tidak disimpan atau dihantar. Penyemak halal: pangkalan data dan senarai ramuan berjalan di dalam telefon; gambar label dibaca oleh AI dalam talian yang anda pilih; keputusannya panduan sahaja, bukan fatwa. Pembina resepi: resepi dibaca daripada laman atau hantaran yang dikongsi (atau oleh AI dalam talian pilihan anda untuk hantaran, gambar dan video); tukaran halal daripada jadual tukaran dalam aplikasi, panduan sahaja dan bukan fatwa. Haji & Umrah 3D menggunakan Three.js (lesen MIT) yang disertakan dalam aplikasi; paparannya ilustrasi dan tidak mengikut skala. Peta Umrah DIY menggunakan MapLibre GL (lesen BSD) dengan data peta © penyumbang OpenStreetMap melalui OpenFreeMap; harga dan jarak ialah anggaran. Al-Quran: teks dan fon KFGQPC Uthmani Hafs (Kompleks Raja Fahd) melalui quran.ws (CC BY 4.0); teks tajwid dan maksud perkataan daripada Quran.com; terjemahan Inggeris Saheeh International; terjemahan Melayu Abdullah Muhammad Basmeih (dimuat turun daripada AlQuran Cloud); bacaan Mishary Rashid Alafasy (EveryAyah); tafsir, pengenalan surah dan maksud perkataan Bahasa Indonesia daripada Quran.com; akar kata daripada Quranic Arabic Corpus, Universiti Leeds (GPL). Peta minda Fiqh Syafi'i: susunan bab, rujukan ayat dan hadis daripada Fiqh Syafii oleh H. Idris Ahmad (Pustaka Antara), dibaca daripada imbasan dan menunggu semakan ustaz. Buku: PDF dipaparkan dengan pdf.js (Mozilla, Apache-2.0) dan ditulis dengan pdf-lib (MIT), kedua-duanya dalam aplikasi. Kalori: nutrisi produk dari Open Food Facts (ODbL, openfoodfacts.org); idea dan formula diilhamkan oleh openCalory (MIT).")+'</div></div>';
   el.innerHTML=html;
   el.querySelectorAll("[data-maps]").forEach(function(b){ b.onclick=function(){ openFinder(b.getAttribute("data-maps")); }; });
   bindMoreNew(el); bindMq(el); bindRkSet(el.querySelector("#rkSetC"));
@@ -4885,6 +4885,22 @@ var SEK_TB=null, TB_DL={}, TB_REMOTE="https://drive.usercontent.google.com/downl
 function sekTbLoad(cb){ if(SEK_TB){ cb&&cb(); return; } sekXhr("silibus/textbooks.json", function(c){ SEK_TB=c||{v:0,pek:{}}; try{ var r=load("ihsan_tb_remote",null); if(r&&r.v>SEK_TB.v) SEK_TB=r; }catch(e){} cb&&cb(); sekTbRemote(); }); }
 function sekTbRemote(){ if(!TB_REMOTE||!window.Native||!N.fetchUrl||sekTbRemote.done) return; sekTbRemote.done=1; var id="tb"+Date.now(), h=function(r){ if(r.id!==id) return; off("fetch",h); try{ var j=JSON.parse(r.body); if(j&&j.pek&&j.v>(SEK_TB&&SEK_TB.v||0)){ SEK_TB=j; save("ihsan_tb_remote",j); } }catch(e){} }; on("fetch",h); N.fetchUrl(id, TB_REMOTE); }
 function sekTbOf(p){ return SEK_TB&&SEK_TB.pek ? (SEK_TB.pek[p.asal||p.id]||[]) : []; }
+// 0.8.32 (owner) More from Bumi Gemilang: trial / SPM / UASA papers, notes, modules… picked in tools/bumi (tick page) and copied to the
+// owner's Drive. Catalogue silibus/papers.json {v, types:{<t>:name}, pek:{<pack id>:[{n, s, t, y, k, x, u:[owner's Drive copy, bumigemilang original]}]}}
+// (k = folder/document… when not a plain file; x = file type when not PDF). Shown by type under the textbook in the 📘 sheet.
+// A paper's index is "p:<original Drive id>", so a download stays matched when the list changes.
+var SEK_PP=null;
+function sekPpLoad(cb){ if(SEK_PP){ cb&&cb(); return; } sekXhr("silibus/papers.json", function(c){ SEK_PP=c&&c.pek?c:{v:0,types:{},pek:{}}; cb&&cb(); }); }
+function sekPpOf(p){ var pid=p.asal||p.id; return SEK_PP&&SEK_PP.pek ? (SEK_PP.pek[pid]||SEK_PP.pek[String(pid).replace(/-dlp$/,"")]||[]) : []; }
+function ppSrc(b){ var u=b.u[b.u.length-1], m=/(?:[?&]id=|\/d\/|folders\/)([\w-]{15,})/.exec(u); return m?m[1]:u; }
+function tbIsP(i){ return typeof i==="string" && i.slice(0,2)==="p:"; }
+function tbItem(p,i){ if(!tbIsP(i)) return sekTbOf(p)[i]; var s=i.slice(2); return sekPpOf(p).filter(function(b){ return ppSrc(b)===s; })[0]; }
+function ppLink(b){ return b.k==="folder" || (b.x && b.x!=="pdf"); }   // opened in the browser, not downloaded into Books (Books reads PDFs)
+function ppTypeName(t){ var n=SEK_PP&&SEK_PP.types&&SEK_PP.types[t]; return n||t; }
+// Books folder for an item: Study › <year> › <subject>, and for papers one more level, the type (Trial, Notes…)
+function tbCol(p, lvName, b){ var pid=p.asal||p.id, col=tbFolder(p.tahap, lvName, tbSub(pid), String(p.nama||"").replace(/ \(DLP\)$/,""), p.ikon);
+  if(!b||!b.t) return col; var s=load("ihsan_books_set",{})||{}, id=col+"-"+b.t, f=(s.folders||[]).filter(function(x){ return x.id===id; })[0];
+  if(!f){ s.folders.push({id:id, n:ppTypeName(b.t), par:col, ic:"📝"}); save("ihsan_books_set", s); } return id; }
 function tbSub(pid){ return String(pid).replace(/^(sedia|t\d|f\d)-/,"").replace(/-dlp$/,""); }
 function tbKey(pid,i){ return pid+"#"+i; }
 function tbBookId(pid,i){ return ("tb-"+pid+"-"+i).replace(/[^A-Za-z0-9_-]/g,"-"); }
@@ -4896,7 +4912,7 @@ function tbFolder(lvId, lvName, subKey, subName, ic){ var s=load("ihsan_books_se
   var put=function(id,n,par,i){ var f=s.folders.filter(function(x){ return x.id===id; })[0]; if(!f) s.folders.push(f={id:id}); f.n=n; if(par) f.par=par; else delete f.par; f.ic=i; };
   put("fstudy", L2x("Belajar","Study"), "", "🎓"); put("fstudy-"+lvId, lvName, "fstudy", "📅"); put("fstudy-"+lvId+"-"+subKey, subName, "fstudy-"+lvId, ic||"📘");
   save("ihsan_books_set", s); return "fstudy-"+lvId+"-"+subKey; }
-function tbDone(p, lvName, i, b, id, size){ var pid=p.asal||p.id, col=tbFolder(p.tahap, lvName, tbSub(pid), String(p.nama||"").replace(/ \(DLP\)$/,""), p.ikon);
+function tbDone(p, lvName, i, b, id, size){ var pid=p.asal||p.id, col=tbCol(p, lvName, b);
   var extra={tb:tbKey(pid,i), col:[col]};
   withBooks(function(){ BooksView.adopt(bkH(), id, b.n+".pdf", size, extra).then(function(){ toast("📘 "+L2x("Disimpan dalam Buku › Belajar","Saved in Books › Study")); tbRefresh(); }); }); }
 function tbRefresh(){ var sh=document.querySelector(".tbSheet"); if(sh&&sh._draw) sh._draw(); }
@@ -4905,7 +4921,7 @@ on("bookfetch", function(d){ var k=Object.keys(TB_DL).filter(function(k){ return
   delete TB_DL[k];
   if(d.st==="ok") tbDone(t.p, t.lv, t.i, t.b, d.id, d.size);
   else { if(d.err!=="cancel") toast(d.err==="space"?L2x("Ruang storan tidak cukup","Not enough storage space"):L2x("Buku tidak dapat dimuat turun sekarang. Cuba lagi nanti.","The book can't be downloaded right now. Try again later.")); tbRefresh(); } });
-function tbStart(p, lvName, i){ var pid=p.asal||p.id, b=sekTbOf(p)[i], k=tbKey(pid,i), id=tbBookId(pid,i); if(!b||TB_DL[k]) return;
+function tbStart(p, lvName, i){ var pid=p.asal||p.id, b=tbItem(p,i), k=tbKey(pid,i), id=tbBookId(pid,i); if(!b||TB_DL[k]) return;
   TB_DL[k]={id:id, got:0, tot:b.s, p:p, lv:lvName, i:i, b:b, src:0}; tbRefresh();
   if(window.Native && N.bookFetch){ N.bookFetch(id, JSON.stringify(b.u), String(b.s||0)); return; }
   // web: the browser may only read files from servers that allow it (CORS). Google Drive's download links do not, so each link is tried
@@ -4914,11 +4930,11 @@ function tbStart(p, lvName, i){ var pid=p.asal||p.id, b=sekTbOf(p)[i], k=tbKey(p
   var cfg=window.MYIHSAN_CFG||{}, urls=[]; b.u.forEach(function(u){ var m=/[?&]id=([^&]+)/.exec(u); if(cfg.driveKey&&m&&/google\.com/.test(u)) urls.push("https://www.googleapis.com/drive/v3/files/"+m[1]+"?alt=media&key="+encodeURIComponent(cfg.driveKey)); urls.push(u); });
   var tryN=function(n){ if(!TB_DL[k]) return; if(n>=urls.length){ delete TB_DL[k]; tbRefresh(); tbWebManual(p, lvName, i); return; }
     fetch(urls[n]).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(ab){ var u8=new Uint8Array(ab); if(String.fromCharCode.apply(null,u8.subarray(0,4))!=="%PDF") throw 0;
-      delete TB_DL[k]; withBooks(function(){ var col=tbFolder(p.tahap, lvName, tbSub(pid), String(p.nama||"").replace(/ \(DLP\)$/,""), p.ikon);
+      delete TB_DL[k]; withBooks(function(){ var col=tbCol(p, lvName, b);
         BooksView.addBytes(bkH(), u8, b.n+".pdf", {tb:k, col:[col]}).then(function(){ toast("📘 "+L2x("Disimpan dalam Buku › Belajar","Saved in Books › Study")); tbRefresh(); }); }); }).catch(function(){ tryN(n+1); }); };
   tryN(0); }
 // web fallback: open the link (the browser downloads the PDF to Downloads), then pick that file and it joins Books › Study like an app download
-function tbWebManual(p, lvName, i){ var pid=p.asal||p.id, b=sekTbOf(p)[i], k=tbKey(pid,i); if(!b) return;
+function tbWebManual(p, lvName, i){ var pid=p.asal||p.id, b=tbItem(p,i), k=tbKey(pid,i); if(!b) return;
   var ov=showSheet("📘 "+esc(b.n), '<div class="small" style="line-height:1.5">'+L2x("Pelayar web tidak dibenarkan memuat turun buku ini terus ke dalam aplikasi (pelayan Google Drive menyekatnya). Dua langkah mudah:","The web browser isn't allowed to download this book straight into the app (Google Drive's server blocks it). Two quick steps:")+'</div>'+
     '<ol class="small" style="line-height:1.55;padding-left:20px;margin:8px 0"><li>'+L2x("Tekan ⬇ Muat turun. Fail PDF ("+tbMB(b.s)+") disimpan dalam folder Muat Turun pelayar. Jika Google bertanya tentang imbasan virus, tekan \u201cMuat turun juga\u201d.","Tap ⬇ Download. The PDF ("+tbMB(b.s)+") saves to the browser's Downloads. If Google says it can't scan it for viruses, tap \u201cDownload anyway\u201d.")+'</li><li>'+L2x("Kemudian tekan 📂 Tambah fail dan pilih PDF itu. Ia masuk ke Buku › Belajar seperti dalam aplikasi telefon.","Then tap 📂 Add the file and pick that PDF. It goes into Books › Study, as in the phone app.")+'</li></ol>'+
     '<button class="btn gold full" id="tbwD">⬇ '+L2x("Muat turun","Download")+'</button><button class="btn alt full" id="tbwA" style="margin-top:6px">📂 '+L2x("Tambah fail","Add the file")+'</button><input type="file" id="tbwF" accept="application/pdf,.pdf" style="display:none">'+
@@ -4926,24 +4942,45 @@ function tbWebManual(p, lvName, i){ var pid=p.asal||p.id, b=sekTbOf(p)[i], k=tbK
   ov.querySelector("#tbwD").onclick=function(){ window.open(b.u[0], "_blank", "noopener"); };
   var f=ov.querySelector("#tbwF"); ov.querySelector("#tbwA").onclick=function(){ f.click(); };
   f.onchange=function(){ var file=f.files&&f.files[0]; if(!file) return; file.arrayBuffer().then(function(ab){ var u8=new Uint8Array(ab); if(String.fromCharCode.apply(null,u8.subarray(0,4))!=="%PDF"){ toast(L2x("Itu bukan fail PDF","That isn't a PDF file")); return; }
-    withBooks(function(){ var col=tbFolder(p.tahap, lvName, tbSub(pid), String(p.nama||"").replace(/ \(DLP\)$/,""), p.ikon);
+    withBooks(function(){ var col=tbCol(p, lvName, b);
       BooksView.addBytes(bkH(), u8, b.n+".pdf", {tb:k, col:[col]}).then(function(){ closeOverlay(); toast("📘 "+L2x("Disimpan dalam Buku › Belajar","Saved in Books › Study")); tbRefresh(); }); }); }); }; }
 function tbDelete(pid,i){ var have=tbHave(pid,i); if(!have) return; if(!confirm(L2x("Padam buku ini daripada telefon?","Delete this book from the phone?"))) return;
   if(window.Native&&N.bookDelete) N.bookDelete(have.id); save("ihsan_books", tbLib().filter(function(b){ return b.id!==have.id; })); tbRefresh(); }
-function sekBooks(p, lvName){ var pid=p.asal||p.id, list=sekTbOf(p); if(!list.length) return;
-  var ov=showSheet("📘 "+L2x("Buku teks · ","Textbook · ")+esc(String(p.nama||"").replace(/ \(DLP\)$/,"")), '<div class="tbSheet"></div>'), box=ov.querySelector(".tbSheet");
-  box._draw=function(){ if(!document.body.contains(box)) return; var tot=0;
-    box.innerHTML=list.map(function(b,i){ var have=tbHave(pid,i), dl=TB_DL[tbKey(pid,i)]; if(have) tot+=have.size||b.s;
-      var pc=dl&&dl.tot?Math.min(100,Math.round(dl.got/dl.tot*100)):0;
-      return '<div class="tbRow"><span class="tbIc">'+(have?'📗':'📘')+'</span><div class="tbT"><b>'+esc(b.n)+'</b><small>'+tbMB(b.s)+(have?' · '+L2x("dalam telefon","on this phone"):'')+(dl&&dl.src?' · '+L2x("pautan simpanan","backup link"):'')+'</small>'+
-        (dl?'<div class="tbBar"><i style="width:'+pc+'%"></i></div><small>'+(dl.got?tbMB(dl.got)+' / '+tbMB(dl.tot)+' · '+pc+'%':L2x("Menyambung…","Connecting…"))+'</small>':'')+'</div>'+
-        (dl?'<button class="btn alt tbB" data-tbx="'+i+'" aria-label="'+L2x("Batal","Cancel")+'">✕</button>':have?'<button class="btn gold tbB" data-tbo="'+i+'">📖 '+L2x("Buka","Open")+'</button><button class="btn alt tbB" data-tbd="'+i+'" aria-label="'+L2x("Padam","Delete")+'">🗑</button>':'<button class="btn gold tbB" data-tbg="'+i+'">⬇ '+L2x("Muat turun","Download")+'</button>')+'</div>'; }).join("")+
-      '<div class="mut tiny" style="margin-top:8px;line-height:1.45">'+L2x("Disimpan dalam Buku › Belajar › ","Saved in Books › Study › ")+esc(lvName)+' › '+esc(String(p.nama||"").replace(/ \(DLP\)$/,""))+'. '+L2x("Saiz besar: guna Wi-Fi. Buku teks © KPM / penerbit; untuk kegunaan murid sahaja.","Large files: use Wi-Fi. Textbooks © KPM / publishers; for pupils' own use.")+'</div>';
-    box.querySelectorAll("[data-tbg]").forEach(function(x){ x.onclick=function(){ var i=+x.getAttribute("data-tbg"), b=list[i];
-      if(b.s>150*1048576 && !confirm(L2x("Buku ini "+tbMB(b.s)+". Muat turun sekarang? (Guna Wi-Fi jika boleh)","This book is "+tbMB(b.s)+". Download now? (Use Wi-Fi if you can)"))) return; tbStart(p, lvName, i); }; });
-    box.querySelectorAll("[data-tbx]").forEach(function(x){ x.onclick=function(){ var i=+x.getAttribute("data-tbx"), d=TB_DL[tbKey(pid,i)]; if(d&&window.Native&&N.bookFetchCancel) N.bookFetchCancel(d.id); else if(d){ delete TB_DL[tbKey(pid,i)]; } box._draw(); }; });
-    box.querySelectorAll("[data-tbo]").forEach(function(x){ x.onclick=function(){ var have=tbHave(pid,+x.getAttribute("data-tbo")); if(have){ closeOverlay(); homeAct("q-book:"+have.id); } }; });
-    box.querySelectorAll("[data-tbd]").forEach(function(x){ x.onclick=function(){ tbDelete(pid,+x.getAttribute("data-tbd")); }; }); };
+function sekBooks(p, lvName){ var pid=p.asal||p.id, list=sekTbOf(p), pp=sekPpOf(p); if(!list.length && !pp.length) return;
+  var subj=esc(String(p.nama||"").replace(/ \(DLP\)$/,""));
+  var ov=showSheet((list.length?"📘 "+L2x("Buku teks · ","Textbook · "):"📝 "+L2x("Bahan · ","Materials · "))+subj, '<div class="tbSheet"></div>'), box=ov.querySelector(".tbSheet");
+  var ppOpen=sekBooks.open||(sekBooks.open={});
+  // one row: textbook (i = number) or paper (i = "p:<id>")
+  var row=function(b,i){ var have=tbHave(pid,i), dl=TB_DL[tbKey(pid,i)], isP=tbIsP(i), lk=isP&&ppLink(b);
+    var pc=dl&&dl.tot?Math.min(100,Math.round(dl.got/dl.tot*100)):0, ic=isP?(b.k==="folder"?"📁":have?"📗":"📄"):(have?"📗":"📘");
+    var sub=[b.s?tbMB(b.s):(b.k==="folder"?L2x("Folder","Folder"):b.x?String(b.x).toUpperCase():"PDF")];
+    if(b.y) sub.push(esc(b.y)); if(have) sub.push(L2x("dalam telefon","on this phone")); if(dl&&dl.src) sub.push(L2x("pautan simpanan","backup link"));
+    return '<div class="tbRow"><span class="tbIc">'+ic+'</span><div class="tbT"><b>'+esc(b.n)+'</b><small>'+sub.join(" · ")+'</small>'+
+      (dl?'<div class="tbBar"><i style="width:'+pc+'%"></i></div><small>'+(dl.got?tbMB(dl.got)+' / '+tbMB(dl.tot)+' · '+pc+'%':L2x("Menyambung…","Connecting…"))+'</small>':'')+'</div>'+
+      (lk?'<button class="btn alt tbB" data-tbu="'+esc(i)+'">↗ '+L2x("Buka","Open")+'</button>':
+       dl?'<button class="btn alt tbB" data-tbx="'+esc(i)+'" aria-label="'+L2x("Batal","Cancel")+'">✕</button>':
+       have?'<button class="btn gold tbB" data-tbo="'+esc(i)+'">📖 '+L2x("Buka","Open")+'</button><button class="btn alt tbB" data-tbd="'+esc(i)+'" aria-label="'+L2x("Padam","Delete")+'">🗑</button>':
+       '<button class="btn gold tbB" data-tbg="'+esc(i)+'">⬇ '+L2x("Muat turun","Download")+'</button>')+'</div>'; };
+  var ix=function(s){ return /^p:/.test(s)?s:+s; };
+  box._draw=function(){ if(!document.body.contains(box)) return;
+    var h=list.map(function(b,i){ return row(b,i); }).join("");
+    if(pp.length){ var by={}, order=[]; pp.forEach(function(b){ if(!by[b.t]){ by[b.t]=[]; order.push(b.t); } by[b.t].push(b); });
+      h+='<div class="ppHead">📝 '+L2x("Bahan lain","More materials")+' <small>· '+pp.length+' · bumigemilang.com</small></div>';
+      order.forEach(function(t){ var arr=by[t], got=arr.filter(function(b){ return tbHave(pid,"p:"+ppSrc(b)); }).length, k=pid+"|"+t;
+        h+='<details class="ppType" data-ppt="'+esc(k)+'"'+(ppOpen[k]?' open':'')+'><summary><span>'+esc(ppTypeName(t))+'</span><small>'+arr.length+(got?' · 📗 '+got:'')+'</small></summary>'+
+          arr.map(function(b){ return row(b,"p:"+ppSrc(b)); }).join("")+'</details>'; }); }
+    h+='<div class="mut tiny" style="margin-top:8px;line-height:1.45">'+L2x("Disimpan dalam Buku › Belajar › ","Saved in Books › Study › ")+esc(lvName)+' › '+subj+'. '+L2x("Saiz besar: guna Wi-Fi.","Large files: use Wi-Fi.")+
+      (list.length?' '+L2x("Buku teks © KPM / penerbit; untuk kegunaan murid sahaja.","Textbooks © KPM / publishers; for pupils' own use."):'')+
+      (pp.length?' '+L2x("Bahan lain dikumpul oleh bumigemilang.com; hak cipta sekolah, negeri dan penyusun asal.","Other materials collected by bumigemilang.com; copyright of the schools, states and original authors."):'')+'</div>';
+    box.innerHTML=h;
+    box.querySelectorAll("details.ppType").forEach(function(d){ d.addEventListener("toggle", function(){ ppOpen[d.getAttribute("data-ppt")]=d.open?1:0; }); });
+    box.querySelectorAll("[data-tbg]").forEach(function(x){ x.onclick=function(){ var i=ix(x.getAttribute("data-tbg")), b=tbItem(p,i); if(!b) return;
+      if(b.s>150*1048576 && !confirm(L2x("Fail ini "+tbMB(b.s)+". Muat turun sekarang? (Guna Wi-Fi jika boleh)","This file is "+tbMB(b.s)+". Download now? (Use Wi-Fi if you can)"))) return; tbStart(p, lvName, i); }; });
+    box.querySelectorAll("[data-tbu]").forEach(function(x){ x.onclick=function(){ var b=tbItem(p,ix(x.getAttribute("data-tbu"))); if(!b) return; var u=b.u[0];
+      if(window.Native && N.openUrl) N.openUrl(u); else window.open(u, "_blank", "noopener"); }; });
+    box.querySelectorAll("[data-tbx]").forEach(function(x){ x.onclick=function(){ var i=ix(x.getAttribute("data-tbx")), d=TB_DL[tbKey(pid,i)]; if(d&&window.Native&&N.bookFetchCancel) N.bookFetchCancel(d.id); else if(d){ delete TB_DL[tbKey(pid,i)]; } box._draw(); }; });
+    box.querySelectorAll("[data-tbo]").forEach(function(x){ x.onclick=function(){ var have=tbHave(pid,ix(x.getAttribute("data-tbo"))); if(have){ closeOverlay(); homeAct("q-book:"+have.id); } }; });
+    box.querySelectorAll("[data-tbd]").forEach(function(x){ x.onclick=function(){ tbDelete(pid,ix(x.getAttribute("data-tbd"))); }; }); };
   box._draw(); }
 function sekXhr(u, cb){ try{ var x=new XMLHttpRequest(); x.open("GET", u); x.onload=function(){ try{ cb(JSON.parse(x.responseText)); }catch(e){ cb(null); } }; x.onerror=function(){ cb(null); }; x.send(); }catch(e){ cb(null); } }
 function sekCfg(){ var c=load("ihsan_silibus",{})||{}; return c; }
@@ -5331,7 +5368,7 @@ function vSekolah(el){
         '<div class="skSt"><div><b>'+dj+'</b><small>/'+jum+' '+L2x("dijawab","done")+'</small></div><div><b>'+acc+'</b><small>'+L2x("betul","right")+'</small></div><div><b>'+(r.nota||0)+'/'+p.topik.length+'</b><small>'+L2x("nota","notes")+'</small></div></div>'+
         '<div class="skNx">'+(nx?'▶ '+L2x("Seterusnya: ","Next: ")+esc(nx):'✓ '+L2x("Semua topik selesai","All topics done"))+'</div>'+
         '<div class="skWhen">🕑 '+esc(sekAgo(r.kemaskini))+'</div>'+
-        '<div class="skBt"><button class="g3d" data-sko="'+p.id+'|nota" aria-label="'+L2x("Nota","Notes")+'">📖</button><button class="g3d" data-sko="'+p.id+'|kuiz" aria-label="'+L2x("Kuiz","Quiz")+'">✏️</button>'+(/^F/.test(p.tahap)?'':'<button class="g3d p" data-sko="'+p.id+'|main">🎮 '+L2x("Main","Play")+'</button>')+(sekTbOf(p).length?'<button class="g3d skBk" data-skbk="'+esc(p.id)+'" aria-label="'+L2x("Buku teks","Textbook")+'">'+(sekTbOf(p).some(function(b,i){ return tbHave(p.asal||p.id,i); })?'📗':'📘')+'</button>':'')+'</div></div>'; };
+        '<div class="skBt"><button class="g3d" data-sko="'+p.id+'|nota" aria-label="'+L2x("Nota","Notes")+'">📖</button><button class="g3d" data-sko="'+p.id+'|kuiz" aria-label="'+L2x("Kuiz","Quiz")+'">✏️</button>'+(/^F/.test(p.tahap)?'':'<button class="g3d p" data-sko="'+p.id+'|main">🎮 '+L2x("Main","Play")+'</button>')+((sekTbOf(p).length||sekPpOf(p).length)?'<button class="g3d skBk" data-skbk="'+esc(p.id)+'" aria-label="'+L2x("Buku teks dan bahan","Textbook and materials")+'">'+(sekTbOf(p).some(function(b,i){ return tbHave(p.asal||p.id,i); })?'📗':sekTbOf(p).length?'📘':'📝')+'</button>':'')+'</div></div>'; };
     // 0.5.65: the KAFA (sekolah agama) subjects sit in their own group under the school subjects
     var sch=packs.filter(function(p){ return !p.kafa; }), kafa=packs.filter(function(p){ return p.kafa; });
     if(sch.length) h+='<div class="skGrid2">'+sch.map(tileOf).join("")+'</div>';
@@ -5366,6 +5403,7 @@ function vSekolah(el){
   el.querySelectorAll("[data-skjw]").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); var id=b.getAttribute("data-skjw"), p=(SEK_CAT.pek||[]).filter(function(x){ return x.id===id; })[0]; if(p){ sekJawiSet(kid, id, !sekJawiOn(kid, p)); vSekolah(el); } }; });
   el.querySelectorAll("[data-skbk]").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); var p=(SEK_CAT.pek||[]).filter(function(x){ return x.id===b.getAttribute("data-skbk"); })[0], t=(SEK_CAT.tahap||[]).filter(function(x){ return p&&x.id===p.tahap; })[0]; if(p) sekBooks(p, t?t.nama:p.tahap); }; });
   if(!SEK_TB) sekTbLoad(function(){ if(document.body.contains(el)) vSekolah(el); });
+  if(!SEK_PP) sekPpLoad(function(){ if(document.body.contains(el)) vSekolah(el); });
   var rp=q("#skRep"); if(rp) rp.onclick=function(){ sekReportSheet(kid); };
   var lh=q("#lqHost"), lj=q("#lqJoin"), lq=function(mode){ loadJs(["groups/nostrkit.js","silibus/live.js"], function(){ LiveQuiz.open(mode, {H:IBH, kid:kid, packs:packs, catalog:SEK_CAT, loadJs:loadJs}); }, function(){ toast(L2x("Gagal dimuatkan","Could not load")); }); };
   if(lh) lh.onclick=function(){ lq("host"); }; if(lj) lj.onclick=function(){ lq("join"); };
@@ -6358,7 +6396,7 @@ function aiSetMount(bd){ if(!bd) return; bd.innerHTML='<div class="mut small" st
     try{ AISet.render(bd.querySelector("#aiSetBox"), {N:N, S:S, esc:esc, L2x:L2x, toast:toast, load:load, save:save, on:on, off:off}); }catch(err){ console.error(err); }
     try{ vIlmu(bd.querySelector("#askBox"), "askai", true); }catch(err){ console.error(err); } };   // 0.7.59 (owner): Ask AI (explanation + text box) sits at the top of Online AI
   if(window.AISet && window.HalalAI) go_(); else loadJs((window.HalalAI?[]:["halal/halal_ai.js"]).concat(window.AISet?[]:["ai/aiset.js"]), go_, function(){ bd.innerHTML='<div class="card">'+L2x("Gagal dimuatkan","Could not load")+'</div>'; }); }
-var APP_VER="0.8.31";
+var APP_VER="0.8.32";
 // ---------- 0.4.3 phone home screen (launcher) ----------
 function homeCard(c){
   var st={}; try{ st=JSON.parse(N.homeState?N.homeState():"{}"); }catch(e){}
@@ -6416,7 +6454,7 @@ function pick8(){
 function arBlock(ar, ms, en, src){ var o={ar:ar,text:L2x(ms,en),src:src||""}; return '<div class="ar" style="font-size:calc(var(--arsize) - 2px);line-height:1.9">'+ar+'</div>'+rumiDiv(ar)+'<div class="tr">'+esc(L2x(ms,en))+'</div>'+(src?'<div class="src">'+srcHtml(src)+'</div>':'')+'<div class="tools">'+sayBtn(ar)+shareBtn(o)+'<button class="ib" data-rep="'+(SHR.length-1)+'">⚑ '+L2x("Lapor kesilapan","Report a mistake")+'</button></div>'; }
 document.addEventListener("click", function(e){ var b=e.target.closest&&e.target.closest("[data-rep]"); if(!b) return; e.preventDefault(); var o=SHR[+b.getAttribute("data-rep")]||{};
   var pg=view+(learnPg?" › "+learnPg:"");
-  var txt=L2x("Laporan kesilapan · My Ihsan 0.8.31","Mistake report · My Ihsan 0.8.31")+"\n"+L2x("Halaman: ","Page: ")+pg+"\n"+(o.ar?o.ar+"\n":"")+(o.text?o.text+"\n":"")+(o.src?L2x("Sumber: ","Source: ")+o.src+"\n":"")+L2x("Catatan saya: ","My note: ");
+  var txt=L2x("Laporan kesilapan · My Ihsan 0.8.32","Mistake report · My Ihsan 0.8.32")+"\n"+L2x("Halaman: ","Page: ")+pg+"\n"+(o.ar?o.ar+"\n":"")+(o.text?o.text+"\n":"")+(o.src?L2x("Sumber: ","Source: ")+o.src+"\n":"")+L2x("Catatan saya: ","My note: ");
   if(window.Native && N.shareTo) N.shareTo("", "", txt); else if(navigator.share) navigator.share({text:txt}).catch(function(){}); else toast(txt); }, true);
 
 // ---------- global search ----------

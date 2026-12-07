@@ -12337,6 +12337,141 @@
     }
    ],
    "soalan": 558
+  },
+  {
+   "id": "f1-arab",
+   "tahap": "F1",
+   "nama": "Bahasa Arab",
+   "sk": "BA",
+   "ikon": "🌙",
+   "warna": "#00897B",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "f1-arab-1",
+     "nama": "1. التَّعَارُفُ · Perkenalan",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-2",
+     "nama": "2. فِي الْمَدْرَسَةِ · Di Sekolah",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-3",
+     "nama": "3. الْأُسْرَةُ · Keluarga",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-4",
+     "nama": "4. الْبَيْتُ · Rumah",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-5",
+     "nama": "5. الْأَعْمَالُ الْيَوْمِيَّةُ · Rutin Harian",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-6",
+     "nama": "6. الْهِوَايَاتُ وَالْأَعْدَادُ · Hobi dan Nombor",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-7",
+     "nama": "7. الطَّعَامُ وَالشَّرَابُ · Makanan dan Minuman",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-8",
+     "nama": "8. Latihan Lanjutan 1",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-9",
+     "nama": "9. Latihan Lanjutan 2",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-10",
+     "nama": "10. Latihan Lanjutan 3",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 40
+    }
+   ],
+   "soalan": 550
+  },
+  {
+   "id": "f1-psv",
+   "tahap": "F1",
+   "nama": "Pendidikan Seni Visual",
+   "sk": "PSV",
+   "ikon": "🎨",
+   "warna": "#D81B60",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "f1-psv-1",
+     "nama": "1. Bahasa Seni Visual",
+     "n": 57
+    },
+    {
+     "id": "f1-psv-2",
+     "nama": "2. Seni Halus: Lukisan dan Catan",
+     "n": 57
+    },
+    {
+     "id": "f1-psv-3",
+     "nama": "3. Seni Halus: Cetakan, Arca dan Kolaj",
+     "n": 57
+    },
+    {
+     "id": "f1-psv-4",
+     "nama": "4. Komunikasi Visual",
+     "n": 57
+    },
+    {
+     "id": "f1-psv-5",
+     "nama": "5. Reka Bentuk",
+     "n": 57
+    },
+    {
+     "id": "f1-psv-6",
+     "nama": "6. Kraf Tradisional",
+     "n": 57
+    },
+    {
+     "id": "f1-psv-7",
+     "nama": "7. Latihan Lanjutan 1",
+     "n": 57
+    },
+    {
+     "id": "f1-psv-8",
+     "nama": "8. Latihan Lanjutan 2",
+     "n": 57
+    },
+    {
+     "id": "f1-psv-9",
+     "nama": "9. Latihan Lanjutan 3",
+     "n": 57
+    },
+    {
+     "id": "f1-psv-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 36
+    }
+   ],
+   "soalan": 549
   }
  ]
 }
