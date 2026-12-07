@@ -128,7 +128,7 @@ function home(){
   h+='</div>';
   // 0.26.0: browse chips sit under the progress bar; the bottom dock keeps the tools in Farah's order
   var chipB=function(x){ return '<button class="chip g3d'+(st.tab===x[0]?" on":"")+'" data-tab="'+x[0]+'"><span>'+x[1]+'</span>'+L2(x[2],x[3])+'</button>'; };
-  h+='<div class="chips qbrowse">'+[["surah","📜","Surah","Surah"],["juz","🧩","Juz","Juz"],["page","📄","Halaman","Page"],["tema","🏷","Tema","Topic"],["info","ℹ️","Info","Info"]].map(chipB).join("")+'</div>'+favRow()+'</div>';
+  h+='<div class="chips qbrowse">'+[["kamus","🌱","Kamus","Dictionary"],["juz","🧩","Juz","Juz"],["page","📄","Halaman","Page"],["tema","🏷","Tema","Topic"],["khatam","🏁","Khatam","Khatam"]].map(chipB).join("")+'</div>'+favRow()+'</div>';
   var tab=st.tab;
   if(tab==="surah"){
     h+='<input type="search" class="ilq qfind" id="qFind" placeholder="'+L2("Cari surah: nama, nombor atau maksud","Find a surah: name, number or meaning")+'" value="'+E(st.find)+'">';
@@ -149,9 +149,9 @@ function home(){
   else if(tab==="tema") h+=topicsTab();
   else if(tab==="kamus") h+=dictTab();
   else if(tab==="info") h+='<div class="mut small" style="margin:4px 2px 8px">'+L2("Pilih surah untuk melihat maklumat, turutan turun dan pengenalannya.","Pick a surah to see its facts, revelation order and introduction.")+'</div><div class="qlist">'+(function(){ var o=''; for(var s=1;s<=114;s++) o+=sRow(s).replace('data-open="'+M.sa[s-1]+'"','data-info="'+s+'"'); return o; })()+'</div>';
-  else if(tab==="cari") h+='<input type="search" class="ilq qfind" id="qSQ" placeholder="'+L2("Cari: 2:255, Yasin, sabar, رحمة …","Search: 2:255, Yasin, patience, رحمة …")+'" value="'+E(st.sq)+'"><div id="qSR"></div>';
+  else if(tab==="cari") h+='<div class="qsrow"><input type="search" class="ilq qfind" id="qSQ" placeholder="'+L2("Cari: 2:255, Yasin, sabar, رحمة …","Search: 2:255, Yasin, patience, رحمة …")+'" value="'+E(st.sq)+'"><button class="btn gold qsmic" id="qSMic"><span>🎤</span><b>'+L2("Baca untuk cari","Recite to search")+'</b></button></div><div id="qSR"></div>';
   h+='<div class="mut tiny qsrc">'+L2("Teks: KFGQPC Uthmani Hafs dan Quran.com (tajwid). Terjemahan Inggeris: Saheeh International. Terjemahan Melayu: Abdullah Muhammad Basmeih. Audio: 8 qari daripada EveryAyah. Maksud nama surah dalam Bahasa Melayu menunggu semakan ustaz.","Text: KFGQPC Uthmani Hafs and Quran.com (tajwid). English: Saheeh International. Malay: Abdullah Muhammad Basmeih. Audio: 8 reciters from EveryAyah. Word meanings: Quran.com.")+'</div>';
-  h+='<div class="dock"><div class="chips qdock">'+[["lib","🔖","Simpanan","Saved"],["amal","🧠","Latihan","Practice"],["kamus","🌱","Kamus","Dictionary"],["khatam","🏁","Khatam","Khatam"],["cari","🔍","Cari","Search"]].map(chipB).join("")+'</div></div>';
+  h+='<div class="dock"><div class="chips qdock">'+[["lib","🔖","Simpanan","Saved"],["amal","🧠","Latihan","Practice"],["surah","📜","Surah","Surah"],["info","ℹ️","Info","Info"],["cari","🔍🎤","Cari","Search"]].map(chipB).join("")+'</div></div>';
   box.innerHTML=h;
   qa("[data-tab]").forEach(function(b){ b.onclick=function(){ st.tab=b.getAttribute("data-tab"); home(); view().scrollTop=0; }; });
   bindOpen(); bindFav();
@@ -165,7 +165,7 @@ function home(){
   if(tab==="tema") bindTopics();
   if(tab==="amal") bindAmal();
   if(tab==="info") qa("[data-info]").forEach(function(b){ b.onclick=function(){ infoSheet(+b.getAttribute("data-info")); }; });
-  if(tab==="cari"){ var sq=q("#qSQ"); sq.oninput=function(){ st.sq=sq.value; doSearch(); }; doSearch(); if(!st.sq) setTimeout(function(){ try{ sq.focus(); }catch(e){} },60); }
+  if(tab==="cari"){ q("#qSMic").onclick=function(){ rcFind(); }; var sq=q("#qSQ"); sq.oninput=function(){ st.sq=sq.value; doSearch(); }; doSearch(); if(!st.sq) setTimeout(function(){ try{ sq.focus(); }catch(e){} },60); }
   H.dockFix();
 }
 function sRow(s){ var m=sMeta(s);
@@ -288,16 +288,14 @@ function reader(){
   var m=D.set.mode, h='<div class="qtop"><button class="ib" id="qBack">‹</button><div class="qtt">';
   if(m==="mushaf") h+='<span id="qHdr">'+mushHdr()+'</span>';
   else h+='<b>'+E(sName(st.s))+' <span class="qarS">'+E(sMeta(st.s)[0])+'</span></b><small>'+E(sMean(st.s))+' · '+sMeta(st.s)[4]+' '+L2("ayat","ayat")+'</small>';
-  h+='</div><div class="qmodes">'+[["ayat","📜",L2("Ayat","Ayat")],["mushaf","📖","Mushaf"],["tr","📝",L2("Terjemahan","Translation")]].map(function(x){ return '<button class="qmb'+(x[0]===m?" on":"")+'" data-mode="'+x[0]+'">'+x[1]+' '+x[2]+'</button>'; }).join("")+'</div></div>';
-  h+='<div id="qBody" class="'+(m==="mushaf"?"qmush":m==="tr"?"qtrv qtl-"+(D.set.trl||"row"):"qayat")+(D.set.cmp?" qcmp":"")+' qf-'+D.set.font+'"><div class="card mut">'+L2("Memuatkan…","Loading…")+'</div></div>';
+  h+='</div><div class="qmodes">'+[["ayat","📜",L2("Ayat","Ayat")],["flow","📃","Tilawah"],["mushaf","📖","Mushaf"],["tr","📝",L2("Terjemahan","Translation")]].map(function(x){ return '<button class="qmb'+(x[0]===m?" on":"")+'" data-mode="'+x[0]+'">'+x[1]+' '+x[2]+'</button>'; }).join("")+'</div></div>';
+  h+='<div id="qBody" class="'+(m==="mushaf"?"qmush":m==="tr"?"qtrv qtl-"+(D.set.trl||"row"):m==="flow"?"qayat qflowv":"qayat")+(D.set.cmp?" qcmp":"")+' qf-'+D.set.font+'"><div class="card mut">'+L2("Memuatkan…","Loading…")+'</div></div>';
   h+='<div class="dock qrdock"><div class="grp3">'+
-    '<button class="chip g3d" id="qPrev" aria-label="'+L2("Surah seterusnya","Next surah")+'">'+dbH("◀",L2("Seterus","Next"))+'</button>'+
     '<button class="chip g3d" id="qPlay">'+dbH("▶",L2("Dengar","Listen"))+'</button>'+
     (m==="tr"?'<button class="chip g3d" id="qSay">'+dbH("🗣",L2("Baca","Read"))+'</button>':'')+
-    (m==="ayat"?'<button class="chip g3d" id="qRec">'+dbH("🎤",L2("Tasmik","Recite"))+'</button>':'')+
+    (m==="ayat"||m==="flow"?'<button class="chip g3d" id="qRec">'+dbH("🎤",L2("Tasmik","Recite"))+'</button>':'')+
     '<button class="chip g3d" id="qSet">'+dbH("⚙",L2("Tetapan","Settings"))+'</button>'+
-    (m!=="mushaf"?'<button class="chip g3d" id="qAuto">'+dbH("⇅","Auto")+'</button>':'')+
-    '<button class="chip g3d" id="qNext" aria-label="'+L2("Surah sebelum","Previous surah")+'">'+dbH("▶",L2("Sebelum","Prev"))+'</button></div>'+
+    (m!=="mushaf"?'<button class="chip g3d" id="qAuto">'+dbH("⇅","Auto")+'</button>':'')+'</div>'+
     '<div id="qAsBar" class="qasbar hidden"><span class="small">⇅ '+L2("Tekan & tahan skrin untuk jeda","Press & hold the screen to pause")+'</span><button class="chip" data-asd="-1">−</button><b id="qAsV"></b><button class="chip" data-asd="1">+</button><button class="chip" id="qAsX">✕</button></div>'+
     '<div id="qRcBar" class="qasbar qrcbar hidden"><span class="qrcdot" id="qRcDot"></span><span id="qRcH" class="qrch" dir="rtl" lang="ar"></span><button class="chip" id="qRcHint" title="'+L2("Perkataan seterusnya","Next word")+'">💡</button><button class="chip" id="qRcPeek" title="'+L2("Intai","Peek")+'">👁</button><button class="chip" id="qRcX">⏹ '+L2("Henti","Stop")+'</button></div></div>';
   box.innerHTML=h;
@@ -312,12 +310,9 @@ function reader(){
   qa("[data-asd]").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); D.set.as=Math.max(6,Math.min(160,D.set.as+(+b.getAttribute("data-asd"))*(D.set.as<30?2:6))); saveD(); asLabel(); }; });
   var ax=q("#qAsX"); if(ax) ax.onclick=function(){ stopAuto(); };
   if(m==="mushaf"){
-    q("#qPrev").onclick=function(){ turn(1); }; q("#qNext").onclick=function(){ turn(-1); };
     needPage(st.page, function(){ if(st.v==="read" && D.set.mode==="mushaf") drawPage(); });
   } else {
-    q("#qPrev").onclick=function(){ sayStop(); if(st.s<114) openRead(M.sa[st.s]); };
-    q("#qNext").onclick=function(){ sayStop(); if(st.s>1) openRead(M.sa[st.s-2]); };
-    var s=st.s, list=m==="tr"?trList2():trList(), need=function(){ if(list.indexOf("en")>=0 && !window.QEN) return needEn(draw); draw(); }, draw=function(){ if(st.v==="read" && st.s===s && D.set.mode===m){ if(m==="tr") drawTr(); else drawSurah(); } };
+    var s=st.s, list=m==="tr"?trList2():m==="flow"?[]:trList(), need=function(){ if(list.indexOf("en")>=0 && !window.QEN) return needEn(draw); draw(); }, draw=function(){ if(st.v==="read" && st.s===s && D.set.mode===m){ if(m==="tr") drawTr(); else drawSurah(); } };
     if(list.indexOf("ms")>=0) msReady();
     needSurah(s, need);
   }
@@ -348,6 +343,7 @@ function surahHtml(s, lim, from){
   if(list.indexOf("ms")>=0 && !TR.ms) h+='<div class="card qdl"><div class="small">'+L2("Terjemahan Melayu (Abdullah Muhammad Basmeih) perlu dimuat turun sekali, kira-kira 2 MB.","The Malay translation (Abdullah Muhammad Basmeih) needs a one-time download, about 2 MB.")+'</div><button class="btn gold" id="qDlMs" style="margin-top:8px">⬇ '+L2("Muat turun","Download")+'</button></div>';
   var inter=D.set.wbw==="under";
   if(!d) return h;
+  if(D.set.mode==="flow") return h+flowHtml(s, d, lim, from);
   if(!lim && !from && D.set.wl==="id" && !WID[s] && D.set.wbw!=="off") needWid(s, function(ok){ if(ok && inter && st.v==="read" && st.s===s && D.set.mode==="ayat"){ st.go=curIdx(); drawSurah(); } });
   d.t.forEach(function(segs,i){
     if(i<from || (lim && i>=from+lim)) return;
@@ -365,10 +361,25 @@ function surahHtml(s, lim, from){
   if(!lim) h+='<div class="qendnav">'+(s<114?'<button class="btn gold full" data-open="'+M.sa[s]+'">'+L2("Surah seterusnya: ","Next surah: ")+E(sName(s+1))+' ›</button>':'<div class="card" style="text-align:center">صَدَقَ ٱللَّهُ ٱلْعَظِيمُ</div>')+'</div>';
   return h;
 }
+// 0.8.37 (owner): Tilawah view: the ayat run on as one Arabic text, with one card per mushaf page (p. 562: 67:1–12, then p. 563 …)
+function flowHtml(s, d, lim, from){
+  var h='', pg=0, a0=0;
+  var close=function(last){ if(pg) h=h.replace("@@"+pg+"@@", s+':'+a0+(last>a0?'–'+last:''))+'</div></div>'; };
+  d.t.forEach(function(segs,i){
+    if(i<from || (lim && i>=from+lim)) return;
+    var k=M.sa[s-1]+i, a=i+1, p=pageOf(k), ws=ayahWords(segs), wi=0, arH='';
+    if(p!==pg){ close(a-1); pg=p; a0=a; h+='<div class="qpgc"><div class="qpgch"><span>@@'+p+'@@</span><span>'+L2("hlm ","p. ")+p+'</span></div><div class="qflow" dir="rtl" lang="ar">'; }
+    ws.forEach(function(w){ if(w.w){ arH+='<span class="qw" data-w="'+wi+'">'+w.h+'</span> '; wi++; } else arH+='<span class="qwm">'+w.h+'</span> '; });
+    h+='<span class="qa'+(k===playK?" play":"")+'" id="qa'+k+'" data-k="'+k+'">'+arH+'<span class="qend" data-act="'+k+'">﴿'+adig(a)+'﴾</span>'+(M.sj.indexOf(k)>=0?' ۩':'')+'</span> ';
+  });
+  close(lim?Math.min(d.t.length, from+lim):d.t.length);
+  if(!lim) h+='<div class="qendnav">'+(s<114?'<button class="btn gold full" data-open="'+M.sa[s]+'">'+L2("Surah seterusnya: ","Next surah: ")+E(sName(s+1))+' ›</button>':'<div class="card" style="text-align:center">صَدَقَ ٱللَّهُ ٱلْعَظِيمُ</div>')+'</div>';
+  return h;
+}
 function drawSurah(){
   var s=st.s, B=q("#qBody"); if(!B) return;
   // 0.8.28 (owner: a surah showed only its heading): never draw before its text has loaded; load it, then draw
-  if(!SUR[s]){ B.innerHTML='<div class="card mut">'+L2("Memuatkan…","Loading…")+'</div>'; needSurah(s, function(){ if(st.v==="read" && st.s===s && D.set.mode==="ayat") drawSurah(); }); return; }
+  if(!SUR[s]){ B.innerHTML='<div class="card mut">'+L2("Memuatkan…","Loading…")+'</div>'; needSurah(s, function(){ if(st.v==="read" && st.s===s && (D.set.mode==="ayat"||D.set.mode==="flow")) drawSurah(); }); return; }
   var h=surahHtml(s);
   B.innerHTML=h; applySizes(); bindOpen();
   // 0.34.0: load both neighbours now so a swipe can show them riding in beside this one
@@ -499,7 +510,7 @@ function asLabel(){ var v=q("#qAsV"); if(v) v.textContent=D.set.as; }
 function hold(e){ if(e.target.closest(".dock")) return; asPause=true; }
 function release(){ asPause=false; asLast=0; }
 function startAuto(){
-  if(D.set.mode!=="ayat") return; asOn=true; asPause=false; asAcc=0; asLast=0;
+  if(D.set.mode!=="ayat" && D.set.mode!=="flow") return; asOn=true; asPause=false; asAcc=0; asLast=0;
   var bar=q("#qAsBar"); if(bar) bar.classList.remove("hidden"); var b=q("#qAuto"); if(b) b.classList.add("on"); asLabel(); H.dockFix();
   var v=view(); v.addEventListener("touchstart", hold, {passive:true}); v.addEventListener("touchend", release); v.addEventListener("touchcancel", release);
   v.addEventListener("mousedown", hold); window.addEventListener("mouseup", release);
@@ -563,7 +574,7 @@ function noteSheet(k){
   ov.querySelector("#qNtS").onclick=function(){ var t=ov.querySelector("#qNt").value.trim(); if(t) D.notes[k]={t:t.slice(0,4000), d:ymd()}; else delete D.notes[k]; saveD(); H.closeOverlay(); rerenderKeep(); };
   var del=ov.querySelector("#qNtD"); if(del) del.onclick=function(){ delete D.notes[k]; saveD(); H.closeOverlay(); rerenderKeep(); };
 }
-function rerenderKeep(){ if(st.v!=="read") return; var v=view(), y=v.scrollTop; if(D.set.mode==="ayat") drawSurah(); else if(D.set.mode==="tr") drawTr(); else drawPage(); v.scrollTop=y; }
+function rerenderKeep(){ if(st.v!=="read") return; var v=view(), y=v.scrollTop; if(D.set.mode==="ayat"||D.set.mode==="flow") drawSurah(); else if(D.set.mode==="tr") drawTr(); else drawPage(); v.scrollTop=y; }
 
 // ---------- display settings ----------
 // 0.8.28 (owner): compact, neat option groups: one segmented box per setting, the last option fills the row
@@ -573,7 +584,7 @@ function settingsSheet(){
   // 0.6.31 (owner): smaller option tiles, at most 2 rows per setting and no side scroll
   var S0=D.set, ch=function(id, opts, cur){ return segH("set", id, opts, cur); };
   var lg=M.tj.filter(function(x){ return x!=="tafkhim"&&x!=="tarqiq"||S0.tf; });
-  var body='<div class="snl">'+L2("Paparan","View")+'</div>'+ch("mode",[["ayat","📜 "+L2("Ayat","Ayat")],["mushaf","📖 Mushaf"]],S0.mode)+
+  var body='<div class="snl">'+L2("Paparan","View")+'</div>'+ch("mode",[["ayat","📜 "+L2("Ayat","Ayat")],["flow","📃 Tilawah"],["mushaf","📖 Mushaf"]],S0.mode)+
     '<div class="snl" style="margin-top:12px">'+L2("Jubin ayat padat","Compact ayat tiles")+'</div>'+ch("cmp",[["false",L2("Biasa","Normal")],["true",L2("Padat","Compact")]],!!S0.cmp)+
     '<div class="mut tiny">'+L2("Padat: jidar jubin dikecilkan, nombor muka surat dibuang, nombor ayat sebaris dengan ayat, dan jarak antara ayat dan baris dikurangkan separuh.","Compact: smaller tile margins, no page number, the ayat number in line with the ayat, and half the space between ayat and lines.")+'</div>'+
     '<div class="snl" style="margin-top:12px">'+L2("Terjemahan","Translation")+'</div>'+ch("tr",[["auto",L2("Ikut bahasa aplikasi","App language")],["ms","Melayu"],["en","English"],["both",L2("Kedua-dua","Both")],["none",L2("Tiada","None")]],S0.tr)+
@@ -1209,19 +1220,21 @@ function scbRows(){
   return null;
 }
 function scbLabel(row, i, n){
-  if(st.v==="read"){ var r=fromIdx(+row.getAttribute("data-k")); return '<b>'+r[0]+':'+r[1]+'</b><small>'+L2("Ayat ","Ayat ")+r[1]+' / '+sMeta(r[0])[4]+'</small>'; }
-  if(st.tab==="juz") return '<b>Juz '+(i+1)+'</b><small>'+(i+1)+' / 30</small>';
-  var s=fromIdx(+row.getAttribute("data-open"))[0]; return '<b>'+E(sName(s))+'</b><small>'+L2("Surah ","Surah ")+s+' / 114</small>';
+  if(st.v==="read"){ var r=fromIdx(+row.getAttribute("data-k")); return '<b>'+r[0]+':'+r[1]+'</b><small>'+r[1]+'/'+sMeta(r[0])[4]+'</small>'; }
+  if(st.tab==="juz") return '<b>Juz '+(i+1)+'</b><small>'+(i+1)+'/30</small>';
+  var s=fromIdx(+row.getAttribute("data-open"))[0]; return '<b>'+E(sName(s))+'</b><small>'+s+'/114</small>';
 }
 function scbEnsure(){
   if(SCB.el && document.body.contains(SCB.el)) return SCB.el;
   var el=document.createElement("div"); el.className="qscb"; el.innerHTML='<div class="qscbT"><i></i></div><div class="qscbB"></div>'; box.appendChild(el); SCB.el=el;
   var th=el.firstChild;
-  th.addEventListener("pointerdown", function(e){ e.preventDefault(); e.stopPropagation(); SCB.drag=true; SCB.gy=e.clientY-th.getBoundingClientRect().top; try{ th.setPointerCapture(e.pointerId); }catch(x){} el.classList.add("on","drag"); });
-  th.addEventListener("pointermove", function(e){ if(!SCB.drag) return; var v=view(), tr=el.getBoundingClientRect(), room=tr.height-th.offsetHeight;
+  // 0.8.32 (owner): the bubble sits on the right edge and drags like the thumb
+  [th, el.lastChild].forEach(function(g){
+  g.addEventListener("pointerdown", function(e){ e.preventDefault(); e.stopPropagation(); SCB.drag=true; SCB.gy=e.clientY-th.getBoundingClientRect().top; try{ g.setPointerCapture(e.pointerId); }catch(x){} el.classList.add("on","drag"); });
+  g.addEventListener("pointermove", function(e){ if(!SCB.drag) return; var v=view(), tr=el.getBoundingClientRect(), room=tr.height-th.offsetHeight;
     var f=Math.max(0, Math.min(1, (e.clientY-SCB.gy-tr.top)/Math.max(1,room))); v.scrollTop=f*(v.scrollHeight-v.clientHeight); scbDraw(); });
   var up=function(){ if(!SCB.drag) return; SCB.drag=false; el.classList.remove("drag"); scbHide(); };
-  th.addEventListener("pointerup", up); th.addEventListener("pointercancel", up);
+  g.addEventListener("pointerup", up); g.addEventListener("pointercancel", up); });
   return el;
 }
 function scbHide(){ clearTimeout(SCB.t); SCB.t=setTimeout(function(){ if(!SCB.drag && SCB.el) SCB.el.classList.remove("on"); }, 1400); }
@@ -1236,7 +1249,7 @@ function scbDraw(){
   // the first row whose bottom is below the top edge is the one being read
   var lim=top+10, lo=0, hi=rows.length-1;
   while(lo<hi){ var mid=(lo+hi)>>1; if(rows[mid].getBoundingClientRect().bottom<lim) lo=mid+1; else hi=mid; }
-  bub.innerHTML=scbLabel(rows[lo], lo, rows.length); bub.style.transform="translateY("+Math.round(Math.max(22, Math.min(H0-22, pos*(H0-tH)+tH/2)))+"px)";
+  bub.innerHTML=scbLabel(rows[lo], lo, rows.length); bub.style.transform="translateY("+Math.round(Math.max(24, Math.min(H0-24, pos*(H0-tH)+tH/2)))+"px)";
   el.classList.add("on");
 }
 function scbScroll(){ if(SCB.raf) return; SCB.raf=requestAnimationFrame(function(){ SCB.raf=0; scbDraw(); if(!SCB.drag) scbHide(); }); }
