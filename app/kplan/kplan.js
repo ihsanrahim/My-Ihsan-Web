@@ -228,6 +228,7 @@ function vYear(B){ var y = today0().getFullYear(), h = '<div class="kpSec"><span
 
 // ---------------- Report ----------------
 function vReport(B){ var m0 = monday(cur()), f = ymd(m0), t = ymd(addD(m0, 6)), st = stats(f, t), lc = H.en() ? "en-GB" : "ms-MY", h = "";
+  h += '<div id="kpLatest"></div>';   // 0.8.31 (owner): School Latest questions, above the week
   var bar = function(n, c, a, b, txt){ return '<div class="kpBar"><span>' + n + '</span><span class="tr"><i style="width:' + (b ? a / b * 100 : 0) + '%;background:' + c + '"></i></span><span>' + (txt || a + "/" + b) + '</span></div>'; };
   h += '<div class="kpDay"><button data-kw="-7">‹</button><b>' + E(m0.toLocaleDateString(lc, {day: "numeric", month: "short"})) + ' – ' + E(addD(m0, 6).toLocaleDateString(lc, {day: "numeric", month: "short"})) + '</b><button data-kw="7">›</button></div>';
   h += '<div class="kpCard"><h4>📊 ' + E(K.n) + L(": minggu ini", "'s week") + '</h4>' + bar(L("Kerja rumah", "Homework"), "var(--kp)", st.hwD, st.hwT) + bar(L("Aktiviti rumah", "Home activities"), "#8e6be8", st.hoD, st.hoT) + bar(L("Solat", "Prayers"), "#e8a91c", st.prD, st.prT) + bar(L("Membaca", "Reading"), "#22a06b", st.read, 7, st.read + " " + L("hari", "days")) + '</div>';
@@ -240,7 +241,7 @@ function vReport(B){ var m0 = monday(cur()), f = ymd(m0), t = ymd(addD(m0, 6)), 
   var hi = KD.ach.filter(function(a){ return a.d >= f && a.d <= t; }).map(function(a){ return (a.e || "🏅") + " " + a.n; }).concat(KD.read.filter(function(r){ return r.d >= f && r.d <= t && r.fin; }).map(function(r){ return "📖 " + r.t; }));
   h += '<div class="kpCard"><h4>' + L("Sorotan", "Highlights") + '</h4>' + (hi.length ? '<div class="kpChips">' + hi.map(function(x){ return '<span>' + E(x) + '</span>'; }).join("") + '</div>' : '<div class="kpEmpty sm">' + L("Tambah pencapaian atau buku dari Lagi.", "Add achievements or books from More.") + '</div>') + '</div>';
   h += '<button class="kpBtn" id="kpShare">📤 ' + L("Kongsi laporan", "Share the report") + '</button>';
-  B.innerHTML = h; B.querySelectorAll("[data-kw]").forEach(function(b){ b.onclick = function(){ ST.off += +b.getAttribute("data-kw"); draw(); }; });
+  B.innerHTML = h; if(H.latestQ) H.latestQ(B.querySelector("#kpLatest"), K.id); B.querySelectorAll("[data-kw]").forEach(function(b){ b.onclick = function(){ ST.off += +b.getAttribute("data-kw"); draw(); }; });
   B.querySelector("#kpShare").onclick = function(){ var txt = "📊 " + K.n + " · " + f + " → " + t + "\n" + L("Kerja rumah ", "Homework ") + st.hwD + "/" + st.hwT + "\n" + L("Aktiviti rumah ", "Home activities ") + st.hoD + "/" + st.hoT + "\n" + L("Solat ", "Prayers ") + st.prD + "/" + st.prT + "\n" + L("Membaca ", "Reading ") + st.read + L(" hari", " days") + "\n" + L("Perasaan ", "Mood ") + moods.map(function(m){ return m[0]; }).join(" ") + (help.length ? "\n" + L("Perlu bantuan: ", "Needs help: ") + help.map(function(x){ return x[1]; }).join(", ") : "") + (hi.length ? "\n" + L("Sorotan: ", "Highlights: ") + hi.join(", ") : "") + "\n— My Ihsan";
     if(H.share) H.share(txt); }; }
 

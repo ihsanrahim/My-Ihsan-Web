@@ -409,7 +409,7 @@ function pTrack(box){
   box.querySelector("#trAdd").onclick=function(){ actSheet(t); };
   bindDel(box);
 }
-function logRow(x){ return '<div class="flog"><span class="fli">'+(x.ic||(x.k==="a"?"🏃":"💪"))+'</span><span class="fmain"><b>'+E(x.n)+'</b><small>'+pYmd(x.d).toLocaleDateString(H.locTag?H.locTag():undefined,{day:"numeric", month:"short"})+' · '+Math.round(x.min)+' min'+(x.mv?' · '+x.mv+L2(" gerakan"," moves"):'')+'</small></span><b class="gold">'+Math.round(x.kcal)+' kcal</b><button class="chip" data-ldel="'+x.id+'">✕</button></div>'; }
+function logRow(x){ return '<div class="flog"><span class="fli">'+(x.ic||(x.k==="a"?"🏃":"💪"))+'</span><span class="fmain"><b>'+E(x.n)+'</b><small>'+pYmd(x.d).toLocaleDateString(H.locTag?H.locTag():undefined,{day:"numeric", month:"short"})+' · '+Math.round(x.min)+' min'+(x.mv?' · '+x.mv+L2(" gerakan"," moves"):'')+(x.fc&&x.fc.length?' · 📷 '+Math.round(x.fc.reduce(function(a,o){ return a+o.p; },0)/x.fc.length)+'%':'')+'</small></span><b class="gold">'+Math.round(x.kcal)+' kcal</b><button class="chip" data-ldel="'+x.id+'">✕</button></div>'; }
 function bindDel(root){ root.querySelectorAll("[data-ldel]").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); if(!confirm(L2("Padam rekod ini?","Delete this record?"))) return; var id=b.getAttribute("data-ldel"); D.log=D.log.filter(function(x){ return x.id!==id; }); sv(); remSync(); var ov=document.getElementById("overlay"); if(!ov.classList.contains("hidden")) H.closeOverlay(); draw(); }; }); }
 function daySheet(k){
   var L=doneOn(k), pl=planOn(pYmd(k)), dt=dayTot(k);
@@ -540,17 +540,18 @@ function play(s){
   initMV(); H.closeOverlay(); if(PL) stop(false);
   var st=steps(s), L=lvl(s.lvl), ov=document.getElementById("overlay");
   ov.className="fitov"; ov.classList.remove("hidden");
-  ov.innerHTML='<div class="fpTop"><button class="fpB" id="fpX">✕</button><div class="fpBar" id="fpBar"></div><button class="fpB" id="fpV">'+(D.voice?"🔊":"🔇")+'</button></div>'+
+  ov.innerHTML='<div class="fpTop"><button class="fpB" id="fpX">✕</button><div class="fpBar" id="fpBar"></div><button class="fpB" id="fpCam" aria-label="'+E(L2("Ikut kamera","Follow camera"))+'">📷</button><button class="fpB" id="fpV">'+(D.voice?"🔊":"🔇")+'</button></div>'+
     '<div class="fpTitle" id="fpT"></div><div class="fpStage" id="fpStage"><div class="fpPh" id="fpPh"></div><div class="fpRing"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" class="fpr0"/><circle cx="50" cy="50" r="44" class="fpr1" id="fpRing"/></svg><b id="fpTime">0:00</b></div></div>'+
     '<div class="fpInfo"><div class="fpName" id="fpName"></div><div class="fpHow" id="fpHow"></div><div class="fpNext" id="fpNext"></div><div class="fpStat" id="fpStat"></div></div>'+
     '<div class="fpCtl"><button class="fpB" id="fpPrev">⏮</button><button class="fpB fpPlay" id="fpPlay">⏸</button><button class="fpB" id="fpNx">⏭</button><button class="fpB" id="fpAdd">+10s</button></div>';
   var stage=ov.querySelector("#fpStage"), box=document.createElement("div"); box.className="fpFig"; stage.insertBefore(box, stage.firstChild);
   var f3=Fit3D.mount(box,{sex:D.sex, col:D.col, move:"idle", autoYaw:1, tempo:L.tempo, dist:4.4});
-  PL={s:s, st:st, i:0, left:st[0].sec, run:true, t:Date.now(), act:0, kcal:0, f3:f3, ov:ov, last:-1, done:false};
+  PL={s:s, st:st, i:0, left:st[0].sec, run:true, t:Date.now(), act:0, kcal:0, f3:f3, ov:ov, last:-1, done:false, fcr:{}};
   try{ H.N.keepScreenOn && H.N.keepScreenOn(true); }catch(e){}
   var bar=ov.querySelector("#fpBar"); bar.innerHTML=st.map(function(x){ return '<i class="'+x.k+'" style="flex:'+x.sec+'"></i>'; }).join("");
   ov._close=function(){ stop(true); };
   ov.querySelector("#fpX").onclick=function(){ stop(true); };
+  ov.querySelector("#fpCam").onclick=function(){ if(window.FitCam && FitCam.on()){ FitCam.close(); D.fc.on=false; sv(); this.classList.remove("on"); } else camOpen(); };
   ov.querySelector("#fpV").onclick=function(){ D.voice=!D.voice; sv(); this.textContent=D.voice?"🔊":"🔇"; };
   ov.querySelector("#fpPlay").onclick=function(){ PL.run=!PL.run; PL.t=Date.now(); this.textContent=PL.run?"⏸":"▶"; if(PL.f3) PL.f3.pause(!PL.run); };
   ov.querySelector("#fpNx").onclick=function(){ go(PL.i+1); };
@@ -558,7 +559,17 @@ function play(s){
   ov.querySelector("#fpAdd").onclick=function(){ PL.left+=10; st[PL.i].sec+=10; };
   go(0);
   PL.iv=setInterval(tick, 200);
+  if(D.fc && D.fc.on) camOpen();
 }
+// 0.8.30 📷 Follow camera (fit/fitcam.js): the camera and pose tracker come from Letters (huruf.js), loaded on first use
+function camOpen(){ var P=PL; if(!P) return; var go_=function(){ if(PL!==P || P.done) return; P.ov.querySelector("#fpCam").classList.add("on");
+    FitCam.open(P.ov, {H:H, D:D, sex:D.sex, col:D.col, save:sv, f3:function(){ return PL===P?P.f3:null; }, run:function(){ return P.run; },
+      step:function(){ var x=P.st[P.i]; return x?{k:x.k, id:x.id, i:P.i}:null; }, onSet:function(i, r){ P.fcr[i]=r; }}); };
+  if(window.FitCam && window.HurufCam) go_(); else H.loadJs(["huruf/huruf_data.js","huruf/huruf.js","fit/fitcam.js"], go_, function(){ H.toast(L2("Gagal dimuatkan","Could not load")); }); }
+function camClose(){ if(window.FitCam && FitCam.on()) FitCam.close(); }
+// per move: the average of its scored sets
+function fcSum(P){ var by={}, out=[]; Object.keys(P.fcr).forEach(function(k){ var r=P.fcr[k]; if(r.p==null) return; if(!by[r.id]){ by[r.id]={id:r.id, s:0, n:0}; out.push(by[r.id]); } by[r.id].s+=r.p; by[r.id].n++; });
+  return out.map(function(o){ return {id:o.id, p:Math.round(o.s/o.n)}; }); }
 var CUES=[function(){ return L2("Separuh jalan. Bernafas dengan tenang.","Halfway. Breathe steadily."); }, function(){ return L2("Kemaskan otot perut.","Keep your core tight."); },
   function(){ return L2("Belakang lurus, bahu rileks.","Back straight, shoulders relaxed."); }, function(){ return L2("Mendarat dengan lembut.","Land softly."); },
   function(){ return L2("Ikut rentak sendiri. Perlahan pun tidak mengapa.","Go at your own pace. Slower is fine."); }, function(){ return L2("Bagus! Kekalkan gerakan.","Great, keep it up!"); },
@@ -570,7 +581,7 @@ function go(i){
   P.i=i; var x=P.st[i], m=MV[x.id], ov=P.ov, nx=P.st[i+1];
   P.left=x.sec; P.t=Date.now();
   var kL={ready:L2("BERSEDIA","GET READY"), warm:L2("PANASKAN BADAN","WARM-UP"), work:L2("GERAK","WORK"), rest:L2("REHAT","REST"), rr:L2("REHAT PUSINGAN","ROUND BREAK"), cool:L2("SEJUKKAN BADAN","COOL-DOWN")}[x.k];
-  ov.className="fitov k-"+x.k;
+  ov.className="fitov k-"+x.k+(window.FitCam && FitCam.on()?" "+FitCam.cls():"");
   ov.querySelector("#fpPh").textContent=kL;
   ov.querySelector("#fpT").textContent=P.s.n+(x.r?" · "+L2("Pusingan ","Round ")+x.r+"/"+P.s.rounds:"");
   var rest=x.k==="rest"||x.k==="rr"||x.k==="ready";
@@ -601,19 +612,20 @@ function paint(){ var P=PL; if(!P) return; var x=P.st[P.i], ov=P.ov; ov.querySel
   var c=ov.querySelector("#fpRing"), L=2*Math.PI*44; c.style.strokeDasharray=L; c.style.strokeDashoffset=L*(1-Math.max(0,P.left)/x.sec);
   ov.querySelector("#fpStat").textContent="⏱ "+mmss(P.act)+" · 🔥 "+Math.round(P.kcal)+" kcal"; }
 function save_(full){ var P=PL; if(!P || P.saved) return; P.saved=true; var w=P.st.filter(function(x,j){ return x.k==="work" && j<P.i+(full?1:0); }).length;
-  addLog({k:"w", n:P.s.n, ic:P.s.ic||"💪", min:r1(P.act/60), kcal:Math.round(P.kcal), mv:w, pl:full||P.act>=0.6*est(P.s).sec?P.s.pl:undefined, lv:P.s.lvl}); }
+  addLog({k:"w", n:P.s.n, ic:P.s.ic||"💪", min:r1(P.act/60), kcal:Math.round(P.kcal), mv:w, pl:full||P.act>=0.6*est(P.s).sec?P.s.pl:undefined, lv:P.s.lvl, fc:P.fcs&&P.fcs.length?P.fcs:undefined}); }
 function finish(){
-  var P=PL; if(!P) return; P.done=true; clearInterval(P.iv); save_(true); buzz(700);
+  var P=PL; if(!P) return; P.done=true; clearInterval(P.iv); camClose(); P.fcs=fcSum(P); save_(true); buzz(700);
   say(L2("Alhamdulillah, senaman selesai.","Alhamdulillah, workout complete."));
   if(P.f3) P.f3.setMove("breath",1);
   var info=P.ov.querySelector(".fpInfo"); P.ov.className="fitov k-done";
   P.ov.querySelector("#fpPh").textContent=L2("SELESAI","DONE"); P.ov.querySelector("#fpTime").textContent="✓";
-  info.innerHTML='<div class="fpName">🎉 '+L2("Alhamdulillah, selesai!","Alhamdulillah, all done!")+'</div><div class="fpDone"><div><b>'+mmss(P.act)+'</b><small>'+L2("masa","time")+'</small></div><div><b>'+Math.round(P.kcal)+'</b><small>kcal</small></div><div><b>'+P.st.filter(function(x){ return x.k==="work"; }).length+'</b><small>'+L2("set","sets")+'</small></div></div><div class="fpHow">'+L2("Rekod disimpan dalam Jejak. Minum air dan regangkan badan.","Saved in the Tracker. Drink some water and stretch.")+'</div>';
+  info.innerHTML='<div class="fpName">🎉 '+L2("Alhamdulillah, selesai!","Alhamdulillah, all done!")+'</div><div class="fpDone"><div><b>'+mmss(P.act)+'</b><small>'+L2("masa","time")+'</small></div><div><b>'+Math.round(P.kcal)+'</b><small>kcal</small></div><div><b>'+P.st.filter(function(x){ return x.k==="work"; }).length+'</b><small>'+L2("set","sets")+'</small></div></div>'+
+    (P.fcs.length?'<div class="fpFc">📷 '+P.fcs.map(function(o){ return '<span class="fcm'+(o.p>=80?" ok":"")+'">'+E(nm(MV[o.id]))+' <b>'+o.p+'%</b></span>'; }).join("")+'</div>':'')+'<div class="fpHow">'+L2("Rekod disimpan dalam Jejak. Minum air dan regangkan badan.","Saved in the Tracker. Drink some water and stretch.")+'</div>';
   P.ov.querySelector(".fpCtl").innerHTML='<button class="btn gold g3d" id="fpOk">✓ '+L2("Tutup","Close")+'</button>';
   P.ov.querySelector("#fpOk").onclick=function(){ stop(false); };
 }
 function stop(ask){
-  var P=PL; if(!P) return; clearInterval(P.iv);
+  var P=PL; if(!P) return; clearInterval(P.iv); camClose(); if(!P.fcs) P.fcs=fcSum(P);
   if(!P.done && P.act>=60) { save_(false); H.toast(L2("Disimpan: ","Saved: ")+Math.round(P.act/60)+" min, "+Math.round(P.kcal)+" kcal"); }
   PL=null; try{ H.N.keepScreenOn && H.N.keepScreenOn(false); }catch(e){} try{ if(H.N.stopSpeak) H.N.stopSpeak(); }catch(e){}
   if(P.f3) P.f3.dispose(); H.closeOverlay(); draw();

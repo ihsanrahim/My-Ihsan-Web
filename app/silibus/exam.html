@@ -924,6 +924,17 @@ const KUNCI = "silibus." + ANAK + "." + PEK + ".v1";
 let simpan = {};
 try { simpan = JSON.parse(localStorage.getItem(KUNCI) || "{}"); } catch(e){ simpan = {}; }
 function tulis(){ try{ localStorage.setItem(KUNCI, JSON.stringify(simpan)); }catch(e){} try{ ringkas(); }catch(e){} }
+// 0.8.31: the quiz runs in a frame, and the app's Drive sync only watches its own window: tell it about every School save
+(function(){ try{ const P = window.parent; if(!P || P === window || !P.DriveSync || !P.DriveSync.touch) return; const s0 = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(k, v){ const r = s0.apply(this, arguments); if(this === localStorage) try{ P.DriveSync.touch(String(k)); }catch(e){} return r; }; }catch(e){} })();
+// 0.8.31 (owner): "Latest questions" for the parent's Report: silibus.<child>.akhir, newest first, 300 kept; a retry moves the line up and counts the try
+function logAkhir(t, q, v, ok){ try{ const K = "silibus." + ANAK + ".akhir", id = PEK + "|" + q.id, now = Date.now(); let L = [];
+  try{ L = JSON.parse(localStorage.getItem(K) || "[]") || []; }catch(e){}
+  const i = L.findIndex(x=> x && x.k === id);
+  if(i >= 0){ const e = L.splice(i, 1)[0]; e.n = (e.n || 1) + 1; e.t = now; L.unshift(e); }
+  else { const s0 = DATA.subjek && DATA.subjek[0] || {}, txt = String(q.s || "").replace(/<[^>]*>/g, "").replace(/\*\*|`+|~~|\[\[|\]\]/g, "").replace(/\s+/g, " ").trim().slice(0, 90);
+    L.unshift({k:id, t:now, p:PEK, sk:s0.sk || DATA.sk || "", tid:t.id, tp:t.nama || "", x:txt, ok:!!ok, n:1, a:(typeof v === "string" || typeof v === "number") ? String(v).slice(0, 40) : "", r:jawapanTeks(q).slice(0, 40)}); }
+  localStorage.setItem(K, JSON.stringify(L.slice(0, 300))); }catch(e){} }
 // 0.5.71: time spent per pack (only while the page is visible and the child did something in the last 2 minutes) for the School dashboard
 (function(){ const K = "silibus." + ANAK + ".masa"; let t0 = Date.now(), act = Date.now();
   const flush = function(){ const now = Date.now(), d = Math.round((now - t0)/1000); t0 = now; if(d < 1 || d > 900 || now - act > 120000 || document.hidden) return;
@@ -2189,7 +2200,7 @@ function semakSemua(t){
     const v = r.jawapan[q.id];
     if(!siapJawab(q,v)) return;
     const ok = betulJawab(q,v);
-    if(!r.disemak[q.id]){ baru++; r.cubaan[q.id] = (r.cubaan[q.id] || 0) + 1; if(!ok) r.salahN[q.id] = (r.salahN[q.id] || 0) + 1; }   // 0.6.9: attempts and wrong tries per question
+    if(!r.disemak[q.id]){ baru++; r.cubaan[q.id] = (r.cubaan[q.id] || 0) + 1; if(!ok) r.salahN[q.id] = (r.salahN[q.id] || 0) + 1; if(MOD !== "ujian") logAkhir(t, q, v, Object.prototype.hasOwnProperty.call(r.pertama, q.id) ? r.pertama[q.id] : ok); }   // 0.6.9: attempts and wrong tries per question
     r.disemak[q.id] = true;
     if(ok) betulBaru++;
     // Skor cubaan pertama direkod pada semakan PERTAMA soalan itu sahaja.

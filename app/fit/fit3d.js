@@ -429,7 +429,7 @@ function mount(box, o){
     if(document.hidden) return;
     var now=performance.now(), an=ANIM_OF(move), sp=(SPEED[an]||0.6)*tempo;
     var t=o.phase!=null?o.phase/sp:(paused?(t0p):(now-t0)/1000);
-    var ph=(t*sp)%1; var P=P0(); try{ (A[an]||A.idle)(ph,P); }catch(e){}
+    var ph=(t*sp)%1; var P=P0(); try{ (A[an]||A.idle)(ph,P); }catch(e){} clk={id:move, an:an, ph:ph, sp:sp};
     apply(F,P); var rp=ground(F,P);
     yaw+= (yawT-yaw)*0.15; F.spin.rotation.y=yaw;
     shadow.position.x=rp.x*Math.cos(yaw)+rp.z*Math.sin(yaw); shadow.position.z=-rp.x*Math.sin(yaw)+rp.z*Math.cos(yaw); var sc2=Math.max(0.5,1-(P.lift||0)*1.5); shadow.scale.set(sc2,FLOOR[an]?2.2:sc2,1); props.rotation.y=yaw;
@@ -439,7 +439,7 @@ function mount(box, o){
     cam.position.set(0, ty+0.35+(view?0.6:0), dist); cam.lookAt(0, ty, 0);
     rnd.render(sc, cam);
   }
-  var t0p=0;
+  var t0p=0, clk={id:move, an:"idle", ph:0, sp:0.25};
   // drag to turn, tap to pick a body part
   var cnv=rnd.domElement, sx=0, sy=0, moved=false, down=false, yaw0=0, ray=new T.Raycaster(), nd=new T.Vector2();
   cnv.addEventListener("pointerdown", function(e){ down=true; moved=false; sx=e.clientX; sy=e.clientY; yaw0=yawT; try{ cnv.setPointerCapture(e.pointerId); }catch(er){} });
@@ -459,6 +459,8 @@ function mount(box, o){
     setSex:function(s, col){ o.sex=s; if(col) o.col=col; build(); },
     setCol:function(col){ o.col=col; var pl=palOf(o.sex||"m", col); ["coat","pants","scarf","skin"].forEach(function(k){ try{ F.ch.setColor(k, pl[k]); }catch(e){} }); if(F.cap) F.cap.visible=!!col.cap; },
     setYaw:function(y){ yawT=y; },
+    // 0.8.30 follow camera: the trainer's move and where it is in its cycle right now (the outline copies it)
+    clock:function(){ return clk; },
     yaw:function(){ return yawT; },
     pause:function(p){ if(p && !paused){ t0p=(performance.now()-t0)/1000; paused=true; } else if(!p && paused){ t0=performance.now()-t0p*1000; paused=false; } },
     dispose:dispose
@@ -468,5 +470,8 @@ var MV=null; function ANIM_OF(id){ if(A[id]) return id; if(!MV){ MV={}; (window.
 return {mount:mount, figure:buildFigure, palOf:palOf, COAT:COAT, PANTS:PANTS, HIJ:HIJ, SKIN:SKIN,
   moveProp:function(id){ if(!MV) ANIM_OF("x"); var m=MV[id]; return m?(m[10]||""):""; },
   moveYaw:function(id){ var a=ANIM_OF(id); return {lunge:1.0,lungetwist:0.9,lungejump:1.0,squat:0.75,chairsquat:1.1,squatjump:0.7,squatpunch:0.6,kickback:1.1,hinge:1.1,wallpush:1.0,frontkick:0.8,buttkick:0.8,highknee:0.6,sprint:0.7,swim:0.6,inchworm:1.25,toetap:0.8,sidelunge:0.2,cossack:0.15,crossjack:0.35,rdl1:1.2,pistol:0.8,curtsy:0.9,lungekick:0.9,squatkick:0.7,hikneepunch:0.6,powerskip:0.7,legraise:0.2,standcrunch:0.3}[a]||0.35; },
-  anim:ANIM_OF};
+  anim:ANIM_OF,
+  // 0.8.30 follow camera: pose a figure (Fit3D.figure) at a phase of a move without drawing it
+  pose:function(F, id, ph){ var an=ANIM_OF(id), P=P0(); try{ (A[an]||A.idle)(((ph%1)+1)%1, P); }catch(e){} apply(F,P); ground(F,P); F.spin.updateMatrixWorld(true); return P; },
+  speed:function(id){ return SPEED[ANIM_OF(id)]||0.6; }, floor:function(id){ return !!FLOOR[ANIM_OF(id)]; }};
 })();

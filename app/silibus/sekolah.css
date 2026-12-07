@@ -164,3 +164,36 @@
 .tbIc{font-size:24px;flex:none}.tbT{flex:1;min-width:0}.tbT b{display:block;font-size:14px;line-height:1.3}.tbT small{display:block;opacity:.7;font-size:12px}
 .tbBar{height:6px;border-radius:3px;background:rgba(127,127,127,.25);overflow:hidden;margin:5px 0 2px}.tbBar i{display:block;height:100%;background:var(--gold,#c9a227);transition:width .3s}
 .tbB{flex:none;padding:7px 10px!important;font-size:13px!important;white-space:nowrap}
+
+/* 0.8.31 (owner): level 3 (children) and level 4 (year · Learn · Planner · Report): the name under the icon, like level 2 */
+.skKidDock .chip,.kpTabsD .chip{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:12px;padding:4px 10px;font-size:11px;line-height:1.15;min-width:52px}
+.skKidDock .chip .tbI,.kpTabsD .chip .tbI{font-size:15px;line-height:1.1}
+.skKidDock .chip .tbN,.kpTabsD .chip .tbN{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpTabsD .grp3.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.kpTabsD .chip{min-width:0;width:100%}
+.kpTabsD .chip.kpYr{background:linear-gradient(135deg,#e8c56a,#c9962e)!important;color:#1b1408!important;border-color:#c9962e!important;font-weight:800}
+.kpTabsD .chip.kpYr.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #e8c56a}
+.kpTabsD .chip.kpYr .lvNum{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:6px;background:rgba(0,0,0,.18);font-size:12px}
+
+/* 0.8.31 (owner): Latest questions (Report): one line per question, details on tap */
+.lqC{padding:10px 12px}
+.lqH{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.lqH b{color:var(--gold);font-size:15px}.lqH span{font-size:12px;color:var(--mut);white-space:nowrap}
+.lqH i,.lqC i.ok,.lqC i.no{font-style:normal}
+.lqC .ok,.lqH .ok{color:#4cd18a}.lqC .no,.lqH .no{color:var(--red,#e0605a)}
+.lqR{display:flex;align-items:center;gap:8px;width:100%;padding:8px 0;background:none;border:0;border-top:1px solid var(--line);color:var(--fg);font-size:13.5px;text-align:left;cursor:pointer}
+.lqC .lqR:first-of-type{border-top:0}
+.lqI{width:18px;text-align:center;font-weight:800;flex:none}
+.lqS{flex:none;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;background:var(--card2);border:1px solid var(--line);color:var(--mut);min-width:22px;text-align:center}
+.lqQ{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lqN{flex:none;font-size:10.5px;color:var(--gold);border:1px solid rgba(201,166,70,.45);border-radius:8px;padding:1px 6px}
+.lqMore{display:block;margin:4px 0 0 auto;background:none;border:0;color:var(--gold);font-size:13px;padding:4px 0}
+.lqD{padding:8px 10px 10px;margin:0 0 6px;border-radius:12px;background:rgba(127,127,127,.1)}
+.lqDq{font-size:16px;font-weight:700;margin:4px 0 8px;line-height:1.35}
+.lqAns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.lqAns div{border-radius:10px;padding:7px 9px;background:var(--card2);border:1px solid var(--line);min-width:0}
+.lqAns small{display:block;font-size:11px;color:var(--mut)}.lqAns b{font-size:15px;overflow-wrap:anywhere}
+.lqAns .w{border-color:rgba(224,96,90,.55)}.lqAns .w b{color:var(--red,#e0605a)}.lqAns .r{border-color:rgba(76,209,138,.55)}.lqAns .r b{color:#4cd18a}
+.lqChips{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;padding-bottom:2px}
+.lqChips .chip{flex:none}
+.lqDay{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin:8px 2px 4px}.lqDay b{color:var(--fg);font-size:13px}

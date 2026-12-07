@@ -228,3 +228,65 @@
 .plsRing>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.plsRing b{font-size:54px;line-height:1}.plsRing small{color:#aab}
 .plsW{width:100%;height:80px;background:#131a28;border-radius:12px}.plsMsg{text-align:center;font-size:15px;min-height:42px}.plsNote{text-align:center;color:#99a}
 .fpls .row{align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* 0.8.30 📷 Follow camera (fitcam.js): camera full screen under the player, outline on top, the trainer in a corner */
+#fpCam.on{background:var(--gold);color:#111;border-color:var(--gold)}
+.fcLay{position:absolute;inset:0;z-index:0;background:#0d241a}
+.fcCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#overlay.fitov.fc-on{background:#0d241a}
+.fc-on>*:not(.fcLay):not(.fcPanel){position:relative;z-index:1}
+.fc-on .fpTop{background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.fc-on .fpB{background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.18);color:#fff}
+.fc-on .fpTitle,.fc-on .fpHow,.fc-on .fpStat,.fc-on .fpFig .ib3dBar{display:none}
+.fc-on .fpStage,.fc-on .fpInfo,.fc-on .fpTop,.fc-on .fpCtl{border:0;box-shadow:none}
+html #overlay.fitov.fc-on>div:not(.fcLay):not(.fcPanel){background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html #overlay.fitov.fc-on>.fpTop{background:linear-gradient(rgba(0,0,0,.55),transparent)!important}
+html #overlay.fitov.fc-on>.fpCtl{background:linear-gradient(transparent,rgba(0,0,0,.6))!important}
+.fc-on .fpInfo{padding:4px 12px 0;color:#fff;text-shadow:0 1px 3px #000}
+.fc-on .fpName{font-size:17px}
+.fc-on .fpNext{font-size:11.5px}
+.fc-on .fpCtl{background:linear-gradient(transparent,rgba(0,0,0,.6));padding-top:6px}
+.fc-on .fpCtl .fpPlay{background:var(--fk);color:#111}
+.fc-on .fpPh{text-shadow:0 1px 3px #000}
+.fc-on .fpRing{width:70px;height:70px}
+.fc-on .fpRing b{font-size:17px;color:#fff}
+.fc-on .fpFig{inset:auto;top:6px;right:8px;width:28%;max-width:190px;aspect-ratio:2/3;border-radius:14px;background:rgba(10,30,22,.55);border:1px solid rgba(255,255,255,.18);overflow:hidden;z-index:3;touch-action:none}
+.fc-on.fc-tl .fpFig{right:auto;left:8px}
+.fc-on.fc-bl .fpFig{top:auto;bottom:6px;right:auto;left:8px}
+.fc-on.fc-br .fpFig{top:auto;bottom:6px}
+.fc-on.fc-hide .fpFig{visibility:hidden;pointer-events:none}
+.fc-on.fc-br .fpRing{right:auto;left:10px}
+.fcUi{position:absolute;inset:0;pointer-events:none;z-index:2}
+.fcUi button{pointer-events:auto}
+.fcHud{position:absolute;top:6px;left:8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.fc-tl .fcHud{left:auto;right:8px}
+.fcRing{position:relative;width:58px;height:58px}
+.fcRing svg{width:100%;height:100%;transform:rotate(-90deg)}
+.fcRing circle{fill:rgba(0,0,0,.45);stroke-width:8}
+.fcr0{stroke:rgba(255,255,255,.2)}
+.fcr1{stroke:#eafcff;fill:none!important;stroke-linecap:round;transition:stroke-dashoffset .15s}
+.fcr1.ok{stroke:#ffd34d}
+.fcRing b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+.fcGear{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.45);color:#fff;font-size:17px;padding:0}
+.fcPose{position:absolute;top:28px;left:50%;transform:translateX(-50%);width:44%;text-align:center;color:#fff;font-size:11px;text-shadow:0 1px 2px #000}
+.fcPb{position:relative;height:7px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;margin-bottom:3px}
+.fcPb i{position:absolute;left:0;top:0;bottom:0;background:#eafcff;border-radius:4px;transition:width .2s}
+.fcPb i.ok{background:#ffd34d}
+.fcPb s{position:absolute;left:80%;top:-2px;bottom:-2px;width:2px;background:#fff;opacity:.85}
+.fcHint{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);max-width:78%;padding:8px 14px;border-radius:14px;background:rgba(0,0,0,.6);color:#fff;font-size:14px;font-weight:600;text-align:center;display:none}
+.fcRes{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%) scale(.8);padding:10px 18px;border-radius:18px;font-size:17px;font-weight:800;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap}
+.fcRes.ok,.fcRes.no,.fcRes.na{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.fcRes.ok{background:#ffd34d;color:#111}.fcRes.no{background:rgba(0,0,0,.7);color:#fff;border:1px solid #eafcff}.fcRes.na{background:rgba(0,0,0,.7);color:#fff}
+.fcPanel{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:480px;margin:0 auto}
+.fcPanel p{font-size:13px;line-height:1.45;margin:6px 0}
+.fcPanel .btn{margin-top:8px}
+.fcL{font-size:11.5px;color:var(--mut);margin:9px 0 4px}
+.fcSeg{display:flex;gap:4px;background:rgba(127,127,127,.12);border-radius:10px;padding:3px}
+.fcSeg button{flex:1;border:0;background:transparent;color:var(--fg);border-radius:8px;padding:7px 4px;font-size:12px}
+.fcSeg button.on{background:var(--gold);color:#111;font-weight:700}
+.fcDlB{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.fcDlB i{display:block;height:100%;width:0;background:var(--gold)}
+.fpFc{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:8px;font-size:12px}
+.fpFc .fcm{padding:3px 8px;border-radius:10px;background:var(--card2);border:1px solid var(--line)}
+.fpFc .fcm.ok{border-color:var(--gold)}
+.fpFc b{color:var(--gold)}

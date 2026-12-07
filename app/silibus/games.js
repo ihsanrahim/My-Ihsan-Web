@@ -38,7 +38,7 @@ function ask(host, item, cb, opts){
   if(opts.hide5050 && (q.j==="mcq") ) hideWrong(kad, q, opts.hide5050);
   var done = false;
   window.GAME_HOOK = function(tt, qq, v){ if(done || qq.id!==q.id) return; if(!siapJawab(q, v)) return; done = true; window.GAME_HOOK = null;
-    var ok = betulJawab(q, v); r.disemak[q.id] = true; if(!Object.prototype.hasOwnProperty.call(r.pertama, q.id) && !had) r.pertama[q.id] = ok && !(q.j==="baca" && v==="h"); tulis();
+    var ok = betulJawab(q, v); if(typeof logAkhir === "function") logAkhir(t, q, v, Object.prototype.hasOwnProperty.call(r.pertama, q.id) ? r.pertama[q.id] : ok); r.disemak[q.id] = true; if(!Object.prototype.hasOwnProperty.call(r.pertama, q.id) && !had) r.pertama[q.id] = ok && !(q.j==="baca" && v==="h"); tulis();
     var mk = document.createElement("p"); mk.className = "maklum " + (ok ? "ok" : "no"); mk.textContent = ok ? (BAHASA==="en" ? "✓ Correct!" : "✓ Betul!") : (BAHASA==="en" ? "✗ The answer: " : "✗ Jawapan: ") + (ok ? "" : jawapanTeks(q));
     kad.appendChild(mk); kad.querySelectorAll("button").forEach(function(b){ b.disabled = true; });
     try{ bunyi(ok ? "betul" : "salah"); }catch(e){}

@@ -562,6 +562,19 @@ function view(el, h){ H=h; L2=h.L2x; E=h.esc; HD=window.HurufData; el0=el; ld();
   refreshCtl(); setStatus(L2("Tekan ▶ Mula","Press ▶ Start")); idleArt(); if(GL) glFrame(0);
   if(!view._vis){ view._vis=true; document.addEventListener("visibilitychange", function(){ if(document.hidden && G.run) stop(); }); window.addEventListener("resize", function(){ if(box && document.body.contains(box)){ if(G.run){ box.style.height=""; requestAnimationFrame(function(){ fitRun(); size(); }); } else { size(); idleArt(); if(GL) glFrame(0); } } }); } }
 
+// 0.8.30: the workout's follow camera (fit/fitcam.js) shares this camera, tracker pack and download sheet (one copy)
+window.HurufCam={
+  init:function(h){ if(!H){ H=h; L2=h.L2x; E=h.esc; } HD=HD||window.HurufData; if(!D) ld(); },
+  havePack:havePack, canDownload:canDownload, dlSheet:dlSheet, packMB:packMB, files:packFiles,
+  perm:function(go, no){ if(window.__HURUF_FAKE || !window.Native || !H.N || !H.N.hasPerm || H.N.hasPerm("camera")){ go(); return; }
+    var hp=function(p){ if(p.which!=="camera") return; H.off("perm",hp); if(p.granted) go(); else no(); }; H.on("perm",hp); H.N.requestPerm("camera"); },
+  start:function(){ return Promise.all([camStart(), loadLib().then(function(){ if(!MP.pose) return mk("pose").then(function(t){ MP.pose=t; }); })]).then(function(){ return video; }); },
+  stop:camStop, awake:awake,
+  // -> cb(image landmarks, world landmarks) for the newest camera frame, or nothing when the frame is not new
+  detect:function(cb){ if(!video || video.readyState<2 || !MP.pose) return; var vt=video.currentTime; if(vt===lastVT) return; lastVT=vt;
+    var ts=Math.max(lastTs+1, Math.round(performance.now())); lastTs=ts;
+    try{ MP.pose.detectForVideo(video, ts, function(r){ cb(r.landmarks && r.landmarks[0], r.worldLandmarks && r.worldLandmarks[0]); }); }catch(e){} }
+};
 window.HurufView={view:view, pause:pause, stop:function(){ if(G.run) stop(); }, active:function(){ return !!G.run; },
  _t:{ G:G, fitRun:fitRun, MASK:MASK, maskVote:maskVote, glo:function(){ return GL; }, D:function(){ return D; }, letters:letters, start:start, stop:stop, pause:pause, win:win, round:startRound,
   // test helpers: landmarks made from the target shapes, so a perfect copy must match
