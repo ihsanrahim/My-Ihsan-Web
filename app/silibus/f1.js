@@ -150,7 +150,10 @@ window.F1Q = {frac: frac, same: same, nomborOk: nomborOk};
 // ---------- explanation after Check, and the standard / level chip ----------
 // exam.html calls window.F1_AFTER(kad, q, marked, right) at the end of each card (see isiSoalan).
 window.F1_AFTER = function(kad, q, marked){
-  if(q.sk || q.tp){ var c = el("div", "f1Tag", (q.sk ? "SK " + q.sk : "") + (q.sk && q.tp ? " · " : "") + (q.tp ? "TP" + q.tp : "")); kad.insertBefore(c, kad.firstChild.nextSibling); }
+  // 0.8.34 (owner): every question says its level: Mudah / Sederhana / Sukar (TP1–2, TP3–4, TP5–6)
+  var lv = q.aras || (q.tp ? (q.tp <= 2 ? 1 : q.tp <= 4 ? 2 : 3) : 0), en = typeof T2 === "function" && T2("ms", "en") === "en";
+  var lvN = lv ? [null, en ? "Easy" : "Mudah", en ? "Medium" : "Sederhana", en ? "Hard" : "Sukar"][lv] : "";
+  if(q.sk || q.tp){ var c = el("div", "f1Tag", (q.sk ? "SK " + q.sk : "") + (q.sk && q.tp ? " · " : "") + (q.tp ? "TP" + q.tp : "") + (lvN ? " · " + lvN : "")); if(lv) c.setAttribute("data-lv", lv); kad.insertBefore(c, kad.firstChild.nextSibling); }
   if(marked && q.h) kad.appendChild(el("div", "f1Why", "💡 " + papar(q.h)));
 };
 })();

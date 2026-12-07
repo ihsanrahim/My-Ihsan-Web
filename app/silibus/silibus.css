@@ -210,3 +210,4 @@
 .vizStage{flex:1;min-height:0}
 .vizStage canvas{display:block;width:100%!important;height:100%!important}
 .vizTip{font-size:12px;opacity:.7;text-align:center;padding:6px}
+.f1Tag[data-lv="1"]{color:#2E9E5B}.f1Tag[data-lv="2"]{color:#C98A12}.f1Tag[data-lv="3"]{color:#D2453C}

@@ -97,6 +97,51 @@
    "soalan": 120
   },
   {
+   "id": "sedia-arab",
+   "tahap": "PRA",
+   "nama": "Bahasa Arab",
+   "sk": "BA",
+   "ikon": "🕌",
+   "warna": "#E86A5A",
+   "bahasa": "ar",
+   "kur": "KSPK / kemasukan Tahun 1",
+   "semak": "pending-ustaz",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "sedia-arab-1",
+     "nama": "Nombor 1 hingga 10",
+     "n": 20
+    },
+    {
+     "id": "sedia-arab-2",
+     "nama": "Ucapan dan Salam",
+     "n": 20
+    },
+    {
+     "id": "sedia-arab-3",
+     "nama": "Benda di Kelas",
+     "n": 20
+    },
+    {
+     "id": "sedia-arab-4",
+     "nama": "Makanan dan Minuman",
+     "n": 20
+    },
+    {
+     "id": "sedia-arab-5",
+     "nama": "Haiwan",
+     "n": 20
+    },
+    {
+     "id": "sedia-arab-6",
+     "nama": "Badan dan Keluarga",
+     "n": 20
+    }
+   ],
+   "soalan": 120
+  },
+  {
    "id": "sedia-bi",
    "tahap": "PRA",
    "nama": "Bahasa Inggeris",
@@ -322,51 +367,6 @@
    "soalan": 120
   },
   {
-   "id": "sedia-arab",
-   "tahap": "PRA",
-   "nama": "Bahasa Arab",
-   "sk": "BA",
-   "ikon": "🕌",
-   "warna": "#E86A5A",
-   "bahasa": "ar",
-   "kur": "KSPK / kemasukan Tahun 1",
-   "semak": "pending-ustaz",
-   "jawi": false,
-   "topik": [
-    {
-     "id": "sedia-arab-1",
-     "nama": "Nombor 1 hingga 10",
-     "n": 20
-    },
-    {
-     "id": "sedia-arab-2",
-     "nama": "Ucapan dan Salam",
-     "n": 20
-    },
-    {
-     "id": "sedia-arab-3",
-     "nama": "Benda di Kelas",
-     "n": 20
-    },
-    {
-     "id": "sedia-arab-4",
-     "nama": "Makanan dan Minuman",
-     "n": 20
-    },
-    {
-     "id": "sedia-arab-5",
-     "nama": "Haiwan",
-     "n": 20
-    },
-    {
-     "id": "sedia-arab-6",
-     "nama": "Badan dan Keluarga",
-     "n": 20
-    }
-   ],
-   "soalan": 120
-  },
-  {
    "id": "sedia-iqra",
    "tahap": "PRA",
    "nama": "Iqra'",
@@ -506,6 +506,61 @@
     {
      "id": "t1-bm-8",
      "nama": "Ayat, Tanda Baca & Pemahaman",
+     "n": 25
+    }
+   ],
+   "soalan": 200
+  },
+  {
+   "id": "t1-arab",
+   "tahap": "T1",
+   "nama": "Bahasa Arab",
+   "sk": "BA",
+   "ikon": "🕌",
+   "warna": "#FFD53D",
+   "bahasa": "ms",
+   "kur": "KSSR-S2017",
+   "semak": "pending-ustaz",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "t1-arab-1",
+     "nama": "الْحُرُوفُ وَالْحَرَكَاتُ · Huruf & Baris",
+     "n": 25
+    },
+    {
+     "id": "t1-arab-2",
+     "nama": "التَّحِيَّاتُ · Ucapan 👋",
+     "n": 25
+    },
+    {
+     "id": "t1-arab-3",
+     "nama": "الْأَرْقَامُ ١–١٠ · Nombor 1–10 🔢",
+     "n": 25
+    },
+    {
+     "id": "t1-arab-4",
+     "nama": "الْأَدَوَاتُ الْمَدْرَسِيَّةُ · Alat Tulis & Kelas ✏️",
+     "n": 25
+    },
+    {
+     "id": "t1-arab-5",
+     "nama": "أَفْرَادُ الْأُسْرَةِ · Keluarga 👨‍👩‍👧",
+     "n": 25
+    },
+    {
+     "id": "t1-arab-6",
+     "nama": "أَعْضَاءُ الْجِسْمِ · Anggota Badan 🧍",
+     "n": 25
+    },
+    {
+     "id": "t1-arab-7",
+     "nama": "الْأَلْوَانُ · Warna 🎨",
+     "n": 25
+    },
+    {
+     "id": "t1-arab-8",
+     "nama": "الْحَيَوَانَاتُ · Haiwan 🐾",
      "n": 25
     }
    ],
@@ -791,61 +846,6 @@
     {
      "id": "t1-jawi-8",
      "nama": "Rangkai Kata Mudah",
-     "n": 25
-    }
-   ],
-   "soalan": 200
-  },
-  {
-   "id": "t1-arab",
-   "tahap": "T1",
-   "nama": "Bahasa Arab",
-   "sk": "BA",
-   "ikon": "🕌",
-   "warna": "#FFD53D",
-   "bahasa": "ms",
-   "kur": "KSSR-S2017",
-   "semak": "pending-ustaz",
-   "jawi": false,
-   "topik": [
-    {
-     "id": "t1-arab-1",
-     "nama": "الْحُرُوفُ وَالْحَرَكَاتُ · Huruf & Baris",
-     "n": 25
-    },
-    {
-     "id": "t1-arab-2",
-     "nama": "التَّحِيَّاتُ · Ucapan 👋",
-     "n": 25
-    },
-    {
-     "id": "t1-arab-3",
-     "nama": "الْأَرْقَامُ ١–١٠ · Nombor 1–10 🔢",
-     "n": 25
-    },
-    {
-     "id": "t1-arab-4",
-     "nama": "الْأَدَوَاتُ الْمَدْرَسِيَّةُ · Alat Tulis & Kelas ✏️",
-     "n": 25
-    },
-    {
-     "id": "t1-arab-5",
-     "nama": "أَفْرَادُ الْأُسْرَةِ · Keluarga 👨‍👩‍👧",
-     "n": 25
-    },
-    {
-     "id": "t1-arab-6",
-     "nama": "أَعْضَاءُ الْجِسْمِ · Anggota Badan 🧍",
-     "n": 25
-    },
-    {
-     "id": "t1-arab-7",
-     "nama": "الْأَلْوَانُ · Warna 🎨",
-     "n": 25
-    },
-    {
-     "id": "t1-arab-8",
-     "nama": "الْحَيَوَانَاتُ · Haiwan 🐾",
      "n": 25
     }
    ],
@@ -1293,6 +1293,61 @@
    "soalan": 200
   },
   {
+   "id": "t2-arab",
+   "tahap": "T2",
+   "nama": "Bahasa Arab",
+   "sk": "BA",
+   "ikon": "🕌",
+   "warna": "#FFD53D",
+   "bahasa": "ms",
+   "kur": "KSSR-S2017",
+   "semak": "pending-ustaz",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "t2-arab-1",
+     "nama": "هٰذَا وَهٰذِهِ · Ini & Itu",
+     "n": 25
+    },
+    {
+     "id": "t2-arab-2",
+     "nama": "الْأَرْقَامُ ١١–٢٠ · Nombor 11–20 🔢",
+     "n": 25
+    },
+    {
+     "id": "t2-arab-3",
+     "nama": "الْبَيْتُ · Rumah 🏠",
+     "n": 25
+    },
+    {
+     "id": "t2-arab-4",
+     "nama": "الْمَلَابِسُ · Pakaian 👕",
+     "n": 25
+    },
+    {
+     "id": "t2-arab-5",
+     "nama": "الْخَضْرَاوَاتُ · Sayur-sayuran 🥕",
+     "n": 25
+    },
+    {
+     "id": "t2-arab-6",
+     "nama": "الْمَأْكُولَاتُ وَالْمَشْرُوبَاتُ · Makanan & Minuman 🍚",
+     "n": 25
+    },
+    {
+     "id": "t2-arab-7",
+     "nama": "الْفَوَاكِهُ · Buah-buahan 🍎",
+     "n": 25
+    },
+    {
+     "id": "t2-arab-8",
+     "nama": "الضَّمَائِرُ · Kata Ganti Nama & Ayat Mudah",
+     "n": 25
+    }
+   ],
+   "soalan": 200
+  },
+  {
    "id": "t2-bi",
    "tahap": "T2",
    "nama": "Bahasa Inggeris",
@@ -1572,61 +1627,6 @@
     {
      "id": "t2-jawi-8",
      "nama": "Ayat Pendek",
-     "n": 25
-    }
-   ],
-   "soalan": 200
-  },
-  {
-   "id": "t2-arab",
-   "tahap": "T2",
-   "nama": "Bahasa Arab",
-   "sk": "BA",
-   "ikon": "🕌",
-   "warna": "#FFD53D",
-   "bahasa": "ms",
-   "kur": "KSSR-S2017",
-   "semak": "pending-ustaz",
-   "jawi": false,
-   "topik": [
-    {
-     "id": "t2-arab-1",
-     "nama": "هٰذَا وَهٰذِهِ · Ini & Itu",
-     "n": 25
-    },
-    {
-     "id": "t2-arab-2",
-     "nama": "الْأَرْقَامُ ١١–٢٠ · Nombor 11–20 🔢",
-     "n": 25
-    },
-    {
-     "id": "t2-arab-3",
-     "nama": "الْبَيْتُ · Rumah 🏠",
-     "n": 25
-    },
-    {
-     "id": "t2-arab-4",
-     "nama": "الْمَلَابِسُ · Pakaian 👕",
-     "n": 25
-    },
-    {
-     "id": "t2-arab-5",
-     "nama": "الْخَضْرَاوَاتُ · Sayur-sayuran 🥕",
-     "n": 25
-    },
-    {
-     "id": "t2-arab-6",
-     "nama": "الْمَأْكُولَاتُ وَالْمَشْرُوبَاتُ · Makanan & Minuman 🍚",
-     "n": 25
-    },
-    {
-     "id": "t2-arab-7",
-     "nama": "الْفَوَاكِهُ · Buah-buahan 🍎",
-     "n": 25
-    },
-    {
-     "id": "t2-arab-8",
-     "nama": "الضَّمَائِرُ · Kata Ganti Nama & Ayat Mudah",
      "n": 25
     }
    ],
@@ -2034,6 +2034,61 @@
    "soalan": 200
   },
   {
+   "id": "t3-arab",
+   "tahap": "T3",
+   "nama": "Bahasa Arab",
+   "sk": "BA",
+   "ikon": "🕌",
+   "warna": "#FFD53D",
+   "bahasa": "ms",
+   "kur": "KSSR-S2017",
+   "semak": "pending-ustaz",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "t3-arab-1",
+     "nama": "الْمِهَنُ · Pekerjaan 👷",
+     "n": 25
+    },
+    {
+     "id": "t3-arab-2",
+     "nama": "الْأَمَاكِنُ · Tempat 🏙️",
+     "n": 25
+    },
+    {
+     "id": "t3-arab-3",
+     "nama": "وَسَائِلُ الْمُوَاصَلَاتِ · Kenderaan 🚗",
+     "n": 25
+    },
+    {
+     "id": "t3-arab-4",
+     "nama": "الْأَيَّامُ وَالْأَوْقَاتُ · Hari & Waktu 📅",
+     "n": 25
+    },
+    {
+     "id": "t3-arab-5",
+     "nama": "الْأَفْعَالُ الْيَوْمِيَّةُ · Kata Kerja Harian 🏃",
+     "n": 25
+    },
+    {
+     "id": "t3-arab-6",
+     "nama": "الصِّفَاتُ · Kata Sifat 🔤",
+     "n": 25
+    },
+    {
+     "id": "t3-arab-7",
+     "nama": "أَيْنَ؟ · Kata Sendi & Arah 📍",
+     "n": 25
+    },
+    {
+     "id": "t3-arab-8",
+     "nama": "الطَّبِيعَةُ · Alam Semula Jadi 🌍",
+     "n": 25
+    }
+   ],
+   "soalan": 200
+  },
+  {
    "id": "t3-bi",
    "tahap": "T3",
    "nama": "Bahasa Inggeris",
@@ -2328,61 +2383,6 @@
     {
      "id": "t3-jawi-8",
      "nama": "Ayat & Teks Pendek",
-     "n": 25
-    }
-   ],
-   "soalan": 200
-  },
-  {
-   "id": "t3-arab",
-   "tahap": "T3",
-   "nama": "Bahasa Arab",
-   "sk": "BA",
-   "ikon": "🕌",
-   "warna": "#FFD53D",
-   "bahasa": "ms",
-   "kur": "KSSR-S2017",
-   "semak": "pending-ustaz",
-   "jawi": false,
-   "topik": [
-    {
-     "id": "t3-arab-1",
-     "nama": "الْمِهَنُ · Pekerjaan 👷",
-     "n": 25
-    },
-    {
-     "id": "t3-arab-2",
-     "nama": "الْأَمَاكِنُ · Tempat 🏙️",
-     "n": 25
-    },
-    {
-     "id": "t3-arab-3",
-     "nama": "وَسَائِلُ الْمُوَاصَلَاتِ · Kenderaan 🚗",
-     "n": 25
-    },
-    {
-     "id": "t3-arab-4",
-     "nama": "الْأَيَّامُ وَالْأَوْقَاتُ · Hari & Waktu 📅",
-     "n": 25
-    },
-    {
-     "id": "t3-arab-5",
-     "nama": "الْأَفْعَالُ الْيَوْمِيَّةُ · Kata Kerja Harian 🏃",
-     "n": 25
-    },
-    {
-     "id": "t3-arab-6",
-     "nama": "الصِّفَاتُ · Kata Sifat 🔤",
-     "n": 25
-    },
-    {
-     "id": "t3-arab-7",
-     "nama": "أَيْنَ؟ · Kata Sendi & Arah 📍",
-     "n": 25
-    },
-    {
-     "id": "t3-arab-8",
-     "nama": "الطَّبِيعَةُ · Alam Semula Jadi 🌍",
      "n": 25
     }
    ],
@@ -3044,6 +3044,41 @@
    "soalan": 202
   },
   {
+   "id": "t4-arab",
+   "tahap": "T4",
+   "nama": "Bahasa Arab",
+   "sk": "BA",
+   "ikon": "🕌",
+   "warna": "#FFD53D",
+   "bahasa": "ms",
+   "kur": "KSSR-S2017",
+   "semak": "pending-ustaz",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "t4-arab-1",
+     "nama": "بَيْتِي جَنَّتِي · Rumahku syurgaku",
+     "n": 65
+    },
+    {
+     "id": "t4-arab-2",
+     "nama": "الشُّهُورُ الْمِيلَادِيَّةُ · Bulan-bulan Masihi",
+     "n": 69
+    },
+    {
+     "id": "t4-arab-3",
+     "nama": "مَنْ فِي الْمَدْرَسَةِ؟ · Siapa di sekolah?",
+     "n": 65
+    },
+    {
+     "id": "t4-arab-4",
+     "nama": "أُحِبُّ مَدْرَسَتِي · Saya sayang sekolah saya",
+     "n": 65
+    }
+   ],
+   "soalan": 264
+  },
+  {
    "id": "t4-bi",
    "tahap": "T4",
    "nama": "Bahasa Inggeris",
@@ -3357,41 +3392,6 @@
     }
    ],
    "soalan": 235
-  },
-  {
-   "id": "t4-arab",
-   "tahap": "T4",
-   "nama": "Bahasa Arab",
-   "sk": "BA",
-   "ikon": "🕌",
-   "warna": "#FFD53D",
-   "bahasa": "ms",
-   "kur": "KSSR-S2017",
-   "semak": "pending-ustaz",
-   "jawi": false,
-   "topik": [
-    {
-     "id": "t4-arab-1",
-     "nama": "بَيْتِي جَنَّتِي · Rumahku syurgaku",
-     "n": 65
-    },
-    {
-     "id": "t4-arab-2",
-     "nama": "الشُّهُورُ الْمِيلَادِيَّةُ · Bulan-bulan Masihi",
-     "n": 69
-    },
-    {
-     "id": "t4-arab-3",
-     "nama": "مَنْ فِي الْمَدْرَسَةِ؟ · Siapa di sekolah?",
-     "n": 65
-    },
-    {
-     "id": "t4-arab-4",
-     "nama": "أُحِبُّ مَدْرَسَتِي · Saya sayang sekolah saya",
-     "n": 65
-    }
-   ],
-   "soalan": 264
   },
   {
    "id": "t4-akhlak",
@@ -4009,6 +4009,41 @@
    "soalan": 245
   },
   {
+   "id": "t5-arab",
+   "tahap": "T5",
+   "nama": "Bahasa Arab",
+   "sk": "BA",
+   "ikon": "🕌",
+   "warna": "#FFD53D",
+   "bahasa": "ms",
+   "kur": "KSSR-S2017",
+   "semak": "pending-ustaz",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "t5-arab-1",
+     "nama": "فِي الْمَطْبَخِ · Di dapur",
+     "n": 68
+    },
+    {
+     "id": "t5-arab-2",
+     "nama": "مَا أَلَذَّ الطَّعَامَ! · Sedapnya makanan!",
+     "n": 68
+    },
+    {
+     "id": "t5-arab-3",
+     "nama": "هَيَّا نَشْتَرِكْ فِي الْأَنْشِطَةِ اللَّاصَفِّيَّةِ · Mari sertai aktiviti kokurikulum",
+     "n": 71
+    },
+    {
+     "id": "t5-arab-4",
+     "nama": "رِفْقًا بِالْحَيَوَانَاتِ · Berlemah lembut terhadap haiwan",
+     "n": 69
+    }
+   ],
+   "soalan": 276
+  },
+  {
    "id": "t5-bi",
    "tahap": "T5",
    "nama": "Bahasa Inggeris",
@@ -4292,41 +4327,6 @@
     }
    ],
    "soalan": 239
-  },
-  {
-   "id": "t5-arab",
-   "tahap": "T5",
-   "nama": "Bahasa Arab",
-   "sk": "BA",
-   "ikon": "🕌",
-   "warna": "#FFD53D",
-   "bahasa": "ms",
-   "kur": "KSSR-S2017",
-   "semak": "pending-ustaz",
-   "jawi": false,
-   "topik": [
-    {
-     "id": "t5-arab-1",
-     "nama": "فِي الْمَطْبَخِ · Di dapur",
-     "n": 68
-    },
-    {
-     "id": "t5-arab-2",
-     "nama": "مَا أَلَذَّ الطَّعَامَ! · Sedapnya makanan!",
-     "n": 68
-    },
-    {
-     "id": "t5-arab-3",
-     "nama": "هَيَّا نَشْتَرِكْ فِي الْأَنْشِطَةِ اللَّاصَفِّيَّةِ · Mari sertai aktiviti kokurikulum",
-     "n": 71
-    },
-    {
-     "id": "t5-arab-4",
-     "nama": "رِفْقًا بِالْحَيَوَانَاتِ · Berlemah lembut terhadap haiwan",
-     "n": 69
-    }
-   ],
-   "soalan": 276
   },
   {
    "id": "t5-akhlak",
@@ -4924,6 +4924,51 @@
    "soalan": 243
   },
   {
+   "id": "t6-arab",
+   "tahap": "T6",
+   "nama": "Bahasa Arab",
+   "sk": "BA",
+   "ikon": "🕌",
+   "warna": "#FFD53D",
+   "bahasa": "ms",
+   "kur": "KSSR-S2017",
+   "semak": "pending-ustaz",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "t6-arab-1",
+     "nama": "السَّفَرُ · Melancong",
+     "n": 41
+    },
+    {
+     "id": "t6-arab-2",
+     "nama": "الْأَعْيَادُ · Perayaan",
+     "n": 43
+    },
+    {
+     "id": "t6-arab-3",
+     "nama": "الْبِيئَةُ · Alam Sekitar",
+     "n": 43
+    },
+    {
+     "id": "t6-arab-4",
+     "nama": "أَدَوَاتُ الْاِسْتِفْهَامِ · Kata Tanya",
+     "n": 24
+    },
+    {
+     "id": "t6-arab-5",
+     "nama": "الْأَفْعَالُ · Kata Kerja",
+     "n": 28
+    },
+    {
+     "id": "t6-arab-6",
+     "nama": "الضَّمَائِرُ · Kata Ganti Nama",
+     "n": 28
+    }
+   ],
+   "soalan": 207
+  },
+  {
    "id": "t6-bi",
    "tahap": "T6",
    "nama": "Bahasa Inggeris",
@@ -5237,51 +5282,6 @@
     }
    ],
    "soalan": 256
-  },
-  {
-   "id": "t6-arab",
-   "tahap": "T6",
-   "nama": "Bahasa Arab",
-   "sk": "BA",
-   "ikon": "🕌",
-   "warna": "#FFD53D",
-   "bahasa": "ms",
-   "kur": "KSSR-S2017",
-   "semak": "pending-ustaz",
-   "jawi": false,
-   "topik": [
-    {
-     "id": "t6-arab-1",
-     "nama": "السَّفَرُ · Melancong",
-     "n": 41
-    },
-    {
-     "id": "t6-arab-2",
-     "nama": "الْأَعْيَادُ · Perayaan",
-     "n": 43
-    },
-    {
-     "id": "t6-arab-3",
-     "nama": "الْبِيئَةُ · Alam Sekitar",
-     "n": 43
-    },
-    {
-     "id": "t6-arab-4",
-     "nama": "أَدَوَاتُ الْاِسْتِفْهَامِ · Kata Tanya",
-     "n": 24
-    },
-    {
-     "id": "t6-arab-5",
-     "nama": "الْأَفْعَالُ · Kata Kerja",
-     "n": 28
-    },
-    {
-     "id": "t6-arab-6",
-     "nama": "الضَّمَائِرُ · Kata Ganti Nama",
-     "n": 28
-    }
-   ],
-   "soalan": 207
   },
   {
    "id": "t6-akhlak",
@@ -6914,6 +6914,76 @@
    "soalan": 559
   },
   {
+   "id": "f1-arab",
+   "tahap": "F1",
+   "nama": "Bahasa Arab",
+   "sk": "BA",
+   "ikon": "🌙",
+   "warna": "#00897B",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "f1-arab-1",
+     "nama": "1. التَّعَارُفُ · Perkenalan",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-2",
+     "nama": "2. فِي الْمَدْرَسَةِ · Di Sekolah",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-3",
+     "nama": "3. الْأُسْرَةُ · Keluarga",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-4",
+     "nama": "4. الْبَيْتُ · Rumah",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-5",
+     "nama": "5. الْأَعْمَالُ الْيَوْمِيَّةُ · Rutin Harian",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-6",
+     "nama": "6. الْهِوَايَاتُ وَالْأَعْدَادُ · Hobi dan Nombor",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-7",
+     "nama": "7. الطَّعَامُ وَالشَّرَابُ · Makanan dan Minuman",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-8",
+     "nama": "8. Latihan Lanjutan 1",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-9",
+     "nama": "9. Latihan Lanjutan 2",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-10",
+     "nama": "10. Latihan Lanjutan 3",
+     "n": 51
+    },
+    {
+     "id": "f1-arab-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 40
+    }
+   ],
+   "soalan": 550
+  },
+  {
    "id": "f1-mat",
    "tahap": "F1",
    "nama": "Matematik",
@@ -7903,6 +7973,71 @@
    "soalan": 549
   },
   {
+   "id": "f2-arab",
+   "tahap": "F2",
+   "nama": "Bahasa Arab",
+   "sk": "BA",
+   "ikon": "🌙",
+   "warna": "#00897B",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "f2-arab-1",
+     "nama": "1. الصِّحَّةُ · Kesihatan",
+     "n": 57
+    },
+    {
+     "id": "f2-arab-2",
+     "nama": "2. فِي السُّوقِ · Di Pasar",
+     "n": 57
+    },
+    {
+     "id": "f2-arab-3",
+     "nama": "3. الْمُوَاصَلَاتُ · Pengangkutan",
+     "n": 57
+    },
+    {
+     "id": "f2-arab-4",
+     "nama": "4. الطَّقْسُ وَالْبِيئَةُ · Cuaca dan Alam",
+     "n": 57
+    },
+    {
+     "id": "f2-arab-5",
+     "nama": "5. فِي الْمَسْجِدِ · Di Masjid",
+     "n": 57
+    },
+    {
+     "id": "f2-arab-6",
+     "nama": "6. الرِّيَاضَةُ · Sukan",
+     "n": 57
+    },
+    {
+     "id": "f2-arab-7",
+     "nama": "7. Latihan Lanjutan 1",
+     "n": 57
+    },
+    {
+     "id": "f2-arab-8",
+     "nama": "8. Latihan Lanjutan 2",
+     "n": 57
+    },
+    {
+     "id": "f2-arab-9",
+     "nama": "9. Latihan Lanjutan 3",
+     "n": 57
+    },
+    {
+     "id": "f2-arab-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 36
+    }
+   ],
+   "soalan": 549
+  },
+  {
    "id": "f2-mat",
    "tahap": "F2",
    "nama": "Matematik",
@@ -8847,6 +8982,71 @@
    "soalan": 572
   },
   {
+   "id": "f2-psv",
+   "tahap": "F2",
+   "nama": "Pendidikan Seni Visual",
+   "sk": "PSV",
+   "ikon": "🎨",
+   "warna": "#D81B60",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "f2-psv-1",
+     "nama": "1. Kritikan dan Apresiasi Seni",
+     "n": 57
+    },
+    {
+     "id": "f2-psv-2",
+     "nama": "2. Seni Halus: Catan dan Genre",
+     "n": 57
+    },
+    {
+     "id": "f2-psv-3",
+     "nama": "3. Komunikasi Visual: Grafik dan Tipografi",
+     "n": 57
+    },
+    {
+     "id": "f2-psv-4",
+     "nama": "4. Reka Bentuk Persekitaran",
+     "n": 57
+    },
+    {
+     "id": "f2-psv-5",
+     "nama": "5. Kraf Tradisional: Tembikar dan Tenunan",
+     "n": 57
+    },
+    {
+     "id": "f2-psv-6",
+     "nama": "6. Sejarah Seni Malaysia",
+     "n": 57
+    },
+    {
+     "id": "f2-psv-7",
+     "nama": "7. Latihan Lanjutan 1",
+     "n": 57
+    },
+    {
+     "id": "f2-psv-8",
+     "nama": "8. Latihan Lanjutan 2",
+     "n": 57
+    },
+    {
+     "id": "f2-psv-9",
+     "nama": "9. Latihan Lanjutan 3",
+     "n": 57
+    },
+    {
+     "id": "f2-psv-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 36
+    }
+   ],
+   "soalan": 549
+  },
+  {
    "id": "f3-bm",
    "tahap": "F3",
    "nama": "Bahasa Melayu",
@@ -8895,6 +9095,71 @@
     }
    ],
    "soalan": 534
+  },
+  {
+   "id": "f3-arab",
+   "tahap": "F3",
+   "nama": "Bahasa Arab",
+   "sk": "BA",
+   "ikon": "🌙",
+   "warna": "#00897B",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "f3-arab-1",
+     "nama": "1. السَّفَرُ وَالسِّيَاحَةُ · Melancong",
+     "n": 57
+    },
+    {
+     "id": "f3-arab-2",
+     "nama": "2. الْحَاسُوبُ وَالتِّكْنُولُوجِيَا · Komputer dan Teknologi",
+     "n": 57
+    },
+    {
+     "id": "f3-arab-3",
+     "nama": "3. الْأَعْيَادُ وَالْمُنَاسَبَاتُ · Perayaan",
+     "n": 57
+    },
+    {
+     "id": "f3-arab-4",
+     "nama": "4. الْحَيَوَانَاتُ · Haiwan",
+     "n": 57
+    },
+    {
+     "id": "f3-arab-5",
+     "nama": "5. الْمِهَنُ وَالْمُسْتَقْبَلُ · Kerjaya dan Cita-cita",
+     "n": 57
+    },
+    {
+     "id": "f3-arab-6",
+     "nama": "6. الْأَخْلَاقُ · Akhlak",
+     "n": 57
+    },
+    {
+     "id": "f3-arab-7",
+     "nama": "7. Latihan Lanjutan 1",
+     "n": 57
+    },
+    {
+     "id": "f3-arab-8",
+     "nama": "8. Latihan Lanjutan 2",
+     "n": 57
+    },
+    {
+     "id": "f3-arab-9",
+     "nama": "9. Latihan Lanjutan 3",
+     "n": 57
+    },
+    {
+     "id": "f3-arab-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 36
+    }
+   ],
+   "soalan": 549
   },
   {
    "id": "f3-mat",
@@ -9766,6 +10031,71 @@
    "soalan": 571
   },
   {
+   "id": "f3-psv",
+   "tahap": "F3",
+   "nama": "Pendidikan Seni Visual",
+   "sk": "PSV",
+   "ikon": "🎨",
+   "warna": "#D81B60",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "f3-psv-1",
+     "nama": "1. Fotografi dan Seni Digital",
+     "n": 57
+    },
+    {
+     "id": "f3-psv-2",
+     "nama": "2. Animasi dan Iklan",
+     "n": 57
+    },
+    {
+     "id": "f3-psv-3",
+     "nama": "3. Arca dan Seni Instalasi",
+     "n": 57
+    },
+    {
+     "id": "f3-psv-4",
+     "nama": "4. Kraf: Batik, Logam dan Ukiran",
+     "n": 57
+    },
+    {
+     "id": "f3-psv-5",
+     "nama": "5. Seni Bina Tradisional",
+     "n": 57
+    },
+    {
+     "id": "f3-psv-6",
+     "nama": "6. Kerjaya dalam Bidang Seni",
+     "n": 57
+    },
+    {
+     "id": "f3-psv-7",
+     "nama": "7. Latihan Lanjutan 1",
+     "n": 57
+    },
+    {
+     "id": "f3-psv-8",
+     "nama": "8. Latihan Lanjutan 2",
+     "n": 57
+    },
+    {
+     "id": "f3-psv-9",
+     "nama": "9. Latihan Lanjutan 3",
+     "n": 57
+    },
+    {
+     "id": "f3-psv-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 36
+    }
+   ],
+   "soalan": 549
+  },
+  {
    "id": "f5-bm",
    "tahap": "F5",
    "nama": "Bahasa Melayu",
@@ -9824,6 +10154,66 @@
     }
    ],
    "soalan": 542
+  },
+  {
+   "id": "f5-arab",
+   "tahap": "F5",
+   "nama": "Bahasa Arab",
+   "sk": "BA",
+   "ikon": "🌙",
+   "warna": "#00897B",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "f5-arab-1",
+     "nama": "1. الْعِلْمُ وَالتِّكْنُولُوجِيَا · Sains dan Teknologi",
+     "n": 64
+    },
+    {
+     "id": "f5-arab-2",
+     "nama": "2. الْوَطَنُ · Malaysia Tanah Airku",
+     "n": 64
+    },
+    {
+     "id": "f5-arab-3",
+     "nama": "3. الْحَضَارَةُ الْإِسْلَامِيَّةُ · Tamadun Islam",
+     "n": 64
+    },
+    {
+     "id": "f5-arab-4",
+     "nama": "4. الْحَجُّ وَالْعُمْرَةُ · Haji dan Umrah",
+     "n": 64
+    },
+    {
+     "id": "f5-arab-5",
+     "nama": "5. الرَّسَائِلُ وَالْإِنْشَاءُ · Surat dan Karangan",
+     "n": 64
+    },
+    {
+     "id": "f5-arab-6",
+     "nama": "6. Latihan Lanjutan 1",
+     "n": 64
+    },
+    {
+     "id": "f5-arab-7",
+     "nama": "7. Latihan Lanjutan 2",
+     "n": 64
+    },
+    {
+     "id": "f5-arab-8",
+     "nama": "8. Latihan Lanjutan 3",
+     "n": 64
+    },
+    {
+     "id": "f5-arab-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 32
+    }
+   ],
+   "soalan": 544
   },
   {
    "id": "f5-bi",
@@ -11010,6 +11400,71 @@
    "soalan": 562
   },
   {
+   "id": "f5-psv",
+   "tahap": "F5",
+   "nama": "Pendidikan Seni Visual",
+   "sk": "PSV",
+   "ikon": "🎨",
+   "warna": "#D81B60",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "f5-psv-1",
+     "nama": "1. Pengurusan Pameran",
+     "n": 57
+    },
+    {
+     "id": "f5-psv-2",
+     "nama": "2. Folio dan Kerja Kursus",
+     "n": 57
+    },
+    {
+     "id": "f5-psv-3",
+     "nama": "3. Reka Bentuk Industri",
+     "n": 57
+    },
+    {
+     "id": "f5-psv-4",
+     "nama": "4. Seni Bina dan Landskap Moden",
+     "n": 57
+    },
+    {
+     "id": "f5-psv-5",
+     "nama": "5. Media Baharu dan Etika",
+     "n": 57
+    },
+    {
+     "id": "f5-psv-6",
+     "nama": "6. Seni dan Masyarakat",
+     "n": 57
+    },
+    {
+     "id": "f5-psv-7",
+     "nama": "7. Latihan Lanjutan 1",
+     "n": 57
+    },
+    {
+     "id": "f5-psv-8",
+     "nama": "8. Latihan Lanjutan 2",
+     "n": 57
+    },
+    {
+     "id": "f5-psv-9",
+     "nama": "9. Latihan Lanjutan 3",
+     "n": 57
+    },
+    {
+     "id": "f5-psv-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 34
+    }
+   ],
+   "soalan": 547
+  },
+  {
    "id": "f4-bm",
    "tahap": "F4",
    "nama": "Bahasa Melayu",
@@ -11068,6 +11523,71 @@
     }
    ],
    "soalan": 543
+  },
+  {
+   "id": "f4-arab",
+   "tahap": "F4",
+   "nama": "Bahasa Arab",
+   "sk": "BA",
+   "ikon": "🌙",
+   "warna": "#00897B",
+   "bahasa": "ms",
+   "kur": "KSSM",
+   "semak": "pending-guru-ustaz",
+   "jawi": false,
+   "topik": [
+    {
+     "id": "f4-arab-1",
+     "nama": "1. التَّعْلِيمُ · Pendidikan",
+     "n": 57
+    },
+    {
+     "id": "f4-arab-2",
+     "nama": "2. الصِّحَّةُ وَالْغِذَاءُ · Kesihatan dan Pemakanan",
+     "n": 57
+    },
+    {
+     "id": "f4-arab-3",
+     "nama": "3. الْبِيئَةُ · Alam Sekitar",
+     "n": 57
+    },
+    {
+     "id": "f4-arab-4",
+     "nama": "4. الشَّبَابُ وَالْمُجْتَمَعُ · Belia dan Masyarakat",
+     "n": 57
+    },
+    {
+     "id": "f4-arab-5",
+     "nama": "5. الِاقْتِصَادُ وَالتِّجَارَةُ · Ekonomi dan Perniagaan",
+     "n": 57
+    },
+    {
+     "id": "f4-arab-6",
+     "nama": "6. الْإِعْلَامُ · Media",
+     "n": 57
+    },
+    {
+     "id": "f4-arab-7",
+     "nama": "7. Latihan Lanjutan 1",
+     "n": 57
+    },
+    {
+     "id": "f4-arab-8",
+     "nama": "8. Latihan Lanjutan 2",
+     "n": 57
+    },
+    {
+     "id": "f4-arab-9",
+     "nama": "9. Latihan Lanjutan 3",
+     "n": 57
+    },
+    {
+     "id": "f4-arab-u1",
+     "nama": "Ujian Akhir Sesi (contoh)",
+     "n": 36
+    }
+   ],
+   "soalan": 549
   },
   {
    "id": "f4-bi",
@@ -12339,74 +12859,69 @@
    "soalan": 558
   },
   {
-   "id": "f1-arab",
-   "tahap": "F1",
-   "nama": "Bahasa Arab",
-   "sk": "BA",
-   "ikon": "🌙",
-   "warna": "#00897B",
+   "id": "f4-psv",
+   "tahap": "F4",
+   "nama": "Pendidikan Seni Visual",
+   "sk": "PSV",
+   "ikon": "🎨",
+   "warna": "#D81B60",
    "bahasa": "ms",
    "kur": "KSSM",
-   "semak": "pending-guru-ustaz",
+   "semak": "pending-guru",
    "jawi": false,
    "topik": [
     {
-     "id": "f1-arab-1",
-     "nama": "1. التَّعَارُفُ · Perkenalan",
-     "n": 51
+     "id": "f4-psv-1",
+     "nama": "1. Aliran Seni Barat",
+     "n": 57
     },
     {
-     "id": "f1-arab-2",
-     "nama": "2. فِي الْمَدْرَسَةِ · Di Sekolah",
-     "n": 51
+     "id": "f4-psv-2",
+     "nama": "2. Teori Warna Lanjutan",
+     "n": 57
     },
     {
-     "id": "f1-arab-3",
-     "nama": "3. الْأُسْرَةُ · Keluarga",
-     "n": 51
+     "id": "f4-psv-3",
+     "nama": "3. Perspektif dan Lukisan Teknikal",
+     "n": 57
     },
     {
-     "id": "f1-arab-4",
-     "nama": "4. الْبَيْتُ · Rumah",
-     "n": 51
+     "id": "f4-psv-4",
+     "nama": "4. Reka Bentuk Grafik Digital",
+     "n": 57
     },
     {
-     "id": "f1-arab-5",
-     "nama": "5. الْأَعْمَالُ الْيَوْمِيَّةُ · Rutin Harian",
-     "n": 51
+     "id": "f4-psv-5",
+     "nama": "5. Seni Islam",
+     "n": 57
     },
     {
-     "id": "f1-arab-6",
-     "nama": "6. الْهِوَايَاتُ وَالْأَعْدَادُ · Hobi dan Nombor",
-     "n": 51
+     "id": "f4-psv-6",
+     "nama": "6. Seni Moden Malaysia",
+     "n": 57
     },
     {
-     "id": "f1-arab-7",
-     "nama": "7. الطَّعَامُ وَالشَّرَابُ · Makanan dan Minuman",
-     "n": 51
+     "id": "f4-psv-7",
+     "nama": "7. Latihan Lanjutan 1",
+     "n": 57
     },
     {
-     "id": "f1-arab-8",
-     "nama": "8. Latihan Lanjutan 1",
-     "n": 51
+     "id": "f4-psv-8",
+     "nama": "8. Latihan Lanjutan 2",
+     "n": 57
     },
     {
-     "id": "f1-arab-9",
-     "nama": "9. Latihan Lanjutan 2",
-     "n": 51
+     "id": "f4-psv-9",
+     "nama": "9. Latihan Lanjutan 3",
+     "n": 57
     },
     {
-     "id": "f1-arab-10",
-     "nama": "10. Latihan Lanjutan 3",
-     "n": 51
-    },
-    {
-     "id": "f1-arab-u1",
+     "id": "f4-psv-u1",
      "nama": "Ujian Akhir Sesi (contoh)",
-     "n": 40
+     "n": 36
     }
    ],
-   "soalan": 550
+   "soalan": 549
   },
   {
    "id": "f1-psv",
