@@ -118,7 +118,7 @@ function startCam(){ var HC=window.HurufCam; if(!S) return;
   if(!HC){ hint(L("Kamera tidak tersedia","The camera is not available")); loop(); return; }
   HC.init(H);
   if(!HC.havePack()){ if(HC.canDownload()) panel("dl"); else { hint(L("Ikut kamera berfungsi dalam aplikasi telefon.","Follow camera works in the phone app.")); loop(); } return; }
-  HC.perm(function(){ hint(L("Menyediakan kamera…","Starting the camera…"));
+  HC.perm(function(){ hint(HC.netPack&&HC.netPack()?L("Memuatkan penjejak (kali pertama ~23 MB)…","Loading the tracker (first time ~23 MB)…"):L("Menyediakan kamera…","Starting the camera…"));
     HC.start().then(function(v){ if(!S) { HC.stop(); return; } S.video=v; hint(""); })
       .catch(function(e){ var m=String(e&&e.message||e); hint(/hash|size|read|lib/.test(m)?L("Pakej penjejak rosak. Buka Huruf untuk memuat turun semula.","The tracking pack is damaged. Open Letters to download it again."):L("Kamera tidak dapat dibuka.","The camera could not be opened.")); }); },
     function(){ hint(L("Perlu kebenaran kamera.","Camera permission is needed.")); });

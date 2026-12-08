@@ -186,13 +186,16 @@ function packFiles(){ var s=simdOk()?1:0; return HD.mp.files.filter(function(f){
 function mfile(k){ return packFiles().filter(function(f){ return f.k===k; })[0]; }
 function mpBase(){ if(window.__HURUF_BASE) return window.__HURUF_BASE; try{ var p=H.N.photoDir(); if(p) return p.replace(/photos\/?$/,"")+"huruf/mp/"; }catch(e){} return null; }
 function packMB(){ return Math.round(packFiles().reduce(function(s,f){ return s+f.n; },0)/1048576); }
-function havePack(){ if(window.__HURUF_BASE) return true; try{ var fs=packFiles(); return H.N.qCount(JSON.stringify(fs.map(function(f){ return "huruf/mp/"+f.f; })))===fs.length; }catch(e){ return false; } }
+// 0.8.46: iPhone / iPad have no native downloader, so the pack is read straight from its CDN addresses (still size- and SHA-256-checked).
+// shortcut: re-downloads ~23 MB whenever the WebView cache has dropped it; upgrade to saving it with Capacitor Filesystem in ios-app/bridge.js if that is slow
+function netPack(){ return !!window.IHSAN_IOS && !window.__HURUF_BASE; }
+function havePack(){ if(window.__HURUF_BASE || netPack()) return true; try{ var fs=packFiles(); return H.N.qCount(JSON.stringify(fs.map(function(f){ return "huruf/mp/"+f.f; })))===fs.length; }catch(e){ return false; } }
 function canDownload(){ return !!(window.Native && H.N && H.N.qDownload && H.N.photoDir); }
 function xhr(url){ return new Promise(function(ok,bad){ var x=new XMLHttpRequest(); x.open("GET",url,true); x.responseType="arraybuffer"; x.onload=function(){ if((x.status===200||x.status===0) && x.response && x.response.byteLength) ok(x.response); else bad(new Error("read")); }; x.onerror=function(){ bad(new Error("read")); }; x.send(); }); }
 function hex(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0"+b.toString(16)).slice(-2); }).join(""); }
-function checked(f){ return xhr(mpBase()+f.f).then(function(b){ if(b.byteLength!==f.n) throw new Error("size");
+function checked(f){ return xhr(netPack()?f.u:mpBase()+f.f).then(function(b){ if(b.byteLength!==f.n) throw new Error("size");
     if(!(window.crypto && crypto.subtle)) return b; return crypto.subtle.digest("SHA-256", b).then(function(h){ if(hex(h)!==f.h) throw new Error("hash"); return b; }); })
-  .catch(function(e){ try{ if(!window.__HURUF_BASE) H.N.qDelete("huruf/mp/"+f.f); }catch(x){} throw e; }); }
+  .catch(function(e){ try{ if(!window.__HURUF_BASE && !netPack()) H.N.qDelete("huruf/mp/"+f.f); }catch(x){} throw e; }); }
 function loadLib(){ if(window.MPVision) return Promise.resolve();
   return checked(mfile("lib")).then(function(b){ var src="(function(){var module={exports:{}},exports=module.exports;\n"+new TextDecoder().decode(b)+"\n;window.MPVision=module.exports;})();";
     return new Promise(function(ok,bad){ var s=document.createElement("script"); s.src=URL.createObjectURL(new Blob([src],{type:"text/javascript"})); s.onload=function(){ window.MPVision?ok():bad(new Error("lib")); }; s.onerror=function(){ bad(new Error("lib")); }; document.head.appendChild(s); }); }); }
@@ -565,7 +568,7 @@ function view(el, h){ H=h; L2=h.L2x; E=h.esc; HD=window.HurufData; el0=el; ld();
 // 0.8.30: the workout's follow camera (fit/fitcam.js) shares this camera, tracker pack and download sheet (one copy)
 window.HurufCam={
   init:function(h){ if(!H){ H=h; L2=h.L2x; E=h.esc; } HD=HD||window.HurufData; if(!D) ld(); },
-  havePack:havePack, canDownload:canDownload, dlSheet:dlSheet, packMB:packMB, files:packFiles,
+  havePack:havePack, netPack:netPack, canDownload:canDownload, dlSheet:dlSheet, packMB:packMB, files:packFiles,
   perm:function(go, no){ if(window.__HURUF_FAKE || !window.Native || !H.N || !H.N.hasPerm || H.N.hasPerm("camera")){ go(); return; }
     var hp=function(p){ if(p.which!=="camera") return; H.off("perm",hp); if(p.granted) go(); else no(); }; H.on("perm",hp); H.N.requestPerm("camera"); },
   start:function(){ return Promise.all([camStart(), loadLib().then(function(){ if(!MP.pose) return mk("pose").then(function(t){ MP.pose=t; }); })]).then(function(){ return video; }); },
