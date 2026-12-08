@@ -295,7 +295,11 @@ function show(){
       requestAnimationFrame(stepF); } }
   });
 }
+// 0.8.40 (owner): after the welcome, the lessons run one after another (Quick Start, then Lesson 1 and so on)
+function nextLesson(m){ var i=-1; for(var k=0;k<CH.length;k++) if(CH[k][0]===m) i=k; for(var j=i+1;j<CH.length;j++) if(!prog(CH[j][0]).done) return CH[j]; return null; }
 function endBtns(){
+  var nl=ld().chain ? nextLesson(cur.mode) : null;
+  if(nl) return '<button class="trB" data-t="later">'+L("Nanti","Later")+'</button><button class="trB go" data-t="done">▶ '+H.esc(L(nl[2],nl[3]))+'</button>';
   if(cur.mode==="quick") return '<button class="trB" data-t="done">'+L("Nanti","Later")+'</button><button class="trB go" data-t="l1">▶ '+L("Pelajaran 1","Lesson 1")+'</button>';
   return '<button class="trB" data-t="hub">📚 '+L("Semua pelajaran","All lessons")+'</button><button class="trB go" data-t="done">'+L("Siap","Done")+' ✓</button>';
 }
@@ -308,21 +312,23 @@ function act(a){
   if(a==="l1"){ markSeen(cur.list[cur.i].id); finish(true); start("l1"); return; }
   if(a==="hub"){ markSeen(cur.list[cur.i].id); finish(true); H.settings("sandaran"); return; }
   if(a==="done"){ markSeen(cur.list[cur.i].id); finish(); return; }
+  if(a==="later"){ markSeen(cur.list[cur.i].id); var s2=ld(); s2.chain=0; sv(s2); finish(); return; }
 }
 function markSeen(id){ var st=ld(); st.seen=st.seen||{}; st.seen[id]=1; sv(st); }
 function finish(quiet){ var st=ld(); if(cur){ st.p=st.p||{}; st.p[cur.mode]={done:1}; st.done=st.done||{}; st.done[cur.mode]=1; } st.step=null; st.paused=false; st.mode=null; sv(st);
-  var m=cur&&cur.mode; cur=null; tgt=null; teardown(); chip(); if(!quiet) H.toast(m==="quick" ? L("Mula Pantas selesai","Quick Start finished") : L("Pelajaran selesai ✓","Lesson finished ✓")); }
+  var m=cur&&cur.mode, nl=!quiet && st.chain ? nextLesson(m) : null; cur=null; tgt=null; teardown(); chip(); if(!quiet) H.toast(m==="quick" ? L("Mula Pantas selesai","Quick Start finished") : L("Pelajaran selesai ✓","Lesson finished ✓"));
+  if(nl) setTimeout(function(){ start(nl[0], null, true); }, 700); else if(!quiet && st.chain){ st.chain=0; sv(st); } }
 function pause(){ var st=ld(); st.paused=true; sv(st); cur=null; tgt=null; teardown(); chip(); }
 // ✕ stops the lesson but keeps its place: ▶ Continue on its card picks it up again
-function stop(){ var st=ld(); st.step=null; st.paused=false; st.mode=null; sv(st); cur=null; tgt=null; teardown(); chip(); H.toast(L("Dihentikan. Sambung dari Tetapan › Lawatan","Stopped. Continue from Settings › Tours")); }
-function start(mode, fromId){
+function stop(){ var st=ld(); st.chain=0; st.step=null; st.paused=false; st.mode=null; sv(st); cur=null; tgt=null; teardown(); chip(); H.toast(L("Dihentikan. Sambung dari Tetapan › Lawatan","Stopped. Continue from Settings › Tours")); }
+function start(mode, fromId, chain){
   if(H.S.kidLock || H.S.appLock){ H.toast(L("Buka kunci aplikasi dahulu","Unlock the app first")); return; }
   var list=listFor(mode), i=0; if(!list.length) return;
   if(fromId){ for(var k=0;k<list.length;k++) if(list[k].id===fromId){ i=k; break; } }
-  var st=ld(); st.p=st.p||{}; if(!fromId || !st.p[mode]) st.p[mode]=st.p[mode]&&!st.p[mode].done ? st.p[mode] : {}; sv(st);
+  var st=ld(); st.p=st.p||{}; if(!fromId || !st.p[mode]) st.p[mode]=st.p[mode]&&!st.p[mode].done ? st.p[mode] : {}; st.chain=chain?1:0; sv(st);
   cur={mode:mode, list:list, i:i}; chip(); show();
 }
-function resume(){ var st=ld(); if(st.mode && st.step) start(st.mode, st.step); }
+function resume(){ var st=ld(); if(st.mode && st.step) start(st.mode, st.step, st.chain); }
 function cont(mode){ var st=ld(), p=(st.p||{})[mode]; if(p && p.step && !p.done) start(mode, p.step); else { st.p=st.p||{}; st.p[mode]={}; sv(st); start(mode); } }
 function paused(){ var st=ld(); if(!st.mode || !st.step) return null; var l=listFor(st.mode), i=0; for(var k=0;k<l.length;k++) if(l[k].id===st.step){ i=k; break; } return {mode:st.mode, n:i+1, tot:l.length}; }
 function prog(mode){ var st=ld(), p=(st.p||{})[mode]||{}, tot=listFor(mode).length; if(p.done) return {n:tot, tot:tot, done:true, on:false};
@@ -364,14 +370,15 @@ function choiceHtml(){ var c=counts();
   return '<div class="trChoice"><div class="small" style="margin:6px 0 8px">'+L("Mahu kenali aplikasi dalam 2 minit? Jeda bila-bila masa.","Want a 2-minute look around? You can pause any time.")+'</div>'+
     '<button class="btn full g3d" data-obtour="quick">⚡ '+L("Mula Pantas","Quick Start")+' · '+c.quick+L(" langkah"," steps")+'</button>'+
     '<div class="mut tiny" style="margin-top:6px">'+L("10 pelajaran lagi menunggu dalam Tetapan › Sandaran & perihal › Lawatan.","10 more lessons wait in Settings › Backup & about › Tours.")+'</div></div>'; }
-// a "Lessons n/10" card on Home until all 10 are done or the card is closed
-function homeCard(){ var st=ld(); if(st.homeX || paused()) return ""; var doneN=LESSONS.filter(function(id){ return prog(id).done; }).length; if(doneN>=10) return "";
-  var q=prog("quick").done;
-  return '<div class="card trHome" id="trHome"><button class="trX" data-trhx aria-label="✕">✕</button><h3>📚 '+L("Kenali My Ihsan","Get to know My Ihsan")+'</h3><div class="mut small">'+
-    (q ? L("Pelajaran ","Lessons ")+doneN+' / 10 ✓ · '+L("pilih mana-mana, 3 minit setiap satu.","pick any, about 3 minutes each.") : L("Mula Pantas 2 minit, kemudian 10 pelajaran ringkas.","A 2-minute Quick Start, then 10 short lessons."))+'</div>'+
-    '<div class="btns" style="margin-top:8px">'+(q?'':'<button class="btn g3d" data-trh="quick">⚡ '+L("Mula Pantas","Quick Start")+'</button>')+'<button class="btn'+(q?'':' alt')+' g3d" data-trh="hub">📚 '+L("Pelajaran","Lessons")+'</button></div></div>'; }
+// 0.8.40 (owner): the Lessons card on Home shows every lesson as a tile (done ✓, in progress, next in gold) until ✕
+function homeCard(){ var st=ld(); if(st.homeX) return ""; var all=CH.map(function(c){ return [c, prog(c[0])]; }), doneN=all.filter(function(x){ return x[1].done; }).length; if(doneN>=CH.length) return "";
+  var p=paused(), nx=null; all.forEach(function(x){ if(!nx && !x[1].done) nx=x[0][0]; });
+  return '<div class="card trHome" id="trHome"><div class="trHh"><span class="trHi">📚</span><div><b>'+L("Pelajaran","Lessons")+'</b><div class="mut tiny">'+doneN+' / '+CH.length+' ✓ · '+L("kira-kira 3 minit setiap satu","about 3 minutes each")+'</div></div><button class="trX" data-trhx aria-label="✕">✕</button></div>'+
+    '<div class="trHbar"><i style="width:'+Math.round(doneN*100/CH.length)+'%"></i></div><div class="trHg">'+
+    all.map(function(x){ var c=x[0], g=x[1], on=p && p.mode===c[0], cl=g.done?' done':(on||c[0]===nx?' nx':'');
+      return '<button class="trT'+cl+'" data-trh="'+c[0]+'"><span>'+c[1]+'</span><b>'+H.esc(L(c[2],c[3]))+'</b><small>'+(g.done?'✓':on?'▶ '+p.n+'/'+p.tot:c[0]===nx?'▶ '+c[4]+' min':c[4]+' min')+'</small></button>'; }).join("")+'</div></div>'; }
 function homeBind(el){ var c=el.querySelector("#trHome"); if(!c) return;
-  c.querySelectorAll("[data-trh]").forEach(function(b){ b.onclick=function(){ var m=b.getAttribute("data-trh"); if(m==="hub") H.settings("sandaran"); else start(m); }; });
+  c.querySelectorAll("[data-trh]").forEach(function(b){ b.onclick=function(){ var m=b.getAttribute("data-trh"), p=paused(); if(p && p.mode===m){ resume(); return; } if(prog(m).done){ var st=ld(); st.p=st.p||{}; st.p[m]={}; sv(st); } cont(m); }; });
   var x=c.querySelector("[data-trhx]"); if(x) x.onclick=function(){ var st=ld(); st.homeX=1; sv(st); c.parentNode.removeChild(c); }; }
 // phone Back while a lesson is on screen = Pause
 function back(){ if(cur && R){ pause(); return true; } return false; }

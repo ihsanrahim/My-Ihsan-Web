@@ -543,7 +543,8 @@ function ayahSheet(k, onClose){
     '<button class="qt g3d" data-x="last"><span>📍</span>'+L2("Akhir baca","Last read")+'</button>'+
     '<button class="qt g3d" data-x="tf"><span>📚</span>Tafsir</button>'+
     '<button class="qt g3d" data-x="say"><span>🗣</span>'+L2("Baca kuat","Read aloud")+'</button>'+
-    '<button class="qt g3d" data-x="info"><span>ℹ️</span>'+L2("Info","Info")+'</button></div>';
+    '<button class="qt g3d" data-x="info"><span>ℹ️</span>'+L2("Info","Info")+'</button>'+
+    '<button class="qt g3d" data-x="rec"><span>🎤</span>'+L2("Tasmik","Recite")+'</button></div>';
   var ov=H.showSheet(E(sName(s))+' '+s+':'+a, body, onClose);
   ov.querySelectorAll("[data-x]").forEach(function(b){ b.onclick=function(){ var x=b.getAttribute("data-x");
     if(x==="play"){ H.closeOverlay(); playRange(k, M.sa[s-1]+sMeta(s)[4]-1, D.set.rep, D.set.repAll); }
@@ -556,6 +557,7 @@ function ayahSheet(k, onClose){
     else if(x==="say"){ H.closeOverlay(); sayFrom(k); }
     else if(x==="tf") tafsirSheet(k);
     else if(x==="info") infoSheet(s);
+    else if(x==="rec") reciteSheet(k);
     else if(x==="last"){ D.last={k:k}; saveD(); H.closeOverlay(); H.toast(L2("Ditanda","Marked")); }
   }; });
 }
@@ -1376,16 +1378,24 @@ function rcFind(){
       function(s, why){ var d=ov.querySelector("#qRfDot"); if(d) d.className="qrcdot"+(s==="listening"?" on":""); if(s==="error"){ var h=ov.querySelector("#qRfH"); if(h) h.textContent=why==="perm"?L2("Benarkan mikrofon","Allow the microphone"):L2("Pengecaman suara berhenti","Speech recognition stopped"); } });
   }); });
 }
-function reciteSheet(){
-  var k=curIdx(), r=fromIdx(k), R=rcD(), day=rcDay(), m=reciteSheet.m||"follow";
+function reciteSheet(k0){
+  var k=k0!=null?k0:curIdx(), r=fromIdx(k), n=sMeta(r[0])[4], R=rcD(), day=rcDay(), m=reciteSheet.m||"follow";
   var h='<div class="snl">'+L2("Cara","How")+'</div>'+segH("rm","m",[["follow","👁 "+L2("Ikut bacaan","Follow along")],["hide","🫥 "+L2("Hafazan (tersembunyi)","Memorise (hidden)")]],m)+
     '<div class="mut tiny">'+(m==="hide"?L2("Perkataan disembunyikan dan muncul apabila anda membacanya. 💡 tunjuk perkataan seterusnya, 👁 intai ayat.","Words are hidden and appear as you recite them. 💡 shows the next word, 👁 peeks at the ayah."):L2("Perkataan menyala hijau semasa anda membaca. Merah = salah, jingga = tertinggal. Ketik perkataan merah untuk dengar sebutan betul.","Words turn green as you recite. Red = wrong, orange = missed. Tap a red word to hear it said correctly."))+'</div>'+
-    '<button class="btn gold full" id="qRcGo" style="margin-top:10px">🎤 '+L2("Mula dari ","Start from ")+r[0]+':'+r[1]+'</button>'+
+    '<div class="qrcgo"><button class="btn gold" id="qRcGo">🎤 '+L2("Mula dari ","Start from ")+r[0]+':<b id="qRcA">'+r[1]+'</b></button><input type="number" id="qRcN" class="qrcn" min="1" max="'+n+'" value="'+r[1]+'" inputmode="numeric" aria-label="'+L2("Nombor ayat","Ayah number")+'"></div>'+
     '<div class="btns" style="margin-top:8px"><button class="btn alt" id="qRcFind">🔎 '+L2("Cari ayat dengan membaca","Find an ayah by reciting")+'</button><button class="btn alt" id="qRcSt">📊 '+L2("Rekod","Record")+' · '+Math.floor(day.t/60)+'/'+R.goal+' min · 🔥'+rcStreak()+'</button></div>'+
     '<div class="mut tiny" style="margin-top:8px">'+L2("Guna pengecam suara telefon (mungkin perlukan internet). Hanya perkataan disemak, bukan baris atau tajwid. Baca dengan jelas di tempat senyap.","Uses the phone's speech recogniser (may need the internet). Only the words are checked, not harakat or tajwid. Recite clearly in a quiet place.")+'</div>';
   var ov=H.showSheet("🎤 "+L2("Tasmik","Recite"), '<div class="qsx">'+h+'</div>');
-  ov.querySelectorAll("[data-rm]").forEach(function(b){ b.onclick=function(){ reciteSheet.m=b.getAttribute("data-v"); reciteSheet(); }; });
-  ov.querySelector("#qRcGo").onclick=function(){ H.closeOverlay(); rcStart(k, m); };
+  // 0.8.39 (owner): the ayah to start from is a number box: type it, or drag / scroll it up and down
+  var inp=ov.querySelector("#qRcN"), cur=function(){ var v=Math.round(+inp.value)||r[1]; return Math.max(1, Math.min(n, v)); }, kAt=function(){ return M.sa[r[0]-1]+cur()-1; };
+  var setA=function(v){ inp.value=Math.max(1, Math.min(n, v)); ov.querySelector("#qRcA").textContent=inp.value; };
+  inp.oninput=function(){ ov.querySelector("#qRcA").textContent=cur(); }; inp.onchange=function(){ setA(cur()); };
+  inp.addEventListener("wheel", function(e){ e.preventDefault(); setA(cur()+(e.deltaY<0?1:-1)); }, {passive:false});
+  var dg=null; inp.addEventListener("pointerdown", function(e){ dg={y:e.clientY, v:cur(), mv:false}; });
+  inp.addEventListener("pointermove", function(e){ if(!dg) return; var d=Math.round((dg.y-e.clientY)/16); if(!dg.mv && Math.abs(dg.y-e.clientY)<8) return; if(!dg.mv){ dg.mv=true; try{ inp.setPointerCapture(e.pointerId); }catch(x){} inp.blur(); } setA(dg.v+d); });
+  var dgEnd=function(){ dg=null; }; inp.addEventListener("pointerup", dgEnd); inp.addEventListener("pointercancel", dgEnd);
+  ov.querySelectorAll("[data-rm]").forEach(function(b){ b.onclick=function(){ reciteSheet.m=b.getAttribute("data-v"); reciteSheet(kAt()); }; });
+  ov.querySelector("#qRcGo").onclick=function(){ var kk=kAt(); H.closeOverlay(); rcStart(kk, m); };
   ov.querySelector("#qRcFind").onclick=function(){ rcFind(); };
   ov.querySelector("#qRcSt").onclick=function(){ rcStats(); };
 }

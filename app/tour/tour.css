@@ -46,3 +46,13 @@ body.touring #tourChip{display:none}
 .trRing text{font-size:9.5px;fill:var(--fg);font-weight:700;font-variant-numeric:tabular-nums}
 .trLesB .chip{min-width:34px;justify-content:center}
 .trLesT b{font-size:14.5px}
+/* 0.8.40 (owner): Home lessons card with every lesson as a tile */
+.trHome{border:1.5px solid var(--gold);background:linear-gradient(180deg,rgba(232,200,115,.12),transparent 70%),var(--card)}
+.trHh{display:flex;align-items:center;gap:10px}.trHi{font-size:22px}.trHh b{font-size:15px}
+.trHome .trX{position:static;margin-left:auto;width:30px;height:30px;border:1px solid var(--line);border-radius:50%}
+.trHbar{height:5px;border-radius:3px;background:rgba(0,0,0,.25);overflow:hidden;margin:8px 0}.trHbar i{display:block;height:100%;background:var(--gold)}
+.trHg{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px}
+.trT{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 3px 5px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.16);color:var(--fg);font:inherit;font-size:10.5px;line-height:1.15;cursor:pointer;min-width:0}
+.trT span{font-size:19px}.trT b{font-weight:500}.trT small{color:var(--mut);font-size:9.5px}
+.trT.done{opacity:.55}.trT.done small{color:var(--green,#3ddc84);font-weight:800}
+.trT.nx{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.trT.nx small{color:var(--gold)}

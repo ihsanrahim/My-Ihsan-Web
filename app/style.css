@@ -2925,3 +2925,48 @@ html[data-dz=s] body.ntTop #hBtns button,html[data-dz=s] body.ntTop #hMenu{trans
 .oaS .oaD .small.ar{display:block;font-size:15px;line-height:1.8}
 .oaS .oaW b.ar{font-size:28px;display:inline}
 .sayD .chip.on{background:var(--gold);color:#111}   /* 0.8.25b Say › Speak | Listen dock */
+/* 0.8.40 (owner): 2-page welcome (same green-to-blue backdrop), compact on the phone, two columns on a wide screen */
+.obIn{padding:22px 16px 6px}
+.obHero{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.obHero img{border-radius:16px;flex:none}
+.obHero h2{text-align:left;margin:0 0 2px;font-size:21px}
+.obGrid{display:flex;flex-direction:column;gap:10px}
+.obSec{background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.obSh{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+.obSh .mut,.obSh .obOk{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}.obOk{color:var(--green,#3ddc84)}
+.obSec .syG{margin:8px 0;gap:6px}.obSec .syW{padding:5px 8px}.obSec .syW b{font-size:24px}
+.obSec .obMean{margin-bottom:8px;font-size:12px}
+.obGBtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:600;font-size:15px;cursor:pointer;margin-bottom:4px}
+.obGl{font-weight:800;font-size:18px;background:conic-gradient(#4285f4 0 25%,#34a853 0 50%,#fbbc05 0 75%,#ea4335 0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.obSec .obL{margin-top:8px}.obSec .obInp{font-size:16px;padding:10px 12px}.obInp::placeholder{color:var(--mut);opacity:.55}
+.obSec .obLang{display:grid;grid-template-columns:1fr 1fr;gap:6px}.obSec .obLang button{padding:9px 10px;font-size:14px;gap:8px}.obSec .obLang button span{font-size:20px}
+.obRow{display:flex;gap:8px;align-items:center;margin-top:6px}.obZ{flex:1;min-width:0;font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.obRow .btn{white-space:nowrap}
+.obTimes{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px}.obTimes:empty{display:none}
+.obTimes div{text-align:center;background:var(--card);border-radius:9px;padding:3px 0;font-size:10.5px;color:var(--mut)}.obTimes b{display:block;color:var(--fg);font-size:13px}
+.obNot{border:1.5px solid var(--gold);background:linear-gradient(180deg,rgba(232,200,115,.15),rgba(0,0,0,.18))}.obNot .obSh{color:var(--gold)}
+.obNp{display:flex;gap:10px;align-items:center;font-size:13.5px;line-height:1.4}.obNp>span{font-size:26px}.obNp b{color:var(--gold)}
+.obOnly{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.obOnly span{font-size:11.5px;padding:2px 8px;border-radius:9px;background:var(--card);border:1px solid var(--line)}.obOnly .no{color:var(--mut);text-decoration:line-through}
+.obLs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:5px;margin-top:8px}
+.obLs div{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:5px 3px;text-align:center;font-size:10.5px;line-height:1.15}
+.obLs div span{display:block;font-size:18px}.obLs div small{display:block;color:var(--mut);font-size:9.5px;margin-top:1px}
+.obLs div:first-child{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.obGo{font-weight:800}
+.obNoL{text-align:center;padding:0 0 calc(14px + env(safe-area-inset-bottom));font-size:12.5px}.obNoL a{color:var(--mut)}
+@media (min-width:880px){
+  .obIn{max-width:1080px;padding:40px 32px 10px}.obF{max-width:1080px;padding-left:32px;padding-right:32px}
+  .obHero{margin-bottom:22px}.obHero img{width:84px;height:84px}.obHero h2{font-size:32px}
+  .obGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .obSec{padding:16px 18px}.obSec .syW b{font-size:30px}
+  .obP1 .obLes{grid-column:1 / -1}.obLs{grid-template-columns:repeat(6,1fr)}.obLs div{padding:9px 4px;font-size:12px}.obLs div span{font-size:22px}
+}
+/* 0.8.40 (owner): the feature list after an update: shows for 9 s (tap to keep), new ones first in gold */
+.ftx{position:fixed;left:10px;right:10px;bottom:calc(var(--dockH,120px) + 10px);z-index:8500;max-width:640px;margin:0 auto;background:linear-gradient(var(--card),var(--card)),var(--bg);border:1.5px solid var(--gold);border-radius:18px;padding:10px 12px 8px;box-shadow:0 12px 34px rgba(0,0,0,.5);animation:ftIn .35s ease-out;transition:opacity .35s,transform .35s}
+.ftx.out{opacity:0;transform:translateY(20px)}
+@keyframes ftIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.ftH{display:flex;align-items:center;gap:8px;margin-bottom:6px}.ftH b{color:var(--gold);font-size:15px}
+.ftX{margin-left:auto;border:1px solid var(--line);background:none;color:var(--mut);width:28px;height:28px;border-radius:50%;cursor:pointer}
+.ftL{display:flex;flex-wrap:wrap;gap:5px;max-height:38vh;overflow:auto}
+.ftI{font-size:12px;padding:4px 9px;border-radius:10px;background:rgba(0,0,0,.18);border:1px solid var(--line)}
+.ftI.nw{border-color:var(--gold);background:rgba(232,200,115,.16);font-weight:600}.ftI i{font-style:normal;font-size:9.5px;color:#1a1405;background:var(--gold);border-radius:5px;padding:0 4px;margin-left:3px}
+.ftBar{height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:8px}.ftBar i{display:block;height:100%;background:var(--gold);animation:ftT 9s linear forwards}
+.ftx.hold .ftBar{visibility:hidden}
+@keyframes ftT{from{width:100%}to{width:0}}

@@ -413,3 +413,6 @@ html #qBody.qflowv .qa{display:inline;background:none;border:0;border-radius:6px
 html #qBody.qflowv .qa.play,html #qBody.qflowv .qa.hl{background:rgba(201,166,70,.2)}
 .qflow .qend{cursor:pointer}
 .qmodes{grid-template-columns:repeat(4,1fr)}.qtop .qmodes .qmb{overflow:hidden;text-overflow:ellipsis;padding:7px 2px}
+/* 0.8.39 (owner): Recite: start button with an ayah number box beside it (type, drag or scroll) */
+.qrcgo{display:flex;gap:8px;margin-top:10px;align-items:stretch}.qrcgo .btn{flex:1;min-width:0}
+.qrcn{flex:0 0 76px;width:76px;text-align:center;font-size:20px;font-weight:700;border-radius:12px;border:1px solid var(--gold);background:var(--card);color:var(--fg);touch-action:none;padding:4px 2px;box-sizing:border-box}

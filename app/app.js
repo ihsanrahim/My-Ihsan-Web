@@ -1,4 +1,4 @@
-/* My Ihsan app - prototype 0.8.38 */
+/* My Ihsan app - prototype 0.8.40 */
 /* 0.7.49 security: the AI keys inside ihsan_halal_ai are kept encrypted in the Android Keystore (Native.secSet/secGet); localStorage holds the settings without the keys. Every caller still reads and writes the same item. */
 (function(){ try{ var N=window.Native; if(!N || !N.secSet || !window.Storage) return; var K="ihsan_halal_ai", gi=Storage.prototype.getItem, si=Storage.prototype.setItem;
   function keysOf(c){ return c && c.keys && typeof c.keys==="object" ? c.keys : null; }
@@ -1918,7 +1918,7 @@ function vMore0(el){
    '<div class="set"><span>'+(S.lang==="en"?"Face threshold":"Ambang wajah")+'</span><b>'+S.sujud.threshold.toFixed(2)+'</b></div>'+
    '<button class="btn alt full" id="sCalib" style="margin-top:8px">🎯 '+T("calib")+'</button></div>';
   html+=mqCard();
-  html+='<div class="card" id="aboutCard"><h3>ℹ️ '+T("about")+'</h3><div class="small" style="line-height:1.55"><img src="logo.svg" alt="" width="56" height="56" style="border-radius:14px;float:right;margin:0 0 6px 10px">My Ihsan 0.8.38 ('+L2x("prototaip","prototype")+').<br>'+(S.lang==="en"?"Prayer times: JAKIM e-Solat (estimate shown until data loads). All Arabic text, translations and hadith references are pending review by a qualified ustaz. Please report errors. Camera frames are processed on the phone only and never saved or sent. Halal checker: the ingredient database and list work on the phone; label photos are read by the online AI you choose; its verdicts are a guide only, not a fatwa. Recipe builder: recipes are read from the shared page or post (or by the online AI you choose for posts, photos and videos); halal swaps come from the swap table in the app and are a guide only, not a fatwa. Hajj & Umrah 3D uses Three.js (MIT licence), bundled in the app; the scene is stylised and not to scale. Umrah DIY maps use MapLibre GL (BSD licence) with map data © OpenStreetMap contributors via OpenFreeMap; prices and distances are estimates. Al-Quran: KFGQPC Uthmani Hafs text and font (King Fahd Complex) via quran.ws (CC BY 4.0); tajwid text and word meanings from Quran.com; English by Saheeh International; Malay by Abdullah Muhammad Basmeih (downloaded from AlQuran Cloud); recitation by Mishary Rashid Alafasy (EveryAyah); tafsir, surah introductions and Indonesian word meanings from Quran.com; word roots from the Quranic Arabic Corpus, University of Leeds (GPL). Shafi'i Fiqh mind map: chapter tree, ayat references and hadith from Fiqh Syafii by H. Idris Ahmad (Pustaka Antara), read from a scan and pending ustaz review. Books: PDFs are shown with pdf.js (Mozilla, Apache-2.0) and written with pdf-lib (MIT), both inside the app. Kalori: product nutrition from Open Food Facts (ODbL, openfoodfacts.org); ideas and formulas inspired by openCalory (MIT).":"Waktu solat: JAKIM e-Solat (anggaran dipaparkan sehingga data dimuatkan). Semua teks Arab, terjemahan dan rujukan hadis sedang menunggu semakan ustaz bertauliah. Sila laporkan kesilapan. Imej kamera diproses dalam telefon sahaja dan tidak disimpan atau dihantar. Penyemak halal: pangkalan data dan senarai ramuan berjalan di dalam telefon; gambar label dibaca oleh AI dalam talian yang anda pilih; keputusannya panduan sahaja, bukan fatwa. Pembina resepi: resepi dibaca daripada laman atau hantaran yang dikongsi (atau oleh AI dalam talian pilihan anda untuk hantaran, gambar dan video); tukaran halal daripada jadual tukaran dalam aplikasi, panduan sahaja dan bukan fatwa. Haji & Umrah 3D menggunakan Three.js (lesen MIT) yang disertakan dalam aplikasi; paparannya ilustrasi dan tidak mengikut skala. Peta Umrah DIY menggunakan MapLibre GL (lesen BSD) dengan data peta © penyumbang OpenStreetMap melalui OpenFreeMap; harga dan jarak ialah anggaran. Al-Quran: teks dan fon KFGQPC Uthmani Hafs (Kompleks Raja Fahd) melalui quran.ws (CC BY 4.0); teks tajwid dan maksud perkataan daripada Quran.com; terjemahan Inggeris Saheeh International; terjemahan Melayu Abdullah Muhammad Basmeih (dimuat turun daripada AlQuran Cloud); bacaan Mishary Rashid Alafasy (EveryAyah); tafsir, pengenalan surah dan maksud perkataan Bahasa Indonesia daripada Quran.com; akar kata daripada Quranic Arabic Corpus, Universiti Leeds (GPL). Peta minda Fiqh Syafi'i: susunan bab, rujukan ayat dan hadis daripada Fiqh Syafii oleh H. Idris Ahmad (Pustaka Antara), dibaca daripada imbasan dan menunggu semakan ustaz. Buku: PDF dipaparkan dengan pdf.js (Mozilla, Apache-2.0) dan ditulis dengan pdf-lib (MIT), kedua-duanya dalam aplikasi. Kalori: nutrisi produk dari Open Food Facts (ODbL, openfoodfacts.org); idea dan formula diilhamkan oleh openCalory (MIT).")+'</div></div>';
+  html+='<div class="card" id="aboutCard"><h3>ℹ️ '+T("about")+'</h3><div class="small" style="line-height:1.55"><img src="logo.svg" alt="" width="56" height="56" style="border-radius:14px;float:right;margin:0 0 6px 10px">My Ihsan 0.8.40 ('+L2x("prototaip","prototype")+').<br>'+(S.lang==="en"?"Prayer times: JAKIM e-Solat (estimate shown until data loads). All Arabic text, translations and hadith references are pending review by a qualified ustaz. Please report errors. Camera frames are processed on the phone only and never saved or sent. Halal checker: the ingredient database and list work on the phone; label photos are read by the online AI you choose; its verdicts are a guide only, not a fatwa. Recipe builder: recipes are read from the shared page or post (or by the online AI you choose for posts, photos and videos); halal swaps come from the swap table in the app and are a guide only, not a fatwa. Hajj & Umrah 3D uses Three.js (MIT licence), bundled in the app; the scene is stylised and not to scale. Umrah DIY maps use MapLibre GL (BSD licence) with map data © OpenStreetMap contributors via OpenFreeMap; prices and distances are estimates. Al-Quran: KFGQPC Uthmani Hafs text and font (King Fahd Complex) via quran.ws (CC BY 4.0); tajwid text and word meanings from Quran.com; English by Saheeh International; Malay by Abdullah Muhammad Basmeih (downloaded from AlQuran Cloud); recitation by Mishary Rashid Alafasy (EveryAyah); tafsir, surah introductions and Indonesian word meanings from Quran.com; word roots from the Quranic Arabic Corpus, University of Leeds (GPL). Shafi'i Fiqh mind map: chapter tree, ayat references and hadith from Fiqh Syafii by H. Idris Ahmad (Pustaka Antara), read from a scan and pending ustaz review. Books: PDFs are shown with pdf.js (Mozilla, Apache-2.0) and written with pdf-lib (MIT), both inside the app. Kalori: product nutrition from Open Food Facts (ODbL, openfoodfacts.org); ideas and formulas inspired by openCalory (MIT).":"Waktu solat: JAKIM e-Solat (anggaran dipaparkan sehingga data dimuatkan). Semua teks Arab, terjemahan dan rujukan hadis sedang menunggu semakan ustaz bertauliah. Sila laporkan kesilapan. Imej kamera diproses dalam telefon sahaja dan tidak disimpan atau dihantar. Penyemak halal: pangkalan data dan senarai ramuan berjalan di dalam telefon; gambar label dibaca oleh AI dalam talian yang anda pilih; keputusannya panduan sahaja, bukan fatwa. Pembina resepi: resepi dibaca daripada laman atau hantaran yang dikongsi (atau oleh AI dalam talian pilihan anda untuk hantaran, gambar dan video); tukaran halal daripada jadual tukaran dalam aplikasi, panduan sahaja dan bukan fatwa. Haji & Umrah 3D menggunakan Three.js (lesen MIT) yang disertakan dalam aplikasi; paparannya ilustrasi dan tidak mengikut skala. Peta Umrah DIY menggunakan MapLibre GL (lesen BSD) dengan data peta © penyumbang OpenStreetMap melalui OpenFreeMap; harga dan jarak ialah anggaran. Al-Quran: teks dan fon KFGQPC Uthmani Hafs (Kompleks Raja Fahd) melalui quran.ws (CC BY 4.0); teks tajwid dan maksud perkataan daripada Quran.com; terjemahan Inggeris Saheeh International; terjemahan Melayu Abdullah Muhammad Basmeih (dimuat turun daripada AlQuran Cloud); bacaan Mishary Rashid Alafasy (EveryAyah); tafsir, pengenalan surah dan maksud perkataan Bahasa Indonesia daripada Quran.com; akar kata daripada Quranic Arabic Corpus, Universiti Leeds (GPL). Peta minda Fiqh Syafi'i: susunan bab, rujukan ayat dan hadis daripada Fiqh Syafii oleh H. Idris Ahmad (Pustaka Antara), dibaca daripada imbasan dan menunggu semakan ustaz. Buku: PDF dipaparkan dengan pdf.js (Mozilla, Apache-2.0) dan ditulis dengan pdf-lib (MIT), kedua-duanya dalam aplikasi. Kalori: nutrisi produk dari Open Food Facts (ODbL, openfoodfacts.org); idea dan formula diilhamkan oleh openCalory (MIT).")+'</div></div>';
   el.innerHTML=html;
   el.querySelectorAll("[data-maps]").forEach(function(b){ b.onclick=function(){ openFinder(b.getAttribute("data-maps")); }; });
   bindMoreNew(el); bindMq(el); bindRkSet(el.querySelector("#rkSetC"));
@@ -6406,7 +6406,7 @@ function aiSetMount(bd){ if(!bd) return; bd.innerHTML='<div class="mut small" st
     try{ AISet.render(bd.querySelector("#aiSetBox"), {N:N, S:S, esc:esc, L2x:L2x, toast:toast, load:load, save:save, on:on, off:off}); }catch(err){ console.error(err); }
     try{ vIlmu(bd.querySelector("#askBox"), "askai", true); }catch(err){ console.error(err); } };   // 0.7.59 (owner): Ask AI (explanation + text box) sits at the top of Online AI
   if(window.AISet && window.HalalAI) go_(); else loadJs((window.HalalAI?[]:["halal/halal_ai.js"]).concat(window.AISet?[]:["ai/aiset.js"]), go_, function(){ bd.innerHTML='<div class="card">'+L2x("Gagal dimuatkan","Could not load")+'</div>'; }); }
-var APP_VER="0.8.38";
+var APP_VER="0.8.40";
 // ---------- 0.4.3 phone home screen (launcher) ----------
 function homeCard(c){
   var st={}; try{ st=JSON.parse(N.homeState?N.homeState():"{}"); }catch(e){}
@@ -6464,7 +6464,7 @@ function pick8(){
 function arBlock(ar, ms, en, src){ var o={ar:ar,text:L2x(ms,en),src:src||""}; return '<div class="ar" style="font-size:calc(var(--arsize) - 2px);line-height:1.9">'+ar+'</div>'+rumiDiv(ar)+'<div class="tr">'+esc(L2x(ms,en))+'</div>'+(src?'<div class="src">'+srcHtml(src)+'</div>':'')+'<div class="tools">'+sayBtn(ar)+shareBtn(o)+'<button class="ib" data-rep="'+(SHR.length-1)+'">⚑ '+L2x("Lapor kesilapan","Report a mistake")+'</button></div>'; }
 document.addEventListener("click", function(e){ var b=e.target.closest&&e.target.closest("[data-rep]"); if(!b) return; e.preventDefault(); var o=SHR[+b.getAttribute("data-rep")]||{};
   var pg=view+(learnPg?" › "+learnPg:"");
-  var txt=L2x("Laporan kesilapan · My Ihsan 0.8.38","Mistake report · My Ihsan 0.8.38")+"\n"+L2x("Halaman: ","Page: ")+pg+"\n"+(o.ar?o.ar+"\n":"")+(o.text?o.text+"\n":"")+(o.src?L2x("Sumber: ","Source: ")+o.src+"\n":"")+L2x("Catatan saya: ","My note: ");
+  var txt=L2x("Laporan kesilapan · My Ihsan 0.8.40","Mistake report · My Ihsan 0.8.40")+"\n"+L2x("Halaman: ","Page: ")+pg+"\n"+(o.ar?o.ar+"\n":"")+(o.text?o.text+"\n":"")+(o.src?L2x("Sumber: ","Source: ")+o.src+"\n":"")+L2x("Catatan saya: ","My note: ");
   if(window.Native && N.shareTo) N.shareTo("", "", txt); else if(navigator.share) navigator.share({text:txt}).catch(function(){}); else toast(txt); }, true);
 
 // ---------- global search ----------
@@ -6995,81 +6995,122 @@ function syhProgress(txt, from){
   });
   return best;
 }
-function obNeeded(){ if(!S.onboard) return true; if(S.obAsk===false) return false; return S.obSeen!==APP_VER; }
+function obNeeded(){ return !S.onboard; }
 function applyName(){ var t=document.getElementById("topTitle"); if(t) t.textContent=(S.showName && S.uname)? "Salam, "+S.uname : "My Ihsan"; }
+// 0.8.40 (owner): the welcome is 2 pages. Page 1: the syahadah (optional) and Google sign-in with the name. Page 2: language
+// (English by default), location, prayer-time alerts (solat only) and all the lessons; Bismillah starts Quick Start, then
+// Lesson 1 (AI) and so on. After an update there is no welcome: the feature list shows for a few seconds instead (featShow).
+function obTimes(){ try{ var t=getDay(new Date()); return ["subuh","zohor","asar","maghrib","isyak"].map(function(k){ return t[k]?'<div><small>'+esc(L[k][en_()?1:0])+'</small><b>'+esc(t[k])+'</b></div>':''; }).join(""); }catch(e){ return ""; } }
+function obZone(){ var z=(window.ZONES||[]).filter(function(x){ return x[0]===S.zone; })[0]; return S.overseas?L2x("Luar Malaysia · waktu kiraan","Outside Malaysia · calculated times"):(S.zone||"")+(z?" · "+z[2].split(",")[0]:""); }
+function dsSignIn(done){ dsInit(); var h=function(r){ if(!r || r.id!=="signin") return; off("drive",h); if(!r.ok){ done({err:r.err||"err"}); return; }
+    dsTok={t:r.token, exp:r.exp}; DriveSync.signedIn({email:r.email});
+    fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+r.token}}).then(function(x){ return x.json(); }).then(function(u){ DriveSync.signedIn({email:u.email||r.email, name:u.name||"", photo:u.picture||""}); done({ok:1, name:u.given_name||u.name||"", email:u.email||r.email}); }).catch(function(){ done({ok:1, name:"", email:r.email}); })
+      .then(function(){ try{ DriveSync.sync({manual:true, full:true}); }catch(e){} }); };
+  on("drive",h); N.driveSignIn(); }
 function onboardShow(){
+  var old=document.getElementById("obx"); if(old) old.remove();
   var ov=document.createElement("div"); ov.id="obx"; document.body.appendChild(ov);
-  var step=0, prog=0, mode=null, listening=false, upd=!!S.onboard;
+  if(!S.onboard && !S.obLang0){ S.obLang0=1; setULang("en"); }
+  var step=0, prog=0, listening=false, gName="", gMsg="";
   var stopMic=function(){ if(listening && window.Native && N.stopListen) N.stopListen(); listening=false; off("speech",hs); };
   var hs=function(p){ if(p.err!==undefined){ listening=false; var mb=ov.querySelector("#obMic"); if(mb){ mb.classList.remove("rec"); mb.innerHTML="🎙 "+L2x("Cuba lagi","Try again"); } if(p.err!==7 && p.err!==6){ var e=ov.querySelector("#obErr"); if(e) e.textContent=L2x("Mikrofon tidak dapat mendengar. Cuba lagi, atau ketik perkataan.","The mic could not hear you. Try again, or tap the words."); } return; }
     if(p.ready){ var e2=ov.querySelector("#obErr"); if(e2) e2.textContent=L2x("Sedang mendengar… bacalah perlahan-lahan.","Listening… read slowly."); return; }
     var np=syhProgress(p.t, prog); if(np>prog){ prog=np; lightUp(); }
     if(p.final){ listening=false; if(prog<SYH.length){ var mb2=ov.querySelector("#obMic"); if(mb2){ mb2.classList.remove("rec"); mb2.innerHTML="🎙 "+L2x("Sambung bacaan","Keep reading"); } } } };
   var lightUp=function(){ ov.querySelectorAll(".syW").forEach(function(w,i){ w.classList.toggle("lit", i<prog); w.classList.toggle("nx", i===prog); });
-    if(prog>=SYH.length){ stopMic(); var d=ov.querySelector("#obSyhDone"); if(d){ d.style.display=""; } var mb=ov.querySelector("#obMic"); if(mb) mb.style.display="none"; var er=ov.querySelector("#obErr"); if(er) er.textContent=""; var nb=ov.querySelector("#obNext"); if(nb) nb.textContent=L2x("Seterusnya","Next")+" ›"; if(window.Native && N.vibrate) try{ N.vibrate(60); }catch(e){} } };
-  var foot=function(next){ return '<div class="obF">'+(step>0?'<button class="btn alt g3d" id="obBack">‹ '+L2x("Kembali","Back")+'</button>':'<span></span>')+'<div class="obDots">'+[0,1,2,3].map(function(i){ return '<i'+(i===step?' class="on"':'')+'></i>'; }).join("")+'</div><button class="btn gold g3d" id="obNext">'+next+'</button></div>'; };
+    if(prog>=SYH.length){ stopMic(); var d=ov.querySelector("#obSyhDone"); if(d) d.style.display=""; var mb=ov.querySelector("#obMic"); if(mb) mb.style.display="none"; var er=ov.querySelector("#obErr"); if(er) er.textContent=""; if(window.Native && N.vibrate) try{ N.vibrate(60); }catch(e){} } };
+  var keepName=function(){ var n=ov.querySelector("#obName"); if(n){ S.uname=(n.value||"").trim().slice(0,24); S.showName=!!S.uname; saveS(); applyName(); } };
+  var foot=function(left, right){ return '<div class="obF">'+left+'<div class="obDots">'+[0,1].map(function(i){ return '<i'+(i===step?' class="on"':'')+'></i>'; }).join("")+'</div>'+right+'</div>'; };
+  var finish=function(lessons){ stopMic(); S.onboard=true; S.obSeen=APP_VER; saveS(); ov.remove(); render();
+    if(lessons && window.IhsanTour && !S.kidLock) setTimeout(function(){ IhsanTour.start("quick", null, true); }, 300); };
   var draw=function(){
-    var h='<div class="obIn">';
-    // 0.5.69 (owner): the language comes first, then the name
-    if(step===1){
-      h+='<div class="obLogo">👋</div><h2>'+L2x("Siapa nama anda?","What is your name?")+'</h2>'+
-        '<label class="obL">'+L2x("Nama anda","Your name")+'</label><input id="obName" class="obInp" maxlength="24" placeholder="'+L2x("cth. Farah","e.g. Farah")+'" value="'+esc(S.uname||"")+'">'+
-        '<label class="obChk"><input type="checkbox" id="obShow"'+(S.showName!==false?' checked':'')+'> '+L2x("Tunjuk nama saya di bar atas","Show my name in the top bar")+'</label>'+
-        '<div class="mut tiny">'+L2x("Nama hanya disimpan dalam telefon ini.","Your name is only kept on this phone.")+'</div>';
-      h+='</div>'+foot(L2x("Seterusnya","Next")+' ›');
-    } else if(step===0){
-      var cur=S.ulang||S.lang||"ms";
-      h+='<div class="obLogo"><img src="logo.svg" alt="My Ihsan" width="80" height="80" style="border-radius:20px"></div><h2>'+(upd?L2x("My Ihsan telah dikemas kini","My Ihsan has been updated")+' · '+APP_VER:L2x("Selamat datang ke My Ihsan","Welcome to My Ihsan"))+'</h2><div class="obL">🌐 '+L2x("Pilih bahasa","Choose a language")+'</div><div class="obLang">'+[["ms","🇲🇾","Bahasa Melayu"],["en","🇬🇧","English"],["id","🇮🇩","Bahasa Indonesia"],["ar","🇸🇦","العربية"]].map(function(x){ return '<button class="g3d'+(cur===x[0]?' on':'')+'" data-oblang="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</button>'; }).join("")+'</div>';
-      h+='</div>'+foot(L2x("Seterusnya","Next")+' ›');
-    } else if(step===2){
-      h+='<div class="obLogo">☝️</div><h2>'+L2x("Ucapkan dua kalimah syahadah","Say the two testimonies of faith")+'</h2>'+
-        '<div class="mut small">'+L2x("Baca dengan mikrofon dan setiap perkataan akan menyala, atau ketik perkataan mengikut turutan.","Read with the microphone and each word lights up, or tap the words in order.")+'</div>'+
+    var h='<div class="obIn obP'+step+'">';
+    if(step===0){
+      h+='<div class="obHero"><img src="logo.svg" alt="My Ihsan" width="64" height="64"><div><h2>'+L2x("Selamat datang ke My Ihsan","Welcome to My Ihsan")+'</h2><div class="mut small">'+L2x("Dua halaman ringkas dan anda sudah bersedia.","Two short pages and you're ready.")+'</div></div></div><div class="obGrid">'+
+        '<div class="obSec"><div class="obSh">☝️ '+L2x("Dua kalimah syahadah","The two testimonies of faith")+'<span class="mut">'+L2x("pilihan","optional")+'</span></div>'+
+        '<div class="mut tiny">'+(WEB?L2x("Ketik perkataan mengikut turutan, atau langkau.","Tap the words in order, or skip it."):L2x("Ketik perkataan mengikut turutan atau baca dengan mikrofon, atau langkau.","Tap the words in order or read with the microphone, or skip it."))+'</div>'+
         '<div class="syG" dir="rtl">'+SYH.map(function(w,i){ return '<button class="syW'+(i<prog?' lit':'')+(i===prog?' nx':'')+'" data-sy="'+i+'"><b>'+w[0]+'</b><small>'+w[1]+'</small></button>'; }).join("")+'</div>'+
         '<div class="obMean small">'+L2x("“Aku bersaksi bahawa tiada tuhan selain Allah, dan aku bersaksi bahawa Muhammad itu utusan Allah.”","“I bear witness that there is no god but Allah, and I bear witness that Muhammad is the Messenger of Allah.”")+'</div>'+
-        (WEB?'<button id="obMic" style="display:none"></button>':'<button class="btn gold full g3d" id="obMic">🎙 '+L2x("Baca dengan mikrofon","Read with the microphone")+'</button>')+'<div class="mut tiny" id="obErr" style="text-align:center;margin-top:6px"></div>'+
-        '<div id="obSyhDone" class="obDone" style="display:none">✨ '+L2x("Alhamdulillah. Semoga Allah menetapkan iman kita.","Alhamdulillah. May Allah keep our faith firm.")+'</div>';
-      h+='</div>'+foot(prog>=SYH.length?L2x("Seterusnya","Next")+' ›':L2x("Langkau","Skip")+' ›');
+        (WEB?'':'<button class="btn alt full g3d" id="obMic">🎙 '+L2x("Baca dengan mikrofon","Read with the microphone")+'</button>')+'<div class="mut tiny" id="obErr" style="text-align:center;margin-top:4px"></div>'+
+        '<div id="obSyhDone" class="obDone" style="display:none">✨ '+L2x("Alhamdulillah. Semoga Allah menetapkan iman kita.","Alhamdulillah. May Allah keep our faith firm.")+'</div></div>'+
+        '<div class="obSec"><div class="obSh">👤 '+L2x("Anda","You")+(window.DriveSync&&DriveSync.meta().signed?'<span class="obOk">✓ '+L2x("disegerak","synced")+'</span>':'')+'</div>'+
+        '<button class="obGBtn" id="obG"><span class="obGl">G</span>'+L2x("Teruskan dengan Google","Continue with Google")+'</button><div class="mut tiny" id="obGMsg">'+esc(gMsg||L2x("Nama anda diambil dari Google dan data anda disegerak ke Google Drive anda sendiri.","Your name comes from Google, and your data syncs to your own Google Drive."))+'</div>'+
+        '<label class="obL">'+L2x("Nama anda","Your name")+'</label><input id="obName" class="obInp" maxlength="24" placeholder="Farah" value="'+esc(gName||S.uname||"")+'"></div></div>';
+      h+='</div>'+foot('<button class="btn alt g3d" id="obSkip">'+L2x("Langkau","Skip")+'</button>','<button class="btn gold g3d" id="obNext">'+L2x("Seterusnya","Next")+' ›</button>');
     } else {
-      h+='<div class="obLogo">✅</div><h2>'+L2x("Hampir siap","Almost done")+'</h2>';
-      if(!upd) h+='<div class="small">'+(WEB?L2x("Benarkan lokasi untuk zon waktu solat JAKIM.","Allow location for the JAKIM prayer zone."):L2x("Benarkan lokasi untuk zon waktu solat JAKIM dan kiblat, dan notifikasi untuk makluman waktu solat.","Allow location for the JAKIM prayer zone and Qibla, and notifications for prayer alerts."))+'</div><div class="btns" style="margin:10px 0"><button class="btn alt g3d" id="obLoc2">📍 '+L2x("Lokasi","Location")+'</button>'+(WEB?'':'<button class="btn alt g3d" id="obNot2">🔔 '+L2x("Notifikasi","Notifications")+'</button>')+'</div>';
-      h+='<label class="obChk"><input type="checkbox" id="obAsk"'+(S.obAsk!==false?' checked':'')+'> '+L2x("Tunjuk skrin alu-aluan ini setiap kali aplikasi dikemas kini","Show this welcome screen every time the app is updated")+'</label>'+
-        '<div class="mut tiny">'+L2x("Boleh diubah kemudian dalam Tetapan › Paparan & bahasa.","You can change this later in Settings › Display & language.")+'</div>';
-      if(!upd && !S.kidLock && window.IhsanTour) h+=IhsanTour.choiceHtml();
-      h+='</div>'+foot((!upd && window.IhsanTour ? L2x("Langkau","Skip") : L2x("Mula","Start"))+' ✓');
+      var cur=S.ulang||"en", notOk=!WEB && N.hasPerm && N.hasPerm("notif"), locOk=S.lat!=null || (!WEB && N.hasPerm && N.hasPerm("location"));
+      h+='<div class="obGrid">'+
+        '<div class="obSec"><div class="obSh">🌐 '+L2x("Bahasa","Language")+'</div><div class="obLang">'+[["en","🇬🇧","English"],["ms","🇲🇾","Bahasa Melayu"],["id","🇮🇩","Bahasa Indonesia"],["ar","🇸🇦","العربية"]].map(function(x){ return '<button class="g3d'+(cur===x[0]?' on':'')+'" data-oblang="'+x[0]+'"><span>'+x[1]+'</span>'+x[2]+'</button>'; }).join("")+'</div></div>'+
+        '<div class="obSec"><div class="obSh">📍 '+L2x("Lokasi waktu solat","Prayer location")+(locOk?'<span class="obOk">✓</span>':'')+'</div><div class="mut tiny">'+L2x("Untuk zon waktu solat JAKIM dan arah kiblat.","For the JAKIM prayer zone and the Qibla.")+'</div>'+
+          '<div class="obRow"><div class="obZ"><b>'+esc(obZone())+'</b></div><button class="btn'+(locOk?' alt':' gold')+' g3d" id="obLoc">📍 '+(locOk?L2x("Kemas kini","Update"):L2x("Benarkan lokasi","Allow location"))+'</button></div><div class="obTimes">'+obTimes()+'</div></div>'+
+        '<div class="obSec obNot"><div class="obSh">🔔 '+L2x("Makluman waktu solat","Prayer-time alerts")+(notOk?'<span class="obOk">✓</span>':'')+'</div>'+
+          '<div class="obNp"><span>🕌</span><div>'+L2x("Notifikasi digunakan <b>hanya untuk 5 waktu solat</b>, supaya anda tidak terlepas solat. Tiada iklan, tiada berita, tiada makluman lain.","Notifications are used <b>only for the 5 daily prayers</b>, so you never miss solat. No ads, no news, no other alerts.")+'</div></div>'+
+          '<div class="obOnly">'+["subuh","zohor","asar","maghrib","isyak"].map(function(k){ return '<span>✓ '+esc(L[k][en_()?1:0])+'</span>'; }).join("")+'<span class="no">'+L2x("iklan","ads")+'</span></div>'+
+          (WEB?'<div class="mut tiny">'+L2x("Makluman dengan azan ada dalam aplikasi Android.","Alerts with azan are in the Android app.")+'</div>':'<button class="btn'+(notOk?' alt':' gold')+' full g3d" id="obNot">🔔 '+(notOk?L2x("Dibenarkan ✓","Allowed ✓"):L2x("Benarkan makluman solat","Allow prayer alerts"))+'</button>')+'</div>'+
+        (S.kidLock||!window.IhsanTour?'':'<div class="obSec obLes"><div class="obSh">📚 '+L2x("Pelajaran","Lessons")+'<span class="mut">~40 min</span></div><div class="mut tiny">'+L2x("Bismillah mula dengan Mula Pantas, kemudian Pelajaran 1 (AI) dan seterusnya. Jeda bila-bila masa; ia tunggu di atas Utama.","Bismillah starts Quick Start, then Lesson 1 (AI) and so on. Pause any time; they wait at the top of Home.")+'</div>'+
+          '<div class="obLs">'+(window.IhsanTour?IhsanTour._chapters():[]).map(function(c, i){ return '<div><span>'+c[1]+'</span>'+esc(L2x(c[2],c[3]))+'<small>'+(i?L2x("Pelajaran ","Lesson ")+i:L2x("Mula","Start"))+'</small></div>'; }).join("")+'</div></div>')+
+        '</div>';
+      h+='</div>'+foot('<button class="btn alt g3d" id="obBack">‹ '+L2x("Kembali","Back")+'</button>','<button class="btn gold g3d obGo" id="obNext">'+L2x("Bismillah, mula","Bismillah, start")+' ›</button>')+
+        (S.kidLock||!window.IhsanTour?'':'<div class="obNoL"><a href="#" id="obNoL">'+L2x("Mula tanpa pelajaran","Start without the lessons")+'</a></div>');
     }
-    ov.innerHTML=h;
-    var nx=ov.querySelector("#obNext"), bk=ov.querySelector("#obBack");
-    if(bk) bk.onclick=function(){ stopMic(); step--; draw(); };
-    nx.onclick=function(){
-      if(step===1){ S.uname=(ov.querySelector("#obName").value||"").trim().slice(0,24); S.showName=ov.querySelector("#obShow").checked; saveS(); applyName(); }
-      if(step===2) stopMic();
-      if(step===3){ S.obAsk=ov.querySelector("#obAsk").checked; S.onboard=true; S.obSeen=APP_VER; saveS(); ov.remove(); render(); return; }
-      step++; draw(); };
-    ov.querySelectorAll("[data-oblang]").forEach(function(b){ b.onclick=function(){ var v=b.getAttribute("data-oblang"); setULang(v); arLoad(draw); }; });
+    ov.innerHTML=h; ov.scrollTop=0;
+    var nx=ov.querySelector("#obNext"), bk=ov.querySelector("#obBack"), sk=ov.querySelector("#obSkip");
+    if(bk) bk.onclick=function(){ step=0; draw(); };
+    if(sk) sk.onclick=function(){ stopMic(); step=1; draw(); };
+    nx.onclick=function(){ if(step===0){ keepName(); stopMic(); step=1; draw(); return; } finish(true); };
+    var nl=ov.querySelector("#obNoL"); if(nl) nl.onclick=function(e){ e.preventDefault(); finish(false); };
+    ov.querySelectorAll("[data-oblang]").forEach(function(b){ b.onclick=function(){ setULang(b.getAttribute("data-oblang")); arLoad(draw); }; });
     ov.querySelectorAll("[data-sy]").forEach(function(b){ b.onclick=function(){ var i=+b.getAttribute("data-sy"); if(i===prog){ prog++; lightUp(); if(window.Native && N.speak && i<SYH.length) try{ N.speak(SYH[i][0],"ar"); }catch(e){} } else if(i>prog){ b.classList.add("shake"); setTimeout(function(){ b.classList.remove("shake"); },400); } }; });
+    var g=ov.querySelector("#obG"); if(g) g.onclick=function(){ var m=ov.querySelector("#obGMsg"); m.textContent="⏳ "+L2x("Membuka Google…","Opening Google…");
+      dsSignIn(function(r){ if(!document.body.contains(ov)) return; var n=ov.querySelector("#obName");
+        if(r.err){ gMsg=r.err==="cancel"?"":"⚠️ "+L2x("Log masuk gagal. Taip nama anda atau langkau.","Sign-in failed. Type your name or skip."); if(m) m.textContent=gMsg; return; }
+        gName=r.name || (n?n.value:""); gMsg="✓ "+L2x("Log masuk sebagai ","Signed in as ")+(r.email||""); if(step===0) draw(); }); };
     var mic=ov.querySelector("#obMic"); if(mic) mic.onclick=function(){
       if(!window.Native || !N.listen){ ov.querySelector("#obErr").textContent=L2x("Mikrofon hanya dalam aplikasi telefon. Ketik perkataan.","The microphone works in the phone app only. Tap the words."); return; }
       if(N.canListen && !N.canListen()){ ov.querySelector("#obErr").textContent=L2x("Telefon ini tiada pengecaman suara. Ketik perkataan.","This phone has no speech recognition. Tap the words."); return; }
       var start=function(){ off("speech",hs); on("speech",hs); listening=true; mic.classList.add("rec"); mic.innerHTML="⏺ "+L2x("Sedang mendengar…","Listening…"); N.listen("ar-SA"); };
       if(listening){ stopMic(); mic.classList.remove("rec"); mic.innerHTML="🎙 "+L2x("Baca dengan mikrofon","Read with the microphone"); return; }
       if(N.hasPerm("mic")) start(); else { var hp=function(p){ if(p.which!=="mic") return; off("perm",hp); if(p.granted) start(); else ov.querySelector("#obErr").textContent=L2x("Kebenaran mikrofon ditolak. Ketik perkataan.","Microphone permission denied. Tap the words."); }; on("perm",hp); N.requestPerm("mic"); } };
-    ov.querySelectorAll("[data-obtour]").forEach(function(b){ b.onclick=function(){ var m=b.getAttribute("data-obtour"); S.obAsk=ov.querySelector("#obAsk").checked; S.onboard=true; S.obSeen=APP_VER; saveS(); ov.remove(); render(); setTimeout(function(){ IhsanTour.start(m); }, 300); }; });
-    var l2=ov.querySelector("#obLoc2"); if(l2) l2.onclick=function(){ askLocation(true); };
-    var n2=ov.querySelector("#obNot2"); if(n2) n2.onclick=function(){ N.requestPerm("notif"); };
-    if(step===2 && prog>=SYH.length) lightUp();
+    var lc=ov.querySelector("#obLoc"); if(lc) lc.onclick=function(){ var hl=function(){ off("location",hl); setTimeout(function(){ if(document.body.contains(ov) && step===1) draw(); }, 400); }; on("location",hl); askLocation(true); };
+    var nt=ov.querySelector("#obNot"); if(nt) nt.onclick=function(){ var hp=function(p){ if(p.which!=="notif") return; off("perm",hp); if(document.body.contains(ov) && step===1) draw(); }; on("perm",hp); N.requestPerm("notif"); };
+    if(step===0 && prog>=SYH.length) lightUp();
   };
   draw();
+}
+// 0.8.40 (owner): after an update, the list of features shows for a few seconds (new ones first, in gold), then hides itself.
+// Add a line here with the version when a feature is added or changed; it is highlighted for anyone updating past that version.
+var FEAT=[["🕌","Waktu solat JAKIM, azan & kiblat","JAKIM prayer times, azan & Qibla","0"],["📖","Al-Quran: Ayat, Tilawah, Mushaf, Terjemahan","Quran: Ayat, Tilawah, Mushaf, Translation","0.8.38"],
+  ["🎤","Tasmik: baca dan semak, cari ayat dengan membaca","Recite: read and check, find an ayah by reciting","0.8.39"],["📿","Zikir, doa & rakaat","Zikir, doa & rakaat counter","0"],["🎒","Sekolah: kuiz Tahun 1 hingga Tingkatan 5","School: quizzes from Year 1 to Form 5","0.8.36"],
+  ["📝","Soalan terkini anak dalam Laporan","Your child's latest questions in Report","0.8.31"],["📄","Kertas Bumi Gemilang & sumber setiap subjek","Bumi Gemilang papers & a source for every subject","0.8.35"],["🏃","Senaman dengan kamera Ikut","Workout with the Follow camera","0.8.30"],
+  ["🤖","AI untuk Karya, resepi dan pelajaran","AI for writing, recipes and lessons","0"],["🛒","Kedai: kaunter jual, resit & stok","Shop: sales counter, receipts & stock","0"],["💰","Wang: belanja, zakat, hutang & wasiat","Money: spending, zakat, debts & wasiat","0"],
+  ["👨‍👩‍👧","Keluarga: salasilah, bayi, jagaan","Family: family tree, baby, care","0"],["🏷️","Halal: imbas label & nombor E","Halal: scan labels & E-numbers","0"],["🍳","Resepi dari pautan dan video","Recipes from links and videos","0"],
+  ["♟️","Istana Catur & 20 teka-teki IQ","Chess Palace & 20 IQ puzzles","0"],["🗣","Bertutur Arab & radio Islam","Speak Arabic & Islamic radio","0"],["🧭","Kisah, haji & umrah, falak, kalendar","Stories, hajj & umrah, astronomy, calendar","0"],
+  ["⟳","Sync Google Drive & aplikasi web","Google Drive sync & the web app","0"],["👋","Alu-aluan 2 halaman & pelajaran di Utama","2-page welcome & lessons on Home","0.8.40"]];
+function vnum(v){ var p=String(v||"0").split("."); return (+p[0]||0)*1e6+(+p[1]||0)*1e3+(+p[2]||0); }
+function featShow(since){
+  var old=document.getElementById("ftx"); if(old) old.remove();
+  var s0=vnum(since), list=FEAT.map(function(f){ return {f:f, nw:since!=null && vnum(f[3])>s0}; });
+  list.sort(function(a,b){ return (b.nw?1:0)-(a.nw?1:0); }); var nN=list.filter(function(x){ return x.nw; }).length;
+  var el=document.createElement("div"); el.id="ftx"; el.className="ftx";
+  el.innerHTML='<div class="ftH"><b>✨ My Ihsan '+esc(APP_VER)+'</b><span class="mut tiny">'+(nN?nN+L2x(" baharu"," new"):L2x("semua ciri","all features"))+'</span><button class="ftX" aria-label="✕">✕</button></div><div class="ftL">'+
+    list.map(function(x){ return '<span class="ftI'+(x.nw?' nw':'')+'">'+x.f[0]+' '+esc(L2x(x.f[1],x.f[2]))+(x.nw?' <i>'+L2x("BAHARU","NEW")+'</i>':'')+'</span>'; }).join("")+'</div><div class="ftBar"><i></i></div>';
+  document.body.appendChild(el);
+  var t=null, hide=function(){ clearTimeout(t); el.classList.add("out"); setTimeout(function(){ if(el.parentNode) el.remove(); }, 400); };
+  t=setTimeout(hide, 9000);
+  el.addEventListener("pointerdown", function(e){ if(e.target.closest(".ftX")) return; clearTimeout(t); el.classList.add("hold"); });
+  el.querySelector(".ftX").onclick=hide;
+  return el;
 }
 function nameCard(){
   var c=document.createElement("div"); c.className="card";
   c.innerHTML='<h3>🖥 '+L2x("Nama & skrin alu-aluan","Name & welcome screen")+'</h3><div class="set"><span>'+L2x("Nama","Name")+'</span><input id="nmIn" class="obInp" maxlength="24" value="'+esc(S.uname||"")+'" style="max-width:170px;font-size:15px;padding:8px"></div>'+
     '<label class="obChk"><input type="checkbox" id="nmShow"'+(S.showName?' checked':'')+'> '+L2x("Tunjuk nama di bar atas","Show name in the top bar")+'</label>'+
-    '<label class="obChk"><input type="checkbox" id="nmAsk"'+(S.obAsk!==false?' checked':'')+'> '+L2x("Tunjuk skrin alu-aluan setiap kali dikemas kini","Show the welcome screen after every update")+'</label>'+
-    '<button class="btn alt full g3d" id="nmAgain" style="margin-top:6px">👋 '+L2x("Buka skrin alu-aluan sekarang","Open the welcome screen now")+'</button>';
+    '<label class="obChk"><input type="checkbox" id="nmAsk"'+(S.obAsk!==false?' checked':'')+'> '+L2x("Tunjuk senarai ciri seketika selepas setiap kemas kini","Show the feature list briefly after every update")+'</label>'+
+    '<div class="btns" style="margin-top:6px"><button class="btn alt g3d" id="nmAgain">👋 '+L2x("Skrin alu-aluan","Welcome screen")+'</button><button class="btn alt g3d" id="nmFeat">✨ '+L2x("Senarai ciri","Feature list")+'</button></div>';
   c.querySelector("#nmIn").onchange=function(){ S.uname=this.value.trim().slice(0,24); saveS(); applyName(); };
   c.querySelector("#nmShow").onchange=function(){ S.showName=this.checked; saveS(); applyName(); };
   c.querySelector("#nmAsk").onchange=function(){ S.obAsk=this.checked; saveS(); };
-  c.querySelector("#nmAgain").onclick=onboardShow;
+  c.querySelector("#nmAgain").onclick=onboardShow; c.querySelector("#nmFeat").onclick=function(){ featShow(null); };
   return c;
 }
 
@@ -7077,7 +7118,7 @@ function nameCard(){
 applyTheme(); applyFont(); if(window.IdLang && S.ulang==="id") IdLang.set(true); arApply();
 applyName(); if((S.kidLock||S.appLock) && window.Native && N.lockTask) setTimeout(function(){ N.lockTask(true); }, 600);
 on("resume", function(){ setTimeout(lockRepin, 400); });
-setTimeout(function(){ var ran=0, ob=function(){ if(ran++) return; if(obNeeded() && !S.kidLock && !S.appLock) onboardShow(); }; if(S.kidLock || WEB) ob(); else { var t=setTimeout(ob, 1500); tourLoad(function(){ clearTimeout(t); ob(); if(view==="home" && S.onboard) render(); }); } }, 250);
+setTimeout(function(){ var ran=0, ob=function(){ if(ran++) return; if(obNeeded() && !S.kidLock && !S.appLock) onboardShow(); else if(S.onboard && S.obSeen!==APP_VER){ var was=S.obSeen; S.obSeen=APP_VER; saveS(); if(S.obAsk!==false && !S.kidLock && !S.appLock) setTimeout(function(){ featShow(was); }, 1200); } }; if(S.kidLock) ob(); else { var t=setTimeout(ob, 1500); tourLoad(function(){ clearTimeout(t); ob(); if(view==="home" && S.onboard) render(); }); } }, 250);
 on("pause", function(){ usageOn(false); if(jnOpen && jnData().lock){ jnOpen=false; var o=document.getElementById("overlay"); if(o && o.querySelector("#jnG")) closeOverlay(); if(view==="cal") render(); } jnOpen=false; });
 on("resume", function(){ usageOn(true); });
 on("widgetRakaat", function(){
