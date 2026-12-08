@@ -175,10 +175,11 @@ function openQuiz(h){ init(h);
 
 // ================= SIRAH SNIPPET (idea 48) =================
 var SNIP=null;
-function sirahSnippet(box, h){ init(h);
-  var fill=function(){ if(!window.SIRAH || !SIRAH.length || !document.body.contains(box)) return; var t=new Date(), di=Math.floor((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5), ev=SIRAH[di%SIRAH.length];
+// 0.8.48 (owner): off = days before / after today, nav = the widget's ‹ › buttons (from app.js wNav)
+function sirahSnippet(box, h, off, nav){ init(h);
+  var fill=function(){ if(!window.SIRAH || !SIRAH.length || !document.body.contains(box)) return; var t=new Date(), di=Math.floor((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)+(off||0), ev=SIRAH[((di%SIRAH.length)+SIRAH.length)%SIRAH.length];
     var txt=String(L2(ev.f[0],ev.f[1])||"").split("\n")[0]; if(txt.length>320) txt=txt.slice(0,txt.lastIndexOf(" ",310))+"…";
-    box.innerHTML='<div class="card xsn"><div class="mut tiny">🐪 '+L2("Sirah hari ini","Today's Sirah")+' · '+E(ev.yt?L2(ev.yt[0],ev.yt[1]):ev.w?L2(ev.w[0],ev.w[1]):(ev.y+L2(" M"," CE")))+'</div><h3 style="margin:4px 0">'+E(L2(ev.t[0],ev.t[1]))+'</h3><div class="small" style="line-height:1.55">'+E(txt)+'</div><button class="btn alt full g3d" id="xsnGo" style="margin-top:8px">'+L2("Baca dalam garis masa ›","Read in the timeline ›")+'</button></div>';
+    box.innerHTML='<div class="card xsn"><div class="mut tiny wnavh">🐪 '+L2("Sirah hari ini","Today's Sirah")+' · '+E(ev.yt?L2(ev.yt[0],ev.yt[1]):ev.w?L2(ev.w[0],ev.w[1]):(ev.y+L2(" M"," CE")))+(nav||"")+'</div><h3 style="margin:4px 0">'+E(L2(ev.t[0],ev.t[1]))+'</h3><div class="small" style="line-height:1.55">'+E(txt)+'</div><button class="btn alt full g3d" id="xsnGo" style="margin-top:8px">'+L2("Baca dalam garis masa ›","Read in the timeline ›")+'</button></div>';
     box.querySelector("#xsnGo").onclick=function(){ H.openSirah(ev.id); }; };
   if(window.SIRAH && SIRAH.length) fill(); else H.loadJs(["sirah_data_0.js","sirah_data_1.js","sirah_data_2.js","sirah_data_3.js"], fill);
 }

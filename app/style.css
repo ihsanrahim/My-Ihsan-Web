@@ -2946,9 +2946,9 @@ html[data-dz=s] body.ntTop #hBtns button,html[data-dz=s] body.ntTop #hMenu{trans
 .obNp{display:flex;gap:10px;align-items:center;font-size:13.5px;line-height:1.4}.obNp>span{font-size:26px}.obNp b{color:var(--gold)}
 .obOnly{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.obOnly span{font-size:11.5px;padding:2px 8px;border-radius:9px;background:var(--card);border:1px solid var(--line)}.obOnly .no{color:var(--mut);text-decoration:line-through}
 .obLs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:5px;margin-top:8px}
-.obLs div{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:5px 3px;text-align:center;font-size:10.5px;line-height:1.15}
-.obLs div span{display:block;font-size:18px}.obLs div small{display:block;color:var(--mut);font-size:9.5px;margin-top:1px}
-.obLs div:first-child{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.obLs button{font:inherit;color:inherit;cursor:pointer}.obLs div,.obLs button{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:5px 3px;text-align:center;font-size:10.5px;line-height:1.15}
+.obLs div span,.obLs button span{display:block;font-size:18px}.obLs div small,.obLs button small{display:block;color:var(--mut);font-size:9.5px;margin-top:1px}
+.obLs button.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
 .obGo{font-weight:800}
 .obNoL{text-align:center;padding:0 0 calc(14px + env(safe-area-inset-bottom));font-size:12.5px}.obNoL a{color:var(--mut)}
 @media (min-width:880px){
@@ -2956,7 +2956,7 @@ html[data-dz=s] body.ntTop #hBtns button,html[data-dz=s] body.ntTop #hMenu{trans
   .obHero{margin-bottom:22px}.obHero img{width:84px;height:84px}.obHero h2{font-size:32px}
   .obGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
   .obSec{padding:16px 18px}.obSec .syW b{font-size:30px}
-  .obP1 .obLes{grid-column:1 / -1}.obLs{grid-template-columns:repeat(6,1fr)}.obLs div{padding:9px 4px;font-size:12px}.obLs div span{font-size:22px}
+  .obP1 .obLes{grid-column:1 / -1}.obLs{grid-template-columns:repeat(6,1fr)}.obLs div,.obLs button{padding:9px 4px;font-size:12px}.obLs div span,.obLs button span{font-size:22px}
 }
 /* 0.8.40 (owner): the feature list after an update: shows for 9 s (tap to keep), new ones first in gold */
 .ftx{position:fixed;left:10px;right:10px;bottom:calc(var(--dockH,120px) + 10px);z-index:8500;max-width:640px;margin:0 auto;background:linear-gradient(var(--card),var(--card)),var(--bg);border:1.5px solid var(--gold);border-radius:18px;padding:10px 12px 8px;box-shadow:0 12px 34px rgba(0,0,0,.5);animation:ftIn .35s ease-out;transition:opacity .35s,transform .35s}
@@ -3062,3 +3062,12 @@ html[data-dz=s] body.ntTop #hBtns button,html[data-dz=s] body.ntTop #hMenu{trans
 @media (prefers-reduced-motion:reduce){.rkRain,.rkBolt{animation:none}}
 /* 0.8.47 rakaat Body mode: small mirrored camera preview so the person can check they are in the picture */
 .pray .pcam{position:absolute;left:12px;bottom:12px;width:72px;height:96px;object-fit:cover;transform:scaleX(-1);border-radius:10px;opacity:.45;z-index:3;pointer-events:none}
+/* 0.8.48 Add widget: shortcut tiles 4 in a row, grouped by tab; the category chips stay readable over the previews */
+.wacats{background:linear-gradient(var(--card),var(--card)),var(--bg);z-index:5}
+.waTG{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 8px}
+.waT{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font:inherit;min-width:0}
+.waT .wi{font-size:24px;line-height:1}.waT .wtn{font-size:11px;line-height:1.2;text-align:center;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.waT i{position:absolute;top:4px;right:6px;font-style:normal;font-size:11px;opacity:.75}.waT.on{opacity:.6;border-color:var(--gold)}.waT.on i{color:var(--gold);opacity:1}
+.waSub{margin:8px 2px 2px;text-transform:none}
+.wahd{scroll-margin-top:64px}
+.wasma{position:relative}.wasma>.wnav{position:absolute;top:4px;left:4px;display:flex;gap:2px;z-index:2}
