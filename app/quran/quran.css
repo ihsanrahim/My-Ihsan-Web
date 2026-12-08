@@ -416,3 +416,5 @@ html #qBody.qflowv .qa.play,html #qBody.qflowv .qa.hl{background:rgba(201,166,70
 /* 0.8.39 (owner): Recite: start button with an ayah number box beside it (type, drag or scroll) */
 .qrcgo{display:flex;gap:8px;margin-top:10px;align-items:stretch}.qrcgo .btn{flex:1;min-width:0}
 .qrcn{flex:0 0 76px;width:76px;text-align:center;font-size:20px;font-weight:700;border-radius:12px;border:1px solid var(--gold);background:var(--card);color:var(--fg);touch-action:none;padding:4px 2px;box-sizing:border-box}
+/* 0.8.41 (owner): the open tab in the Quran home dock is yellow */
+.qdock .chip.on{background:linear-gradient(180deg,#f3d27a,#c9a646)!important;color:#1a1405!important;border-color:#c9a646!important;font-weight:700}

@@ -1,5 +1,5 @@
 /* My Ihsan 0.6.39 (steps updated 0.6.57 from the owner's "My Ihsan Lessons 2" page, artifact BH8oq6cN6wP1n7ngoREgZu) · tours as a Quick Start plus 10 separate lessons (owner's "Quick start and 10 lessons" page, artifact KZLd286sKni24Zw4JrCZLk).
-   The Quick Start runs after onboarding; the lessons wait in Settings › Backup & about › Tours, in any order, each with its own progress
+   The Quick Start runs after onboarding; the lessons wait in Settings › My Ihsan Tutorial, in any order, each with its own progress
    (ihsan_tour.p[<lesson>] = {step, max, done}). A coach-mark engine: a spotlight hole over the target, a bubble with Back / Next / Pause / Exit
    and "Step n / N". Tap steps wait for the person to do it, with "Skip ›". Pause leaves a ▶ chip; Exit stops but keeps the place, so ▶ Continue
    on the lesson card picks it up. The tours only show things; the only changes are the ones the person makes in a tap step.
@@ -44,7 +44,7 @@ var S0=[
   ["q.strip","side","#sdFav","Kedua-duanya ada di sini sekarang, di bawah bar kiri, sekali tekan sahaja.","Both are here now, at the bottom of the left bar, one tap away."],
   ["q.row","home","#qtBar","Ia juga ada dalam baris ini di atas tab bawah. Letak ☆ pada apa-apa yang anda selalu guna.","They also sit in this row above the bottom tabs. Put ☆ on anything you use often."],
   ["q.date", "tab:cal/bulan", ".ibdtT", "Tarikh dan masa: tekan kotak tarikh dan roda akan muncul. Tekan kotak sekali lagi untuk menaip, cth. 25/12. Hari ini hanya sekali tekan.", "Dates and times: tap a date box and the wheel drops down. Tap the box again to type, e.g. 25/12. Today is one tap away.", "tap"],
-  ["q.about","set:sandaran","#tourCard","10 pelajaran ada di sini, setiap satu dengan kemajuannya sendiri. Pilih mana-mana, bila-bila anda ada 3 minit.","The 10 lessons live here, each with its own progress. Pick any one, whenever you have 3 minutes."],
+  ["q.about","set:tutorial","#tourCard","10 pelajaran ada di sini, setiap satu dengan kemajuannya sendiri. Pilih mana-mana, bila-bila anda ada 3 minit.","The 10 lessons live here, each with its own progress. Pick any one, whenever you have 3 minutes."],
   ["q.web", "close", "", "Di komputer, ciri khas telefon kelihatan kelabu dengan 📱, seperti masa skrin atau pembesar suara. Yang lain semua berfungsi di sana juga.", "On a computer, phone-only things show grey with 📱, like screen time or the speaker. Everything else works there too."],
   ["q.end","close","","Itu sahaja! Kami cadangkan mula dengan pelajaran 1: hidupkan pembantu AI anda. Ia membuka import resepi, bacaan label halal, resit dan banyak lagi.","That's it! We suggest starting with lesson 1: switch on your AI helper. It unlocks recipe import, halal label reading, receipts and more."]
  ]],
@@ -310,7 +310,7 @@ function act(a){
   if(a==="pause"){ pause(); return; }
   if(a==="exit"){ stop(); return; }
   if(a==="l1"){ markSeen(cur.list[cur.i].id); finish(true); start("l1"); return; }
-  if(a==="hub"){ markSeen(cur.list[cur.i].id); finish(true); H.settings("sandaran"); return; }
+  if(a==="hub"){ markSeen(cur.list[cur.i].id); finish(true); H.settings("tutorial"); return; }
   if(a==="done"){ markSeen(cur.list[cur.i].id); finish(); return; }
   if(a==="later"){ markSeen(cur.list[cur.i].id); var s2=ld(); s2.chain=0; sv(s2); finish(); return; }
 }
@@ -369,7 +369,7 @@ function card(el){
 function choiceHtml(){ var c=counts();
   return '<div class="trChoice"><div class="small" style="margin:6px 0 8px">'+L("Mahu kenali aplikasi dalam 2 minit? Jeda bila-bila masa.","Want a 2-minute look around? You can pause any time.")+'</div>'+
     '<button class="btn full g3d" data-obtour="quick">⚡ '+L("Mula Pantas","Quick Start")+' · '+c.quick+L(" langkah"," steps")+'</button>'+
-    '<div class="mut tiny" style="margin-top:6px">'+L("10 pelajaran lagi menunggu dalam Tetapan › Sandaran & perihal › Lawatan.","10 more lessons wait in Settings › Backup & about › Tours.")+'</div></div>'; }
+    '<div class="mut tiny" style="margin-top:6px">'+L("10 pelajaran lagi menunggu dalam Tetapan › Tutorial My Ihsan.","10 more lessons wait in Settings › My Ihsan Tutorial.")+'</div></div>'; }
 // 0.8.40 (owner): the Lessons card on Home shows every lesson as a tile (done ✓, in progress, next in gold) until ✕
 function homeCard(){ var st=ld(); if(st.homeX) return ""; var all=CH.map(function(c){ return [c, prog(c[0])]; }), doneN=all.filter(function(x){ return x[1].done; }).length; if(doneN>=CH.length) return "";
   var p=paused(), nx=null; all.forEach(function(x){ if(!nx && !x[1].done) nx=x[0][0]; });

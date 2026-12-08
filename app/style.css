@@ -2970,3 +2970,93 @@ html[data-dz=s] body.ntTop #hBtns button,html[data-dz=s] body.ntTop #hMenu{trans
 .ftBar{height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:8px}.ftBar i{display:block;height:100%;background:var(--gold);animation:ftT 9s linear forwards}
 .ftx.hold .ftBar{visibility:hidden}
 @keyframes ftT{from{width:100%}to{width:0}}
+/* 0.8.41 (owner): Doa level-5 tabs in 2 rows that fit the width; level 4 (groups + Ruqyah, Rabbana, Asmaul Husna) in one row; Sunnah's 6 one-word tabs fit too */
+#view .dsubs.dfit,#view.imNest .dock.dk4 .dsubs.dfit{display:grid!important;grid-template-columns:repeat(var(--dc,6),minmax(0,1fr))!important;overflow:visible;gap:4px;padding:4px 4px}
+#view.imNest .dock.dk4 .dsubs.dfit .dsub,#view .dsubs.dfit .dsub{flex:none;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;line-height:1.15;font-size:10.5px;padding:5px 2px;min-height:34px;border-radius:10px;overflow:hidden;word-break:break-word}
+#view.imNest .dock.dk4 .dgrps{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;overflow:visible;gap:4px;padding:4px}
+#view.imNest .dock.dk4 .dgrps .dgrp{flex:none;flex-direction:column;gap:1px;padding:4px 1px;font-size:9.5px;border-radius:10px;white-space:normal;line-height:1.1;text-align:center;justify-content:center;overflow:hidden}
+#view.imNest .dock.dk4 .lv2.lv6{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;overflow:visible;gap:4px;padding:4px}
+#view.imNest .dock.dk4 .lv2.lv6 button{flex:none;flex-direction:column;gap:1px;padding:4px 1px;font-size:10.5px;border-radius:10px;justify-content:center;overflow:hidden;text-overflow:ellipsis}
+/* Amal › Zikir: Wirid and Ma'thurat, morning and evening; the ↔ (one card at a time) is bigger */
+.zk4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:1;min-width:0}
+#view.imNest .dock.dk4 .zk4 .chip,.zk4 .chip{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px;font-size:11px;line-height:1.15;white-space:nowrap;overflow:hidden;border-radius:10px;min-width:0}
+.zk4 .chip small{font-size:9.5px;opacity:.8;font-weight:500}
+#view.imNest .dock.dk4 .tabrow:has(.zk4){overflow:visible;align-items:center}
+.trt.zkH{flex:none;gap:6px}.trt.zkH>span:first-child{font-size:26px;line-height:1;font-weight:800;color:var(--gold)}
+/* Solat › Rakaat: wide banner with the Android hint; compass and tasbih side by side, either one opens full width */
+.rkban .rbhint{position:absolute;right:12px;bottom:14px;max-width:52%;font-size:11.5px;line-height:1.3;text-align:right;background:rgba(0,0,0,.32);color:#fff;padding:5px 8px;border-radius:10px;text-shadow:none}
+.imDuo{margin-top:10px}
+.imDuo.big{grid-template-columns:1fr}
+.imDuo .imQb.on{cursor:default;padding:12px}
+.imDuo .imQb.on .compass{max-width:300px}
+.imDuo .imQb.on .btns,.imDuo .imQb.on .mut.small:not(#qHead),.imDuo .imQb.on .warnbox{display:revert!important}
+.imDuo .imQb.on #qDeg{font-size:30px!important}
+.imTb{margin:0;padding:8px 6px;cursor:pointer;min-width:0;overflow:hidden}
+.imTb.on{cursor:default;padding:8px}
+.imTb.on .card.tasbih,.imTb.on .tcCard{box-shadow:none}
+/* 0.8.41b (owner): compact compass and tasbih centred with bigger circles; the tasbih ring counts, ⤢ Open under each; the big view has a header row */
+.imDuo>.card:not(.on){display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.imDuo>.card:not(.on)>*{width:100%}
+.imDuo .imQb:not(.on) .compass{max-width:170px;height:auto;aspect-ratio:1}
+.imOpen{margin:8px auto 0;padding:5px 14px;font-size:12.5px}
+.imBigH{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 6px}#imTb .imBigH h3,#imQ .imBigH h3{margin:0 auto 0 4px;font-size:15px}
+.imDuo .card.on{padding:10px}
+.imTb.on #imTbB>.card{margin:0 0 10px;border:0;box-shadow:none;background:transparent;padding:4px 0}
+.imTb.on #imTbB>.card.tcCard,.imTb.on #imTbB>.card:last-child{background:var(--card2);padding:12px;border-radius:14px}
+.tbMini{text-align:center;width:100%}.tbMini h3{font-size:13px;margin:0 0 2px}
+.tbmR{position:relative;width:100%;max-width:160px;margin:4px auto;cursor:pointer;-webkit-tap-highlight-color:transparent}.tbmR:active{transform:scale(.96)}.tbmR svg{display:block;width:100%}
+.tbmR b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:800}
+.tbmN{font-size:13px;font-weight:700;color:var(--gold)}
+.gdSm{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,rgba(201,166,70,.18),rgba(40,90,140,.18));color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.gdSm>span{font-size:24px}.gdSm b{flex:1;font-size:14px}.gdSm small{display:block;font-weight:400;font-size:11.5px;opacity:.8}.gdSm i{font-style:normal;font-size:20px;opacity:.7}
+.zkSec{font-size:17px;margin:16px 4px 8px;color:var(--gold)}
+.trt.zkH .switch{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.trt.zkH>span:first-child{padding:4px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
+.trt.zkH:has(input:checked)>span:first-child{background:linear-gradient(180deg,#f3d27a,#c9a646);color:#2b2105;border-color:#c9a646}
+/* Ilmu: Guided solat (full width, purification inside), Azan lesson */
+#view .bnHero.bn-solatg[data-guide]{width:100%;min-height:92px;margin:0 0 10px}
+.bn-s3d{width:100%;min-height:150px;margin:0 0 10px}
+.bn-s3d .bnSc{background:radial-gradient(circle at 80% 25%,rgba(255,236,170,.45),transparent 42%),linear-gradient(135deg,#0d2a4a,#1f5a86 45%,#c98a3a)}
+.bn-s3d .bnSc::before{right:26px;bottom:0;width:90px;height:56px;border-radius:45px 45px 0 0;background:rgba(10,30,50,.5);box-shadow:-58px 12px 0 -14px rgba(10,30,50,.38)}
+.bn-s3d .shTxt b{font-size:20px}
+.bn-azang .bnSc{background:radial-gradient(circle at 84% 30%,rgba(255,255,255,.22),transparent 48%),linear-gradient(135deg,#1b3d2f,#2f7a55 50%,#9fd68a)}
+.bn-azang .bnSc::before{right:24px;bottom:0;width:12px;height:56px;background:rgba(10,40,25,.5);border-radius:6px 6px 0 0;box-shadow:0 -10px 0 -2px rgba(10,40,25,.5)}
+.azAns{margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--card2);font-size:13px;line-height:1.5}
+.azAns .ar{display:inline;font-size:20px}
+/* 0.8.41: Recite sheet for doa & zikir */
+.rcTop{display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px}.rcMode{display:flex;gap:6px}
+.rcWords{font-family:var(--arf,inherit);font-size:28px;line-height:2.1;text-align:center;padding:10px 6px;border-radius:14px;background:var(--card2);margin-bottom:10px;max-height:46vh;overflow:auto}
+.rcWords .rw{padding:0 2px;border-radius:6px;transition:color .2s,background .2s}
+.rcWords .rw.rc-ok{color:#2e9d57}
+.rcWords .rw.rc-bad{color:#d9443c;background:rgba(220,60,60,.16)}
+.rcWords .rw.rc-skip{color:#d9a53c;text-decoration:underline dotted}
+.rcWords .rw.rc-t{opacity:.75}
+.rcWords .rw.rc-cur{box-shadow:0 3px 0 -1px var(--gold)}
+.rcWords.mem .rw:not(.rc-ok):not(.rc-bad):not(.rc-skip){color:transparent;background:linear-gradient(0deg,var(--line) 2px,transparent 2px)}
+.rcBtns{margin-top:10px}.rcBtns .btn{flex:1}
+.qrcfind{display:flex;align-items:center;gap:8px;min-height:30px;padding:4px 8px;border-radius:10px;border:1px dashed var(--line);margin-bottom:6px}
+.qrcfind .qrcdot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:0 0 10px}.qrcfind .qrcdot.on{background:#e04848;box-shadow:0 0 0 4px rgba(224,72,72,.25)}
+/* 0.8.43 (owner): Rakaat card under the compass: banner with a ⚙ top right, then the prayers with their times, then today's register */
+.rk.rkBig{padding:10px}
+.rkbW{position:relative}
+.rkbW .rkban{margin:0 0 8px}
+.rkGear{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:50%;padding:0;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.28);color:#fff;border:1px solid rgba(255,255,255,.35);z-index:2}
+.rkBig .rksel .chip{display:inline-block;text-align:center;line-height:1.2;padding:6px 12px;white-space:nowrap}
+.rkBig .rksel .chip small{display:block;font-size:10.5px;opacity:.75;font-weight:500;margin-top:1px}
+.pdone{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:6px;white-space:nowrap}
+.pdone b{display:flex;align-items:center;gap:8px;font-size:26px;font-weight:700;letter-spacing:.5px;color:#fff;opacity:.85}
+.pdone small{font-size:13px;opacity:.55}
+/* 0.8.44 (owner): Qibla and Tasbih titles on one line, both circles the same size at the same height; Arabic under the tasbih; weather in the mini compass */
+.imDuo>.card:not(.on){justify-content:flex-start}
+.imDuo .imQb h3,.imDuo .tbMini h3{display:flex;align-items:center;justify-content:center;gap:6px;height:24px;margin:0 0 8px;font-size:14px;line-height:1}
+.imDuo .imQb:not(.on) .compass,.imDuo .tbmR{width:100%;max-width:165px;height:auto;aspect-ratio:1;margin:0 auto}
+.imDuo .imQb #qDeg{margin-top:6px;line-height:1.1}
+.tbmA{font-family:var(--ar);font-size:21px;line-height:1.5;margin-top:6px;color:var(--fg)}
+.tbmN{margin-top:0}
+.qWx{margin-top:6px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qWx:empty{display:none}
+.rkRain{animation:rkRain .7s linear infinite}
+@keyframes rkRain{from{transform:translate(0,-12px)}to{transform:translate(-4px,12px)}}
+.rkBolt{animation:rkBolt 5s steps(1) infinite;opacity:0}
+@keyframes rkBolt{0%,92%{opacity:0}93%,95%{opacity:1}96%{opacity:0}97%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.rkRain,.rkBolt{animation:none}}
