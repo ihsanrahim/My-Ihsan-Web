@@ -1,4 +1,4 @@
-/* My Ihsan app - prototype 0.8.46 */
+/* My Ihsan app - prototype 0.8.47 */
 /* 0.7.49 security: the AI keys inside ihsan_halal_ai are kept encrypted in the Android Keystore (Native.secSet/secGet); localStorage holds the settings without the keys. Every caller still reads and writes the same item. */
 (function(){ try{ var N=window.Native; if(!N || !N.secSet || !window.Storage) return; var K="ihsan_halal_ai", gi=Storage.prototype.getItem, si=Storage.prototype.setItem;
   function keysOf(c){ return c && c.keys && typeof c.keys==="object" ? c.keys : null; }
@@ -1091,7 +1091,7 @@ function rkSetCard(){
   var seg=function(attr,cur,opts){ return '<span class="seg">'+opts.map(function(o){ return '<button class="'+(String(cur)===String(o[0])?"on":"")+'" '+attr+'="'+o[0]+'"'+(o[2]?' style="'+o[2]+'"':'')+'>'+o[1]+'</button>'; }).join("")+'</span>'; };
   var row=function(label,ctl){ return '<div class="rrow"><span>'+label+'</span>'+ctl+'</div>'; };
   return '<div class="card cmp" id="rkSetC"><h3>🤲 '+(en?"Counter display":"Paparan kiraan")+'</h3><div class="rkset">'+
-      (WEB&&!IOS?'':row(en?"Count by":"Kira dengan", seg("data-m",S.rmode,[["tap","👆 "+T("tap")],["camera","📷 "+T("camera")]])))+
+      (WEB&&!IOS?'':row(en?"Count by":"Kira dengan", seg("data-m",S.rmode,[["tap","👆 "+L2x("Ketik","Tap")],["camera","📷 "+L2x("Kamera","Camera")],["body","🧍 "+L2x("Badan","Body")]])))+
       row(en?"Show as":"Papar", seg("data-dp",dsel,[["lat","123"],["ar","١٢٣","font-family:var(--ar)"],["dots","●●○"],["lines","│╱─"]]))+
       row(en?"Direction":"Arah", seg("data-dir",S.rdir==="down"?"down":"up",[["up","↑ "+(en?"Up":"Naik")],["down","↓ "+(en?"Down":"Turun")]]))+
       row(en?"Brightness":"Kecerahan", seg("data-op",S.rop||1,[[1,"100"],[0.6,"60"],[0.3,"30"],[0.1,"10"]]))+
@@ -1099,8 +1099,10 @@ function rkSetCard(){
       row("🧭 "+(en?"Qibla arrow":"Anak panah kiblat"), sw("rkQibSw",S.rQibla!==false))+
       row("⏱ "+(en?"Show time":"Papar masa"), sw("rkTimeSw",!!S.rTime))+
       '<div class="mut tiny" style="margin:-2px 0 4px">'+(en?"Time is always recorded (from the end of the countdown until you exit) and shown in Time › Stats, even when hidden here.":"Masa sentiasa direkod (dari tamat kiraan mula hingga keluar) dan dipapar dalam Masa › Statistik, walaupun disembunyikan di sini.")+'</div>'+
-      '<div class="mut tiny" style="padding-top:6px">'+(S.rmode==="camera"?
-       (IOS?(en?"Lay the iPhone / iPad face-up just beyond where your forehead touches, front camera uncovered, in a lit room. Your head darkens the camera in sujud: each sujud counts 0.5.":"Letak iPhone / iPad menghadap ke atas, sedikit di hadapan tempat dahi sujud, kamera depan tidak terlindung, dalam bilik yang terang. Kepala anda menggelapkan kamera semasa sujud: setiap sujud dikira 0.5."):(en?"Phone face-up just beyond where your forehead touches. Each sujud counts 0.5.":"Telefon menghadap ke atas, sedikit di hadapan tempat dahi sujud. Setiap sujud dikira 0.5."))
+      '<div class="mut tiny" style="padding-top:6px">'+(S.rmode==="body"?
+       (en?"Stand the phone up 1.5–2 m away, at your side or in front, so the front camera sees your whole body. Sujud is counted from your posture (head lower than hips): each sujud counts 0.5. The tracker (~"+(IOS?"23 MB, loaded from the internet the first time":"23 MB, downloaded once")+") runs on the phone; nothing is recorded.":"Dirikan telefon 1.5–2 m jauh, di sisi atau di hadapan, supaya kamera depan nampak seluruh badan. Sujud dikira dari postur (kepala lebih rendah dari pinggul): setiap sujud dikira 0.5. Penjejak (~"+(IOS?"23 MB, dimuat dari internet kali pertama":"23 MB, dimuat turun sekali")+") berjalan dalam telefon; tiada apa direkod.")
+       :S.rmode==="camera"?
+       (IOS?(en?"Lay the iPhone / iPad face-up just beyond where your forehead touches, front camera uncovered. In sujud your face fills the camera or your head darkens it: each sujud counts 0.5. Face sizing needs the tracker (loaded from the internet the first time); until then the darkness check counts.":"Letak iPhone / iPad menghadap ke atas, sedikit di hadapan tempat dahi sujud, kamera depan tidak terlindung. Semasa sujud wajah memenuhi kamera atau kepala menggelapkannya: setiap sujud dikira 0.5. Ukuran wajah perlukan penjejak (dimuat dari internet kali pertama); sebelum itu semakan gelap yang mengira."):(en?"Phone face-up just beyond where your forehead touches. Each sujud counts 0.5.":"Telefon menghadap ke atas, sedikit di hadapan tempat dahi sujud. Setiap sujud dikira 0.5."))
        :(en?"Tap anywhere to add "+S.tapStep+", hold to undo.":"Ketik di mana-mana untuk tambah "+S.tapStep+", tekan lama untuk undur."))+'</div></div></div>';
 }
 // 0.34.0 (Farah): the Start button is a banner whose sky follows the time of day of the chosen solat
@@ -1173,7 +1175,7 @@ function bindRakaat(el){
   el.querySelectorAll("[data-nm]").forEach(function(b){ b.onclick=function(){ S.rnum=b.getAttribute("data-nm"); saveS(); pushSchedule(); render(); }; });
   el.querySelector("#rkStart").onclick=function(){
     var target=rkTarget();
-    if(S.rmode==="camera" && !N.hasPerm("camera")){ var hp=function(p){ if(p.which!=="camera") return; off("perm",hp); if(p.granted) startPraying(target); else toast(S.lang==="en"?"Camera permission needed, or use tap mode":"Perlu kebenaran kamera, atau guna mod ketik"); }; on("perm",hp); N.requestPerm("camera"); }
+    if(S.rmode!=="tap" && !N.hasPerm("camera")){ var hp=function(p){ if(p.which!=="camera") return; off("perm",hp); if(p.granted) startPraying(target); else toast(S.lang==="en"?"Camera permission needed, or use tap mode":"Perlu kebenaran kamera, atau guna mod ketik"); }; on("perm",hp); N.requestPerm("camera"); }
     else startPraying(target);
   };
 }
@@ -1193,8 +1195,17 @@ function num(n){ var s=(Math.round(n*2)/2).toString(); if(S.rnum==="arabic") s=s
 // 0.17.0 "Ayat in your solat": the surah picked for rakaat 1 and 2 shows under the counter
 function qsolatLine(r){ var Q=load("ihsan_qsolat",{on:false,r:[]}); if(!Q.on || r>2) return ""; var x=(Q.r||[])[r-1]; if(!x) return "";
   return '<div class="qsl"><small>'+L2x("Rakaat ","Rakaat ")+r+' · '+esc(x[1])+'</small><span dir="rtl">'+esc(x[2])+'</span></div>'; }
+// 0.8.47: the rakaat counter borrows the tracker from Letters / the workout camera (huruf.js, loaded on first use)
+function rkHuruf(ok, bad){ var go_=function(){ try{ HurufCam.init({S:S, N:N, L2x:L2x, esc:esc, on:on, off:off, load:load, save:save, showSheet:showSheet, closeOverlay:closeOverlay, toast:toast}); }catch(e){ if(bad) bad(); return; } ok(); };
+  if(window.HurufCam) setTimeout(go_,0); else loadJs(["huruf/huruf_data.js","huruf/huruf.js"], go_, bad||function(){}); }
+// pose landmarks (MediaPipe, y grows downwards) -> "down" (head clearly below the hips: sujud), "up" (head above the hips), "mid" (ruku, moving) or null (body not seen)
+function rkPoseState(lm){ if(!lm) return null; var V=function(p){ return p?(p.visibility==null?1:p.visibility):0; };
+  var best=function(ix){ var b=null; ix.forEach(function(i){ if(V(lm[i])>0.5 && (!b || V(lm[i])>V(b))) b=lm[i]; }); return b; };
+  var head=best([0,7,8,2,5]), hip=best([23,24]), sh=best([11,12]); if(!head || !hip || !sh) return null;
+  var t=Math.max(0.05, Math.sqrt((sh.x-hip.x)*(sh.x-hip.x)+(sh.y-hip.y)*(sh.y-hip.y))), d=(head.y-hip.y)/t;
+  return d>0.35?"down":d<0.1?"up":"mid"; }
 function startPraying(target){
-  var ov=document.getElementById("overlay"), cam=S.rmode==="camera", bars=false, lines=S.rdisp==="lines", dots=S.rdisp==="dots"||lines, down=S.rdir==="down", phases=rkPhases();
+  var ov=document.getElementById("overlay"), cam=S.rmode!=="tap", body=S.rmode==="body", bars=false, lines=S.rdisp==="lines", dots=S.rdisp==="dots"||lines, down=S.rdir==="down", phases=rkPhases();
   var col = S.theme==="gold"?"#c9a646":S.theme==="green"?"#ffffff":"#5a5a5a";
   ov.className="theme-"+S.theme; try{ if(N.setBars) N.setBars("#000000", false); }catch(e){}   // 0.5.98 (owner): the phone's top bar is black while praying, whatever the app theme
   ov.innerHTML='<div class="pray">'+themeSvg(S.theme)+'<div class="pmid" id="pMid"></div><div class="sub" id="pSub" style="position:relative;min-height:22px"></div>'+
@@ -1272,13 +1283,27 @@ function startPraying(target){
     else if(r.type==="up"){ if(dot) dot.style.background="#2ecc71"; }
     else if(r.type==="error"){ toast((S.lang==="en"?"Camera error: ":"Ralat kamera: ")+r.error); } };
   var hst=function(r){ if(S.showStat) stat.textContent="face "+(r.face||0).toFixed(2)+" / "+S.sujud.threshold.toFixed(2)+" · light "+Math.round(r.luma)+"/"+Math.round(r.base)+" · prox "+(r.prox?"near":"far")+(r.faceHw?"":" · no hw face"); };
-  if(cam){ on("sujud",hs); on("sujudStatus",hst); N.startSujud(JSON.stringify({threshold:S.sujud.threshold, face:S.sujud.face, light:S.sujud.light, prox:S.sujud.prox})); }
+  if(cam && !body){ on("sujud",hs); on("sujudStatus",hst); if(IOS && S.sujud.face) rkHuruf(function(){}); N.startSujud(JSON.stringify({threshold:S.sujud.threshold, face:S.sujud.face, light:S.sujud.light, prox:S.sujud.prox})); }
+  // 0.8.47 (owner): Body mode: the workout camera's pose tracker (huruf.js) watches the whole body from 1.5–2 m; head below hips = sujud
+  var bAlive=true, bT=null, bVid=null;
+  if(body) rkHuruf(function(){ var HC=window.HurufCam; if(!bAlive) return;
+    if(!HC.havePack()){ finish(); if(HC.canDownload()) HC.dlSheet(function(){ startPraying(target); }); else toast(L2x("Mod Badan berfungsi dalam aplikasi telefon.","Body mode works in the phone app.")); return; }
+    stat.style.opacity=".7"; stat.textContent=HC.netPack()?L2x("Memuatkan penjejak (kali pertama ~23 MB)…","Loading the tracker (first time ~23 MB)…"):L2x("Menyediakan kamera…","Starting the camera…");
+    HC.start().then(function(v){ if(!bAlive){ HC.stop(); return; } bVid=v; v.className="pcam"; ov.querySelector(".pray").appendChild(v); stat.textContent="";
+      var ps={inS:false, since:0, miss:0};
+      bT=setInterval(function(){ HC.detect(function(lm){ var k=rkPoseState(lm), now=Date.now();
+        if(!k){ if(++ps.miss===20) stat.textContent=L2x("Undur supaya kamera nampak seluruh badan","Step back so the camera sees your whole body"); return; }
+        if(ps.miss>=20) stat.textContent=""; ps.miss=0;
+        if(!ps.inS){ if(k==="down"){ if(!ps.since) ps.since=now; if(now-ps.since>=400){ ps.inS=true; ps.since=0; hs({type:"down"}); } } else ps.since=0; }
+        else { if(k==="up"){ if(!ps.since) ps.since=now; if(now-ps.since>=600){ ps.inS=false; ps.since=0; hs({type:"up"}); } } else ps.since=0; } }); }, 100);
+    }, function(e){ var m=String(e&&e.message||e); stat.textContent=/hash|size|read|lib/.test(m)?L2x("Penjejak tidak dapat dimuatkan. Semak internet.","The tracker could not load. Check the internet."):L2x("Kamera tidak dapat dibuka.","The camera could not be opened."); });
+  }, function(){ stat.textContent=L2x("Gagal dimuatkan","Could not load"); });
   var pressT=null, longP=false, pray=ov.querySelector(".pray");
   pray.addEventListener("touchstart", function(e){ if(e.target.id==="pClose") return; longP=false; pressT=setTimeout(function(){ longP=true; undo(); },700); }, {passive:true});
   pray.addEventListener("touchend", function(e){ if(e.target.id==="pClose") return; clearTimeout(pressT); if(count>=target){ if(!longP) fadeOut(); e.preventDefault(); return; } if(!longP && !cam && settle<=0) add(S.tapStep); e.preventDefault(); });
   pray.addEventListener("click", function(e){ if(e.target.id==="pClose") return; if(!("ontouchstart" in window)){ if(count>=target) fadeOut(); else if(!cam) add(S.tapStep); } });
   function finish(){ clearInterval(st); praying=false; try{ applyTheme(); }catch(e){}
-    if(tStart){ var sec=Math.round((Date.now()-tStart)/1000); if(sec>=5) plogAdd({d:ymd(new Date(tStart)), s:sKey, q:qKey, n:sName, w:waktu, t0:tStart, sec:sec, c:count, tg:target}); } if(N.quiet) N.quiet(false); if(qEl){ off("heading",qh); N.stopCompass(); } if(cam){ off("sujud",hs); off("sujudStatus",hst); N.stopSujud(); } N.keepScreenOn(false,-1); applyTheme(); closeOverlay(); render(); if(count>=target && !S.kidLock) setTimeout(myDoaRemind, 350); }
+    if(tStart){ var sec=Math.round((Date.now()-tStart)/1000); if(sec>=5) plogAdd({d:ymd(new Date(tStart)), s:sKey, q:qKey, n:sName, w:waktu, t0:tStart, sec:sec, c:count, tg:target}); } if(N.quiet) N.quiet(false); if(qEl){ off("heading",qh); N.stopCompass(); } if(cam && !body){ off("sujud",hs); off("sujudStatus",hst); N.stopSujud(); } if(body){ bAlive=false; clearInterval(bT); if(bVid){ try{ HurufCam.stop(); }catch(e){} if(bVid.parentNode) bVid.parentNode.removeChild(bVid); } } N.keepScreenOn(false,-1); applyTheme(); closeOverlay(); render(); if(count>=target && !S.kidLock) setTimeout(myDoaRemind, 350); }
   ov.querySelector("#pClose").onclick=function(e){ e.stopPropagation(); finish(); };
   ov._close=finish;
   upd();
@@ -1370,7 +1395,7 @@ function vSunat0(el){
   el.querySelectorAll("[data-cnt-sunat]").forEach(function(b){ b.onclick=function(){
     var x=SUNAT_LIST.filter(function(y){return y.id===b.getAttribute("data-cnt-sunat");})[0], n=+b.getAttribute("data-n");
     if(x.id==="tarawih"){ rk.solat = n===8?"t8":"t20"; n=rkTarget(); } else { rk.solat="custom"; rk.customN=n; rk.customName=L2(x.name); }
-    if(S.rmode==="camera" && !N.hasPerm("camera")){ var hp=function(p){ if(p.which!=="camera") return; off("perm",hp); if(p.granted) startPraying(n); }; on("perm",hp); N.requestPerm("camera"); }
+    if(S.rmode!=="tap" && !N.hasPerm("camera")){ var hp=function(p){ if(p.which!=="camera") return; off("perm",hp); if(p.granted) startPraying(n); }; on("perm",hp); N.requestPerm("camera"); }
     else startPraying(n);
   }; });
 }
@@ -1923,12 +1948,12 @@ function vMore0(el){
    '<div class="set"><span>'+(S.lang==="en"?"Vibrate on each count":"Getar setiap kiraan")+'</span>'+sw("sVib",S.vib)+'</div>'+
    '<div class="set"><span>'+(S.lang==="en"?"Detect by face size":"Kesan saiz wajah")+'</span>'+sw("dFace",S.sujud.face)+'</div>'+
    '<div class="set"><span>'+(S.lang==="en"?"Detect by darkness (camera covered)":"Kesan kegelapan (kamera terlindung)")+'</span>'+sw("dLight",S.sujud.light)+'</div>'+
-   '<div class="set"><span>'+(S.lang==="en"?"Detect by proximity sensor":"Kesan sensor jarak")+'</span>'+sw("dProx",S.sujud.prox)+'</div>'+
+   (IOS?'':'<div class="set"><span>'+(S.lang==="en"?"Detect by proximity sensor":"Kesan sensor jarak")+'</span>'+sw("dProx",S.sujud.prox)+'</div>')+
    '<div class="set"><span>'+(S.lang==="en"?"Show sensor status":"Papar status sensor")+'</span>'+sw("sStat",S.showStat)+'</div>'+
    '<div class="set"><span>'+(S.lang==="en"?"Face threshold":"Ambang wajah")+'</span><b>'+S.sujud.threshold.toFixed(2)+'</b></div>'+
    '<button class="btn alt full" id="sCalib" style="margin-top:8px">🎯 '+T("calib")+'</button></div>';
   html+=mqCard();
-  html+='<div class="card" id="aboutCard"><h3>ℹ️ '+T("about")+'</h3><div class="small" style="line-height:1.55"><img src="logo.svg" alt="" width="56" height="56" style="border-radius:14px;float:right;margin:0 0 6px 10px">My Ihsan 0.8.46 ('+L2x("prototaip","prototype")+').<br>'+(S.lang==="en"?"Prayer times: JAKIM e-Solat (estimate shown until data loads). All Arabic text, translations and hadith references are pending review by a qualified ustaz. Please report errors. Camera frames are processed on the phone only and never saved or sent. Halal checker: the ingredient database and list work on the phone; label photos are read by the online AI you choose; its verdicts are a guide only, not a fatwa. Recipe builder: recipes are read from the shared page or post (or by the online AI you choose for posts, photos and videos); halal swaps come from the swap table in the app and are a guide only, not a fatwa. Hajj & Umrah 3D uses Three.js (MIT licence), bundled in the app; the scene is stylised and not to scale. Umrah DIY maps use MapLibre GL (BSD licence) with map data © OpenStreetMap contributors via OpenFreeMap; prices and distances are estimates. Al-Quran: KFGQPC Uthmani Hafs text and font (King Fahd Complex) via quran.ws (CC BY 4.0); tajwid text and word meanings from Quran.com; English by Saheeh International; Malay by Abdullah Muhammad Basmeih (downloaded from AlQuran Cloud); recitation by Mishary Rashid Alafasy (EveryAyah); tafsir, surah introductions and Indonesian word meanings from Quran.com; word roots from the Quranic Arabic Corpus, University of Leeds (GPL). Shafi'i Fiqh mind map: chapter tree, ayat references and hadith from Fiqh Syafii by H. Idris Ahmad (Pustaka Antara), read from a scan and pending ustaz review. Books: PDFs are shown with pdf.js (Mozilla, Apache-2.0) and written with pdf-lib (MIT), both inside the app. Kalori: product nutrition from Open Food Facts (ODbL, openfoodfacts.org); ideas and formulas inspired by openCalory (MIT).":"Waktu solat: JAKIM e-Solat (anggaran dipaparkan sehingga data dimuatkan). Semua teks Arab, terjemahan dan rujukan hadis sedang menunggu semakan ustaz bertauliah. Sila laporkan kesilapan. Imej kamera diproses dalam telefon sahaja dan tidak disimpan atau dihantar. Penyemak halal: pangkalan data dan senarai ramuan berjalan di dalam telefon; gambar label dibaca oleh AI dalam talian yang anda pilih; keputusannya panduan sahaja, bukan fatwa. Pembina resepi: resepi dibaca daripada laman atau hantaran yang dikongsi (atau oleh AI dalam talian pilihan anda untuk hantaran, gambar dan video); tukaran halal daripada jadual tukaran dalam aplikasi, panduan sahaja dan bukan fatwa. Haji & Umrah 3D menggunakan Three.js (lesen MIT) yang disertakan dalam aplikasi; paparannya ilustrasi dan tidak mengikut skala. Peta Umrah DIY menggunakan MapLibre GL (lesen BSD) dengan data peta © penyumbang OpenStreetMap melalui OpenFreeMap; harga dan jarak ialah anggaran. Al-Quran: teks dan fon KFGQPC Uthmani Hafs (Kompleks Raja Fahd) melalui quran.ws (CC BY 4.0); teks tajwid dan maksud perkataan daripada Quran.com; terjemahan Inggeris Saheeh International; terjemahan Melayu Abdullah Muhammad Basmeih (dimuat turun daripada AlQuran Cloud); bacaan Mishary Rashid Alafasy (EveryAyah); tafsir, pengenalan surah dan maksud perkataan Bahasa Indonesia daripada Quran.com; akar kata daripada Quranic Arabic Corpus, Universiti Leeds (GPL). Peta minda Fiqh Syafi'i: susunan bab, rujukan ayat dan hadis daripada Fiqh Syafii oleh H. Idris Ahmad (Pustaka Antara), dibaca daripada imbasan dan menunggu semakan ustaz. Buku: PDF dipaparkan dengan pdf.js (Mozilla, Apache-2.0) dan ditulis dengan pdf-lib (MIT), kedua-duanya dalam aplikasi. Kalori: nutrisi produk dari Open Food Facts (ODbL, openfoodfacts.org); idea dan formula diilhamkan oleh openCalory (MIT).")+'</div></div>';
+  html+='<div class="card" id="aboutCard"><h3>ℹ️ '+T("about")+'</h3><div class="small" style="line-height:1.55"><img src="logo.svg" alt="" width="56" height="56" style="border-radius:14px;float:right;margin:0 0 6px 10px">My Ihsan 0.8.47 ('+L2x("prototaip","prototype")+').<br>'+(S.lang==="en"?"Prayer times: JAKIM e-Solat (estimate shown until data loads). All Arabic text, translations and hadith references are pending review by a qualified ustaz. Please report errors. Camera frames are processed on the phone only and never saved or sent. Halal checker: the ingredient database and list work on the phone; label photos are read by the online AI you choose; its verdicts are a guide only, not a fatwa. Recipe builder: recipes are read from the shared page or post (or by the online AI you choose for posts, photos and videos); halal swaps come from the swap table in the app and are a guide only, not a fatwa. Hajj & Umrah 3D uses Three.js (MIT licence), bundled in the app; the scene is stylised and not to scale. Umrah DIY maps use MapLibre GL (BSD licence) with map data © OpenStreetMap contributors via OpenFreeMap; prices and distances are estimates. Al-Quran: KFGQPC Uthmani Hafs text and font (King Fahd Complex) via quran.ws (CC BY 4.0); tajwid text and word meanings from Quran.com; English by Saheeh International; Malay by Abdullah Muhammad Basmeih (downloaded from AlQuran Cloud); recitation by Mishary Rashid Alafasy (EveryAyah); tafsir, surah introductions and Indonesian word meanings from Quran.com; word roots from the Quranic Arabic Corpus, University of Leeds (GPL). Shafi'i Fiqh mind map: chapter tree, ayat references and hadith from Fiqh Syafii by H. Idris Ahmad (Pustaka Antara), read from a scan and pending ustaz review. Books: PDFs are shown with pdf.js (Mozilla, Apache-2.0) and written with pdf-lib (MIT), both inside the app. Kalori: product nutrition from Open Food Facts (ODbL, openfoodfacts.org); ideas and formulas inspired by openCalory (MIT).":"Waktu solat: JAKIM e-Solat (anggaran dipaparkan sehingga data dimuatkan). Semua teks Arab, terjemahan dan rujukan hadis sedang menunggu semakan ustaz bertauliah. Sila laporkan kesilapan. Imej kamera diproses dalam telefon sahaja dan tidak disimpan atau dihantar. Penyemak halal: pangkalan data dan senarai ramuan berjalan di dalam telefon; gambar label dibaca oleh AI dalam talian yang anda pilih; keputusannya panduan sahaja, bukan fatwa. Pembina resepi: resepi dibaca daripada laman atau hantaran yang dikongsi (atau oleh AI dalam talian pilihan anda untuk hantaran, gambar dan video); tukaran halal daripada jadual tukaran dalam aplikasi, panduan sahaja dan bukan fatwa. Haji & Umrah 3D menggunakan Three.js (lesen MIT) yang disertakan dalam aplikasi; paparannya ilustrasi dan tidak mengikut skala. Peta Umrah DIY menggunakan MapLibre GL (lesen BSD) dengan data peta © penyumbang OpenStreetMap melalui OpenFreeMap; harga dan jarak ialah anggaran. Al-Quran: teks dan fon KFGQPC Uthmani Hafs (Kompleks Raja Fahd) melalui quran.ws (CC BY 4.0); teks tajwid dan maksud perkataan daripada Quran.com; terjemahan Inggeris Saheeh International; terjemahan Melayu Abdullah Muhammad Basmeih (dimuat turun daripada AlQuran Cloud); bacaan Mishary Rashid Alafasy (EveryAyah); tafsir, pengenalan surah dan maksud perkataan Bahasa Indonesia daripada Quran.com; akar kata daripada Quranic Arabic Corpus, Universiti Leeds (GPL). Peta minda Fiqh Syafi'i: susunan bab, rujukan ayat dan hadis daripada Fiqh Syafii oleh H. Idris Ahmad (Pustaka Antara), dibaca daripada imbasan dan menunggu semakan ustaz. Buku: PDF dipaparkan dengan pdf.js (Mozilla, Apache-2.0) dan ditulis dengan pdf-lib (MIT), kedua-duanya dalam aplikasi. Kalori: nutrisi produk dari Open Food Facts (ODbL, openfoodfacts.org); idea dan formula diilhamkan oleh openCalory (MIT).")+'</div></div>';
   el.innerHTML=html;
   el.querySelectorAll("[data-maps]").forEach(function(b){ b.onclick=function(){ openFinder(b.getAttribute("data-maps")); }; });
   bindMoreNew(el); bindMq(el); bindRkSet(el.querySelector("#rkSetC"));
@@ -1965,7 +1990,7 @@ function vMore0(el){
   el.querySelector("#sVib").onchange=function(){ S.vib=this.checked; saveS(); };
   el.querySelector("#dFace").onchange=function(){ S.sujud.face=this.checked; saveS(); };
   el.querySelector("#dLight").onchange=function(){ S.sujud.light=this.checked; saveS(); };
-  el.querySelector("#dProx").onchange=function(){ S.sujud.prox=this.checked; saveS(); };
+  if(el.querySelector("#dProx")) el.querySelector("#dProx").onchange=function(){ S.sujud.prox=this.checked; saveS(); };
   el.querySelector("#sStat").onchange=function(){ S.showStat=this.checked; saveS(); };
   el.querySelector("#sCalib").onclick=function(){ if(!N.hasPerm("camera")){ var hp=function(p){ if(p.which!=="camera") return; off("perm",hp); if(p.granted) calibrate(); }; on("perm",hp); N.requestPerm("camera"); } else calibrate(); };
 }
@@ -2745,7 +2770,7 @@ function runSc(id){
   homeAct(a);
 }
 function homeAct0(a){
-    if(a==="q-rk"){ rk.solat=inDhuha()?"sunat2":currentPrayer(); rk.keep=false; var tg=rkTarget(); if(S.rmode==="camera" && !N.hasPerm("camera")){ go("solat"); return; } startPraying(tg); }
+    if(a==="q-rk"){ rk.solat=inDhuha()?"sunat2":currentPrayer(); rk.keep=false; var tg=rkTarget(); if(S.rmode!=="tap" && !N.hasPerm("camera")){ go("solat"); return; } startPraying(tg); }
     else if(a==="q-qibla"){ go("qibla"); }
     else if(a==="q-tasbih"){ sub.zikir="tasbih"; go("zikir"); }
     else if(a==="q-mathurat"){ go("mathurat"); }
@@ -4287,7 +4312,7 @@ var fSeq=0;
 function nFetch(url, cb){ var id="m"+(++fSeq)+"_"+Date.now(); var h=function(r){ if(r.id!==id) return; off("fetch",h); cb(r.status, r.body); }; on("fetch",h);
   if(window.Native && N.fetchText) N.fetchText(id,url); else if(window.Native) N.fetchUrl(id,url);
   else fetch(url).then(function(r){ return r.text().then(function(t){ window.onNative("fetch",{id:id,status:r.status,body:t}); }); }).catch(function(e){ window.onNative("fetch",{id:id,status:0,body:String(e)}); }); }
-window.IBH={saveNote:function(t, b, lb){ NOTES.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), t:String(t||"").slice(0,120), b:String(b||""), lb:lb||[], u:Date.now()}); ntSave(); },
+window.IBH={poseState:function(lm){ return rkPoseState(lm); }, saveNote:function(t, b, lb){ NOTES.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), t:String(t||"").slice(0,120), b:String(b||""), lb:lb||[], u:Date.now()}); ntSave(); },
   ai:function(prompt){ return new Promise(function(res, rej){ var go_=function(){ HalalAI.run("ask", [{role:"user", content:prompt}], {max_tokens:900, L2:L2x}).then(function(r){ res(r.text); }, rej); }; if(window.HalalAI) go_(); else loadJs(["halal/halal_ai.js"], go_, function(){ rej(new Error(L2x("AI gagal dimuatkan","The AI could not load"))); }); }); },
   reviewShare:function(){ reviewShare(); }, curNow:function(){ return curNow(); }, ctryOf:function(a,o){ return ctryOf(a,o); }, askLocation:function(z){ askLocation(z); }, pushSchedule:function(){ pushSchedule(); }, S:function(){ return S; }, saveS:function(){ saveS(); }, N:N, on:on, off:off, load:load, save:save, esc:esc, L2x:L2x, en:en_, toast:toast, showSheet:showSheet, closeOverlay:closeOverlay, render:render, go:go,
   fetch:nFetch, loadJs:loadJs, prayNow:function(){ try{ var t=getDay(new Date()), n=new Date(), m=n.getHours()*60+n.getMinutes(); return PR.some(function(k){ var p=String(t[k]||'').split(':'); if(p.length<2) return false; var x=(+p[0])*60+(+p[1]); return m>=x && m<x+2; }); }catch(e){ return false; } }, dockFix:dockFix, view:function(){ return view; }, learnPg:function(){ return learnPg; }, setLearn:function(p){ learnPg=p; }, durEn:durEn, cdStr:cdStr, locTag:locTag, t523:{xrem:xrem, upcoming:function(){ return upcoming(10); }, card:function(o){ openCardMaker(o); }, pdf:canvasPdf, dspH:function(){ return dspH(); }, note:function(n){ ntEdit(n, false, null); }}};
@@ -4619,7 +4644,7 @@ function vSolat(el){
     el.innerHTML=html; bindRakaat(el); bindMusafir(el);
     var rg=el.querySelector("#rkGear"); if(rg) rg.onclick=function(e){ e.stopPropagation(); openSettings("rakaat"); };
     var irs=el.querySelector("#rkStart"); if(irs) irs.onclick=function(){ var target=rkTarget();
-      if(S.rmode==="camera" && !N.hasPerm("camera")){ var hp=function(p){ if(p.which!=="camera") return; off("perm",hp); if(p.granted) startPraying(target); }; on("perm",hp); N.requestPerm("camera"); } else startPraying(target); };
+      if(S.rmode!=="tap" && !N.hasPerm("camera")){ var hp=function(p){ if(p.which!=="camera") return; off("perm",hp); if(p.granted) startPraying(target); }; on("perm",hp); N.requestPerm("camera"); } else startPraying(target); };
     var imq=el.querySelector("#imQ"); if(imq){ qiblaCard(imq, true); imq.insertAdjacentHTML("beforeend",'<div class="qWx" id="qWx"></div>'); qWxMini(imq.querySelector("#qWx")); imq.addEventListener("click", function(e){ if(e.target.closest("button")) return; SUB2.solat="kiblat"; render(); }); }   // a tap opens the Qibla tab
     var itb=el.querySelector("#imTb"); if(itb){ var mini=function(){ itb.innerHTML=tbMini(); itb.querySelector("[data-tbtap]").onclick=function(){ tbTick(mini); }; }; mini(); tbTap=function(){ tbTick(mini); }; if(N.setVolumeKeys) N.setVolumeKeys(!!S.volTasbih); }
     el.querySelectorAll("[data-guide]").forEach(function(b){ b.onclick=function(){ var k=b.getAttribute("data-guide"); if(k==="asas"){ basicsPg=null; basicsFrom=null; SUB2.learn="bahasa"; learnPg=null; learnFrom=null; go("learn"); } else openGuide(k, "rakaat"); }; });
@@ -6492,7 +6517,7 @@ function aiSetMount(bd){ if(!bd) return; bd.innerHTML='<div class="mut small" st
     try{ AISet.render(bd.querySelector("#aiSetBox"), {N:N, S:S, esc:esc, L2x:L2x, toast:toast, load:load, save:save, on:on, off:off}); }catch(err){ console.error(err); }
     try{ vIlmu(bd.querySelector("#askBox"), "askai", true); }catch(err){ console.error(err); } };   // 0.7.59 (owner): Ask AI (explanation + text box) sits at the top of Online AI
   if(window.AISet && window.HalalAI) go_(); else loadJs((window.HalalAI?[]:["halal/halal_ai.js"]).concat(window.AISet?[]:["ai/aiset.js"]), go_, function(){ bd.innerHTML='<div class="card">'+L2x("Gagal dimuatkan","Could not load")+'</div>'; }); }
-var APP_VER="0.8.46";
+var APP_VER="0.8.47";
 // ---------- 0.4.3 phone home screen (launcher) ----------
 function homeCard(c){
   var st={}; try{ st=JSON.parse(N.homeState?N.homeState():"{}"); }catch(e){}
@@ -6550,7 +6575,7 @@ function pick8(){
 function arBlock(ar, ms, en, src){ var o={ar:ar,text:L2x(ms,en),src:src||""}; return '<div class="ar" style="font-size:calc(var(--arsize) - 2px);line-height:1.9">'+ar+'</div>'+rumiDiv(ar)+'<div class="tr">'+esc(L2x(ms,en))+'</div>'+(src?'<div class="src">'+srcHtml(src)+'</div>':'')+'<div class="tools">'+sayBtn(ar)+shareBtn(o)+'<button class="ib" data-rep="'+(SHR.length-1)+'">⚑ '+L2x("Lapor kesilapan","Report a mistake")+'</button></div>'; }
 document.addEventListener("click", function(e){ var b=e.target.closest&&e.target.closest("[data-rep]"); if(!b) return; e.preventDefault(); var o=SHR[+b.getAttribute("data-rep")]||{};
   var pg=view+(learnPg?" › "+learnPg:"");
-  var txt=L2x("Laporan kesilapan · My Ihsan 0.8.46","Mistake report · My Ihsan 0.8.46")+"\n"+L2x("Halaman: ","Page: ")+pg+"\n"+(o.ar?o.ar+"\n":"")+(o.text?o.text+"\n":"")+(o.src?L2x("Sumber: ","Source: ")+o.src+"\n":"")+L2x("Catatan saya: ","My note: ");
+  var txt=L2x("Laporan kesilapan · My Ihsan 0.8.47","Mistake report · My Ihsan 0.8.47")+"\n"+L2x("Halaman: ","Page: ")+pg+"\n"+(o.ar?o.ar+"\n":"")+(o.text?o.text+"\n":"")+(o.src?L2x("Sumber: ","Source: ")+o.src+"\n":"")+L2x("Catatan saya: ","My note: ");
   if(window.Native && N.shareTo) N.shareTo("", "", txt); else if(navigator.share) navigator.share({text:txt}).catch(function(){}); else toast(txt); }, true);
 
 // ---------- global search ----------
@@ -7210,7 +7235,7 @@ on("resume", function(){ usageOn(true); });
 on("widgetRakaat", function(){
   var ov0=document.getElementById("overlay"); if(ov0._close) ov0._close(); else closeOverlay(); view="home"; render();
   rk.solat=currentPrayer(); var target=rkTarget();
-  if(S.rmode==="camera" && !N.hasPerm("camera")){ var hp=function(p){ if(p.which!=="camera") return; off("perm",hp); if(p.granted) startPraying(target); }; on("perm",hp); N.requestPerm("camera"); }
+  if(S.rmode!=="tap" && !N.hasPerm("camera")){ var hp=function(p){ if(p.which!=="camera") return; off("perm",hp); if(p.granted) startPraying(target); }; on("perm",hp); N.requestPerm("camera"); }
   else startPraying(target);
 });
 on("perm", function(p){ if(p.which==="notif" && p.granted){ pushSchedule(); toast(S.lang==="en"?"Notifications on":"Notifikasi diaktifkan"); } });

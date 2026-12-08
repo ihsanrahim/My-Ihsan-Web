@@ -3060,3 +3060,5 @@ html[data-dz=s] body.ntTop #hBtns button,html[data-dz=s] body.ntTop #hMenu{trans
 .rkBolt{animation:rkBolt 5s steps(1) infinite;opacity:0}
 @keyframes rkBolt{0%,92%{opacity:0}93%,95%{opacity:1}96%{opacity:0}97%{opacity:.9}}
 @media (prefers-reduced-motion:reduce){.rkRain,.rkBolt{animation:none}}
+/* 0.8.47 rakaat Body mode: small mirrored camera preview so the person can check they are in the picture */
+.pray .pcam{position:absolute;left:12px;bottom:12px;width:72px;height:96px;object-fit:cover;transform:scaleX(-1);border-radius:10px;opacity:.45;z-index:3;pointer-events:none}

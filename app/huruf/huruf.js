@@ -207,6 +207,11 @@ function mk(kind, only){ var V=window.MPVision, f=mfile(kind);
     var C=kind==="pose"?V.PoseLandmarker:V.HandLandmarker;
     var cpu=function(){ return C.createFromOptions(r[0], opt("CPU")).then(function(t){ t.__dl="CPU"; return t; }); };
     return only==="CPU"?cpu():C.createFromOptions(r[0], opt("GPU")).then(function(t){ t.__dl="GPU"; return t; }).catch(cpu); }); }
+// 0.8.47: the iPhone / iPad rakaat camera measures the face like Android does (face width as a share of the picture);
+// iOS reads this small model from its CDN address like the rest of the pack (size- and SHA-256-checked)
+var FACEF={k:"face", f:"blaze_face_short_range.tflite", u:"https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite", h:"b4578f35940bf5a1a655214a1cce5cab13eba73c1297cd78e1a04c2380b0152f", n:229746};
+function mkFace(){ return loadLib().then(function(){ return Promise.all([fileset(), checked(FACEF)]); }).then(function(r){
+  return window.MPVision.FaceDetector.createFromOptions(r[0], {baseOptions:{modelAssetBuffer:new Uint8Array(r[1]), delegate:"CPU"}, runningMode:"VIDEO", minDetectionConfidence:0.5}); }); }
 function needPose(){ return D.mode==="body" || D.bg!=="normal"; }
 function needHand(){ return D.mode!=="body"; }
 function ensureTrackers(){ if(window.__HURUF_FAKE) return Promise.resolve();
@@ -572,6 +577,7 @@ window.HurufCam={
   perm:function(go, no){ if(window.__HURUF_FAKE || !window.Native || !H.N || !H.N.hasPerm || H.N.hasPerm("camera")){ go(); return; }
     var hp=function(p){ if(p.which!=="camera") return; H.off("perm",hp); if(p.granted) go(); else no(); }; H.on("perm",hp); H.N.requestPerm("camera"); },
   start:function(){ return Promise.all([camStart(), loadLib().then(function(){ if(!MP.pose) return mk("pose").then(function(t){ MP.pose=t; }); })]).then(function(){ return video; }); },
+  faceDetector:function(){ if(!MP.faceP) MP.faceP=mkFace().catch(function(e){ MP.faceP=null; throw e; }); return MP.faceP; },
   stop:camStop, awake:awake,
   // -> cb(image landmarks, world landmarks) for the newest camera frame, or nothing when the frame is not new
   detect:function(cb){ if(!video || video.readyState<2 || !MP.pose) return; var vt=video.currentTime; if(vt===lastVT) return; lastVT=vt;
