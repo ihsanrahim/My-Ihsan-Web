@@ -67,7 +67,7 @@ function preciseHelp(){ var ov = H.showSheet("📍 "+L2("Lokasi tepat diperlukan
     '<div class="mut tiny" style="margin-top:8px">'+L2("Jika tiada pilihan muncul: Maklumat aplikasi › Kebenaran › Lokasi › hidupkan \"Gunakan lokasi tepat\".","If no choice appears: App info › Permissions › Location › turn on \"Use precise location\".")+'</div>');
   ov.querySelector("#rnPr").onclick = function(){ H.closeOverlay(); var hp = function(p){ if(p.which !== "location") return; H.off("perm", hp); if(R && H.N.hasPerm("precise")){ startGps(); status(""); } else if(R) preciseHelp(); }; H.on("perm", hp); H.N.requestPerm("location"); };
   ov.querySelector("#rnPi").onclick = function(){ H.closeOverlay(); H.N.requestPerm("appinfo"); var hr = function(){ H.off("resume", hr); if(R && H.N.hasPerm("precise")) startGps(); }; H.on("resume", hr); }; }
-function begin(){ var t = ty(), go = function(){ R = newRun(t); var c = cfg(); R.auto = c.auto !== false; R.voice = c.voice !== false;
+function begin(){ var t = ty(), go = function(){ R = newRun(t); var c = cfg(); R.auto = c.auto !== false; R.voice = c.voice !== false; if(RP()) RP().onBegin(R);
     startGps(); clearInterval(timer); timer = setInterval(tick, 1000); if(H.N.keepScreenOn) H.N.keepScreenOn(true, -1); draw(); status(L2("Mencari isyarat lokasi…","Getting a location fix…")); };
   if(window.Native && H.N.hasPerm && !H.N.hasPerm("location")){ var hp = function(p){ if(p.which !== "location") return; H.off("perm", hp); if(p.granted) go(); else H.toast(L2("Kebenaran lokasi diperlukan.","Location permission is needed.")); }; H.on("perm", hp); H.N.requestPerm("location"); return; }
   go(); }
@@ -75,8 +75,8 @@ function pauseRun(auto){ if(!R || R.st !== "run") return; R.st = "pause"; R.auto
 function resume(){ if(!R || R.st !== "pause") return; if(R.pzCur){ R.pzCur.dur = Math.round((now()-R.pauseAt)/1000); if(R.pzCur.dur >= 5) R.pz.push(R.pzCur); R.pzCur = null; } R.st = "run"; R.slow = 0; R.lastT = now(); draw(); }
 function finish(){ if(!R) return; if(R.st === "pause") resume(); stopGps(); clearInterval(timer); if(H.N.keepScreenOn) H.N.keepScreenOn(false, -1);
   R.st = "done"; R.t1 = now(); var kg = api.kg ? api.kg() : 65; R.kcal = Math.round(kg*R.dist/1000*TY[R.ty].kcal);
-  var rec = {id: R.id, ty: R.ty, t0: R.t0, t1: R.t1, dist: Math.round(R.dist), mov: Math.round(R.mov), gain: Math.round(R.gain), kcal: R.kcal, pts: R.pts, splits: R.splits, ph: R.ph, pz: R.pz};
-  if(R.dist >= 50){ var l = runs(); l.push(rec); saveRuns(l); api.addLog({k: "a", ic: TY[R.ty].ic, n: title(rec)+" "+km(R.dist)+" km", min: Math.round(R.mov/60), kcal: R.kcal, run: R.id}); }
+  var rec = {id: R.id, ty: R.ty, t0: R.t0, t1: R.t1, dist: Math.round(R.dist), mov: Math.round(R.mov), gain: Math.round(R.gain), kcal: R.kcal, pts: R.pts, splits: R.splits, ph: R.ph, pz: R.pz, shoe: R.shoe || ""};
+  if(R.dist >= 50){ var l = runs(); l.push(rec); saveRuns(l); if(RP()) RP().onFinish(rec); api.addLog({k: "a", ic: TY[R.ty].ic, n: title(rec)+" "+km(R.dist)+" km", min: Math.round(R.mov/60), kcal: R.kcal, run: R.id}); }
   else H.toast(L2("Terlalu pendek, tidak disimpan.","Too short, not saved."));
   var id = R.id; R = null; openRun = id; if(api.redraw) api.redraw(); else draw(); }
 function photo(){ if(!R) return; var l = R.pts[R.pts.length-1] || R.here, at = {lat: l ? l[0] : 0, lon: l ? l[1] : 0, s: Math.round(R.mov)};
@@ -228,15 +228,19 @@ function goalsHtml(t, wk){ var c = cfg(), g = (c.goal||{})[t] || (t === "ride" ?
 
 // ---------------- page ----------------
 var openRun = null;
-function view0(box, h, a){ H = h; L2 = h.L2x; E = h.esc; api = a || {}; box0 = box; draw(); }
+function view0(box, h, a){ H = h; L2 = h.L2x; E = h.esc; api = a || {}; box0 = box;
+  if(window.RunPlus) RunPlus.hook({H: H, runs: runs, saveRuns: saveRuns, draw: draw, km: km, hms: hms, TY: TY, title: title, MapCtl: MapCtl, zoomBtns: zoomBtns,   /* 0.8.52: fit/runplus.js */
+    kg: function(){ return api.kg ? api.kg() : 65; }, addLog: function(o){ api.addLog(o); }, open: function(id){ openRun = id; if(api.redraw) api.redraw(); else draw(); }});
+  draw(); }
+var RP = function(){ return window.RunPlus || null; };
 function draw(){ if(!box0 || !document.body.contains(box0)) return; box0.innerHTML = R ? liveHtml() : openRun ? summaryHtml(openRun) : homeHtml(); bind(); paint(); }
 function liveHtml(){ var st = R.st, rd = R.ty === "ride";
-  return '<div class="card rnLive'+(st === "pause" ? " paused" : "")+'"><div class="rnBig"><b id="rnD">0.00</b><span>km</span></div>'+
+  return '<div class="card rnLive'+(st === "pause" ? " paused" : "")+'"><div class="rnBig"><b id="rnD">0.00</b><span>km</span></div>'+(RP() ? RP().liveExtra(R) : '')+
     '<div class="rnRow"><div><b id="rnT">0:00</b><span>'+L2("Masa bergerak","Moving time")+'</span></div><div><b id="rnP">–</b><span>'+(rd ? L2("Purata km/j","Avg km/h") : L2("Rentak purata","Avg pace")+" /km")+'</span></div><div><b id="rnC">–</b><span>'+(rd ? L2("Laju kini","Current speed") : L2("Rentak kini","Current pace"))+'</span></div></div>'+
     '<canvas id="rnMap" class="rnMap" width="680" height="420"></canvas><div class="mut small" id="rnSt"></div>'+
     (st === "pause" ? '<div class="rnPz">⏸ '+(R.auto0 ? L2("Jeda automatik (berhenti)","Auto-paused (stopped)") : L2("Dijeda","Paused"))+'</div>' : '')+
     '<div class="rnBtns">'+(st === "run" ? '<button class="btn alt g3d" id="rnPause">⏸ '+L2("Jeda","Pause")+'</button>' : '<button class="btn gold g3d" id="rnRes">▶ '+L2("Sambung","Resume")+'</button>')+
-    '<button class="btn alt g3d" id="rnPh">📷</button><button class="btn alt g3d rnStop" id="rnStop">⏹ '+L2("Tamat","Finish")+'</button></div>'+
+    '<button class="btn alt g3d" id="rnPh">📷</button><button class="btn alt g3d" id="rnHere" aria-label="'+E(L2("Kongsi lokasi","Share location"))+'">📍</button><button class="btn alt g3d rnStop" id="rnStop">⏹ '+L2("Tamat","Finish")+'</button></div>'+
     '<div class="rnSplits" id="rnSp"></div></div>'; }
 function homeHtml(){ var t = ty(), T = TY[t], all = runs(), l = all.filter(function(r){ return tyOf(r) === t; }), c = cfg(), wk = 0, tot = 0, mon = new Date(); mon.setHours(0,0,0,0); mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
   l.forEach(function(r){ tot += r.dist; if(r.t0 >= mon.getTime()) wk += r.dist; });
@@ -244,18 +248,18 @@ function homeHtml(){ var t = ty(), T = TY[t], all = runs(), l = all.filter(funct
   var pb = T.pb.map(function(x){ var b = best(x[0]); return '<div><b>'+(b ? hms(b) : "–")+'</b><span>'+x[1]+'</span></div>'; }).join("");
   var nm = t === "ride" ? L2("kayuhan","rides") : L2("larian","runs");
   return '<div class="card rnHome"><div class="rnBig"><b>'+km(wk)+'</b><span>km '+L2("minggu ini","this week")+'</span></div>'+
-    '<button class="btn gold g3d full rnGo" id="rnGo">▶ '+(t === "ride" ? L2("Mula kayuhan","Start ride") : L2("Mula larian","Start run"))+'</button>'+
+    (RP() ? RP().homeTop(t) : '')+'<button class="btn gold g3d full rnGo" id="rnGo">▶ '+(t === "ride" ? L2("Mula kayuhan","Start ride") : L2("Mula larian","Start run"))+'</button>'+
     '<label class="obChk"><input type="checkbox" id="rnAuto"'+(c.auto !== false ? " checked" : "")+'> '+L2("Jeda automatik bila berhenti","Auto-pause when you stop")+'</label>'+
     '<label class="obChk"><input type="checkbox" id="rnVoice"'+(c.voice !== false ? " checked" : "")+'> '+(t === "ride" ? L2("Suara setiap 5 km","Voice every 5 km") : L2("Suara setiap 1 km","Voice every 1 km"))+'</label>'+
     '<label class="obChk"><input type="checkbox" id="rnSat"'+(c.sat !== false ? " checked" : "")+'> 🛰 '+L2("Peta satelit (perlu internet)","Satellite map (needs internet)")+'</label>'+
     '<div class="mut tiny">📍 '+L2("Lokasi tepat digunakan hanya semasa aplikasi dibuka. Skrin dibiarkan hidup semasa merekod.","Precise location is used only while the app is open. The screen stays on while recording.")+'</div></div>'+
-    goalsHtml(t, wk)+
+    (RP() ? RP().homeHtml(t) : '')+goalsHtml(t, wk)+
     '<div class="card"><h3>🗺 '+L2("Laluan","Routes")+'</h3>'+(function(){ var R1 = routes().filter(function(r){ return (r.ty||"run") === t; }), f = cfg().follow;
       return (R1.length ? R1.slice().reverse().map(function(r){ return '<div class="rnRt'+(r.id === f ? ' on' : '')+'"><button class="rnRtB" data-rf="'+r.id+'"><b>'+(r.id === f ? '✓ ' : '')+E(r.name)+'</b><small>'+km(r.dist)+' km'+(r.id === f ? ' · '+L2("diikuti semasa rakaman","followed while recording") : '')+'</small></button><button class="chip" data-re="'+r.id+'">✎</button><button class="chip" data-rx="'+r.id+'">✕</button></div>'; }).join("") : '<div class="mut small">'+L2("Rancang laluan di peta, kemudian ikutinya semasa berlari atau berbasikal.","Plan a route on the map, then follow it while you run or ride.")+'</div>')+
         '<div class="btns" style="margin-top:8px"><button class="btn alt g3d" id="rnPlan">🗺 '+L2("Rancang laluan","Plan a route")+'</button><button class="btn alt g3d" id="rnGpx">📥 '+L2("Import GPX","Import GPX")+'</button></div>'; })()+'</div>'+
     (function(){ var S1 = segs().filter(function(x){ return x.ty === t; }); if(!S1.length) return ''; return '<div class="card"><h3>⭐ '+L2("Segmen","Segments")+'</h3>'+S1.map(function(sg){ var b = segBoard(sg);
       return '<div class="rnSeg"><div><b>'+E(sg.name)+'</b><small>'+km(sg.len)+' km · '+b.length+' '+L2("cubaan","efforts")+'</small></div><div class="rnSegT">'+(b[0] ? '🏆 '+hms(b[0].t)+(b[1] ? '<small>'+L2("ke-2 ","2nd ")+hms(b[1].t)+'</small>' : '') : '–')+'</div><button class="chip" data-sx="'+sg.id+'">✕</button></div>'; }).join("")+'</div>'; })()+
-    '<div class="card"><h3>🏆 '+L2("Rekod peribadi","Personal bests")+' · '+T.ic+'</h3><div class="rnRow rn4">'+pb+'</div><div class="mut small" style="margin-top:6px">'+L2("Jumlah ","Total ")+km(tot)+' km · '+l.length+' '+nm+'</div></div>'+
+    '<div class="card"><h3>🏆 '+L2("Rekod peribadi","Personal bests")+' · '+T.ic+'</h3><div class="rnRow rn4">'+pb+'</div>'+(t === "run" && RP() ? RP().estimates(best) : '')+'<div class="mut small" style="margin-top:6px">'+L2("Jumlah ","Total ")+km(tot)+' km · '+l.length+' '+nm+'</div></div>'+
     '<div class="card"><h3>🗂 '+L2("Semua rekod","All records")+'</h3>'+(all.length ? all.slice().reverse().map(function(r){ var d = new Date(r.t0), rt = tyOf(r);
       return '<button class="rnItem" data-rn="'+r.id+'"><canvas class="rnThumb" width="120" height="80" data-rth="'+r.id+'"></canvas><span><b>'+TY[rt].ic+' '+km(r.dist)+' km</b> · '+hms(r.mov)+' · '+rate(rt, r.mov, r.dist)+' '+rateU(rt)+'<small>'+d.toLocaleDateString(H.locTag ? H.locTag() : undefined, {weekday: "short", day: "numeric", month: "short"})+' '+String(d.getHours()).padStart(2,"0")+':'+String(d.getMinutes()).padStart(2,"0")+(r.ph && r.ph.length ? ' · 📷 '+r.ph.length : '')+'</small></span></button>'; }).join("")
       : '<div class="mut small">'+L2("Belum ada rekod.","No records yet.")+'</div><div class="btns" style="margin-top:8px"><button class="btn gold g3d" data-proxy="#rnGo">▶ '+(t === "ride" ? L2("Kayuhan pertama","First ride") : L2("Larian pertama","First run"))+'</button></div>')+'</div>'; }
@@ -263,16 +267,18 @@ function bestEffort(r, m){ var p = r.pts, b = null, j = 0, d = [0]; for(var i = 
   for(i = 0; i < p.length; i++){ while(j < p.length && d[j]-d[i] < m) j++; if(j >= p.length) break; var t = p[j][2]-p[i][2]; if(t > 0 && (b == null || t < b)) b = t; } return b; }
 function summaryHtml(id){ var r = runs().filter(function(x){ return x.id === id; })[0]; if(!r){ openRun = null; return homeHtml(); }
   var rt = tyOf(r), d = new Date(r.t0), mx = Math.max.apply(null, r.splits.concat([1])), mn = Math.min.apply(null, r.splits.concat([1e9]));
-  return '<div class="card rnSum"><div class="rnTop"><button class="chip" id="rnBack">‹ '+L2("Rekod","Records")+'</button><span class="mut small">'+TY[rt].ic+' '+d.toLocaleDateString(H.locTag ? H.locTag() : undefined, {weekday: "long", day: "numeric", month: "long"})+'</span></div>'+
+  return '<div class="card rnSum"><div class="rnTop"><button class="chip" id="rnBack">‹ '+L2("Rekod","Records")+'</button><span class="mut small">'+TY[rt].ic+' '+d.toLocaleDateString(H.locTag ? H.locTag() : undefined, {weekday: "long", day: "numeric", month: "long"})+'</span></div>'+(RP() ? '<div class="chips rnSumX">'+RP().summaryHtml(r)+'</div>' : '')+
     '<div class="rnMapW"><canvas id="rnSumMap" class="rnMap" width="680" height="460"></canvas></div>'+
     (function(){ var e = segs().filter(function(sg){ return sg.ty === rt; }).map(function(sg){ var t = segEffort(r, sg); if(!t) return ''; var b = segBoard(sg); return '<span class="chip">⭐ '+E(sg.name)+' '+hms(t)+(b[0] && b[0].r.id === r.id ? ' 🏆' : '')+'</span>'; }).join(""); return e ? '<div class="chips" style="flex-wrap:wrap;margin:6px 0">'+e+'</div>' : ''; })()+
     '<div class="rnRow rn4"><div><b>'+km(r.dist)+'</b><span>km</span></div><div><b>'+hms(r.mov)+'</b><span>'+L2("masa","time")+'</span></div><div><b>'+rate(rt, r.mov, r.dist)+'</b><span>'+rateU(rt)+'</span></div><div><b>'+r.gain+' m</b><span>'+L2("naik","climb")+'</span></div></div>'+
     '<div class="mut small">🔥 ≈ '+r.kcal+' kcal'+(r.pz.length ? ' · ⏸ '+r.pz.length+' '+L2("rehat","rests") : '')+(r.ph.length ? ' · 📷 '+r.ph.length : '')+'</div>'+
     (r.splits.length ? '<h4>'+L2("Pecahan setiap km","Splits per km")+'</h4><div class="rnSplits">'+r.splits.map(function(s, i){ return '<div class="rnSpl'+(s === mn ? " best" : "")+'"><span>'+(i+1)+'</span><i style="width:'+Math.round(40+60*s/mx)+'%"></i><b>'+(rt === "ride" ? kmh(s, 1000)+" km/h" : hms(s))+'</b></div>'; }).join("")+'</div>' : '')+
     (r.ph.length && window.Att ? (Att.own(r.ph.map(function(p){ return p.id; }), "run"), Att.strip(r.ph.map(function(p){ return p.id; }))) : r.ph.length && hasPhotos() ? '<div class="rnPhs">'+r.ph.map(function(p){ return '<img src="'+H.N.photoDir()+'t/'+p.id+'.jpg" alt="">'; }).join("")+'</div>' : '')+
-    '<div class="btns" style="margin-top:10px"><button class="btn gold g3d" id="rnVid">🎬 '+L2("Video","Video")+'</button><button class="btn alt g3d" id="rnImg">🖼 '+L2("Kongsi gambar","Share picture")+'</button><button class="btn alt g3d" id="rnDel">🗑</button></div><div class="btns" style="margin-top:6px"><button class="btn alt g3d" id="rnSeg">⭐ '+L2("Buat segmen","Make a segment")+'</button><button class="btn alt g3d" id="rnGpxO">📤 GPX</button></div></div>'; }
+    (!r.pts.length ? '<div class="btns" style="margin-top:10px"><button class="btn alt g3d" id="rnDel">🗑</button></div></div>' : '<div class="btns" style="margin-top:10px"><button class="btn gold g3d" id="rnVid">🎬 '+L2("Video","Video")+'</button><button class="btn alt g3d" id="rnImg">🖼 '+L2("Kongsi gambar","Share picture")+'</button><button class="btn alt g3d" id="rnDel">🗑</button></div><div class="btns" style="margin-top:6px"><button class="btn alt g3d" id="rnSeg">⭐ '+L2("Buat segmen","Make a segment")+'</button><button class="btn alt g3d" id="rnGpxO">📤 GPX</button></div></div>'); }
 function hasPhotos(){ return !!(window.Native && H.N.photoDir); }
 function bind(){ var q = function(s){ return box0.querySelector(s); }, setC = function(k, v){ var c = cfg(); c[k] = v; H.save("ihsan_run_cfg", c); };
+  if(RP() && !R){ if(openRun){ var rr = runs().filter(function(x){ return x.id === openRun; })[0]; if(rr) RP().bindSummary(box0, rr); } else RP().bindHome(box0, ty()); }
+  if(q("#rnHere")) q("#rnHere").onclick = function(){ if(RP()) RP().shareHere(R); };
   if(q("#rnGo")) q("#rnGo").onclick = begin;
   if(q("#rnAuto")) q("#rnAuto").onchange = function(){ setC("auto", this.checked); };
   if(q("#rnVoice")) q("#rnVoice").onchange = function(){ setC("voice", this.checked); };
@@ -297,7 +303,7 @@ function bind(){ var q = function(s){ return box0.querySelector(s); }, setC = fu
   box0.querySelectorAll("[data-sx]").forEach(function(b){ b.onclick = function(){ H.save("ihsan_runsegs", segs().filter(function(x){ return x.id !== b.getAttribute("data-sx"); })); draw(); }; });
   box0.querySelectorAll("[data-rg]").forEach(function(b){ b.onclick = function(){ var c = cfg(), t = ty(); c.goal = c.goal || {}; c.goal[t] = Math.max(5, ((c.goal[t]) || (t === "ride" ? 50 : 15))+(+b.getAttribute("data-rg"))); H.save("ihsan_run_cfg", c); draw(); }; }); }
 function paint(){ if(!box0 || !document.body.contains(box0)) return; var q = function(s){ return box0.querySelector(s); };
-  if(R){ var rd = R.ty === "ride"; if(q("#rnD")) q("#rnD").textContent = km(R.dist); if(q("#rnT")) q("#rnT").textContent = hms(R.mov); if(q("#rnP")) q("#rnP").textContent = rate(R.ty, R.mov, R.dist);
+  if(R){ var rd = R.ty === "ride"; if(RP()) RP().liveTick(R, box0); if(q("#rnD")) q("#rnD").textContent = km(R.dist); if(q("#rnT")) q("#rnT").textContent = hms(R.mov); if(q("#rnP")) q("#rnP").textContent = rate(R.ty, R.mov, R.dist);
     if(q("#rnC")){ var c = R.curP; q("#rnC").textContent = c.length > 1 ? rate(R.ty, c[c.length-1][0]-c[0][0], c[c.length-1][1]-c[0][1]) : "–"; }
     var cv = q("#rnMap"), fr = followRoute(); if(cv){ var Pl = drawRoute(cv.getContext("2d"), fr && R.pts.length < 2 ? fr.pts.map(function(p){ return [p[0], p[1], 0, 0]; }) : R.pts, cv.width, cv.height, {live: true, here: R.here, zMax: 17, pad: 40, onTile: repaintSoon, upto: fr && R.pts.length < 2 ? 0 : null, empty: L2("Laluan akan dilukis di sini","Your route draws here")});
       if(fr && Pl){ var c2 = cv.getContext("2d"); c2.save(); c2.setLineDash([10, 8]); c2.strokeStyle = "#4a9be8"; c2.lineWidth = 4; c2.beginPath(); fr.pts.forEach(function(p, i){ var w = Pl(p); if(i) c2.lineTo(w[0], w[1]); else c2.moveTo(w[0], w[1]); }); c2.stroke(); c2.restore(); } }

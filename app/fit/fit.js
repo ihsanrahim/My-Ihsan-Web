@@ -109,10 +109,11 @@ function view(el, h){
   // 0.5.20: two modes, Cardio (the six workout pages, level 4) and Travel (fit/run.js) with 🏃 Run · 🚴 Ride as its level 4.
   // The mode banners live on Home as the resizable "Fitness" widget.
   if(D.mode==="run") D.mode="travel"; if(D.mode==="sport") D.mode="cardio";   // 0.5.98: Sports moved to Learn › Explore
-  var run=D.mode==="travel", tt=D.tty==="ride"?"ride":"run"; var spm=D.mode==="sport", hfm=D.mode==="huruf", fdm=D.mode==="find";   // 0.6.26 (owner): Find (masjid, food, graves, silent mode) lives here, left of Letters
+  // 0.8.52 (owner): 👟 Footwear next to Run · Ride
+  var run=D.mode==="travel", tt=D.tty==="ride"?"ride":D.tty==="shoe"?"shoe":"run"; var spm=D.mode==="sport", hfm=D.mode==="huruf", fdm=D.mode==="find";   // 0.6.26 (owner): Find (masjid, food, graves, silent mode) lives here, left of Letters
   if(!hfm && window.HurufView) HurufView.stop();
   el.innerHTML='<div id="ftBody"></div><div class="dock fitmodes"><div class="grp3'+(H.findView?" g4":"")+'">'+[["cardio","🏋️",L2("Kardio","Cardio")],["travel","🧭",L2("Perjalanan","Travel")]].concat(H.findView?[["find","📍",L2("Cari","Find")]]:[]).concat([["huruf","🔤",L2("Huruf","Letters")]]).map(function(m){ return '<button class="chip'+((run?"travel":spm?"sport":hfm?"huruf":fdm?"find":"cardio")===m[0]?" on":"")+'" data-fmode="'+m[0]+'">'+m[1]+' '+m[2]+'</button>'; }).join("")+'</div></div>'+
-    (run?'<div class="dock fitdock"><div class="grp3 g2">'+[["run","🏃",L2("Lari","Run")],["ride","🚴",L2("Kayuh","Ride")]].map(function(m){ return '<button class="chip'+(tt===m[0]?" on":"")+'" data-ftt="'+m[0]+'">'+m[1]+' '+m[2]+'</button>'; }).join("")+'</div></div>'
+    (run?'<div class="dock fitdock"><div class="grp3">'+[["run","🏃",L2("Lari","Run")],["ride","🚴",L2("Kayuh","Ride")],["shoe","👟",L2("Kasut","Footwear")]].map(function(m){ return '<button class="chip'+(tt===m[0]?" on":"")+'" data-ftt="'+m[0]+'">'+m[1]+' '+m[2]+'</button>'; }).join("")+'</div></div>'
       :(spm||hfm||fdm)?'':'<div class="dock fitdock"><div class="fitg6" style="grid-template-columns:repeat('+(window.l3Keep?l3Keep(PAGES,"cal/senaman",page):PAGES).length+',minmax(0,1fr))">'+(window.l3Keep?l3Keep(PAGES,"cal/senaman",page):PAGES).map(function(p){ return '<button class="chip'+(page===p[0]?" on":"")+'" data-fp="'+p[0]+'"><span>'+p[1]+'</span>'+L2(p[2],p[3])+'</button>'; }).join("")+'</div></div>');
   el.querySelectorAll("[data-fmode]").forEach(function(b){ b.onclick=function(){ if(window.FitRun && FitRun.active() && b.getAttribute("data-fmode")!=="travel"){ H.toast(L2("Rakaman sedang berjalan","A recording is in progress")); } D.mode=b.getAttribute("data-fmode"); sv(); draw(); document.getElementById("view").scrollTop=0; }; });
   el.querySelectorAll("[data-ftt]").forEach(function(b){ b.onclick=function(){ if(window.FitRun && FitRun.active()){ H.toast(L2("Tamatkan rakaman dahulu","Finish the recording first")); return; } D.tty=b.getAttribute("data-ftt"); sv(); draw(); document.getElementById("view").scrollTop=0; }; });
@@ -126,8 +127,11 @@ function view(el, h){
   if(hfm){ var hgo=function(){ if(document.body.contains(body)) try{ HurufView.view(body, H); }catch(e){ console.error(e); body.innerHTML='<div class="card">'+L2("Gagal dibuka","Could not open")+'</div>'; } try{ H.dockFix(); }catch(e){} };
     if(window.HurufView) hgo(); else { body.innerHTML='<div class="card mut">'+L2("Memuatkan…","Loading…")+'</div>'; H.loadJs(["huruf/huruf_data.js","huruf/huruf.js"], hgo, function(){ body.innerHTML='<div class="card">'+L2("Gagal dimuatkan","Could not load")+'</div>'; }); }
     try{ H.dockFix(); }catch(e){} return; }
+  if(run && tt==="shoe"){ var sgo2=function(){ if(document.body.contains(body)) try{ FitShoe.view(body, H); }catch(e){ console.error(e); body.innerHTML='<div class="card">'+L2("Gagal dibuka","Could not open")+'</div>'; } try{ H.dockFix(); }catch(e){} };
+    if(window.FitShoe) sgo2(); else { body.innerHTML='<div class="card mut">'+L2("Memuatkan…","Loading…")+'</div>'; H.loadJs(["fit/shoe_data.js","fit/shoe_art.js","fit/shoe.js"], sgo2, function(){ body.innerHTML='<div class="card">'+L2("Gagal dimuatkan","Could not load")+'</div>'; }); }
+    try{ H.dockFix(); }catch(e){} return; }
   if(run){ var rgo=function(){ if(document.body.contains(body)) FitRun.view(body, H, {addLog:addLog, kg:function(){ return D.w||65; }, type:function(){ return D.tty==="ride"?"ride":"run"; }, redraw:function(){ ld(); draw(); }}); try{ H.dockFix(); }catch(e){} };
-    if(window.FitRun) rgo(); else { body.innerHTML='<div class="card mut">'+L2("Memuatkan…","Loading…")+'</div>'; H.loadJs(["fit/run.js"], rgo, function(){ body.innerHTML='<div class="card">'+L2("Gagal dimuatkan","Could not load")+'</div>'; }); }
+    if(window.FitRun) rgo(); else { body.innerHTML='<div class="card mut">'+L2("Memuatkan…","Loading…")+'</div>'; H.loadJs(["fit/runplus.js","fit/run.js"], rgo, function(){ body.innerHTML='<div class="card">'+L2("Gagal dimuatkan","Could not load")+'</div>'; }); }
     try{ H.dockFix(); }catch(e){} return; }
   fn(page)(body);
   el.querySelectorAll("[data-fp]").forEach(function(b){ b.onclick=function(){ page=b.getAttribute("data-fp"); draw(); document.getElementById("view").scrollTop=0; }; });

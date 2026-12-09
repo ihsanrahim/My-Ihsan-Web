@@ -290,3 +290,16 @@ html #overlay.fitov.fc-on>.fpCtl{background:linear-gradient(transparent,rgba(0,0
 .fpFc .fcm{padding:3px 8px;border-radius:10px;background:var(--card2);border:1px solid var(--line)}
 .fpFc .fcm.ok{border-color:var(--gold)}
 .fpFc b{color:var(--gold)}
+
+/* 0.8.52: fit/runplus.js — shoe per run, plan, coach, estimates */
+.rnShoe{display:inline-flex;margin:0 0 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.rnMore{flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+.rnPlan .rnPlanH{display:flex;align-items:center;gap:8px}.rnPlan .rnPlanH .chip{margin-left:auto}
+.rnWk{display:flex;gap:6px;margin:8px 0}.rnWk span{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mut);padding:4px 0;border-radius:10px;background:var(--card2)}
+.rnWk span i{font-style:normal;font-size:15px}.rnWk span.ok{background:color-mix(in srgb,var(--green) 30%,transparent)}.rnWk span.now{outline:2px solid var(--gold)}.rnWk span.miss{opacity:.45}
+.rnToday{font-size:14px;margin-top:4px}.rnSug{margin-top:8px;padding:8px 10px;border-radius:12px;border:1px solid var(--gold);font-size:13px}.rnSug .btns{margin-top:6px}
+.rnCoach{margin:6px 0;padding:10px 12px;border-radius:14px;font-size:16px;text-align:center;background:var(--card2)}.rnCoach.f{background:color-mix(in srgb,var(--red) 35%,transparent)}.rnCoach.e{background:color-mix(in srgb,var(--green) 30%,transparent)}
+.rnEst{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-top:8px}.rnEst span b{display:block;font-size:15px}.rnEst>span:not(.mut){font-size:11px;color:var(--mut);text-align:center}
+.rnFeel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.rnSumX{flex-wrap:wrap;margin:6px 0}
+.rnPS .chips{flex-wrap:wrap;margin:4px 0 8px}.rnPSr{display:grid;grid-template-columns:48px 1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
+.rnPSr.ok{opacity:.6}.rnPSr.miss{opacity:.4;text-decoration:line-through}.rnPSr.now{color:var(--gold)}.rnG2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
