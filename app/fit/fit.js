@@ -112,15 +112,10 @@ function view(el, h){
   // 0.8.52 (owner): 👟 Footwear next to Run · Ride
   var run=D.mode==="travel", tt=D.tty==="ride"?"ride":D.tty==="shoe"?"shoe":"run"; var spm=D.mode==="sport", hfm=D.mode==="huruf", fdm=D.mode==="find";   // 0.6.26 (owner): Find (masjid, food, graves, silent mode) lives here, left of Letters
   if(!hfm && window.HurufView) HurufView.stop();
-  el.innerHTML='<div id="ftBody"></div><div class="dock fitmodes"><div class="grp3'+(H.findView?" g4":"")+'">'+[["cardio","🏋️",L2("Kardio","Cardio")],["travel","🧭",L2("Perjalanan","Travel")]].concat(H.findView?[["find","📍",L2("Cari","Find")]]:[]).concat([["huruf","🔤",L2("Huruf","Letters")]]).map(function(m){ var on_=(run?"travel":spm?"sport":hfm?"huruf":fdm?"find":"cardio")===m[0];
-    // 0.8.57 (owner): the Cardio button is split; its right half starts the quick workout with the 📷 follow camera on
-    if(m[0]==="cardio") return '<div class="chip fmSplit'+(on_?" on":"")+'"><button data-fmode="cardio">'+m[1]+' '+m[2]+'</button><button data-fcam="1" aria-label="'+E(L2("Senaman kamera","Camera workout"))+'">📷 '+L2("Kamera","Camera")+'</button></div>';
-    return '<button class="chip'+(on_?" on":"")+'" data-fmode="'+m[0]+'">'+m[1]+' '+m[2]+'</button>'; }).join("")+'</div></div>'+
+  el.innerHTML='<div id="ftBody"></div><div class="dock fitmodes"><div class="grp3'+(H.findView?" g4":"")+'">'+[["cardio","🏋️",L2("Kardio","Cardio")],["travel","🧭",L2("Perjalanan","Travel")]].concat(H.findView?[["find","📍",L2("Cari","Find")]]:[]).concat([["huruf","🔤",L2("Huruf","Letters")]]).map(function(m){ return '<button class="chip'+((run?"travel":spm?"sport":hfm?"huruf":fdm?"find":"cardio")===m[0]?" on":"")+'" data-fmode="'+m[0]+'">'+m[1]+' '+m[2]+'</button>'; }).join("")+'</div></div>'+
     (run?'<div class="dock fitdock"><div class="grp3">'+[["run","🏃",L2("Lari","Run")],["ride","🚴",L2("Kayuh","Ride")],["shoe","👟",L2("Kasut","Footwear")]].map(function(m){ return '<button class="chip'+(tt===m[0]?" on":"")+'" data-ftt="'+m[0]+'">'+m[1]+' '+m[2]+'</button>'; }).join("")+'</div></div>'
       :(spm||hfm||fdm)?'':'<div class="dock fitdock"><div class="fitg6" style="grid-template-columns:repeat('+(window.l3Keep?l3Keep(PAGES,"cal/senaman",page):PAGES).length+',minmax(0,1fr))">'+(window.l3Keep?l3Keep(PAGES,"cal/senaman",page):PAGES).map(function(p){ return '<button class="chip'+(page===p[0]?" on":"")+'" data-fp="'+p[0]+'"><span>'+p[1]+'</span>'+L2(p[2],p[3])+'</button>'; }).join("")+'</div></div>');
   el.querySelectorAll("[data-fmode]").forEach(function(b){ b.onclick=function(){ if(window.FitRun && FitRun.active() && b.getAttribute("data-fmode")!=="travel"){ H.toast(L2("Rakaman sedang berjalan","A recording is in progress")); } D.mode=b.getAttribute("data-fmode"); sv(); draw(); document.getElementById("view").scrollTop=0; }; });
-  el.querySelectorAll("[data-fcam]").forEach(function(b){ b.onclick=function(){ if(window.FitRun && FitRun.active()){ H.toast(L2("Tamatkan rakaman dahulu","Finish the recording first")); return; }
-    if(D.mode!=="cardio"){ D.mode="cardio"; sv(); draw(); } play(autoSession(D.foc, D.lvl, D.qmin, dayNo(new Date())), {cam:1}); }; });
   el.querySelectorAll("[data-ftt]").forEach(function(b){ b.onclick=function(){ if(window.FitRun && FitRun.active()){ H.toast(L2("Tamatkan rakaman dahulu","Finish the recording first")); return; } D.tty=b.getAttribute("data-ftt"); sv(); draw(); document.getElementById("view").scrollTop=0; }; });
   var body=el.querySelector("#ftBody");
   if(fdm){ if(H.findView) try{ H.findView(body); }catch(e){ console.error(e); } try{ H.dockFix(); }catch(e){} return; }
@@ -177,7 +172,8 @@ function pBody(box){
   var h='<div class="card fbodyc"><div class="fdd3">'+dd3("sex",(fem?"🧕 ":"👨 ")+L2(fem?"Perempuan":"Lelaki",fem?"Female":"Male"))+dd3("col",'<i class="fdot" style="background:'+curOf("top",Fit3D.COAT,9)+'"></i>'+L2("Warna","Colours"))+dd3("parts",'<span class="fpl">'+partsLb+'</span>')+'</div>'+panel+
     '<div class="fbox fbox8 noswipe" id="fBox">'+(SHOT?'<div class="fph">🧍</div>':'')+'<div class="fhint">'+L2("Ketik bahagian badan untuk fokus · leret untuk pusing","Tap a body part to focus · drag to turn")+'</div><button class="fturn" id="fTurn">⟲</button></div>';
   var qs=autoSession(foc, lv, D.qmin, dayNo(new Date())), qe=est(qs);
-  h+='<button class="btn gold g3d full" id="fGo">▶ '+L2("Mula sekarang","Start now")+'</button>'+
+  // 0.8.57 (owner): Start now is split; its right half starts the same workout with the 📷 follow camera on
+  h+='<div class="fGoSplit"><button class="btn gold g3d" id="fGo">▶ '+L2("Mula sekarang","Start now")+'</button><button class="btn gold g3d" id="fGoCam" aria-label="'+E(L2("Mula dengan kamera","Start with camera"))+'">📷 '+L2("Kamera","Camera")+'</button></div>'+
     '<div class="fqw"><div class="fqh"><b>⚡ '+L2("Senaman pantas","Quick workout")+'</b><button class="chip" id="fPlanMk">📋 '+L2("Buat pelan","Make a plan")+'</button></div><div class="chips fqmin">'+[5,10,15,20,30,45].map(function(m){ return '<button class="chip'+(D.qmin===m?" on":"")+'" data-fqm="'+m+'">'+m+' min</button>'; }).join("")+'</div>'+
     '<div class="mut small fqs">'+qs.mv.length+L2(" gerakan × "," moves × ")+qs.rounds+L2(" pusingan · "," rounds · ")+qs.work+"s / "+qs.rest+L2("s rehat · ≈ ","s rest · ≈ ")+Math.round(qe.kcal)+' kcal</div></div>'+
     '<div class="fqw"><div class="fqh"><b>📶 '+L2("Tahap","Level")+'</b></div><div class="grp3">'+FIT_LEVELS.map(function(L){ return '<button class="chip'+(lv===L.id?" on":"")+'" data-flv="'+L.id+'">'+dots(L.id)+' '+nm(L)+'</button>'; }).join("")+'</div><div class="mut small">'+E(L2(lvl(lv).dms,lvl(lv).den))+'</div>'+
@@ -198,6 +194,7 @@ function pBody(box){
   box.querySelectorAll("[data-flv]").forEach(function(b){ b.onclick=function(){ D.lvl=+b.getAttribute("data-flv"); sv(); draw(); }; });
   box.querySelectorAll("[data-fqm]").forEach(function(b){ b.onclick=function(){ D.qmin=+b.getAttribute("data-fqm"); sv(); draw(); }; });
   box.querySelector("#fGo").onclick=function(){ play(autoSession(D.foc, D.lvl, D.qmin, dayNo(new Date()))); };
+  box.querySelector("#fGoCam").onclick=function(){ play(autoSession(D.foc, D.lvl, D.qmin, dayNo(new Date())), {cam:1}); };
   box.querySelector("#fPlanMk").onclick=function(){ page="plan"; planEdit=true; draw(); document.getElementById("view").scrollTop=0; };
   bindToday(box);
 }

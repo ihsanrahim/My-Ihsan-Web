@@ -304,9 +304,9 @@ html #overlay.fitov.fc-on>.fpCtl{background:linear-gradient(transparent,rgba(0,0
 .rnPS .chips{flex-wrap:wrap;margin:4px 0 8px}.rnPSr{display:grid;grid-template-columns:48px 1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}
 .rnPSr.ok{opacity:.6}.rnPSr.miss{opacity:.4;text-decoration:line-through}.rnPSr.now{color:var(--gold)}.rnG2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 
-/* 0.8.57 (owner): Cardio button split in two; the right half is the camera workout */
-.fitmodes .chip.fmSplit{display:flex;padding:0;overflow:hidden;gap:0}
-.fitmodes .chip.fmSplit>button{flex:1 1 50%;min-width:0;background:none;border:0;color:inherit;font:inherit;padding:6px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.fitmodes .chip.fmSplit>button+button{border-left:1px solid rgba(255,255,255,.22)}
-.dock.fitmodes .grp3{grid-template-columns:2fr repeat(2,minmax(0,1fr))}
-.dock.fitmodes .grp3.g4{grid-template-columns:2fr repeat(3,minmax(0,1fr))}
+/* 0.8.57 (owner): Start now split in two; the right half starts with the camera */
+.fGoSplit{display:flex;gap:0}
+.fGoSplit>.btn{flex:1 1 50%;min-width:0;margin:0}
+.fGoSplit>#fGo{border-top-right-radius:0;border-bottom-right-radius:0}
+.fGoSplit>#fGoCam{border-top-left-radius:0;border-bottom-left-radius:0;border-left:1px solid rgba(0,0,0,.25)}
+.fbodyc .fGoSplit{margin:8px 0 6px}.fbodyc .fGoSplit>#fGo{margin:0}
