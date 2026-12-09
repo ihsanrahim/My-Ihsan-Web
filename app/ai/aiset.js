@@ -4,7 +4,9 @@
 (function(){
 "use strict";
 var H = null, box = null, st = {mlist: {}, busy: {}, test: {}, other: {}, more: false};
-var MAIN = ["openrouter", "gemini", "groq"], MORE = ["mistral", "qwen", "deepseek", "openai", "anthropic", "xai", "custom"];
+// 0.8.57 (owner): Android shows OpenRouter, Gemini, Groq on top; iPhone/iPad and the web app show Gemini, Groq, Mistral and hide OpenRouter
+var AND0 = !!(window.Native && window.Native.openAuth);
+var MAIN = AND0 ? ["openrouter", "gemini", "groq"] : ["gemini", "groq", "mistral"], MORE = (AND0 ? ["mistral"] : []).concat(["qwen", "deepseek", "openai", "anthropic", "xai", "custom"]);
 var STT = [["auto", "Auto"], ["groq", "Groq"], ["gemini", "Gemini"], ["openai", "OpenAI"], ["free", null], ["off", null]];
 function L2(a, b){ return H.L2x(a, b); }
 function A(){ return window.HalalAI; }
@@ -47,7 +49,7 @@ function html(){ var a = A(), c = a.cfg();
   return '<div class="card cmp aisetc aiS" id="aiSetCard"><h3>✨ AI <span class="badge' + (c.on !== false ? '' : ' warn') + '">' + (c.on !== false ? L2("Hidup", "On") : L2("Tutup", "Off")) + '</span></h3>' +
     '<label class="hrow"><span>' + L2("Guna AI dalam talian", "Use online AI") + '</span><input type="checkbox" id="aiOn"' + (c.on !== false ? ' checked' : '') + '></label>' +
     '<h4>🔑 ' + L2("Kunci", "Keys") + '</h4>' + MAIN.map(keyRow).join("") +
-    '<details' + (st.more ? ' open' : '') + ' id="aiMoreK"><summary class="mut small">' + L2("Lagi", "More") + ' (Mistral, Qwen, DeepSeek, OpenAI, Claude, Grok, ' + L2("lain", "custom") + ')</summary>' + MORE.map(keyRow).join("") + '</details>' +
+    '<details' + (st.more ? ' open' : '') + ' id="aiMoreK"><summary class="mut small">' + L2("Lagi", "More") + ' (' + (AND0 ? 'Mistral, ' : '') + 'Qwen, DeepSeek, OpenAI, Claude, Grok, ' + L2("lain", "custom") + ')</summary>' + MORE.map(keyRow).join("") + '</details>' +
     '<div class="aiKey"><b>' + L2("AI percuma", "Free AI") + '</b><span class="mut tiny">' + L2("tanpa kunci", "no key") + '</span><span></span><div class="st">' + dot("pollinations") + '</div></div>' +
     '<button class="btn gold full" id="aiKeys">' + L2("Simpan & uji kunci", "Save & test keys") + '</button>' +
     '<details class="aiWhich" id="aiWhich"' + (st.which ? ' open' : '') + '><summary><b>🎯 ' + L2("AI untuk setiap ciri", "Which AI for what") + '</b> <span class="mut tiny">' + L2("Halal hingga suara video resepi · ketik untuk buka", "Halal to recipe video speech · tap to open") + '</span></summary>' +

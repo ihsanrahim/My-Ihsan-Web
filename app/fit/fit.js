@@ -112,10 +112,15 @@ function view(el, h){
   // 0.8.52 (owner): 👟 Footwear next to Run · Ride
   var run=D.mode==="travel", tt=D.tty==="ride"?"ride":D.tty==="shoe"?"shoe":"run"; var spm=D.mode==="sport", hfm=D.mode==="huruf", fdm=D.mode==="find";   // 0.6.26 (owner): Find (masjid, food, graves, silent mode) lives here, left of Letters
   if(!hfm && window.HurufView) HurufView.stop();
-  el.innerHTML='<div id="ftBody"></div><div class="dock fitmodes"><div class="grp3'+(H.findView?" g4":"")+'">'+[["cardio","🏋️",L2("Kardio","Cardio")],["travel","🧭",L2("Perjalanan","Travel")]].concat(H.findView?[["find","📍",L2("Cari","Find")]]:[]).concat([["huruf","🔤",L2("Huruf","Letters")]]).map(function(m){ return '<button class="chip'+((run?"travel":spm?"sport":hfm?"huruf":fdm?"find":"cardio")===m[0]?" on":"")+'" data-fmode="'+m[0]+'">'+m[1]+' '+m[2]+'</button>'; }).join("")+'</div></div>'+
+  el.innerHTML='<div id="ftBody"></div><div class="dock fitmodes"><div class="grp3'+(H.findView?" g4":"")+'">'+[["cardio","🏋️",L2("Kardio","Cardio")],["travel","🧭",L2("Perjalanan","Travel")]].concat(H.findView?[["find","📍",L2("Cari","Find")]]:[]).concat([["huruf","🔤",L2("Huruf","Letters")]]).map(function(m){ var on_=(run?"travel":spm?"sport":hfm?"huruf":fdm?"find":"cardio")===m[0];
+    // 0.8.57 (owner): the Cardio button is split; its right half starts the quick workout with the 📷 follow camera on
+    if(m[0]==="cardio") return '<div class="chip fmSplit'+(on_?" on":"")+'"><button data-fmode="cardio">'+m[1]+' '+m[2]+'</button><button data-fcam="1" aria-label="'+E(L2("Senaman kamera","Camera workout"))+'">📷 '+L2("Kamera","Camera")+'</button></div>';
+    return '<button class="chip'+(on_?" on":"")+'" data-fmode="'+m[0]+'">'+m[1]+' '+m[2]+'</button>'; }).join("")+'</div></div>'+
     (run?'<div class="dock fitdock"><div class="grp3">'+[["run","🏃",L2("Lari","Run")],["ride","🚴",L2("Kayuh","Ride")],["shoe","👟",L2("Kasut","Footwear")]].map(function(m){ return '<button class="chip'+(tt===m[0]?" on":"")+'" data-ftt="'+m[0]+'">'+m[1]+' '+m[2]+'</button>'; }).join("")+'</div></div>'
       :(spm||hfm||fdm)?'':'<div class="dock fitdock"><div class="fitg6" style="grid-template-columns:repeat('+(window.l3Keep?l3Keep(PAGES,"cal/senaman",page):PAGES).length+',minmax(0,1fr))">'+(window.l3Keep?l3Keep(PAGES,"cal/senaman",page):PAGES).map(function(p){ return '<button class="chip'+(page===p[0]?" on":"")+'" data-fp="'+p[0]+'"><span>'+p[1]+'</span>'+L2(p[2],p[3])+'</button>'; }).join("")+'</div></div>');
   el.querySelectorAll("[data-fmode]").forEach(function(b){ b.onclick=function(){ if(window.FitRun && FitRun.active() && b.getAttribute("data-fmode")!=="travel"){ H.toast(L2("Rakaman sedang berjalan","A recording is in progress")); } D.mode=b.getAttribute("data-fmode"); sv(); draw(); document.getElementById("view").scrollTop=0; }; });
+  el.querySelectorAll("[data-fcam]").forEach(function(b){ b.onclick=function(){ if(window.FitRun && FitRun.active()){ H.toast(L2("Tamatkan rakaman dahulu","Finish the recording first")); return; }
+    if(D.mode!=="cardio"){ D.mode="cardio"; sv(); draw(); } play(autoSession(D.foc, D.lvl, D.qmin, dayNo(new Date())), {cam:1}); }; });
   el.querySelectorAll("[data-ftt]").forEach(function(b){ b.onclick=function(){ if(window.FitRun && FitRun.active()){ H.toast(L2("Tamatkan rakaman dahulu","Finish the recording first")); return; } D.tty=b.getAttribute("data-ftt"); sv(); draw(); document.getElementById("view").scrollTop=0; }; });
   var body=el.querySelector("#ftBody");
   if(fdm){ if(H.findView) try{ H.findView(body); }catch(e){ console.error(e); } try{ H.dockFix(); }catch(e){} return; }
@@ -539,7 +544,7 @@ function wChart(keys){
 
 // ---------- player: work timer and rest breaks ----------
 var PL=null;
-function play(s){
+function play(s, o){
   if(!s || !s.mv || !s.mv.length) return;
   initMV(); H.closeOverlay(); if(PL) stop(false);
   var st=steps(s), L=lvl(s.lvl), ov=document.getElementById("overlay");
@@ -550,7 +555,7 @@ function play(s){
     '<div class="fpCtl"><button class="fpB" id="fpPrev">⏮</button><button class="fpB fpPlay" id="fpPlay">⏸</button><button class="fpB" id="fpNx">⏭</button><button class="fpB" id="fpAdd">+10s</button></div>';
   var stage=ov.querySelector("#fpStage"), box=document.createElement("div"); box.className="fpFig"; stage.insertBefore(box, stage.firstChild);
   var f3=Fit3D.mount(box,{sex:D.sex, col:D.col, move:"idle", autoYaw:1, tempo:L.tempo, dist:4.4});
-  PL={s:s, st:st, i:0, left:st[0].sec, run:true, t:Date.now(), act:0, kcal:0, f3:f3, ov:ov, last:-1, done:false, fcr:{}};
+  PL={s:s, st:st, i:0, left:st[0].sec, run:true, t:Date.now(), act:0, kcal:0, f3:f3, ov:ov, last:-1, done:false, fcr:{}, fc0:(o && o.cam)?!!(D.fc && D.fc.on):null};
   try{ H.N.keepScreenOn && H.N.keepScreenOn(true); }catch(e){}
   var bar=ov.querySelector("#fpBar"); bar.innerHTML=st.map(function(x){ return '<i class="'+x.k+'" style="flex:'+x.sec+'"></i>'; }).join("");
   ov._close=function(){ stop(true); };
@@ -563,7 +568,7 @@ function play(s){
   ov.querySelector("#fpAdd").onclick=function(){ PL.left+=10; st[PL.i].sec+=10; };
   go(0);
   PL.iv=setInterval(tick, 200);
-  if(D.fc && D.fc.on) camOpen();
+  if((D.fc && D.fc.on) || (o && o.cam)) camOpen();
 }
 // 0.8.30 📷 Follow camera (fit/fitcam.js): the camera and pose tracker come from Letters (huruf.js), loaded on first use
 function camOpen(){ var P=PL; if(!P) return; var go_=function(){ if(PL!==P || P.done) return; P.ov.querySelector("#fpCam").classList.add("on");
@@ -630,6 +635,7 @@ function finish(){
 }
 function stop(ask){
   var P=PL; if(!P) return; clearInterval(P.iv); camClose(); if(!P.fcs) P.fcs=fcSum(P);
+  if(P.fc0!==null && D.fc){ D.fc.on=P.fc0; sv(); }   // 0.8.57: a 📷 Camera-half workout does not turn the camera on for the next Start now
   if(!P.done && P.act>=60) { save_(false); H.toast(L2("Disimpan: ","Saved: ")+Math.round(P.act/60)+" min, "+Math.round(P.kcal)+" kcal"); }
   PL=null; try{ H.N.keepScreenOn && H.N.keepScreenOn(false); }catch(e){} try{ if(H.N.stopSpeak) H.N.stopSpeak(); }catch(e){}
   if(P.f3) P.f3.dispose(); H.closeOverlay(); draw();
