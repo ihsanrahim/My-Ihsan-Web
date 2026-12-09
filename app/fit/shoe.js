@@ -122,7 +122,7 @@ function findHtml(d){ var D = SD(), f = d.find, foot = footOf(person(d)), sel = 
     h += toolsHtml(d, s); return h; }
   // the result first, refining after it
   var sz = foot && foot.len ? sizeRange(foot.len, foot.u, foot.kid) : null;
-  h += '<div class="shzG shzRes"><div class="shzResT"><div class="shzArt">'+art(o.cat[0], "big")+'</div><div><div class="shzK">'+L2("Cadangan anda", "Your match")+'</div><b>'+E(T(o.type))+'</b><button class="shzPill sm s3Go" data-sh3d="'+o.cat[0]+'">🔍 '+L2("Lihat di dalam (3D)", "See inside (3D)")+'</button></div></div>'+
+  h += '<div class="shzG shzRes"><div class="shzResT"><button class="shzArt" data-sh3m="'+o.cat[0]+'" aria-label="'+E(L2("Lihat kasut dalam 3D", "See the shoe in 3D"))+'">'+art(o.cat[0], "big")+'<span class="shzArt3">🧊 3D</span></button><div><div class="shzK">'+L2("Cadangan anda", "Your match")+'</div><b>'+E(T(o.type))+'</b><button class="shzPill sm s3Go" data-sh3d="'+o.cat[0]+'">🔍 '+L2("Lihat di dalam (3D)", "See inside (3D)")+'</button></div></div>'+
     (sz ? '<div class="shzSize"><b>'+(sz.two ? E(sizeTxt(sz.lo, foot.sex).split(" · ")[0])+' '+L2("atau", "or")+' '+E(sizeTxt(sz.hi, foot.sex).split(" · ")[0]) : E(sizeTxt(sz.mid, foot.sex).split(" · ")[0]))+'</b><span>'+E(sizeTxt(sz.mid, foot.sex).split(" · ").slice(1).join(" · "))+' · '+foot.len+' mm'+(foot.wc && WL[foot.wc.k] ? ' · '+E(L2(WL[foot.wc.k][0], WL[foot.wc.k][1])) : '')+'</span>'+(sz.two ? '<i>'+L2("Di antara saiz: cuba kedua-duanya", "Between sizes: try both")+'</i>' : '')+'</div>'
       : '<button class="shzSoft" data-shgo="feet">📏 '+L2("Tambah saiz kaki untuk saiz yang tepat", "Add your foot size for an exact size")+' ›</button>')+
     '<div class="shzList"><div class="shzK">'+L2("Cari", "Look for")+'</div>'+o.look.slice(0, ST.full ? 99 : 5).map(function(x){ return '<div class="shzLi ok">'+E(T(x))+'</div>'; }).join("")+
@@ -174,6 +174,12 @@ function photoFind(){ if(!root.ibPickImage || !H.ai){ H.toast(L2("Tidak tersedia
       b.innerHTML = '<div class="shzAi">'+fmt(String(t).replace(/SEARCH:.*$/im, ""))+'</div>'+(q ? '<button class="btn gold full" id="shPfS">🛍 '+L2("Cari serupa", "Shop similar")+': '+E(q)+'</button>' : '');
       var s = b.querySelector("#shPfS"); if(s) s.onclick = function(){ H.closeOverlay(); shopSheet(q); }; },
       function(e){ var b = ov.querySelector("#shPf"); if(b) b.textContent = String(e && e.message || e); }); }); }
+// 0.8.58 (owner "Do all"): 🧊 the whole shoe in 3D (fit/shoe_model3d.js, same model as the drawing); drag to turn
+function model3d(cat){ var c = catOf(cat) || catOf("walk"), go_ = function(){
+    var ov = H.showSheet("🧊 "+E(L2(c[2], c[3])), '<div class="shz"><div class="shzM3" id="shM3"></div><div class="shzK" style="text-align:center">'+L2("Seret untuk pusing", "Drag to turn")+'</div><button class="btn gold full" data-sh3d="'+c[0]+'">🔍 '+L2("Lihat di dalam (3D)", "See inside (3D)")+'</button></div>');
+    try{ root.ShoeModel3D.mount(ov.querySelector("#shM3"), c[0]); }catch(e){ console.error(e); ov.querySelector("#shM3").innerHTML = '<div class="mut small">'+L2("3D tidak dapat dibuka", "3D could not open")+'</div>'; }
+    ov.querySelector("[data-sh3d]").onclick = function(){ H.closeOverlay(); setTimeout(function(){ inside(c[0]); }, 60); }; };
+  if(root.ShoeModel3D && root.THREE) go_(); else H.loadJs((root.THREE ? [] : ["hajj/three.min.js"]).concat(root.ShoeModel3D ? [] : ["fit/shoe_model3d.js"]), go_, function(){ H.toast(L2("3D tidak dapat dimuatkan", "3D could not load")); }); }
 // 🔍 the exploded 3D view (fit/shoe3d.js, three.js) loads on first use
 function inside(cat){ var go_ = function(){ try{ root.ShoeInside.open(H, cat || "walk"); }catch(e){ console.error(e); H.toast(L2("3D tidak dapat dibuka", "3D could not open")); } };
   if(root.ShoeInside && root.THREE) go_(); else H.loadJs((root.THREE ? [] : ["hajj/three.min.js"]).concat(root.ShoeInside ? [] : ["fit/shoe3d.js"]), go_, function(){ H.toast(L2("3D tidak dapat dimuatkan", "3D could not load")); }); }
@@ -455,6 +461,7 @@ function bind(d){ var q = function(s){ return box0.querySelector(s); }, on = fun
   box0.querySelectorAll("[data-shwear]").forEach(function(b){ b.onclick = function(){ toggleWear(b.getAttribute("data-shwear")); }; });
   box0.querySelectorAll("[data-shpair]").forEach(function(b){ b.onclick = function(){ pairSheet(b.getAttribute("data-shpair")); }; });
   box0.querySelectorAll("[data-sh3d]").forEach(function(b){ b.onclick = function(){ inside(b.getAttribute("data-sh3d")); }; });
+  box0.querySelectorAll("[data-sh3m]").forEach(function(b){ b.onclick = function(){ model3d(b.getAttribute("data-sh3m")); }; });
   on("#shAdd", function(){ pairSheet(null); }); on("#shPack", packSheet); on("#shLace", laceSheet); on("#shOld", oldSheet); }
 // answers shared between uses (budget, colour, time on feet) carry over when switching
 function pickKeep(a){ var o = {}; ["budget", "col", "dur"].forEach(function(k){ if(a && a[k]) o[k] = a[k]; }); return o; }
