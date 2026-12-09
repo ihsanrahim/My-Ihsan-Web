@@ -192,6 +192,8 @@ window.UMX = (function(){
           b.querySelector("#qAgain").onclick=function(){ i=0; score=0; step(); }; return; }
         var Q=UMX_QUIZ[i];
         b.innerHTML='<div class="umpad"><div class="mut">'+(i+1)+" / "+UMX_QUIZ.length+'</div><h3 class="umq">'+esc(L(Q[0]))+'</h3>'+Q[1].map(function(o,j){ return '<button class="umopt" data-qa="'+j+'"><b>'+esc(L(o))+'</b></button>'; }).join("")+'<div id="qF"></div></div>';
+        // 0.8.53 (owner): the faint "?" hint (quizhelp/quizhelp.js)
+        if(window.QuizHelp) QuizHelp.add(b.querySelector(".umpad"), {id:"um|"+i, isl:true, q:L(Q[0]), o:Q[1].map(function(o){ return L(o); }), a:Q[2], els:".umopt", subj:T("Umrah","Umrah"), topic:T("Kursus umrah","Umrah course"), done:function(){ return !!b.querySelector(".umopt.ok,.umopt.bad"); }});
         b.querySelectorAll("[data-qa]").forEach(function(x){ x.onclick=function(){ if(b.querySelector(".ok,.bad")) return; var j=+x.getAttribute("data-qa"); if(j===Q[2]){ score++; x.classList.add("ok"); } else { x.classList.add("bad"); b.querySelector('[data-qa="'+Q[2]+'"]').classList.add("ok"); }
           b.querySelector("#qF").innerHTML='<button class="umbtn gold full" id="qN">'+T("Seterusnya ›","Next ›")+'</button>'; b.querySelector("#qN").onclick=function(){ i++; step(); }; }; });
       };

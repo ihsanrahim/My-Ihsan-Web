@@ -110,7 +110,12 @@ function quizDraw(){
   box.innerHTML='<div class="qtop"><button class="ib" id="bcBack">‹</button><div class="qtt"><b>🎯 '+E(L(x[2][0],x[2][1]))+'</b><small>'+(Q.i+1)+' / '+Q.list.length+' · ✓ '+Q.ok+'</small></div></div>'+
     '<div class="card"><div class="small">'+L("Ketik perkataan yang mengandungi hukum ini.","Tap the word that has this rule.")+'</div><div class="bcAy bcQw" dir="rtl" lang="ar">'+words.map(function(w,i){ return '<button class="bcW" data-w="'+i+'">'+E(w[0])+'</button>'; }).join(" ")+'</div><div class="mut tiny">'+E(QuranView.sname(e[0]))+' '+e[0]+':'+e[1]+'</div><div id="qzF"></div></div>';
   box.querySelector("#bcBack").onclick=function(){ st.q=null; tajwidLesson(); };
-  var done=false;
+  var done=false, hw=-1; words.forEach(function(z, i){ if(z[1] && hw<0) hw=i; });
+  // 0.8.53 (owner): the faint "?" hint; it explains the tajwid rule, never which word
+  if(window.QuizHelp) QuizHelp.add(box.querySelector(".card"), {id:"tj|"+x[0]+"|"+e[0]+":"+e[1], isl:true, q:L("Ketik perkataan yang mengandungi hukum ini: ","Tap the word that has this rule: ")+L(x[2][0],x[2][1]), o:words.map(function(z){ return z[0]; }), a:hw>=0?hw:null, kind:"open",
+    subj:"Tajwid", topic:L(x[2][0],x[2][1]), src:"Tajwid · "+L(x[2][0],x[2][1])+" · "+QuranView.sname(e[0])+" "+e[0]+":"+e[1],
+    poss:L("Baca setiap perkataan perlahan-lahan. Cari tanda hukum ini (huruf dan baris yang dipelajari) di hujung satu perkataan dan di awal perkataan selepasnya.","Read each word slowly. Look for this rule's signs (the letters and marks from the lesson) at the end of one word and the start of the next."),
+    rule:"Do not name, quote or point to any word of the verse. Only explain the tajwid rule and the letters and marks that signal it.", done:function(){ return done; }});
   box.querySelectorAll("[data-w]").forEach(function(b){ b.onclick=function(){ if(done) return; done=true; var w=words[+b.getAttribute("data-w")], any=words.some(function(z){ return z[1]; });
     if(w[1]){ Q.ok++; b.classList.add("ok"); } else b.classList.add("no");
     box.querySelectorAll("[data-w]").forEach(function(c){ if(words[+c.getAttribute("data-w")][1]) c.classList.add("ok"); });

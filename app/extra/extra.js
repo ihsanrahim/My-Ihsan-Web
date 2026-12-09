@@ -153,8 +153,8 @@ var QZ=[
  ["fiqh",["Hari Raya Aidiladha jatuh pada…","Eid al-Adha falls on…"],[["1 Syawal","1 Shawwal"],["10 Zulhijjah","10 Dhul Hijjah"],["12 Rabiulawal","12 Rabi' al-Awwal"]],1]
 ];
 var QCAT=[["all","🔀","Campur","Mixed"],["rukun","🕌","Rukun & ibadah","Pillars & worship"],["quran","📖","Al-Quran","Quran"],["nabi","🌿","Para nabi","Prophets"],["fiqh","💧","Fiqh asas","Basic fiqh"],["sirah","🐪","Sirah","Sirah"]];
-function quizPool(cat){ var p=QZ.filter(function(q){ return cat==="all"||q[0]===cat; }).map(function(q){ return {q:q[1],a:q[2],ok:q[3]}; });
-  if((cat==="all"||cat==="sirah") && window.SIRAH_QUIZ) Object.keys(SIRAH_QUIZ).forEach(function(k){ SIRAH_QUIZ[k].forEach(function(x){ p.push({q:x.q,a:x.a,ok:x.ok}); }); });
+function quizPool(cat){ var p=QZ.filter(function(q){ return cat==="all"||q[0]===cat; }).map(function(q){ return {q:q[1],a:q[2],ok:q[3],c:q[0]}; });
+  if((cat==="all"||cat==="sirah") && window.SIRAH_QUIZ) Object.keys(SIRAH_QUIZ).forEach(function(k){ SIRAH_QUIZ[k].forEach(function(x){ p.push({q:x.q,a:x.a,ok:x.ok,c:"sirah"}); }); });
   return p; }
 function openQuiz(h){ init(h);
   var go=function(cat){ var pool=quizPool(cat); for(var i=pool.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=pool[i]; pool[i]=pool[j]; pool[j]=t; } pool=pool.slice(0,10); var k=0, sc=0;
@@ -163,9 +163,12 @@ function openQuiz(h){ init(h);
       if(k>=pool.length){ var d=D(); d.quiz.played++; d.quiz.right+=sc; if(sc>d.quiz.best) d.quiz.best=sc; SV(d);
         b.innerHTML='<div class="card" style="text-align:center"><div style="font-size:48px">'+(sc>=9?"🏆":sc>=6?"🌟":"📚")+'</div><h3>'+sc+' / '+pool.length+'</h3><div class="small">'+(sc>=9?L2("MasyaAllah, cemerlang!","MasyaAllah, excellent!"):sc>=6?L2("Bagus! Teruskan belajar.","Well done! Keep learning."):L2("Teruskan usaha, setiap ilmu ada pahala.","Keep going, every bit of knowledge is rewarded."))+'</div><div class="mut tiny" style="margin-top:6px">'+L2("Skor terbaik: ","Best score: ")+d.quiz.best+' · '+L2("Dimainkan: ","Played: ")+d.quiz.played+'</div><button class="btn gold full g3d" id="xqA" style="margin-top:10px">↻ '+L2("Main lagi","Play again")+'</button></div>';
         b.querySelector("#xqA").onclick=function(){ H.closeOverlay(); go(cat); }; return; }
-      var q=pool[k]; b.innerHTML='<div class="mut tiny">'+(k+1)+' / '+pool.length+' · ✓ '+sc+'</div><div class="fbar"><i style="width:'+Math.round(k*100/pool.length)+'%"></i></div><h3 style="margin:10px 0">'+E(L2(q.q[0],q.q[1]))+'</h3>'+
-        q.a.map(function(a,i){ return '<button class="btn alt full g3d xqo" data-qa="'+i+'" style="margin:6px 0;text-align:left">'+E(L2(a[0],a[1]))+'</button>'; }).join("");
-      b.querySelectorAll("[data-qa]").forEach(function(o){ o.onclick=function(){ var i=+o.getAttribute("data-qa"), ok=i===q.ok; if(ok){ sc++; H.N.vibrate(40); } else H.N.vibrate(250);
+      var q=pool[k]; b.innerHTML='<div class="mut tiny">'+(k+1)+' / '+pool.length+' · ✓ '+sc+'</div><div class="fbar"><i style="width:'+Math.round(k*100/pool.length)+'%"></i></div><div class="xqC"><h3 style="margin:10px 0">'+E(L2(q.q[0],q.q[1]))+'</h3>'+
+        q.a.map(function(a,i){ return '<button class="btn alt full g3d xqo" data-qa="'+i+'" style="margin:6px 0;text-align:left">'+E(L2(a[0],a[1]))+'</button>'; }).join("")+'</div>';
+      // 0.8.53 (owner): the faint "?" hint (quizhelp/quizhelp.js); Islamic topic, so videos only from channels the owner approves
+      var qc=QCAT.filter(function(c){ return c[0]===q.c; })[0], did=false;
+      if(window.QuizHelp) QuizHelp.add(b.querySelector(".xqC"), {id:"xq|"+q.q[1], q:L2(q.q[0],q.q[1]), o:q.a.map(function(a){ return L2(a[0],a[1]); }), a:q.ok, els:".xqo", isl:true, subj:L2("Kuiz Islam","Islamic quiz"), topic:qc?L2(qc[2],qc[3]):"", done:function(){ return did; }});
+      b.querySelectorAll("[data-qa]").forEach(function(o){ o.onclick=function(){ did=true; var i=+o.getAttribute("data-qa"), ok=i===q.ok; if(ok){ sc++; H.N.vibrate(40); } else H.N.vibrate(250);
         b.querySelectorAll("[data-qa]").forEach(function(x){ x.disabled=true; var j=+x.getAttribute("data-qa"); if(j===q.ok) x.classList.add("xqok"); else if(j===i) x.classList.add("xqno"); });
         setTimeout(function(){ k++; show(); }, ok?700:1500); }; }); };
     show(); };

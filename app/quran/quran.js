@@ -898,6 +898,9 @@ function wqView(){ needRoot(function(){ if(st.v!=="wq") return; var Z=st.wq=st.w
     '<div class="qwqO">'+Q.o.map(function(o){ return '<button class="btn alt" data-wqo="'+o+'">'+E(wqGloss(o))+'</button>'; }).join("")+'</div><div id="wqF"></div></div>'+
     '<div class="mut tiny">'+L2("Maksud dalam Bahasa Inggeris dari Quranic Arabic Corpus.","English meanings from the Quranic Arabic Corpus.")+'</div>';
   box.innerHTML=h; bindTop();
+  // 0.8.53 (owner): the faint "?" hint; the root's meaning is the answer, so the AI only explains how roots work
+  if(window.QuizHelp && q(".qwqC")) QuizHelp.add(q(".qwqC"), {id:"wq|"+Q.k+"|"+Q.o.join(","), isl:true, q:L2("Apakah maksud akar ini? ","What does this root mean? ")+rootLetters(RT.r[Q.k]), o:Q.o.map(function(o){ return wqGloss(o); }), a:Q.o.indexOf(Q.k), els:"[data-wqo]",
+    subj:L2("Al-Quran","Quran"), topic:L2("Akar kata (muncul ","Word roots (appears ")+n+L2(" kali)"," times)"), rule:"Do not give or hint at the meaning of this root or of any word built from it. Only explain how Arabic three-letter roots carry a core meaning and how to use the context of familiar verses.", done:function(){ return !!Q.done; }});
   qa("[data-wqo]").forEach(function(b){ b.onclick=function(){ if(Q.done) return; Q.done=1; var o=+b.getAttribute("data-wqo"), ok=o===Q.k; if(ok){ Z.sc++; D.wqk=D.wqk||{}; D.wqk[Q.k]=(D.wqk[Q.k]||0)+1; } Z.ans.push({k:Q.k, ok:ok});
     qa("[data-wqo]").forEach(function(x){ var v=+x.getAttribute("data-wqo"); x.classList.add(v===Q.k?"ok":(x===b?"no":"dim")); }); if(H.N && H.N.vibrate) H.N.vibrate(ok?20:[30,40,30]);
     var F=q("#wqF"); F.innerHTML='<div class="qwqFb '+(ok?"ok":"no")+'">'+(ok?"✓ "+L2("Betul","Right"):"✗ "+L2("Jawapan: ","Answer: ")+E(wqGloss(Q.k)))+'</div><button class="btn gold full" id="wqN">'+(Z.i<4?L2("Seterusnya","Next")+" ›":L2("Lihat keputusan","See results"))+'</button>';

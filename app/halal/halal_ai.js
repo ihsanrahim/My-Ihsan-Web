@@ -278,7 +278,8 @@ var FEATS = [   // id, icon, BM, EN, reads photos, private (no free fallback), v
   ["trip","✈️","Perancang trip","Trip planner",1,0,"merancang trip","planning the trip"],
   ["kplan","📅","Perancang anak (sekolah)","Child planner (school)",1,0,"membaca jadual","reading the timetable"],
   ["kalori","🍽️","Kalori: gambar makanan & label","Calories: meal & label photos",1,0,"membaca hidangan","reading the meal"],
-  ["shoe","👟","Kasut: cadangan & gambar","Footwear: picks & photos",1,0,"mencari kasut","finding shoes"]];   // 0.8.52   // 0.7.90   // 0.7.61: timetable, takwim and school posters   // 0.7.20: Time › Trip (reads booking screenshots)   // 0.6.60 (owner: free AI allowed; private types warn first)   // 0.6.29: WhatsApp order chat → document lines (private: customer data)
+  ["shoe","👟","Kasut: cadangan & gambar","Footwear: picks & photos",1,0,"mencari kasut","finding shoes"],
+  ["quiz","❓","Bantuan kuiz (tanpa jawapan)","Quiz help (never the answer)",0,0,"menerangkan soalan","explaining the question"]];   // 0.8.52   // 0.7.90   // 0.7.61: timetable, takwim and school posters   // 0.7.20: Time › Trip (reads booking screenshots)   // 0.6.60 (owner: free AI allowed; private types warn first)   // 0.6.29: WhatsApp order chat → document lines (private: customer data)
 var FEAT = {}; FEATS.forEach(function(f){ FEAT[f[0]] = {id:f[0], ic:f[1], ms:f[2], en:f[3], photo:!!f[4], priv:!!f[5], vms:f[6], ven:f[7]}; });
 var ORDER = ["openrouter","gemini","groq","mistral","qwen","deepseek","openai","anthropic","xai","custom"];
 var VISION_MODEL = {groq:"meta-llama/llama-4-scout-17b-16e-instruct", qwen:"qwen-vl-max", mistral:"mistral-small-latest", pollinations:"openai", openrouter:"google/gemini-2.5-flash"};
@@ -311,7 +312,7 @@ function runChain(id, img, only){ var c=cfg(), f=FEAT[id]||{}, out=[], seen={};
 var NOKEEP={bookocr:1};
 function keepImgs(id, messages){ var out=[]; if(!window.Att || !Att.keep || NOKEEP[id]) return out; (messages||[]).forEach(function(m){ if(!Array.isArray(m.content)) return; m.content.forEach(function(p){ var u=p && p.type==="image_url" && p.image_url ? String(p.image_url.url||"") : ""; if(/^data:image\//.test(u)) out.push(Att.keep(u, {src:id, ai:true})); }); }); return out; }
 function run(id, messages, opt, step){ opt=opt||{}; var kept=[]; try{ kept=keepImgs(id, messages); }catch(e){} var f=FEAT[id]||FEAT.ask, img=hasImg(messages), list=runChain(id, img, opt.only), i=0, errs=[], t0=Date.now(), L2=opt.L2||function(a,b){ return b; };
-  var job=window.AIRun && window.AIRun.start ? window.AIRun.start(id) : null; if(job) job.att=kept;   /* the progress pill shows the picture being read */
+  var job=!opt.quiet && window.AIRun && window.AIRun.start ? window.AIRun.start(id) : null; if(job) job.att=kept;   /* the progress pill shows the picture being read */
   var fin=function(ok){ if(job) job.end(ok); };
   if(!list.length){ fin(false); return Promise.reject(new Error(L2("Tiada AI yang sesuai. Tambah kunci dalam Tetapan › AI.","No suitable AI. Add a key in Settings › AI."))); }
   var tryOne=function(e, k, again){

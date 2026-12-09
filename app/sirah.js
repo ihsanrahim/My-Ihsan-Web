@@ -426,6 +426,8 @@ window.SirahOpen = (function(){
         q("#skQOk").onclick=function(){ if(all){ closePanel(); closeSheet(); var tp=scr.scrollTop; drawTrack(); drawDock(); scr.scrollTop=tp; onScroll(true); } else { k=0; ok=0; draw(); } }; return; }
       var qq=Q[k];
       q("#skQz").innerHTML='<div class="sk-qn">'+(k+1)+' / '+Q.length+'</div><h3 class="sk-qq">'+esc(L(qq.q))+'</h3>'+qq.a.map(function(a,i){ return '<button class="sk-qa" data-a="'+i+'">'+esc(L(a))+'</button>'; }).join("");
+      // 0.8.53 (owner): the faint "?" hint (quizhelp/quizhelp.js); Islamic topic, so videos only from channels the owner approves
+      if(window.QuizHelp) QuizHelp.add(q("#skQz"), {id:"sk|"+eraId+"|"+k, isl:true, q:L(qq.q), o:qq.a.map(function(a){ return L(a); }), a:qq.ok, els:".sk-qa", subj:"Sirah", topic:L(eraOf(eraId).t), done:function(){ return !!q("#skQz").querySelector(".sk-qa.ok,.sk-qa.no"); }});
       root.querySelectorAll("[data-a]").forEach(function(btn){ btn.onclick=function(){ var i=+btn.getAttribute("data-a"), right=i===qq.ok; if(right) ok++;
         btn.classList.add(right?"ok":"no"); if(!right) root.querySelector('[data-a="'+qq.ok+'"]').classList.add("ok"); H.N.vibrate(right?40:150);
         root.querySelectorAll("[data-a]").forEach(function(x){ x.disabled=true; }); setTimeout(function(){ k++; draw(); }, right?700:1400); }; }); };

@@ -248,6 +248,8 @@ function render(el, id, helpers){
   var qz = q("#sciQz"), drawQ = function(){ if(qi>=order.length){ var s4 = st(); s4.q[id] = Math.max(s4.q[id]||0, sc); sv(s4);
       qz.innerHTML = '<h3>✅ '+L("Semak kefahaman","Check your understanding")+'</h3><div class="sciDone">'+sc+' / '+order.length+(sc===order.length?' 🌟':'')+'</div><button class="btn alt g3d full" id="qzA">↻ '+L("Cuba lagi","Try again")+'</button>'; qz.querySelector("#qzA").onclick = function(){ qi = 0; sc = 0; drawQ(); }; return; }
     var x = order[qi]; qz.innerHTML = '<h3>✅ '+L("Semak kefahaman","Check your understanding")+' · '+(qi+1)+'/'+order.length+'</h3><div class="sciQ">'+E(x.q)+'</div>'+x.o.map(function(o, i){ return '<button class="btn alt full sciO" data-qo="'+i+'">'+E(L(o.a[0], o.a[1]))+'</button>'; }).join("");
+    // 0.8.53 (owner): the faint "?" hint (quizhelp/quizhelp.js)
+    if(window.QuizHelp){ var ri = -1; x.o.forEach(function(o, i){ if(o.ok) ri = i; }); QuizHelp.add(qz, {id: "sci|" + id + "|" + qi, q: x.q, o: x.o.map(function(o){ return L(o.a[0], o.a[1]); }), a: ri, els: ".sciO", subj: L("Sains Islam", "Islamic science"), topic: L(f.ms, f.en), done: function(){ return !!qz.querySelector(".sciO.ok,.sciO.no"); }}); }
     qz.querySelectorAll("[data-qo]").forEach(function(b){ b.onclick = function(){ var o = x.o[+b.getAttribute("data-qo")]; if(o.ok) sc++; b.classList.add(o.ok ? "ok" : "no"); qz.querySelectorAll("[data-qo]").forEach(function(z){ z.disabled = true; if(x.o[+z.getAttribute("data-qo")].ok) z.classList.add("ok"); }); setTimeout(function(){ qi++; drawQ(); }, 900); }; }); };
   drawQ();
 }

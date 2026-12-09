@@ -156,6 +156,8 @@ function hijaiyah(){
   if(tab==="kuiz"){
     q("#hqSay").onclick=function(){ H.speakAr(HIJAIYAH[st.qz.t][1]); };
     qa("[data-ho]").forEach(function(b){ b.onclick=function(){ hjAnswer(+b.getAttribute("data-ho"), b); }; });
+    // 0.8.53 (owner): the faint "?" hint; a letter quiz for small children, so offline it crosses out one wrong letter (once)
+    if(window.QuizHelp && q(".hjQ")){ var Zq=st.qz; QuizHelp.add(q(".hjQ"), {id:"hj|"+Zq.t+"|"+Zq.o.join(","), lv:"d1", isl:true, q:L2("Cari huruf ","Find the letter ")+(H.en()?HIJAIYAH[Zq.t][3]:HIJAIYAH[Zq.t][2]), o:Zq.o.map(function(o){ return HIJAIYAH[o][0]; }), rule:"Do not describe the shape, dots or sound of the letter being asked. Only explain in general how Hijaiyah letters are told apart (count the dots, above or below, the body shape).", a:Zq.o.indexOf(Zq.t), els:".hjO", subj:L2("Huruf Hijaiyah","Hijaiyah letters"), topic:L2("Mengenal huruf","Knowing the letters"), done:function(){ return !!Zq.lock; }}); }
     var rs=q("#hqReset"); if(rs) rs.onclick=function(){ H.save("ihsan_hijaiyah",{s:{}}); st.qz=null; draw(); };
   }
 }

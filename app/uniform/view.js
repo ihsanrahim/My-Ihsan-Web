@@ -157,10 +157,12 @@ function startQ(m){ var bx = leit(), idx = O.quiz.map(function(q, i){ return i; 
 function vQz(b){ var q = O.quiz[qz.idx[qz.i]], n = qz.idx.length;
   if(qz.m === "e" && Date.now() > qz.end) return finishQ(b);
   var o = q[1], h = '<div class="card uaCard uaQ"><div class="uaQh"><span>' + (qz.m === "e" ? '📝 ' + L("Peperiksaan", "Exam") : '🎯 ' + L("Latihan", "Practice")) + ' · ' + (qz.i + 1) + '/' + n + '</span>' + (qz.m === "e" ? '<span id="uaTm" class="uaTm"></span>' : '') + '<button class="chip" id="uaQx">✕</button></div>' +
-    '<div class="uaDots">' + qz.idx.map(function(x, i){ return '<i class="' + (i < qz.i ? 'd' : i === qz.i ? 'c' : '') + '"></i>'; }).join("") + '</div><div class="uaQt">' + E(T(q[0])) + '</div>' +
-    o.map(function(x, i){ var cl = ""; if(qz.pick != null){ if(i === q[2]) cl = " good"; else if(i === qz.pick) cl = " bad"; } return '<button class="uaOpt' + cl + '" data-op="' + i + '"' + (qz.pick != null ? ' disabled' : '') + '><i>' + "ABC"[i] + '</i><span>' + E(T(x)) + '</span></button>'; }).join("");
+    '<div class="uaDots">' + qz.idx.map(function(x, i){ return '<i class="' + (i < qz.i ? 'd' : i === qz.i ? 'c' : '') + '"></i>'; }).join("") + '</div><div class="uaQB"><div class="uaQt">' + E(T(q[0])) + '</div>' +
+    o.map(function(x, i){ var cl = ""; if(qz.pick != null){ if(i === q[2]) cl = " good"; else if(i === qz.pick) cl = " bad"; } return '<button class="uaOpt' + cl + '" data-op="' + i + '"' + (qz.pick != null ? ' disabled' : '') + '><i>' + "ABC"[i] + '</i><span>' + E(T(x)) + '</span></button>'; }).join("") + '</div>';
   if(qz.pick != null){ var ok = qz.pick === q[2]; h += '<div class="uaFb ' + (ok ? 'good' : 'bad') + '"><b>' + (ok ? '✓ ' + L("Betul", "Correct") : '✗ ' + L("Belum tepat", "Not quite")) + '</b> ' + E(T(q[3])) + '</div><button class="btn gold g3d uaGo" id="uaNx">' + (qz.i + 1 < n ? L("Seterusnya", "Next") + ' ›' : L("Lihat keputusan", "See result")) + '</button>'; }
   b.innerHTML = h + '</div>';
+  // 0.8.53 (owner): the faint "?" hint in practice only (the mini exam has no hints)
+  if(window.QuizHelp && qz.m !== "e") QuizHelp.add(b.querySelector(".uaQB"), {id: "ua|" + qz.idx[qz.i], q: T(q[0]), o: o.map(function(x){ return T(x); }), a: q[2], els: ".uaOpt", subj: L("Pengakap", "Scouts"), topic: L("Sukatan pelajaran", "Syllabus"), after: T(q[3] || ""), done: qz.pick != null});
   b.querySelectorAll("[data-op]").forEach(function(x){ x.onclick = function(){ var p = +x.getAttribute("data-op"), qi = qz.idx[qz.i], ok = p === q[2]; qz.pick = p; S.day.quiz++; S.box[qi] = ok ? Math.min((S.box[qi] || 0) + 1, 5) : 0; if(ok){ qz.right++; if(qz.m === "p") gain(5); else sv(); } else { qz.wrong.push(qi); sv(); } draw(); }; });
   var nx = b.querySelector("#uaNx"); if(nx) nx.onclick = function(){ qz.pick = null; qz.i++; if(qz.i >= n) finishQ(b); else draw(); };
   b.querySelector("#uaQx").onclick = function(){ qz = null; draw(); };

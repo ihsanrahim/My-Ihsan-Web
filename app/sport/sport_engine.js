@@ -278,6 +278,8 @@ function quiz(sp, b){ qz={i:0, ok:0, ans:null}; if(st){ st.setCam(sp.cam||[0,40,
       b.querySelector("#spQr").onclick=function(){ quiz(sp, b); }; return; }
     b.innerHTML='<div class="card spq"><div class="spcn">'+(qz.i+1)+' / '+sp.quiz.length+'</div><h3>'+E(tx(Q.q))+'</h3>'+Q.a.map(function(a,i){ return '<button class="spqa'+(qz.ans==null?"":i===Q.ok?" ok":i===qz.ans?" no":"")+'" data-spa="'+i+'"'+(qz.ans==null?"":" disabled")+'>'+E(tx(a))+'</button>'; }).join("")+
       (qz.ans==null?'':'<p class="small">'+(qz.ans===Q.ok?"✅ ":"❌ ")+E(tx(Q.why||""))+'</p><button class="btn" id="spQn">'+L2("Seterusnya","Next")+' ›</button>')+'</div>';
+    // 0.8.53 (owner): the faint "?" hint (quizhelp/quizhelp.js); after answering, the rule's reason (Q.why) is allowed
+    if(window.QuizHelp) QuizHelp.add(b.querySelector(".spq"), {id:"sp|"+cur+"|"+qz.i, q:tx(Q.q), o:Q.a.map(function(a){ return tx(a); }), a:Q.ok, els:".spqa", subj:(function(){ var f=window.SportList && SportList.find ? SportList.find(cur) : null; return f ? L2(f[2], f[3]) : L2("Sukan","Sport"); })(), topic:L2("Peraturan permainan","Rules of the game"), after:tx(Q.why||""), done:function(){ return qz.ans!=null; }});
     b.querySelectorAll("[data-spa]").forEach(function(x){ x.onclick=function(){ qz.ans=+x.getAttribute("data-spa"); if(qz.ans===Q.ok) qz.ok++; q(); }; });
     var nx=b.querySelector("#spQn"); if(nx) nx.onclick=function(){ qz.i++; qz.ans=null; q(); }; }
   q(); }

@@ -772,7 +772,7 @@ html,body{overflow-anchor:none}
    ============================================================ */
 .rtlPenuh{direction:rtl;text-align:right}
 .rm{unicode-bidi:isolate;direction:ltr;display:inline-block;font-family:inherit;color:#1565c0;font-weight:600}
-.rtlPenuh .soalNo{direction:ltr;text-align:right;display:block}
+.rtlPenuh .soalNo{direction:ltr;text-align:right;display:block;padding-right:26px}
 .rtlPenuh .soalNo .jn{margin-left:0;margin-right:7px}
 .rtlPenuh .soal{text-align:right;line-height:2.05}
 .rtlPenuh .pil{flex-direction:row-reverse;text-align:right}
@@ -895,7 +895,7 @@ html,body{overflow-anchor:none}
 <script src="games3d.js"></script>
 <script src="games.js"></script>
 <script src="games10.js"></script>
-<script src="ui-en.js"></script>
+<script src="ui-en.js"></script><script src="../quizhelp/quizhelp.js"></script>
 <script>
 "use strict";
 /* My Ihsan Silibus: the pack is loaded at start (muatPek). exam.html?pek=t1-bm&mod=nota|kuiz|main&anak=<key>&nama=<child> */
@@ -1945,6 +1945,21 @@ function isiSoalan(kad,t,q,i){
         kad.appendChild(ja); } }
   }
   if(window.F1_AFTER) window.F1_AFTER(kad, q, ditanda, betul);   // 0.6.7: Form 1 explanation + SK/TP chip (f1.js)
+  qhSoalan(kad,t,q);
+}
+// 0.8.53 (owner): the faint "?" hint (../quizhelp/quizhelp.js). Darjah 1 (and pre-school) crosses out one wrong choice;
+// Darjah 2 to Form 5 get a note. Never the answer before Check. The parent can turn it off per child (tetapan.bantuan).
+function qhSoalan(kad,t,q){
+  if(!window.QuizHelp) return;
+  let tt = {}; try{ tt = JSON.parse(localStorage.getItem("silibus." + ANAK + ".tetapan") || "{}") || {}; }catch(e){}
+  const m = /^(sedia|t|f)(\d)?/.exec(PEK) || [], en = BAHASA === "en", sub = subjekKini() || {};
+  const lvn = m[1] === "f" ? (en ? "Form " : "Tingkatan ") + m[2] : m[1] === "t" ? (en ? "Year " : "Darjah ") + m[2] : m[1] === "sedia" ? (en ? "Pre-school" : "Prasekolah") : "";
+  const pil = !(q.j === "padankan" || (window.SEDIA && SEDIA.JENIS[q.j]) || q.j === "susun" || q.j === "jadual" || q.j === "lajur");
+  const o = pil ? pilihanPapar(q) : null;
+  QuizHelp.add(kad, {id: PEK + "|" + q.id, off: tt.bantuan === false, en: en, q: q.s, o: o, a: pil ? q.a : null, els: pil ? ()=> kad.querySelectorAll(".pil") : null,
+    lv: (m[1] === "sedia" || (m[1] === "t" && m[2] === "1")) ? "d1" : "", lvn: lvn, subj: sub.nama || "", topic: t.nama || "", sk: q.sk || "",
+    kind: q.j === "isi" ? "isi" : q.j === "susun" ? "susun" : q.j === "padankan" ? "padankan" : o ? "mcq" : "open",
+    isl: PEK_KAFA || /-(pi|jawi|arab|quran|tasmik)(-|$)/.test(PEK), after: q.h || "", done: ()=> sudahSemak(t,q)});
 }
 
 // spec §4.4: tap the chips in order; tap a placed chip to take it back. Answer = indices into q.susunan.

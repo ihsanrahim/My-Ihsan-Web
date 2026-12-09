@@ -52,7 +52,11 @@ function quiz(){ var c = frame(T(act.n), L("5 soalan", "5 questions")), bank = a
     if(it.clock) drawClock(card, it.clock[0], it.clock[1]);
     var q = T(it.q), qe = el("div", "kwQt" + (isAr(q) ? " ar" : ""), E(q).replace("___", "<span class=kwBlank>___</span>")); card.appendChild(qe);
     var opts = el("div", "kwOpts"); it.o.forEach(function(o){ var txt = T(o), b = btn(txt, "kwOpt" + (isAr(txt) ? " ar" : ""), function(){ var ok = o === it.a; if(ok){ right++; H.vib(30); } Array.prototype.forEach.call(opts.children, function(x){ x.disabled = true; }); b.classList.add(ok ? "good" : "bad"); if(!ok) Array.prototype.forEach.call(opts.children, function(x){ if(x._v === it.a) x.classList.add("good"); }); setTimeout(function(){ n++; show(); }, ok ? 650 : 1100); }); b._v = o; opts.appendChild(b); });
-    card.appendChild(opts); c.appendChild(card); }
+    card.appendChild(opts); c.appendChild(card);
+    // 0.8.53 (owner): the faint "?" hint; for children: offline it crosses out one wrong choice (once)
+    if(window.QuizHelp){ var ai = -1; it.o.forEach(function(o, k){ if(ai < 0 && (o === it.a || String(o) === String(it.a))) ai = k; });
+      QuizHelp.add(card, {id: "kw|" + act.bank + "|" + n + "|" + T(it.q), lv: "d1", isl: !gen[bank], q: T(it.q), o: it.o.map(function(o){ return T(o); }), a: ai >= 0 ? ai : null, els: ".kwOpt",
+        subj: L("Dunia Kanak-kanak", "Kids World"), topic: T(act.n), done: function(){ return !!opts.querySelector(".good,.bad"); }}); } }
   function result(){ var ok = right >= 3; c.appendChild(el("div", "kwBig", right + " / " + items.length)); c.appendChild(el("p", "kwP", ok ? L("MasyaAllah! Hebat!", "MashaAllah! Great job!") : L("Cuba lagi, anda boleh!", "Try again, you can do it!")));
     var r = el("div", "kwRow"); r.appendChild(btn(L("Main lagi", "Play again"), "alt", function(){ quiz(); })); if(ok) r.appendChild(btn("✓ " + L("Siap", "Done"), "kwGo", function(){ finish(true); })); else r.appendChild(btn(L("Tutup", "Close"), "", function(){ ctx.close(); })); c.appendChild(r); }
   show(); }
