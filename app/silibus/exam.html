@@ -1958,8 +1958,11 @@ function qhSoalan(kad,t,q){
   const o = pil ? pilihanPapar(q) : null;
   QuizHelp.add(kad, {id: PEK + "|" + q.id, off: tt.bantuan === false, en: en, q: q.s, o: o, a: pil ? q.a : null, els: pil ? ()=> kad.querySelectorAll(".pil") : null,
     lv: (m[1] === "sedia" || (m[1] === "t" && m[2] === "1")) ? "d1" : "", lvn: lvn, subj: sub.nama || "", topic: t.nama || "", sk: q.sk || "",
-    kind: q.j === "isi" ? "isi" : q.j === "susun" ? "susun" : q.j === "padankan" ? "padankan" : o ? "mcq" : "open",
-    isl: PEK_KAFA || /-(pi|jawi|arab|quran|tasmik)(-|$)/.test(PEK), after: q.h || "", done: ()=> sudahSemak(t,q)});
+    kind: q.j === "isi" ? "isi" : q.j === "susun" ? "susun" : q.j === "padankan" || q.j === "jadual" ? "padankan" : q.j === "kumpul" ? "kumpul" : q.j === "bs" ? "tf" : q.j === "nombor" || q.j === "lajur" || q.j === "kira" ? "num" : o ? "mcq" : "open",
+    isl: PEK_KAFA || /-(pi|jawi|arab|quran|tasmik)(-|$)/.test(PEK), after: q.h || "", done: ()=> sudahSemak(t,q),
+    // 0.8.55: the clue comes from this topic's notes and glossary; pairs / order say what must not be given away
+    notes: Array.isArray(t.nota) ? t.nota : [], gloss: t.glosari || [], seq: q.j === "susun" ? q.susunan : null,
+    pairs: q.j === "padankan" ? q.pasangan : q.j === "kumpul" ? (q.item || []).map(x=> [x[0], (q.kumpulan || [])[x[1]] || ""]) : q.j === "jadual" ? (q.baris || []).map(r=> [(r.sel || []).join(" "), r.a]) : null});
 }
 
 // spec §4.4: tap the chips in order; tap a placed chip to take it back. Answer = indices into q.susunan.
