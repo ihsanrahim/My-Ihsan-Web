@@ -1374,8 +1374,13 @@ function rcFind(){
       L.innerHTML=hits.length?hits.map(function(x){ var r=fromIdx(x.k); return '<div class="card qrchit"><div class="row"><button class="qn" data-rgo="'+x.k+'">'+E(sName(r[0]))+' '+r[0]+':'+r[1]+' ›</button><span class="mut tiny">'+x.score+'%</span><button class="chip" data-rrc="'+x.k+'" data-m="follow">🎤</button></div><div class="qlar" dir="rtl" lang="ar">'+E(window.QAR[x.k].slice(0,160))+'</div></div>'; }).join(""):'<div class="mut small">'+L2("Belum jumpa. Teruskan membaca…","Not found yet. Keep reciting…")+'</div>';
       rcBind(ov); };
     if(!QRecite.can(H)){ ov.querySelector("#qRfH").textContent=L2("Pengecaman suara tiada di peranti ini","Speech recognition is not available on this device"); return; }
+    // 0.8.51 (owner): "Allow the microphone" was plain text, so tapping it did nothing; now a Try again button and where to allow it
+    var go=function(){ var L=ov.querySelector("#qRfL"); if(L) L.innerHTML=""; var h0=ov.querySelector("#qRfH"); if(h0) h0.textContent="…";
     QRecite.start(H, function(alts, fin){ var t=(acc+" "+(alts[0]||"")).trim(); var h=ov.querySelector("#qRfH"); if(h) h.textContent=t; if(fin){ acc=t.split(/\s+/).slice(-14).join(" "); } if(fin || QRecite.toks(t).length>=3) show(t); },
-      function(s, why){ var d=ov.querySelector("#qRfDot"); if(d) d.className="qrcdot"+(s==="listening"?" on":""); if(s==="error"){ var h=ov.querySelector("#qRfH"); if(h) h.textContent=why==="perm"?L2("Benarkan mikrofon","Allow the microphone"):L2("Pengecaman suara berhenti","Speech recognition stopped"); } });
+      function(s, why){ var d=ov.querySelector("#qRfDot"); if(d) d.className="qrcdot"+(s==="listening"?" on":""); if(s==="error"){ var h=ov.querySelector("#qRfH"), L=ov.querySelector("#qRfL"); if(h) h.textContent=why==="perm"?L2("Mikrofon belum dibenarkan","The microphone is not allowed yet"):L2("Pengecaman suara berhenti","Speech recognition stopped");
+        if(L){ L.innerHTML=(why==="perm"?'<div class="mut small">'+L2("Jika tiada soalan muncul: buka Tetapan telefon › My Ihsan, hidupkan Mikrofon dan Pengecaman Pertuturan.","If no question appears: open the phone's Settings › My Ihsan and turn on Microphone and Speech Recognition.")+'</div>':"")+'<div class="btns" style="margin-top:8px"><button class="btn" id="qRfAg">🎤 '+L2("Cuba lagi","Try again")+'</button></div>';
+          var b=L.querySelector("#qRfAg"); if(b) b.onclick=go; } } }); };
+    go();
   }); });
 }
 function reciteSheet(k0){
