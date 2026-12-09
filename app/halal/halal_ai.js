@@ -1,4 +1,4 @@
-/* Halal checker: OPTIONAL online AI. Off by default. Uses the person's own free API key, stored only on
+/* Halal checker: OPTIONAL online AI. On by default since 0.8.56 (the free service until a key is added); it can be switched off in Settings. Uses the person's own free API key, stored only on
    this phone. Reads labels in any language straight from the photo and gives a short assessment.
    All providers speak the same OpenAI-style chat API. A guide only, not a fatwa. */
 (function(){
@@ -39,7 +39,7 @@ function cfg(){ var c; try{ c=JSON.parse(localStorage.getItem(KEY)||"{}"); }catc
   if(!c.m668){ c.m668=1; if(!c.models.gemini || c.models.gemini==="gemini-4-hydrogen") c.models.gemini="gemini-2.5-flash"; Object.keys(c.feat||{}).forEach(function(k){ var x=c.feat[k]; if(x && x.prov==="gemini" && x.model==="gemini-4-hydrogen") x.model="gemini-2.5-flash"; }); try{ localStorage.setItem(KEY, JSON.stringify(c)); }catch(e){} }
   return c; }
 function saveCfg(c){ try{ localStorage.setItem(KEY, JSON.stringify(c)); }catch(e){} }
-function ready(){ var c=cfg(); return !!c.on; }   // 0.6.24: on/off only; each feature finds its own AI (featCfg), the free one at worst
+function ready(){ var c=cfg(); return c.on!==false; }   // 0.6.24: on/off only; each feature finds its own AI (featCfg), the free one at worst. 0.8.56 (owner: "after new install all AI doesn't work"): on unless switched off
 function urlOf(c){ return c.prov==="custom" ? (c.customUrl||"") : PROV[c.prov].url; }
 function modelOf(c){ return cleanModel(c.prov, c.models[c.prov]) || PROV[c.prov].model; }
 // 0.2.12: tidy a model name the way each service expects it ("Gemini 2.5 Flash" or "models/gemini-2.5-flash" -> "gemini-2.5-flash")

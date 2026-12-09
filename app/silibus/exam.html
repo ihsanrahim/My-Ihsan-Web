@@ -1961,7 +1961,7 @@ function qhSoalan(kad,t,q){
     kind: q.j === "isi" ? "isi" : q.j === "susun" ? "susun" : q.j === "padankan" || q.j === "jadual" ? "padankan" : q.j === "kumpul" ? "kumpul" : q.j === "bs" ? "tf" : q.j === "nombor" || q.j === "lajur" || q.j === "kira" ? "num" : o ? "mcq" : "open",
     isl: PEK_KAFA || /-(pi|jawi|arab|quran|tasmik)(-|$)/.test(PEK), after: q.h || "", done: ()=> sudahSemak(t,q),
     // 0.8.55: the clue comes from this topic's notes and glossary; pairs / order say what must not be given away
-    notes: Array.isArray(t.nota) ? t.nota : [], gloss: t.glosari || [], seq: q.j === "susun" ? q.susunan : null,
+    notes: Array.isArray(t.nota) ? t.nota : [], gloss: t.glosari || [], seq: q.j === "susun" ? q.susunan : null, openNote: Array.isArray(t.nota) && t.nota.length ? (x=> notaDi(t, x)) : null,
     pairs: q.j === "padankan" ? q.pasangan : q.j === "kumpul" ? (q.item || []).map(x=> [x[0], (q.kumpulan || [])[x[1]] || ""]) : q.j === "jadual" ? (q.baris || []).map(r=> [(r.sel || []).join(" "), r.a]) : null});
 }
 
@@ -2311,6 +2311,15 @@ function tunjukSlip(){ const t = DATA.subjek[0].topik, ov = document.createEleme
   b.appendChild(SEDIA.slip(t, simpan.__kertas, (pek, topik)=>{ location.href = "exam.html?pek=" + encodeURIComponent(pek) + "&mod=nota&anak=" + encodeURIComponent(ANAK) + "&nama=" + encodeURIComponent(NAMA_ANAK) + "&topik=" + encodeURIComponent(topik); }));
   ov.appendChild(b); ov.onclick = e=>{ if(e.target === ov) ov.remove(); }; document.body.appendChild(ov); }
 function kertasBaru(){ const u = new URL(location.href); u.searchParams.set("kertas", tarikhKunci(new Date()) + "-" + Date.now().toString(36)); location.replace(u.toString()); }
+// 0.8.56 (owner: "make all the quiz have a reference in notes"): quiz help's "📖 See it in the notes" opens the notes at that line:
+// its sections unfold, it scrolls into view and is marked for a moment
+function notaDi(t, txt){ lihatNota(t); setTimeout(()=>{ const ovs = document.querySelectorAll(".notaLapis"), ov = ovs[ovs.length - 1]; if(!ov) return;
+  const k = s=> String(s || "").toLowerCase().replace(/[\u064b-\u0652\u0670\u0640]/g, "").replace(/\s+/g, " ").trim();
+  const want = k(String(txt).split(" — ")[0]).slice(0, 50); if(want.length < 2) return; let best = null;
+  ov.querySelectorAll("li, p, tr").forEach(el=>{ const x = k(el.textContent); if(x.indexOf(want) >= 0 && (!best || x.length < k(best.textContent).length)) best = el; });
+  if(!best) return; let d = best.closest("details"); while(d){ d.open = true; d = d.parentElement ? d.parentElement.closest("details") : null; }
+  if(!document.getElementById("qhLihatCss")){ const c = document.createElement("style"); c.id = "qhLihatCss"; c.textContent = ".qhLihat{outline:2px solid #ffd54f;outline-offset:2px;border-radius:6px;background:rgba(255,213,79,.16);transition:background 2s}"; document.head.appendChild(c); }
+  best.classList.add("qhLihat"); setTimeout(()=> best.scrollIntoView({block: "center", behavior: "smooth"}), 80); setTimeout(()=> best.classList.remove("qhLihat"), 4000); }, 150); }
 function lihatNota(t){ const ov = document.createElement("div"); ov.className = "notaLapis"; const b = document.createElement("div"); b.className = "notaHelai";
   const x = document.createElement("button"); x.className = "btn"; x.textContent = "✕"; x.onclick = ()=> ov.remove(); b.appendChild(x); b.appendChild(panelNota(t)); ov.appendChild(b);
   ov.onclick = e=>{ if(e.target === ov) ov.remove(); }; document.body.appendChild(ov); }

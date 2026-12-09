@@ -44,8 +44,8 @@ function sttRow(){ var s = H.load("ihsan_rcp_set", {}) || {}, v = s.stt || "auto
   return '<div class="aiF" id="aiF-stt"><div class="aiFh">🎙 ' + L2("Suara video resepi", "Recipe video speech") + '</div><div class="aiFs"><select id="aiStt">' +
     STT.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1] || (o[0] === "free" ? L2("Percuma", "Free") : L2("Tutup", "Off"))) + '</option>'; }).join("") + '</select><span class="mut tiny" style="align-self:center">Whisper</span></div></div>'; }
 function html(){ var a = A(), c = a.cfg();
-  return '<div class="card cmp aisetc aiS" id="aiSetCard"><h3>✨ AI <span class="badge' + (c.on ? '' : ' warn') + '">' + (c.on ? L2("Hidup", "On") : L2("Tutup", "Off")) + '</span></h3>' +
-    '<label class="hrow"><span>' + L2("Guna AI dalam talian", "Use online AI") + '</span><input type="checkbox" id="aiOn"' + (c.on ? ' checked' : '') + '></label>' +
+  return '<div class="card cmp aisetc aiS" id="aiSetCard"><h3>✨ AI <span class="badge' + (c.on !== false ? '' : ' warn') + '">' + (c.on !== false ? L2("Hidup", "On") : L2("Tutup", "Off")) + '</span></h3>' +
+    '<label class="hrow"><span>' + L2("Guna AI dalam talian", "Use online AI") + '</span><input type="checkbox" id="aiOn"' + (c.on !== false ? ' checked' : '') + '></label>' +
     '<h4>🔑 ' + L2("Kunci", "Keys") + '</h4>' + MAIN.map(keyRow).join("") +
     '<details' + (st.more ? ' open' : '') + ' id="aiMoreK"><summary class="mut small">' + L2("Lagi", "More") + ' (Mistral, Qwen, DeepSeek, OpenAI, Claude, Grok, ' + L2("lain", "custom") + ')</summary>' + MORE.map(keyRow).join("") + '</details>' +
     '<div class="aiKey"><b>' + L2("AI percuma", "Free AI") + '</b><span class="mut tiny">' + L2("tanpa kunci", "no key") + '</span><span></span><div class="st">' + dot("pollinations") + '</div></div>' +

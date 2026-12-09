@@ -1,9 +1,9 @@
 /* My Ihsan 0.8.53 (owner): quiz help. A small, faint "?" at the top right of every quiz question, the same in every quiz
    (School, Islamic quiz, Letters, Quran words, Kids World, and the rest). It helps without giving the answer away.
-   - AI first when AI is on and its last test passed (dot green). Before the person answers, the AI explains the idea only;
-     after they answer, it may say why the right answer is right. What it writes is checked: a sentence that holds the answer is dropped.
-   - AI fails (no internet, limit, server, about 8 s, empty): the offline help shows at once and the dot turns red with the reason.
-     Later presses stay offline until a test passes again (quietly when a quiz opens or every 5 minutes, or at once when the red dot is tapped).
+   - 0.8.56: every press shows the offline help at once and asks the AI at the same time (AI counts as on unless switched off in
+     Settings). The AI's answer goes on top when it comes (about 25 s at most); if it fails, a red line says why and the offline help stays.
+     Before the person answers, the AI gives a clue, never the answer: what it writes is checked and a sentence that gives it away is dropped.
+     The dot shows the last press: green worked, red failed (tap it to test again), pulsing while asking.
    - Offline: Darjah 1 crosses out ONE wrong choice, once per question, nothing else. Darjah 2 to Form 5 (and other quizzes): a short
      note (source / root, and how to weigh the choices) that never holds the answer.
    - 0.8.55 (owner): no video at all. Offline, the hint quotes the topic notes that bear on the question (never a line with the answer).
@@ -11,7 +11,7 @@
    Works in the app and inside the School frame (it then uses the parent's AI, browser and language). */
 (function(){
 "use strict";
-var W = window, P = W, K = "ihsan_qhelp", MEM = {}, busy = false, iv = null;
+var W = window, P = W, K = "ihsan_qhelp", MEM = {}, busy = false;
 try{ if(W.parent && W.parent !== W && W.parent.ibQuizAI) P = W.parent; }catch(e){ P = W; }
 function S0(){ try{ return JSON.parse(localStorage.getItem("ihsan_settings") || "{}") || {}; }catch(e){ return {}; } }
 function isEn(I){ if(I && I.en != null) return !!I.en; return S0().lang === "en"; }
@@ -34,8 +34,11 @@ function st0(){ try{ return JSON.parse(localStorage.getItem(K) || "{}") || {}; }
 function st1(o){ try{ localStorage.setItem(K, JSON.stringify(o)); }catch(e){} }
 function aiCfg(){ try{ return JSON.parse(localStorage.getItem("ihsan_halal_ai") || "null"); }catch(e){ return null; } }
 // none = AI not set up (no dot) · off = turned off in settings (red) · g = tested and working · r = failed (reason) · w = testing
-function state(){ var c = aiCfg(); if(!c || c.on == null) return {k: "none"}; if(!c.on) return {k: "r", why: "off"};
-  var s = st0(); if(busy) return {k: "w"}; if(s.bad && (!s.ok || s.bad.t > s.ok)) return {k: "r", why: s.bad.why || "server"}; if(s.ok) return {k: "g"}; return {k: "w"}; }
+// 0.8.56 (owner: "after new install all AI doesn't work… make any AI press immediately check it works and proceed, if not fall back
+// immediately"): AI counts as on unless switched off; the dot only shows the last press (green worked, red failed, pulsing asking)
+function aiOff(){ var c = aiCfg(); return !!(c && c.on === false); }
+function state(){ if(aiOff()) return {k: "r", why: "off"};
+  var s = st0(); if(busy) return {k: "w"}; if(s.bad && (!s.ok || s.bad.t > s.ok)) return {k: "r", why: s.bad.why || "server"}; if(s.ok) return {k: "g"}; return {k: "none"}; }
 function whyText(I, w){ return w === "net" ? L(I, "Tiada internet", "No internet") : w === "limit" ? L(I, "Had AI untuk hari ini dicapai, cuba nanti", "AI limit reached for today, try later") :
   w === "off" ? L(I, "AI ditutup dalam Tetapan", "AI is off in settings") : L(I, "Pelayan AI tidak menjawab", "AI server not responding"); }
 function why(e){ if(W.navigator && navigator.onLine === false) return "net"; if(e && e.why) return e.why; var m = String(e && e.message || e || "");
@@ -46,14 +49,11 @@ function ask(msgs){ return new Promise(function(res, rej){ var f = P.ibQuizAI ||
   f(msgs).then(function(x){ if(fin) return; fin = true; clearTimeout(t); x = String(x || "").trim(); if(!x) rej({why: "server", message: "empty"}); else res(x); },
     function(e){ if(fin) return; fin = true; clearTimeout(t); rej(e || {why: "server"}); }); }); }
 function mark(ok, w){ var s = st0(); if(ok){ s.ok = Date.now(); } else { s.bad = {t: Date.now(), why: w || "server"}; } s.try = Date.now(); st1(s); paintAll(); }
-// a quiet test: when a quiz opens, every 5 minutes while red, or at once when the red dot is tapped
-function test(cb){ var c = aiCfg(); if(!c || !c.on){ paintAll(); if(cb) cb(false); return; } if(busy){ if(cb) cb(null); return; }
+// a test, only when the dot is tapped
+function test(cb){ if(aiOff()){ paintAll(); if(cb) cb(false); return; } if(busy){ if(cb) cb(null); return; }
   busy = true; var s = st0(); s.try = Date.now(); st1(s); paintAll();
   ask([{role: "user", content: "Reply with the single word OK."}]).then(function(){ busy = false; mark(true); if(cb) cb(true); },
     function(e){ busy = false; mark(false, why(e)); if(cb) cb(false); }); }
-function maybeTest(){ var s = state(), t = st0().try || 0; if(s.k === "none" || s.k === "g" || (s.k === "r" && s.why === "off")) return; if(Date.now() - t >= QH.re) test(); }
-function anyHost(){ return !!document.querySelector(".qhHost"); }
-function tick(){ if(!iv) iv = setInterval(function(){ if(anyHost()) maybeTest(); }, 30000); }
 function paintDot(d){ var s = state(); d.className = "qhDot" + (s.k === "g" ? " g" : s.k === "r" ? " r" : s.k === "w" ? " w" : "");
   d.title = s.k === "g" ? "AI ✓" : s.k === "r" ? whyText(d._I || {}, s.why) : ""; }
 function paintAll(){ var l = document.querySelectorAll(".qhDot"), i; for(i = 0; i < l.length; i++) paintDot(l[i]); }
@@ -71,7 +71,7 @@ function css(){ if(document.getElementById("qhCss")) return; var s = document.cr
     ".qhPop{margin:10px 0 2px;padding:10px 30px 8px 12px;border-radius:12px;background:rgba(127,127,127,.13);border:1px solid rgba(127,127,127,.22);font-size:.86em;line-height:1.45;position:relative;text-align:start;color:inherit;font-weight:400;white-space:normal}" +
     ".qhPop b.qhH{display:block;font-size:.74em;letter-spacing:.05em;text-transform:uppercase;opacity:.65;margin:0 0 2px}.qhPop p{margin:0 0 7px}" +
     ".qhClose{-webkit-appearance:none;appearance:none;position:absolute;top:4px;right:6px;border:0;background:transparent;color:inherit;opacity:.55;font-size:15px;line-height:1;padding:4px;cursor:pointer;min-width:0;min-height:0;box-shadow:none}" +
-    ".qhFoot{font-size:.74em;opacity:.6;margin-top:2px}.qhFoot .qhRed{color:#ff3b30;opacity:1}.qhWait{opacity:.7}.qhWait i{display:inline-block;animation:qhPu 1s infinite}";
+    ".qhAi{border-left:3px solid #8fb3ff;padding-left:8px}.qhNote{-webkit-appearance:none;appearance:none;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.1);color:inherit;font:inherit;font-size:.86em;border-radius:14px;padding:4px 10px;margin:0 0 6px;cursor:pointer}.qhFoot{font-size:.74em;opacity:.6;margin-top:2px}.qhFoot .qhRed{color:#ff3b30;opacity:1}.qhWait{opacity:.7}.qhWait i{display:inline-block;animation:qhPu 1s infinite}";
   (document.head || document.documentElement).appendChild(s); }
 function hash(s){ var h = 0, i; s = String(s); for(i = 0; i < s.length; i++){ h = (h * 31 + s.charCodeAt(i)) | 0; } return Math.abs(h); }
 function els(host, I){ var e = I.els; if(typeof e === "function") e = e(); else if(typeof e === "string") e = host.querySelectorAll(e); return e ? [].slice.call(e) : []; }
@@ -139,16 +139,18 @@ function clues(I, max){ var qw = words(I.q), key = keyW(I), qs = {}, ps = pairSi
   sents(I.after || "").forEach(function(x){ if(k === "num" && (x.match(/\d+/g) || []).length >= 3) return;
     if(k === "tf" || /\b(benar|betul|salah|jawapan|answer|true|false|correct|wrong|tertib|urutan|order|padanan|yang lain)\b/i.test(x) || /\b[IVX]{1,4}\s*(,|dan|and)\s*[IVX]{1,4}\b/.test(x)) return; l.push({t: x, w: 3}); });
   l = l.concat(corpus(I));
-  // a line about a wrong choice (what "daripada" is for) also helps: it rules one out; at most one such line
+  // a line about a wrong choice (what "daripada" is for) also helps: it rules one out; at most one such line, and never a line about two
   var al = ansList(I), wr = /^(mcq|isi|num)$/.test(k) ? (I.o || []).filter(function(o){ o = strip(o); return norm(o).length >= 2 && !al.some(function(a){ return norm(a) === norm(o); }); }) : [];
   // a word found in many lines of the topic ("surah", "ayat") counts half
   var lw = l.map(function(c){ return words(c.t); }), df = {}; lw.forEach(function(ws){ var u = {}; ws.forEach(function(w){ if(qs[w] && !u[w]){ u[w] = 1; df[w] = (df[w] || 0) + 1; } }); });
   var big = function(w){ return l.length >= 12 && df[w] > l.length * 0.08; };
-  var sc = l.map(function(c, i){ var u = {}, v = 0, wo = wr.some(function(o){ return inLine(c.t, o, {}, true); }); lw[i].forEach(function(w){ if(qs[w] && !u[w]){ u[w] = 1; v += (key[w] ? 2 : 1) * (big(w) ? 0.5 : 1); } });
+  var sc = l.map(function(c, i){ var u = {}, v = 0, nw = wr.filter(function(o){ return inLine(c.t, o, {}, true); }).length, wo = nw === 1; if(nw > 1) return {ok: false}; lw[i].forEach(function(w){ if(qs[w] && !u[w]){ u[w] = 1; v += (key[w] ? 2 : 1) * (big(w) ? 0.5 : 1); } });
     return {t: c.t, v: (c.w === 3 ? v + 3 : v) + (wo ? 2 : 0), wo: wo, ok: c.w === 3 || v >= need || wo, i: i}; })
-    .filter(function(c){ var n = norm(c.t); if(!c.ok || seen[n]) return false; seen[n] = 1; return safe(c.t, I, ps); });
+    .filter(function(c){ if(!c.ok) return false; var n = norm(c.t); if(seen[n]) return false; seen[n] = 1; return safe(c.t, I, ps); });
   sc.sort(function(a, b){ return b.v - a.v || a.t.length - b.t.length || a.i - b.i; });
-  var out = [], one = false; sc.forEach(function(c){ if(out.length >= (max || 2)) return; if(c.wo){ if(one) return; one = true; } out.push(c.t); });
+  // the same fact twice ("عَمٌّ — bapa saudara" and "bapa saudara = عَمٌّ.") counts once
+  var out = [], one = false, sig = {}; sc.forEach(function(c){ if(out.length >= (max || 2)) return; var k = words(c.t).sort().filter(function(w, i, a){ return a.indexOf(w) === i; }).join(" ");
+    if(sig[k]) return; if(c.wo){ if(one) return; one = true; } sig[k] = 1; out.push(c.t); });
   return out; }
 function hows(I, k, n, kw){ var q = kw ? "«" + kw + "»" : "";
   return k === "num" ? (n ? L(I, "Kira dahulu di kertas tanpa melihat pilihan, kemudian bandingkan. Semak unit, dan anggarkan: pilihan yang terlalu besar atau terlalu kecil boleh dibuang.", "Work it out on paper first without looking at the choices, then compare. Check the units, and estimate: choices far too big or too small can go.") :
@@ -162,6 +164,12 @@ function hows(I, k, n, kw){ var q = kw ? "«" + kw + "»" : "";
     L(I, (q ? "Kata kunci: " + q + ". Semak setiap perinciannya, " : "Cari kata kunci dalam soalan, ") + "kemudian uji setiap satu: adakah ia sepadan sepenuhnya, atau hanya hampir sama? Buang yang hampir sama.",
       (q ? "Key words: " + q + ". Check every detail of it, " : "Find the key word in the question, ") + "then test each one: does it fit fully, or only nearly? Rule out the near misses."); }
 function keyword(I, ans){ var m = String(I.q || "").match(/«([^»]{2,60})»|<b>([^<]{2,40})<\/b>/i); if(!m) return ""; var k = strip(m[1] || m[2]).trim(); return hasAns(k, ans) ? "" : k; }
+// 0.8.56 (owner: "make all the quiz have a reference in notes"): the notes line this question rests on (after answering), for "📖 Lihat dalam nota"
+function refLine(I){ var qw = words(I.q), qs = {}, al = ansList(I), best = null, bv = 0; qw.forEach(function(w){ qs[w] = 1; });
+  (I.pairs || []).forEach(function(p){ al.push(strip(p[0])); }); (I.seq || []).forEach(function(x){ al.push(strip(x)); });
+  corpus(I).forEach(function(c){ var u = {}, v = 0; words(c.t).forEach(function(w){ if(qs[w] && !u[w]){ u[w] = 1; v++; } });
+    al.forEach(function(a){ if(inLine(c.t, a, I, false)) v += 4; }); if(v > bv){ bv = v; best = c.t; } });
+  return bv >= 4 ? strip(best) : ""; }
 // the offline note: a clue from the notes, how to weigh the choices, and where it comes from; never the answer
 function note(I){ var ans = ansText(I), k = kindOf(I), n = I.o ? I.o.length : 0, kw = keyword(I, ans), h = "", src, poss, aft, cl = done(I) ? [] : clues(I, 2);
   src = I.src || [I.subj, I.lvn, I.topic ? L(I, "Topik: ", "Topic: ") + strip(I.topic) : "", I.sk ? "SK " + I.sk : ""].filter(Boolean).join(" · ");
@@ -172,6 +180,8 @@ function note(I){ var ans = ansText(I), k = kindOf(I), n = I.o ? I.o.length : 0,
   if(poss) h += '<b class="qhH">🧭 ' + L(I, "Cara", "How") + '</b><p>' + esc(poss) + '</p>';
   if(src) h += '<b class="qhH">📖 ' + L(I, "Sumber / asas", "Source / root") + '</b><p>' + esc(src) + '</p>';
   if(done(I) && I.after){ aft = strip(I.after).trim(); if(aft) h += '<b class="qhH">✅ ' + L(I, "Kenapa", "Why") + '</b><p>' + esc(aft) + '</p>'; }
+  var nt = I.openNote ? (done(I) ? refLine(I) : cl.length ? strip(cl[0]) : "") : ""; (MEM[I.id] = MEM[I.id] || {}).nt = nt;
+  if(nt) h += '<button type="button" class="qhNote" data-qhn="1">📖 ' + esc(L(I, done(I) ? "Rujukan dalam nota" : "Lihat dalam nota", done(I) ? "Reference in the notes" : "See it in the notes")) + '</button>';
   return h; }
 function lvTxt(I){ return I.lvn || (I.lv === "d1" ? L(I, "Darjah 1", "Year 1") : ""); }
 // the notes lines that bear on the question, for the AI (answer lines included: what the AI writes is filtered, not what it reads)
@@ -209,24 +219,31 @@ function pop(host, I){ var p = host.querySelector(".qhPop"); if(!p){ p = documen
 function fill(host, I, body, foot){ var p = pop(host, I);
   p.innerHTML = '<button type="button" class="qhClose" aria-label="' + esc(L(I, "Tutup", "Close")) + '">×</button>' + body + (foot ? '<div class="qhFoot">' + foot + '</div>' : "");
   p.querySelector(".qhClose").onclick = function(e){ e.stopPropagation(); shut(host, I); };
+  var nb = p.querySelector("[data-qhn]"); if(nb) nb.onclick = function(e){ e.stopPropagation(); var m = MEM[I.id]; if(m && m.nt && I.openNote) I.openNote(m.nt); };
   var m = MEM[I.id] = MEM[I.id] || {}; m.open = {body: body, foot: foot}; var b = host.querySelector(".qhB"); if(b) b.classList.add("on"); return p; }
 function shut(host, I){ var p = host.querySelector(".qhPop"); if(p && p.parentNode) p.parentNode.removeChild(p); if(MEM[I.id]) MEM[I.id].open = null; var b = host.querySelector(".qhB"); if(b) b.classList.remove("on"); }
-function offline(host, I, foot){ if(I.lv === "d1" && crossable(host, I)){ cross(host, I); if(foot) fill(host, I, "", foot); return; } fill(host, I, note(I), foot); }
+// the offline help: Darjah 1 crosses out one wrong choice (nothing to read); the rest get the note
+function offBody(host, I){ if(I.lv === "d1" && crossable(host, I)){ cross(host, I); return ""; } return note(I); }
+function offline(host, I, foot){ fill(host, I, offBody(host, I), foot); }
+function aiP(t){ return '<p class="qhAi">' + esc(t) + '</p>'; }
+function redFoot(I, w){ return '<span class="qhRed">●</span> ' + esc(whyText(I, w)) + " · " + esc(L(I, "bantuan luar talian", "offline help")); }
+// every press: the offline help at once, and the AI asked at the same time; its answer goes on top when it comes
 function press(host, I){ if(host.querySelector(".qhPop")){ shut(host, I); return; }
-  var s = state(), m = MEM[I.id] = MEM[I.id] || {}, key = done(I) ? "ai1" : "ai0";
-  if(s.k !== "g" && s.k !== "w"){ offline(host, I, s.k === "r" && I.lv !== "d1" ? '<span class="qhRed">●</span> ' + esc(whyText(I, s.why)) + " · " + esc(L(I, "bantuan luar talian", "offline help")) : ""); return; }
-  if(m[key]){ fill(host, I, "<p>" + esc(m[key]) + "</p>", "✨ AI"); return; }
-  fill(host, I, '<p class="qhWait">✨ ' + esc(L(I, "AI sedang menerangkan", "AI is explaining")) + ' <i>…</i></p>', "");
-  var ans = ansText(I), before = !done(I);
-  ask(prompt(I)).then(function(t){ mark(true); var c = before ? guard(t, I) : t.trim();
-      if(!host.querySelector(".qhPop")) { if(c.length >= 20) m[key] = c; return; }
-      if(c.length < 20){ offline(host, I, "✨ AI · " + esc(L(I, "nota luar talian", "offline note"))); return; }
-      m[key] = c; fill(host, I, "<p>" + esc(c) + "</p>", "✨ AI"); },
-    function(e){ var w = why(e); mark(false, w); if(!host.querySelector(".qhPop")) return; shut(host, I);
-      offline(host, I, '<span class="qhRed">●</span> ' + esc(whyText(I, w)) + " · " + esc(L(I, "bantuan luar talian", "offline help"))); }); }
-function dotTap(host, I, d){ var s = state(); if(s.k === "r"){ fill(host, I, "<p>" + esc(whyText(I, s.why)) + ". " + esc(s.why === "off" ? L(I, "Hidupkan dalam Tetapan › AI.", "Turn it on in Settings › AI.") : L(I, "Menguji AI semula…", "Testing the AI again…")) + "</p>", "");
-    if(s.why !== "off") test(function(ok){ if(!host.querySelector(".qhPop")) return; fill(host, I, "<p>" + esc(ok ? L(I, "AI berfungsi semula. Tekan ? untuk penerangan.", "AI is working again. Press ? for an explanation.") : whyText(I, state().why) + ". " + L(I, "Bantuan luar talian masih ada.", "Offline help is still there.")) + "</p>", ""); }); return; }
-  if(s.k === "g") fill(host, I, "<p>" + esc(L(I, "AI diuji dan berfungsi.", "AI tested and working.")) + "</p>", ""); }
+  var m = MEM[I.id] = MEM[I.id] || {}, key = done(I) ? "ai1" : "ai0", ob = offBody(host, I), before = !done(I);
+  if(aiOff()){ fill(host, I, ob, redFoot(I, "off")); return; }
+  if(m[key]){ fill(host, I, aiP(m[key]) + ob, "✨ AI"); return; }
+  fill(host, I, ob, '<span class="qhWait">✨ ' + esc(L(I, "AI sedang menerangkan", "AI is explaining")) + ' <i>…</i></span>');
+  busy = true; paintAll();
+  ask(prompt(I)).then(function(t){ busy = false; mark(true); var c = before ? guard(t, I) : t.trim(); if(c.length >= 20) m[key] = c;
+      if(!host.querySelector(".qhPop")) return;
+      fill(host, I, (c.length >= 20 ? aiP(c) : "") + ob, c.length >= 20 ? "✨ AI" : "✨ AI · " + esc(L(I, "tiada penerangan yang selamat; nota luar talian", "no safe explanation; offline note"))); },
+    function(e){ busy = false; var w = why(e); mark(false, w); if(host.querySelector(".qhPop")) fill(host, I, ob, redFoot(I, w)); }); }
+// the dot: tapping it tests the AI now; the offline help is shown meanwhile
+function dotTap(host, I, d){ var s = state(), ob = offBody(host, I);
+  if(s.why === "off"){ fill(host, I, ob, redFoot(I, "off") + " · " + esc(L(I, "Hidupkan dalam Tetapan › AI.", "Turn it on in Settings › AI."))); return; }
+  fill(host, I, ob, '<span class="qhWait">✨ ' + esc(L(I, "Menguji AI", "Testing the AI")) + ' <i>…</i></span>');
+  test(function(ok){ if(!host.querySelector(".qhPop") || ok === null) return;
+    fill(host, I, ob, ok ? "✅ " + esc(L(I, "AI berfungsi. Tekan ? untuk penerangan AI.", "AI works. Press ? for the AI explanation.")) : redFoot(I, state().why)); }); }
 function add(host, I){ if(!host || !I) return; css(); I.id = String(I.id || hash(strip(I.q) + "|" + (I.o || []).join("|")));
   var old = host.querySelector(":scope > .qhW"); if(old) old.parentNode.removeChild(old);
   if(I.off || (I.off == null && st0().off)) return;
@@ -236,7 +253,6 @@ function add(host, I){ if(!host || !I) return; css(); I.id = String(I.id || hash
   host.appendChild(w); var d = w.querySelector(".qhDot"), b = w.querySelector(".qhB"); d._I = I; paintDot(d);
   b.onclick = function(e){ e.preventDefault(); e.stopPropagation(); press(host, I); };
   d.onclick = function(e){ e.preventDefault(); e.stopPropagation(); dotTap(host, I, d); };
-  applyCross(host, I); var m = MEM[I.id]; if(m && m.open) fill(host, I, m.open.body, m.open.foot);
-  maybeTest(); tick(); }
-var QH = W.QuizHelp = {add: add, test: test, state: state, ms: 8000, re: 300000, _: {hasAns: hasAns, clean: clean, note: note, prompt: prompt, clues: clues, guard: guard, kindOf: kindOf, MEM: MEM, reset: function(){ var k; for(k in MEM) delete MEM[k]; busy = false; }}};
+  applyCross(host, I); var m = MEM[I.id]; if(m && m.open) fill(host, I, m.open.body, m.open.foot); }
+var QH = W.QuizHelp = {add: add, test: test, state: state, ms: 25000, _: {hasAns: hasAns, clean: clean, note: note, prompt: prompt, clues: clues, guard: guard, refLine: refLine, kindOf: kindOf, MEM: MEM, reset: function(){ var k; for(k in MEM) delete MEM[k]; busy = false; }}};
 })();
