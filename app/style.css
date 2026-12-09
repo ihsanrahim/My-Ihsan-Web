@@ -3071,3 +3071,15 @@ html[data-dz=s] body.ntTop #hBtns button,html[data-dz=s] body.ntTop #hMenu{trans
 .waSub{margin:8px 2px 2px;text-transform:none}
 .wahd{scroll-margin-top:64px}
 .wasma{position:relative}.wasma>.wnav{position:absolute;top:4px;left:4px;display:flex;gap:2px;z-index:2}
+
+/* 0.8.50 (owner): iPhone / iPad safe area (mockup "My Ihsan top bar"): the top bar, the ☰ menu, the ⚙ panel and the welcome page start
+ below the clock / Dynamic Island (and clear of it in landscape); a transparent border keeps each theme's background running under it. Android: 0 px */
+:root{--sat:env(safe-area-inset-top,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+header#top{border-top:calc(var(--sat) / var(--appz,1)) solid transparent!important;border-left:calc(var(--sal) / var(--appz,1)) solid transparent!important;border-right:calc(var(--sar) / var(--appz,1)) solid transparent!important;background-origin:border-box!important}   /* inside #app: undo its text-size zoom */
+#side,#setp,#obx{border-top:var(--sat) solid transparent!important;background-origin:border-box!important}
+#side{border-left:var(--sal) solid transparent!important}#setp{border-right:var(--sar) solid transparent!important}
+body.safeTop.ntTop.hdStrip #hMenu,body.safeTop.ntTop.hdStrip #topTitle,body.safeTop.ntTop.hdStrip #hBtns{grid-row:1}
+body.safeTop.ntTop.hdStrip .hL{grid-row:2}
+body.safeTop.ntTop.hdStrip .hR,body.safeTop.ntTop.hdStrip .hbar{grid-row:3}
+body.safeTop.ntTop.hdStrip .hR{min-height:40px;box-sizing:border-box;padding:6px 14px}
+body.safeTop.ntTop.hdStrip .hbar{border-radius:20px}body.safeTop.ntTop.hdStrip .hbar>div{border-radius:19px 0 0 19px}
