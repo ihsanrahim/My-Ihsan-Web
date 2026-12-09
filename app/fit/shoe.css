@@ -103,3 +103,6 @@ button.shzG{width:100%;text-align:left;font:inherit}
 .s3Ctl{margin:8px 2px}.s3Ctl input{flex:1}
 .s3Sw{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid var(--rim)}
 .s3Go{margin-top:6px}
+
+/* 0.8.59: ▾ All drop-down header */
+.shzG>.shzRow>.shzQ{margin-bottom:10px}#shAll{margin:0 0 10px;flex:none}

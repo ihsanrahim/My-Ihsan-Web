@@ -3083,3 +3083,6 @@ body.safeTop.ntTop.hdStrip .hL{grid-row:2}
 body.safeTop.ntTop.hdStrip .hR,body.safeTop.ntTop.hdStrip .hbar{grid-row:3}
 body.safeTop.ntTop.hdStrip .hR{min-height:40px;box-sizing:border-box;padding:6px 14px}
 body.safeTop.ntTop.hdStrip .hbar{border-radius:20px}body.safeTop.ntTop.hdStrip .hbar>div{border-radius:19px 0 0 19px}
+
+/* 0.8.59: Time › Travel sub tabs hide with the other bars when a trip is open full screen */
+#app.tpFull #view .dock.trvDock{display:none!important}

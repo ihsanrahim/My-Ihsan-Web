@@ -279,6 +279,7 @@ var FEATS = [   // id, icon, BM, EN, reads photos, private (no free fallback), v
   ["kplan","📅","Perancang anak (sekolah)","Child planner (school)",1,0,"membaca jadual","reading the timetable"],
   ["kalori","🍽️","Kalori: gambar makanan & label","Calories: meal & label photos",1,0,"membaca hidangan","reading the meal"],
   ["shoe","👟","Kasut: cadangan & gambar","Footwear: picks & photos",1,0,"mencari kasut","finding shoes"],
+  ["vehicle","🚘","Kenderaan: baca resit & rekod","Vehicle: read receipts & records",1,1,"membaca dokumen kenderaan","reading the vehicle document"],
   ["quiz","❓","Bantuan kuiz (tanpa jawapan)","Quiz help (never the answer)",0,0,"menerangkan soalan","explaining the question"]];   // 0.8.52   // 0.7.90   // 0.7.61: timetable, takwim and school posters   // 0.7.20: Time › Trip (reads booking screenshots)   // 0.6.60 (owner: free AI allowed; private types warn first)   // 0.6.29: WhatsApp order chat → document lines (private: customer data)
 var FEAT = {}; FEATS.forEach(function(f){ FEAT[f[0]] = {id:f[0], ic:f[1], ms:f[2], en:f[3], photo:!!f[4], priv:!!f[5], vms:f[6], ven:f[7]}; });
 // 0.8.57 (owner): Android tries OpenRouter, Gemini, Groq first; iPhone/iPad and the web app (no OpenRouter sign-in there)

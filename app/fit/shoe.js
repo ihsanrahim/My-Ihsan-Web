@@ -115,8 +115,10 @@ function findHtml(d){ var D = SD(), f = d.find, foot = footOf(person(d)), sel = 
   var tile = function(c){ return '<button class="shzTile'+(sel === c[0] ? " on" : "")+'" data-shcat="'+c[0]+'">'+art(c[0])+'<span class="shzTn">'+E(L2(c[2], c[3]))+'</span></button>'; };
   var main = D.CATS.filter(function(c){ return c[4]; }), more = D.CATS.filter(function(c){ return !c[4]; }), selMore = more.some(function(c){ return c[0] === sel; });
   // once a use is chosen the tiles fold into one sideways row, so the result is on screen at once
-  var h = '<div class="shzG"><div class="shzQ">'+L2("Untuk apa?", "What are they for?")+'</div>'+(sel ? '<div class="shzTiles row" id="shRow">'+D.CATS.map(tile).join("")+'</div>' : '<div class="shzTiles">'+main.map(tile).join("")+
-    (ST.more ? more.map(tile).join("") : '<button class="shzTile soft" id="shMore"><span class="shzBig">⋯</span><span class="shzTn">'+L2("Lagi "+more.length, more.length+" more")+'</span></button>')+'</div>')+
+  // 0.8.59 (owner "Make the shoes can drop down and see all shoes"): ▾ opens every kind as a grid; picking one folds it back
+  var h = '<div class="shzG"><div class="shzRow"><div class="shzQ">'+L2("Untuk apa?", "What are they for?")+'</div>'+'<button class="shzPill sm" id="shAll" aria-expanded="'+(!!ST.all)+'">'+(ST.all ? '▴ '+L2("Tutup", "Close") : '▾ '+L2("Semua "+D.CATS.length, "All "+D.CATS.length))+'</button></div>'+
+    (sel ? (ST.all ? '<div class="shzTiles" id="shGrid">'+D.CATS.map(tile).join("")+'</div>' : '<div class="shzTiles row" id="shRow">'+D.CATS.map(tile).join("")+'</div>') : '<div class="shzTiles">'+main.map(tile).join("")+
+    (ST.more || ST.all ? '<span id="shGrid" style="display:contents">'+more.map(tile).join("")+'</span>' : '<button class="shzTile soft" id="shMore"><span class="shzBig">⋯</span><span class="shzTn">'+L2("Lagi "+more.length, more.length+" more")+'</span></button>')+'</div>')+
     (sel ? '<div class="shzConds">'+D.COND.map(function(c){ var on = f.cond.indexOf(c[0]) >= 0; return '<button class="shzPill'+(on ? " on" : "")+'" data-shcond="'+c[0]+'">'+c[1]+' '+E(L2(c[2], c[3]))+'</button>'; }).join("")+'</div>' : '')+'</div>';
   if(!o){ var s = d.wish.length; h += '<div class="shzHint">'+L2("Pilih satu untuk terus dapat cadangan. Soalan lanjut hanya jika anda mahu.", "Pick one for an instant suggestion. More questions only if you want them.")+'</div>';
     h += toolsHtml(d, s); return h; }
@@ -441,12 +443,12 @@ function laceSheet(){ var ov = H.showSheet("🪢 "+L2("Panjang tali", "Lace leng
 function bind(d){ var q = function(s){ return box0.querySelector(s); }, on = function(s, f){ var e = q(s); if(e) e.onclick = f; };
   box0.querySelectorAll("[data-shtab]").forEach(function(b){ b.onclick = function(){ go(b.getAttribute("data-shtab")); }; });
   box0.querySelectorAll("[data-shgo]").forEach(function(b){ b.onclick = function(){ go(b.getAttribute("data-shgo")); }; });
-  box0.querySelectorAll("[data-shcat]").forEach(function(b){ b.onclick = function(){ var d2 = ld(), k = b.getAttribute("data-shcat"); if(d2.find.cat !== k){ d2.find = {cat: k, ans: pickKeep(d2.find.ans), cond: d2.find.cond}; ST.ask = false; ST.full = false; } sv(d2); draw(); var r = box0.querySelector(".shzRes"); if(r && r.scrollIntoView) try{ r.scrollIntoView({block: "nearest", behavior: "smooth"}); }catch(e){} }; });
+  box0.querySelectorAll("[data-shcat]").forEach(function(b){ b.onclick = function(){ var d2 = ld(), k = b.getAttribute("data-shcat"); ST.all = false; if(d2.find.cat !== k){ d2.find = {cat: k, ans: pickKeep(d2.find.ans), cond: d2.find.cond}; ST.ask = false; ST.full = false; } sv(d2); draw(); var r = box0.querySelector(".shzRes"); if(r && r.scrollIntoView) try{ r.scrollIntoView({block: "nearest", behavior: "smooth"}); }catch(e){} }; });
   box0.querySelectorAll("[data-shcond]").forEach(function(b){ b.onclick = function(){ var d2 = ld(), k = b.getAttribute("data-shcond"), i = d2.find.cond.indexOf(k); if(i >= 0) d2.find.cond.splice(i, 1); else d2.find.cond.push(k); sv(d2); draw(); }; });
   box0.querySelectorAll("[data-shans]").forEach(function(b){ b.onclick = function(){ var d2 = ld(); d2.find.ans[b.getAttribute("data-shans")] = b.getAttribute("data-v"); sv(d2); draw(); }; });
   box0.querySelectorAll("[data-shskip]").forEach(function(b){ b.onclick = function(){ var d2 = ld(); d2.find.ans[b.getAttribute("data-shskip")] = "_"; sv(d2); draw(); }; });
   box0.querySelectorAll("[data-shunset]").forEach(function(b){ b.onclick = function(){ var d2 = ld(); delete d2.find.ans[b.getAttribute("data-shunset")]; sv(d2); draw(); }; });
-  on("#shMore", function(){ ST.more = true; draw(); }); on("#shAsk", function(){ ST.ask = true; draw(); }); on("#shDone", function(){ ST.ask = false; draw(); });
+  on("#shMore", function(){ ST.more = true; draw(); }); on("#shAll", function(){ ST.all = !ST.all; draw(); }); on("#shAsk", function(){ ST.ask = true; draw(); }); on("#shDone", function(){ ST.ask = false; draw(); });
   on("#shReset", function(){ var d2 = ld(); d2.find.ans = {}; sv(d2); ST.ask = true; draw(); }); on("#shFull", function(){ ST.full = !ST.full; draw(); });
   on("#shShop", function(){ shopSheet(query(ld())); }); on("#shSave", function(){ saveSheet(ld()); }); on("#shAi", function(){ aiAsk(ld()); });
   on("#shPhoto", photoFind); on("#shWish", wishSheet); on("#shCmp", cmpSheet); on("#shMat", matSheet); on("#shBrief", function(){ briefSheet(ld()); });

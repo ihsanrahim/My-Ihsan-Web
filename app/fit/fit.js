@@ -6,7 +6,7 @@
    All offline. Storage: ihsan_fit; reminders for planned days go to ihsan_fitrem (read by app.js buildExtras). */
 (function(){
 "use strict";
-var H, L2, E, el0=null, page="body", SHOT=false, fig=null, mvF={p:"", l:0, lo:false}, trM=null, rtTab="ready";
+var TV=null, H, L2, E, el0=null, page="body", SHOT=false, fig=null, mvF={p:"", l:0, lo:false}, trM=null, rtTab="ready";
 var PAGES=[["body","🧍","Badan","Body"],["moves","🤸","Gerakan","Moves"],["rutin","⏲","Rutin","Routines"],["plan","🗒","Pelan","Plan"],["track","👟","Jejak","Tracker"],["health","❤️","Kesihatan","Health"]];
 var D=null;
 function DEF(){ return {sex:"m", col:{top:9,pants:9,hj:9,sk:1,cap:true}, lvl:1, foc:[], by:null, h:null, w:null, act:1.375, goal:"keep", plan:null, log:[], wl:{}, my:[], water:{}, sl:{}, bp:[], gl:[], hm:{}, rem:{on:true, hm:"17:30"}, voice:true, qmin:10, mvT:{w:30,r:15,s:3}}; }
@@ -109,12 +109,15 @@ function view(el, h){
   // 0.5.20: two modes, Cardio (the six workout pages, level 4) and Travel (fit/run.js) with 🏃 Run · 🚴 Ride as its level 4.
   // The mode banners live on Home as the resizable "Fitness" widget.
   if(D.mode==="run") D.mode="travel"; if(D.mode==="sport") D.mode="cardio";   // 0.5.98: Sports moved to Learn › Explore
+  // 0.8.59 (owner): Run · Ride · Footwear moved to Time › Travel (TV = {tty} when shown there, without Move's docks)
+  if(D.mode==="travel" && !TV) D.mode="cardio";
   // 0.8.52 (owner): 👟 Footwear next to Run · Ride
-  var run=D.mode==="travel", tt=D.tty==="ride"?"ride":D.tty==="shoe"?"shoe":"run"; var spm=D.mode==="sport", hfm=D.mode==="huruf", fdm=D.mode==="find";   // 0.6.26 (owner): Find (masjid, food, graves, silent mode) lives here, left of Letters
+  var run=!!TV || D.mode==="travel", ty0=TV?TV.tty:D.tty, tt=ty0==="ride"?"ride":ty0==="shoe"?"shoe":"run"; var spm=D.mode==="sport", hfm=D.mode==="huruf", fdm=D.mode==="find";   // 0.6.26 (owner): Find (masjid, food, graves, silent mode) lives here, left of Letters
   if(!hfm && window.HurufView) HurufView.stop();
-  el.innerHTML='<div id="ftBody"></div><div class="dock fitmodes"><div class="grp3'+(H.findView?" g4":"")+'">'+[["cardio","🏋️",L2("Kardio","Cardio")],["travel","🧭",L2("Perjalanan","Travel")]].concat(H.findView?[["find","📍",L2("Cari","Find")]]:[]).concat([["huruf","🔤",L2("Huruf","Letters")]]).map(function(m){ return '<button class="chip'+((run?"travel":spm?"sport":hfm?"huruf":fdm?"find":"cardio")===m[0]?" on":"")+'" data-fmode="'+m[0]+'">'+m[1]+' '+m[2]+'</button>'; }).join("")+'</div></div>'+
+  el.innerHTML='<div id="ftBody"></div><div class="dock fitmodes"><div class="grp3" style="grid-template-columns:repeat('+(H.findView?3:2)+',minmax(0,1fr))">'+[["cardio","🏋️",L2("Kardio","Cardio")]].concat(H.findView?[["find","📍",L2("Cari","Find")]]:[]).concat([["huruf","🔤",L2("Huruf","Letters")]]).map(function(m){ return '<button class="chip'+((run?"travel":spm?"sport":hfm?"huruf":fdm?"find":"cardio")===m[0]?" on":"")+'" data-fmode="'+m[0]+'">'+m[1]+' '+m[2]+'</button>'; }).join("")+'</div></div>'+
     (run?'<div class="dock fitdock"><div class="grp3">'+[["run","🏃",L2("Lari","Run")],["ride","🚴",L2("Kayuh","Ride")],["shoe","👟",L2("Kasut","Footwear")]].map(function(m){ return '<button class="chip'+(tt===m[0]?" on":"")+'" data-ftt="'+m[0]+'">'+m[1]+' '+m[2]+'</button>'; }).join("")+'</div></div>'
       :(spm||hfm||fdm)?'':'<div class="dock fitdock"><div class="fitg6" style="grid-template-columns:repeat('+(window.l3Keep?l3Keep(PAGES,"cal/senaman",page):PAGES).length+',minmax(0,1fr))">'+(window.l3Keep?l3Keep(PAGES,"cal/senaman",page):PAGES).map(function(p){ return '<button class="chip'+(page===p[0]?" on":"")+'" data-fp="'+p[0]+'"><span>'+p[1]+'</span>'+L2(p[2],p[3])+'</button>'; }).join("")+'</div></div>');
+  if(TV) [].forEach.call(el.querySelectorAll(".dock"), function(d){ d.parentNode.removeChild(d); });
   el.querySelectorAll("[data-fmode]").forEach(function(b){ b.onclick=function(){ if(window.FitRun && FitRun.active() && b.getAttribute("data-fmode")!=="travel"){ H.toast(L2("Rakaman sedang berjalan","A recording is in progress")); } D.mode=b.getAttribute("data-fmode"); sv(); draw(); document.getElementById("view").scrollTop=0; }; });
   el.querySelectorAll("[data-ftt]").forEach(function(b){ b.onclick=function(){ if(window.FitRun && FitRun.active()){ H.toast(L2("Tamatkan rakaman dahulu","Finish the recording first")); return; } D.tty=b.getAttribute("data-ftt"); sv(); draw(); document.getElementById("view").scrollTop=0; }; });
   var body=el.querySelector("#ftBody");
@@ -130,7 +133,7 @@ function view(el, h){
   if(run && tt==="shoe"){ var sgo2=function(){ if(document.body.contains(body)) try{ FitShoe.view(body, H); }catch(e){ console.error(e); body.innerHTML='<div class="card">'+L2("Gagal dibuka","Could not open")+'</div>'; } try{ H.dockFix(); }catch(e){} };
     if(window.FitShoe) sgo2(); else { body.innerHTML='<div class="card mut">'+L2("Memuatkan…","Loading…")+'</div>'; H.loadJs(["fit/shoe_data.js","fit/shoe_art.js","fit/shoe.js"], sgo2, function(){ body.innerHTML='<div class="card">'+L2("Gagal dimuatkan","Could not load")+'</div>'; }); }
     try{ H.dockFix(); }catch(e){} return; }
-  if(run){ var rgo=function(){ if(document.body.contains(body)) FitRun.view(body, H, {addLog:addLog, kg:function(){ return D.w||65; }, type:function(){ return D.tty==="ride"?"ride":"run"; }, redraw:function(){ ld(); draw(); }}); try{ H.dockFix(); }catch(e){} };
+  if(run){ var rgo=function(){ if(document.body.contains(body)) FitRun.view(body, H, {addLog:addLog, kg:function(){ return D.w||65; }, type:function(){ return (TV?TV.tty:D.tty)==="ride"?"ride":"run"; }, redraw:function(){ ld(); draw(); }}); try{ H.dockFix(); }catch(e){} };
     if(window.FitRun) rgo(); else { body.innerHTML='<div class="card mut">'+L2("Memuatkan…","Loading…")+'</div>'; H.loadJs(["fit/runplus.js","fit/run.js"], rgo, function(){ body.innerHTML='<div class="card">'+L2("Gagal dimuatkan","Could not load")+'</div>'; }); }
     try{ H.dockFix(); }catch(e){} return; }
   fn(page)(body);
@@ -639,7 +642,7 @@ function stop(ask){
 }
 
 // the Home widget reads this without loading the page
-window.FitView={view:view, play:play, open:function(p){ if(p) page=p; },
+window.FitView={view:function(el, h){ TV=null; view(el, h); }, travel:function(el, h, tty){ TV={tty:tty||"run"}; view(el, h); }, play:play, open:function(p){ if(p) page=p; },
   navGet:function(){ return {pg:page, k:page+(planEdit?"e":"")}; }, navSet:function(o){ page=o.pg||"body"; },
   remSync:function(h){ H=H||h; L2=L2||h.L2x; E=E||h.esc; initMV(); ld(); remSync(); }};
 })();
