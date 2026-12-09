@@ -6,8 +6,10 @@
      Later presses stay offline until a test passes again (quietly when a quiz opens or every 5 minutes, or at once when the red dot is tapped).
    - Offline: Darjah 1 crosses out ONE wrong choice, once per question, nothing else. Darjah 2 to Form 5 (and other quizzes): a short
      note (source / root, and how to weigh the choices) that never holds the answer.
-   - Up to 3 YouTube search links on the topic (real searches, no key). Islamic topics only through channels the owner approves (CH).
-     Videos the owner adds (I.vid) play in the app: official embed, start and end time, full screen allowed, closed at the end.
+   - One video for that exact question (0.8.54): the app searches YouTube for the question (natively, no key) and plays the top
+     playable result in a locked player (quizhelp/ytplay.html on myihsan.app): no search, no other videos, nothing in YouTube can be
+     tapped, full screen in the app, closed at the end or with ✕ / back. Islamic topics only from channels the owner approves (CH).
+     Videos the owner adds (I.vid: id, start, end) play the same way.
    QuizHelp.add(host, I): host = the question card; I = {off (parent turned it off; default: ihsan_qhelp.off), id, q, o, a, els, lv:"d1"|"", lvn, subj, topic, sk, src, poss, after, done, isl, kind, yt, vid, en}
    Works in the app and inside the School frame (it then uses the parent's AI, browser and language). */
 (function(){
@@ -74,8 +76,11 @@ function css(){ if(document.getElementById("qhCss")) return; var s = document.cr
     ".qhClose{-webkit-appearance:none;appearance:none;position:absolute;top:4px;right:6px;border:0;background:transparent;color:inherit;opacity:.55;font-size:15px;line-height:1;padding:4px;cursor:pointer;min-width:0;min-height:0;box-shadow:none}" +
     ".qhYt{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}.qhYt button{-webkit-appearance:none;appearance:none;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.1);color:inherit;border-radius:999px;padding:4px 10px;font:inherit;font-size:.9em;cursor:pointer;min-height:0;box-shadow:none}" +
     ".qhFoot{font-size:.74em;opacity:.6;margin-top:2px}.qhFoot .qhRed{color:#ff3b30;opacity:1}.qhWait{opacity:.7}.qhWait i{display:inline-block;animation:qhPu 1s infinite}" +
-    ".qhV{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483000;background:#000;display:flex;align-items:center;justify-content:center}.qhV iframe{width:100%;height:100%;border:0}" +
-    ".qhV button{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:18px}";
+    ".qhV{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483000;background:#000;color:#fff;display:flex;flex-direction:column}.qhV iframe{flex:1;width:100%;border:0;background:#000}" +
+    ".qhVh{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 6px) 10px 6px;background:#111;font:600 14px/1.3 system-ui,-apple-system,sans-serif}.qhVh b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    ".qhVx{-webkit-appearance:none;appearance:none;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:18px;flex:none}" +
+    ".qhV.big .qhVh{position:absolute;top:0;left:0;background:transparent;z-index:2}.qhV.big .qhVh b{display:none}.qhVm{position:absolute;left:0;right:0;top:45%;text-align:center;font-size:14px;opacity:.85;pointer-events:none}" +
+    ".qhYt button[disabled]{opacity:.6}";
   (document.head || document.documentElement).appendChild(s); }
 function hash(s){ var h = 0, i; s = String(s); for(i = 0; i < s.length; i++){ h = (h * 31 + s.charCodeAt(i)) | 0; } return Math.abs(h); }
 function els(host, I){ var e = I.els; if(typeof e === "function") e = e(); else if(typeof e === "string") e = host.querySelectorAll(e); return e ? [].slice.call(e) : []; }
@@ -117,32 +122,48 @@ function prompt(I){ var en = isEn(I), d = done(I), ans = ansText(I), o = I.o || 
   var u = (I.subj ? "Subject: " + strip(I.subj) + "\n" : "") + (I.topic ? "Topic: " + strip(I.topic) + "\n" : "") + "Question: " + strip(I.q) + "\n" +
     (o.length ? "Choices: " + o.map(function(x, i){ return abc[i] + ") " + strip(x); }).join("  ") : "");
   return [{role: "system", content: sys}, {role: "user", content: u}]; }
-function ytLinks(I){ var ans = ansText(I), out = [], seen = {}, en = isEn(I), add = function(q, u){ q = String(q || "").replace(/\s+/g, " ").trim(); if(!q || seen[q] || hasAns(q, ans) || out.length >= 3) return; seen[q] = 1; out.push([q, u]); };
-  var t = strip(I.topic || "").replace(/^\d+[.\d]*\s*/, ""), s = strip(I.subj || ""), lv = lvTxt(I);
-  if(!t && !s) return out;
-  if(I.isl){ (QH.CH || []).forEach(function(c){ add(t || s, "https://www.youtube.com/@" + encodeURIComponent(c) + "/search?query=" + encodeURIComponent(t || s)); }); return out; }
-  (I.yt || [t + " " + s + " " + lv, t + (en ? " explained" : " penerangan"), s + " " + lv + (en ? " lesson" : " pembelajaran")]).forEach(function(q){ add(q, "https://www.youtube.com/results?search_query=" + encodeURIComponent(String(q).replace(/\s+/g, " ").trim())); });
+// 0.8.54 (owner: "the YouTube is full and can search, kids can be distracted; just 1 video for that exact question, in the app player,
+// so they can't go to any other video"): one video, found by searching the exact question (natively, no key), played locked in ytplay.html
+function vq(I){ var q = strip(I.q || "").replace(/_{2,}|＿+/g, " ").replace(/[^0-9A-Za-z\u00c0-\u024f\u0600-\u06ff'\s-]/g, " ").replace(/\s+/g, " ").trim(), s = strip(I.subj || ""), lv = lvTxt(I);
+  if(q.length > 90) q = q.slice(0, 90).replace(/\s+\S*$/, ""); q = (q + " " + s + " " + lv).replace(/\s+/g, " ").trim();
+  return q.length < 6 || hasAns(q, ansText(I)) ? "" : q; }
+function vSrc(I){ var q = vq(I); if(!q) return []; if(I.isl) return (QH.CH || []).map(function(c){ return "https://www.youtube.com/@" + encodeURIComponent(c) + "/search?query=" + encodeURIComponent(q); });
+  return ["https://www.youtube.com/results?search_query=" + encodeURIComponent(q) + "&sp=EgIQAQ%253D%253D"]; }
+// real video ids from a YouTube results page (plain or escaped JSON), videos first, at most 5
+function vIds(h){ var out = [], m, re = /(?:"|\\x22)videoRenderer(?:"|\\x22):(?:\{|\\x7b)(?:"|\\x22)videoId(?:"|\\x22):(?:"|\\x22)([A-Za-z0-9_-]{11})/g; h = String(h || "");
+  while((m = re.exec(h)) && out.length < 5){ if(out.indexOf(m[1]) < 0) out.push(m[1]); }
+  if(!out.length){ re = /(?:"|\\x22)videoId(?:"|\\x22):(?:"|\\x22)([A-Za-z0-9_-]{11})/g; while((m = re.exec(h)) && out.length < 5){ if(out.indexOf(m[1]) < 0) out.push(m[1]); } }
   return out; }
-function openWeb(u){ var f = P.ibOpenWeb || W.ibOpenWeb; if(f) f(u, "YouTube"); else W.open(u, "_blank", "noopener"); }
-// owner-approved video in the app: official embed, start/end, full screen allowed, closes when it ends (no recommendations)
-function play(v){ var d = document.createElement("div"); d.className = "qhV";
-  var src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(v.id) + "?autoplay=1&rel=0&modestbranding=1&playsinline=1&fs=1&enablejsapi=1" + (v.s ? "&start=" + (+v.s) : "") + (v.e ? "&end=" + (+v.e) : "") + "&origin=" + encodeURIComponent(location.origin && location.origin !== "null" ? location.origin : "https://myihsan.app");
-  d.innerHTML = '<button type="button" aria-label="Close">✕</button><iframe allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen src="' + esc(src) + '"></iframe>';
-  var f = d.querySelector("iframe"), close = function(){ W.removeEventListener("message", msg); if(d.parentNode) d.parentNode.removeChild(d); },
-    msg = function(e){ if(!/youtube/.test(String(e.origin || ""))) return; var j; try{ j = typeof e.data === "string" ? JSON.parse(e.data) : e.data; }catch(x){ return; }
-      if(j && ((j.event === "onStateChange" && j.info === 0) || (j.event === "infoDelivery" && j.info && j.info.playerState === 0))) close(); };
-  W.addEventListener("message", msg); d.querySelector("button").onclick = close;
-  f.onload = function(){ try{ f.contentWindow.postMessage(JSON.stringify({event: "listening", id: 1, channel: "widget"}), "*"); }catch(e){} };
-  document.body.appendChild(d); return d; }
+function findVids(I, cb){ var m = MEM[I.id] = MEM[I.id] || {}; if(m.vids){ cb(m.vids); return; } var l = vSrc(I), f = P.ibFetch || W.ibFetch, k = 0;
+  if(!l.length || !f){ cb([]); return; }
+  var next = function(){ if(k >= l.length){ m.vids = []; cb([]); return; } f(l[k++], function(st, body){ var v = st >= 200 && st < 300 ? vIds(body) : []; if(v.length){ m.vids = v; cb(v); } else next(); }); };
+  next(); }
+// the locked player: always in the top window (so it covers the whole app and the back button closes it)
+function play(v){ if(P !== W && P.QuizHelp && P.QuizHelp.play) return P.QuizHelp.play(v);
+  var ids = v.ids || [v.id], en = v.en != null ? v.en : isEn(null), url = QH.player + "?v=" + ids.map(encodeURIComponent).join(",") + (v.s ? "&s=" + (+v.s) : "") + (v.e ? "&e=" + (+v.e) : "") + "&l=" + (en ? "en" : "ms");
+  // Android: its own window with no app bridge, so YouTube's code never reaches the app (MainActivity.playVideo)
+  var N = W.Native; if(N && N.playVideo){ N.playVideo(url); return null; }
+  css(); shutV(); var d = document.createElement("div"); d.className = "qhV"; d.id = "qhV";
+  d.innerHTML = '<div class="qhVh"><button type="button" class="qhVx" aria-label="' + esc(en ? "Close" : "Tutup") + '">✕</button><b>' + esc(v.t || "Video") + '</b></div><iframe allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="qhVm"></div>';
+  var f = d.querySelector("iframe"),
+    load = function(){ f.src = url; },
+    msg = function(e){ if(e.source !== f.contentWindow) return; var j; try{ j = typeof e.data === "string" ? JSON.parse(e.data) : e.data; }catch(x){ return; } if(!j || !j.qhv) return;
+      if(j.ev === "end") close(); else if(j.ev === "big") d.classList.toggle("big"); } ,
+    close = function(){ W.removeEventListener("message", msg); f.src = "about:blank"; if(d.parentNode) d.parentNode.removeChild(d); QH._open = null; };
+  W.addEventListener("message", msg); d.querySelector(".qhVx").onclick = close; QH._open = close;
+  document.body.appendChild(d); load(); return d; }
+function shutV(){ if(QH && QH._open){ QH._open(); return true; } return false; }
 function pop(host, I){ var p = host.querySelector(".qhPop"); if(!p){ p = document.createElement("div"); p.className = "qhPop"; p.setAttribute("dir", "auto"); var at = I.at && (typeof I.at === "string" ? host.querySelector(I.at) : I.at); if(at && at.parentNode) at.parentNode.insertBefore(p, at.nextSibling); else host.appendChild(p); } return p; }
-function fill(host, I, body, foot){ var p = pop(host, I), yt = ytLinks(I), v = I.vid || [];
+function fill(host, I, body, foot){ var p = pop(host, I), v = I.vid || [], can = v.length || vSrc(I).length, mv = MEM[I.id] && MEM[I.id].vids;
   p.innerHTML = '<button type="button" class="qhClose" aria-label="' + esc(L(I, "Tutup", "Close")) + '">×</button>' + body +
-    (v.length || yt.length ? '<div class="qhYt">' + v.slice(0, 3).map(function(x, i){ return '<button type="button" data-qhv="' + i + '">▶ ' + esc(x.n || "Video") + '</button>'; }).join("") +
-      yt.slice(0, Math.max(0, 3 - v.length)).map(function(x, i){ return '<button type="button" data-qhy="' + i + '">▶ ' + esc(x[0]) + '</button>'; }).join("") + '</div>' : "") +
+    (can ? '<div class="qhYt"><button type="button" data-qhv="1"' + (mv && !mv.length ? " disabled" : "") + '>' + (mv && !mv.length ? esc(L(I, "Tiada video untuk soalan ini", "No video for this question")) : "▶ " + esc(L(I, "Video soalan ini", "Video for this question"))) + '</button></div>' : "") +
     (foot ? '<div class="qhFoot">' + foot + '</div>' : "");
   p.querySelector(".qhClose").onclick = function(e){ e.stopPropagation(); shut(host, I); };
-  [].forEach.call(p.querySelectorAll("[data-qhy]"), function(b){ b.onclick = function(e){ e.stopPropagation(); openWeb(yt[+b.getAttribute("data-qhy")][1]); }; });
-  [].forEach.call(p.querySelectorAll("[data-qhv]"), function(b){ b.onclick = function(e){ e.stopPropagation(); play(v[+b.getAttribute("data-qhv")]); }; });
+  var vb = p.querySelector("[data-qhv]"); if(vb) vb.onclick = function(e){ e.stopPropagation(); var t = strip(I.q || "").slice(0, 60);
+    if(v.length){ play({id: v[0].id, s: v[0].s, e: v[0].e, t: v[0].n || t, en: isEn(I)}); return; }
+    vb.disabled = true; vb.textContent = "… " + L(I, "Mencari video", "Finding a video");
+    findVids(I, function(ids){ if(!document.body.contains(vb)) return; if(ids.length){ vb.disabled = false; vb.textContent = "▶ " + L(I, "Video soalan ini", "Video for this question"); play({ids: ids, t: t, en: isEn(I)}); }
+      else vb.textContent = L(I, "Tiada video untuk soalan ini", "No video for this question"); }); };
   var m = MEM[I.id] = MEM[I.id] || {}; m.open = {body: body, foot: foot}; var b = host.querySelector(".qhB"); if(b) b.classList.add("on"); return p; }
 function shut(host, I){ var p = host.querySelector(".qhPop"); if(p && p.parentNode) p.parentNode.removeChild(p); if(MEM[I.id]) MEM[I.id].open = null; var b = host.querySelector(".qhB"); if(b) b.classList.remove("on"); }
 function offline(host, I, foot){ if(I.lv === "d1" && crossable(host, I)){ cross(host, I); if(foot) fill(host, I, "", foot); return; } fill(host, I, note(I), foot); }
@@ -172,5 +193,5 @@ function add(host, I){ if(!host || !I) return; css(); I.id = String(I.id || hash
   d.onclick = function(e){ e.preventDefault(); e.stopPropagation(); dotTap(host, I, d); };
   applyCross(host, I); var m = MEM[I.id]; if(m && m.open) fill(host, I, m.open.body, m.open.foot);
   maybeTest(); tick(); }
-var QH = W.QuizHelp = {add: add, test: test, state: state, play: play, CH: CH, ms: 8000, re: 300000, _: {hasAns: hasAns, clean: clean, note: note, prompt: prompt, ytLinks: ytLinks, kindOf: kindOf, MEM: MEM, reset: function(){ var k; for(k in MEM) delete MEM[k]; busy = false; }}};
+var QH = W.QuizHelp = {add: add, test: test, state: state, play: play, back: shutV, player: "https://myihsan.app/app/quizhelp/ytplay.html", CH: CH, ms: 8000, re: 300000, _: {hasAns: hasAns, clean: clean, note: note, prompt: prompt, vq: vq, vSrc: vSrc, vIds: vIds, kindOf: kindOf, MEM: MEM, reset: function(){ var k; for(k in MEM) delete MEM[k]; busy = false; }}};
 })();
