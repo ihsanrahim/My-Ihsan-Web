@@ -122,3 +122,14 @@ html.lowfx[data-th=kaca] *{-webkit-backdrop-filter:none!important;backdrop-filte
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html[data-th=kaca]{--card:#1E2638;--nav:#1A2132;--well:#242C40;--card2:#2A3348}}
 @media (prefers-reduced-transparency:reduce){html[data-th=kaca]{--card:#1E2638;--nav:#1A2132;--well:#242C40;--card2:#2A3348}html[data-th=kaca] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @media (prefers-reduced-motion:reduce){html[data-th=kaca] *,#kacaSky *{transition:none!important}html[data-th=kaca]{--glass-blur:none}html[data-th=kaca] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html[data-th=kaca]{--card:#1E2638;--nav:#1A2132;--well:#242C40;--card2:#2A3348}}
+
+/* 0.8.65 (owner, iPad mini 5 on iPadOS 26: "the frosted is transparent, hard to read"): on Apple WebKit the backdrop blur can draw nothing
+   (a blur given through a CSS variable, or a backdrop on its own compositing layer), which leaves the thin glass tint over the bright sky.
+   html.applewk (set in app.js for the iOS app and iPhone / iPad Safari): the blur is written out in full, and the panels get a deep tint,
+   like the liquid-glass bars, so text reads even where no blur shows. The look stays glass: rim, edge and sky colour around the panels. */
+html.applewk:not(.lowfx)[data-th=kaca],html.applewk:not(.lowfx)[data-th=kaca][data-wk]{--card:rgba(14,18,30,.80);--card2:rgba(0,0,0,.36);--well:rgba(14,18,30,.42);--nav:rgba(14,18,30,.82)}
+html.applewk[data-th=kaca] .card,html.applewk[data-th=kaca] .mSec,html.applewk[data-th=kaca] #overlay>div,html.applewk[data-th=kaca] .wg{
+  -webkit-backdrop-filter:blur(28px) saturate(1.5);backdrop-filter:blur(28px) saturate(1.5)}
+html.applewk[data-th=kaca] nav#nav,html.applewk[data-th=kaca] #subnav,html.applewk[data-th=kaca] .dock,html.applewk[data-th=kaca] #qtBar{
+  -webkit-backdrop-filter:blur(34px) saturate(1.9);backdrop-filter:blur(34px) saturate(1.9)}
+html.applewk[data-th=kaca] .card .card,html.applewk[data-th=kaca] .mSec .card,html.applewk[data-th=kaca] #overlay .card,html.applewk[data-th=kaca] .card .wg,html.applewk[data-th=kaca] .dock .card{-webkit-backdrop-filter:none;backdrop-filter:none}
