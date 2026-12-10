@@ -19,7 +19,7 @@ var CH=[
  ["l3", "🎒", "Belajar untuk Sekolah", "Study for School", 4, "Anak (tambah, tukar nama, susun, padam), kuiz ikut tahun dan subjek, laporan, tetapan ibu bapa dan kunci Sekolah; buku teks, PDF dan pembaca.", "Children (add, rename, reorder, delete), quizzes by year and subject, report, parent settings and the School lock; textbooks, PDFs and the reader."],
  ["l4", "🛒", "Berkat dalam Niaga", "Barakah in Business", 6, "Profil kedai, barang, kaunter Jual, resit, pencetak; dokumen, belanja, pelanggan, papan; Tempahan dengan harga, deposit, bayaran balik dan halaman tempahan dalam talian.", "Shop profile, items, the Sell till, receipts, printer; records, expenses, customers, dashboard; Bookings with prices, deposits, refunds and an online booking page."],
  ["l5", "💰", "Wang & Rancangan", "Money & Plans", 5, "Belanja dengan resit, komitmen, hutang, zakat, wasiat; Perancang dengan Fokus, Himpun (majlis, mesyuarat, Pembesar suara, walkie) dan Jejak.", "Expenses with receipts, commitments, debts, zakat, will; Planner with Focus, Gather (events, meetings, Speaker, walkie) and Track."],
- ["l6","🏃","Mukmin yang Kuat","Strong Believer",3,"Pilih jenis badan, rutin, kardio, sukan, huruf dan isyarat, pelan dan penjejak.","Body type, routines, cardio, sports, letters and signing, plan and tracker."],
+ ["l6","🏃","Mukmin yang Kuat","Strong Believer",3,"Pilih jenis badan, rutin, kardio, kamera, sukan, huruf dan isyarat, pelan, perjalanan dan penjejak.","Body type, routines, cardio, camera, sports, letters and signing, plan, travel and tracker."],
  ["l7","👨‍👩‍👧","Silaturahim","Ties of Kinship",4,"Salasilah, hari jadi, bayi, jagaan, haiwan, kumpulan, majlis, haid dan mod kanak-kanak.","Family tree, birthdays, baby, care, pets, groups, events, period and kids mode."],
  ["l8","🏷️","Halal & Baik","Halal & Wholesome",3,"Imbas label, nombor E, resepi dari pautan dan video, kalori, pelan makan, senarai beli.","Scan a label, E-numbers, recipes from links and videos, calories, meal plan, shopping list."],
  ["l9","✍️","Pena & Skrin","Pen & Screen",3,"Nota, kad ucapan, Karya; papan iklan, jam paparan masjid dan kod paparan.","Notes, greeting cards, Karya; billboard, masjid display clock and display codes."],
@@ -141,12 +141,13 @@ var S0=[
  ["l6",[
   ["m.open","tab:cal/senaman","#view","\"Mukmin yang kuat lebih baik.\" Senaman untuk setiap tubuh.","\"The strong believer is better.\" Exercise for every body."],
   ["m.pick","tab:cal/senaman","#view","Pilih jenis badan, berapa lama, dan tahap.","Choose your body type, how long, and how hard."],
-  ["m.start","tab:cal/senaman","~▶","Setiap gerakan ada animasi, pemasa dan rehat.","Each move shows an animation, a timer and rest breaks."],
+  ["m.start","tab:cal/senaman","~▶","Setiap gerakan ada animasi, pemasa dan rehat. Tekan 📷 Kamera untuk kamera depan mengikut gerakan anda.","Each move shows an animation, a timer and rest breaks. Tap 📷 Camera and the front camera follows your moves."],
   ["m.routines","tab:cal/senaman","~⏱","Rutin siap sedia, sekali tekan untuk mula.","Ready-made routines, one tap to start."],
   ["m.types","tab:cal/senaman","~🏋","Di rumah, di bilik hotel, atau latihan untuk 19 sukan.","At home, in a hotel room, or drills for 19 sports."],
   ["m.letters","tab:cal/senaman","~🔤","Bentuk huruf dengan badan sambil kamera menyemak. Atau belajar bahasa isyarat dan surih huruf dengan gerakan.","Make letters with your body while the camera checks your shape. Or learn sign languages and trace letters with movements."],
   ["m.plan","tab:cal/senaman","~📋","Bina pelan mingguan anda sendiri.","Build your own weekly plan."],
   ["m.track","tab:cal/senaman","~📅","Apa yang anda buat setiap hari, dan nombor kesihatan anda.","What you've done each day, and your health numbers."],
+  ["m.travel","tab:cal/trip","#view","Perjalanan: pelan trip, larian dan kayuhan dengan GPS, kasut anda, dan kenderaan dengan servis, resit dan peringatan. 📍 Cari ada di sini juga.","Travel: trip plans, runs and rides with GPS, your footwear, and your vehicles with service, receipts and reminders. 📍 Find is here too."],
   ["m.steps", "tab:cal/statistik", "#view", "Langkah anda dikira di latar. Tetapkan sasaran.", "Your steps are counted in the background. Set a goal.", "phone"],
   ["l6.done","close","","Siap ✓","Done ✓"]
  ]],
