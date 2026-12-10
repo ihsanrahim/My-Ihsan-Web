@@ -3160,3 +3160,5 @@ html.exOn #nav button.exT.exDone .exTB{background:var(--exHi,#34d399);filter:dro
 html.applewk #side{background:color-mix(in srgb,var(--bg) 96%,transparent)}
 html.applewk #ntPanel{background:linear-gradient(color-mix(in srgb,var(--card) 88%,transparent),color-mix(in srgb,var(--card) 88%,transparent)),var(--bg)}
 html.applewk .wEditF{background:var(--card2);background:linear-gradient(var(--card2),var(--card2)),var(--bg)}
+/* 0.8.70: the bottom bar follows the zoom correction measured in app.js (zFixMeasure; 0 except where WebKit places fixed bars inside the zoomed #app lower) */
+#app[id]>nav#nav[id]{bottom:var(--zfix,0px)}
