@@ -184,8 +184,12 @@ input.bad{border-color:var(--red,#e0533b)!important}input.warn{border-color:#e0a
 .nbCal{margin-top:10px;padding:8px 10px;border-radius:12px;background:var(--card2)}.nbCal b{display:block}.nbCal small{display:block;margin-bottom:6px}
 
 /* 0.7.76 (owner): every icon sits in the same box so all labels line up (colour emoji are taller than the drawn icons) */
-.ngNav button{justify-content:flex-start}.ngNav button span{height:20px;width:100%;display:flex;align-items:center;justify-content:center;line-height:1;font-size:16px;overflow:visible}
-.ngNav button span img,.ngNav button span svg{max-height:18px;width:auto}
+.ngNav button{justify-content:flex-start}.ngNav button>span{height:20px;width:100%;display:flex;align-items:center;justify-content:center;line-height:1;font-size:16px;overflow:visible}
+.ngNav button>span>img{max-height:18px;width:auto}
+/* 0.8.69 (owner photo, iPad TestFlight: Business tab icons missing): the box rule above used to reach the drawn icon too (span.ico
+   inside) and gave its SVG width:auto. An SVG with no size of its own collapses to nothing in Safari, so on iPhone/iPad only the
+   labels showed. The drawn icon now has a fixed size, the same in every browser. */
+.ngNav button>span>.ico{display:inline-block;flex:none;width:18px;height:18px}.ngNav button>span>.ico svg{width:100%;height:100%}
 /* 0.8.22 Staff › Pay (niaga_pay.js) */
 .pyCard details summary{cursor:pointer;margin:4px 0}
 .pyCard.locked{border-left:4px solid var(--gold,#0f7b5f)}
