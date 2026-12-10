@@ -37,6 +37,7 @@ button{font:inherit;color:inherit}
 #masjid svg{width:auto;height:100%;display:block;margin:0 auto;max-width:100%}
 #masjid:after{content:"";display:block;height:min(2.4vh,22px);background:rgba(12,10,24,.62)}
 .nogl #gl{display:none}
+.dragph,.dragph *{cursor:grabbing!important;user-select:none}
 
 /* header + clock */
 header.top{position:fixed;top:0;left:0;right:0;z-index:20;padding-top:env(safe-area-inset-top,0px);transition:background .3s}
@@ -456,6 +457,13 @@ function startGL(){
     cur = si; var R = rings[si]; if(!R) return; R.state = "in"; R.fly = 0; R.dir = dir; R.g.visible = true; cur = si; preload(si + 1); preload(si - 1); }
   function ease(x){ return x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 4); }
   GL = {setActive:setActive, ring:function(si){ return rings[si]; }};
+  // drag the phones: which ring is under the finger, and how many pixels one phone step is on screen
+  var ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), q0 = new THREE.Vector3(), q1 = new THREE.Vector3();
+  GL.hit = function(x, y){ var R = rings[cur]; if(!R || R.state !== "in" || R.fly < 0.6 || R.s.hero || R.s.web) return null;
+    ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+    var vis = R.phones.filter(function(ph){ return ph.visible; }); if(!ray.intersectObjects(vis, true).length) return null;
+    R.g.localToWorld(q0.set(0, 0, 0)); R.g.localToWorld(q1.set(Math.sin(0.42) * 3.1 * 0.86, 0, 0)); q0.project(camera); q1.project(camera);
+    return {R:R, si:cur, px:Math.max(40, Math.abs(q1.x - q0.x) * innerWidth / 2)}; };
   SECTIONS.forEach(function(s, i){ if(i < 2) preload(i); });
 
   function frame(now){ var dt = Math.min(0.05, (now - last) / 1000); last = now; var t = now / 1000;
@@ -525,6 +533,20 @@ SECTIONS.forEach(function(s, si){ var c = carOf(si); if(!c) return; s.cur = 0;
   // swipe on the card moves the carousel too
   var x0 = null; c.addEventListener("pointerdown", function(e){ x0 = e.clientX; }); c.addEventListener("pointerup", function(e){ if(x0 == null) return; var d = e.clientX - x0; x0 = null; if(Math.abs(d) > 60 && !e.target.closest(".row")) select(si, s.cur + (d < 0 ? 1 : -1), true); });
   select(si, 0, false); });
+// push the phones left or right (finger or mouse): the ring follows, then settles on the nearest screen
+(function(){ var D = null;
+  function down(x, y, t){ if(!GL || !GL.hit || (t && t.closest && t.closest("a,button,input,.card,header,.rail"))) return; var h = GL.hit(x, y); D = h ? {h:h, x0:x, y0:y, i0:Math.round(h.R.idx), on:false} : null; }
+  function move(x, y, e){ if(!D) return; var dx = x - D.x0, dy = y - D.y0;
+    if(!D.on){ if(Math.abs(dx) < 8 && Math.abs(dy) < 8) return; if(Math.abs(dy) > Math.abs(dx)){ D = null; return; } D.on = true; auto.paused = true; setPlay(); de.classList.add("dragph"); }
+    if(e.cancelable) e.preventDefault(); D.h.R.idx = D.i0 - dx / D.h.px; }
+  function up(){ if(!D) return; var d = D; D = null; de.classList.remove("dragph"); if(!d.on) return; var R = d.h.R, si = d.h.si, s = SECTIONS[si], n = s.ring.length;
+    R.idx = Math.round(R.idx); var i = ((R.idx % n) + n) % n;
+    if(s.lesson) select(si, i, true); else if(s.themes){ s.cur = i; document.querySelectorAll(".ths button").forEach(function(x){ x.setAttribute("aria-pressed", +x.dataset.th === i); }); } }
+  addEventListener("touchstart", function(e){ if(e.touches.length === 1) down(e.touches[0].clientX, e.touches[0].clientY, e.target); else D = null; }, {passive:true});
+  addEventListener("touchmove", function(e){ if(D) move(e.touches[0].clientX, e.touches[0].clientY, e); }, {passive:false});
+  addEventListener("touchend", up); addEventListener("touchcancel", function(){ D = null; de.classList.remove("dragph"); });
+  addEventListener("mousedown", function(e){ if(e.button === 0) down(e.clientX, e.clientY, e.target); });
+  addEventListener("mousemove", function(e){ if(D) move(e.clientX, e.clientY, e); }); addEventListener("mouseup", up); })();
 // themes: pick one of the 8 home screens
 document.querySelectorAll(".ths button").forEach(function(b){ b.onclick = function(){ var si = +b.closest("section").dataset.si; document.querySelectorAll(".ths button").forEach(function(x){ x.setAttribute("aria-pressed", x === b); }); SECTIONS[si].cur = +b.dataset.th; if(GL){ var R = GL.ring(si), n = 8, k = R.idx, i = +b.dataset.th, d = i - (((k % n) + n) % n); if(d > 4) d -= n; if(d < -4) d += n; R.idx = k + d; } }; });
 
