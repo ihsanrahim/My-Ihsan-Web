@@ -540,7 +540,7 @@ function refreshCtl(){ if(!el0) return; var c=el0.querySelector("#hfCtl"); if(!c
 // 0.5.42: while playing, grow the game box so the Start / Pause / Stop row sits right above the middle notch (or the mode dock if the notch is hidden)
 function fitRun(){ if(!box || !el0) return; if(!G.run){ box.style.height=""; return; } var row=el0.querySelector(".hfTop"); if(!row) return;
   var n=document.getElementById("notch"), lim=0, r; if(n && !n.classList.contains("hidden") && (r=n.getBoundingClientRect()).height>0 && r.top>0) lim=r.top;
-  if(!lim){ var dk=document.querySelector(".fitmodes"); if(dk && (r=dk.getBoundingClientRect()).height>0) lim=r.top; } if(!lim) lim=window.innerHeight;
+  if(!lim){ var dk=document.querySelector(".fitdock"); if(dk && (r=dk.getBoundingClientRect()).height>0) lim=r.top; } if(!lim) lim=window.innerHeight;
   var gap=lim-4-row.getBoundingClientRect().bottom, bh=box.getBoundingClientRect().height; if(Math.abs(gap)<2) return;
   box.style.height=Math.round(clamp(bh+gap, 230, 1400))+"px"; }
 function optSheet(title, items, cur, onPick, extra){ var ov=H.showSheet(title, '<div class="hfOpts">'+items.map(function(it){ return '<button class="hfOpt'+(it[0]===cur?' on':'')+'" data-o="'+it[0]+'"><span class="hfOptI">'+it[1]+'</span><span class="hfOptT"><b>'+E(L2(it[2],it[3]))+'</b>'+(it[4]?'<small>'+E(L2(it[4],it[5]))+'</small>':'')+'</span><span class="hfOptC">'+(it[0]===cur?'✓':'')+'</span></button>'; }).join("")+'</div>'+(extra||""));

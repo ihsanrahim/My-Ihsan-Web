@@ -114,11 +114,15 @@ function view(el, h){
   // 0.8.52 (owner): 👟 Footwear next to Run · Ride
   var run=!!TV || D.mode==="travel", ty0=TV?TV.tty:D.tty, tt=ty0==="ride"?"ride":ty0==="shoe"?"shoe":"run"; var spm=D.mode==="sport", hfm=D.mode==="huruf", fdm=D.mode==="find";   // 0.6.26 (owner): Find (masjid, food, graves, silent mode) lives here, left of Letters
   if(!hfm && window.HurufView) HurufView.stop();
-  el.innerHTML='<div id="ftBody"></div><div class="dock fitmodes"><div class="grp3" style="grid-template-columns:repeat('+(H.findView?3:2)+',minmax(0,1fr))">'+[["cardio","🏋️",L2("Kardio","Cardio")]].concat(H.findView?[["find","📍",L2("Cari","Find")]]:[]).concat([["huruf","🔤",L2("Huruf","Letters")]]).map(function(m){ return '<button class="chip'+((run?"travel":spm?"sport":hfm?"huruf":fdm?"find":"cardio")===m[0]?" on":"")+'" data-fmode="'+m[0]+'">'+m[1]+' '+m[2]+'</button>'; }).join("")+'</div></div>'+
+  // 0.8.62 (owner): no Cardio · Find · Letters row. Find moved to Time › Travel; the one dock is Body … Health, then 🔤 Letters.
+  if(fdm && !TV){ D.mode="cardio"; fdm=false; }
+  var pg_=(window.l3Keep?l3Keep(PAGES,"cal/senaman",page):PAGES), cardOn=!hfm && !spm;
+  el.innerHTML='<div id="ftBody"></div>'+
     (run?'<div class="dock fitdock"><div class="grp3">'+[["run","🏃",L2("Lari","Run")],["ride","🚴",L2("Kayuh","Ride")],["shoe","👟",L2("Kasut","Footwear")]].map(function(m){ return '<button class="chip'+(tt===m[0]?" on":"")+'" data-ftt="'+m[0]+'">'+m[1]+' '+m[2]+'</button>'; }).join("")+'</div></div>'
-      :(spm||hfm||fdm)?'':'<div class="dock fitdock"><div class="fitg6" style="grid-template-columns:repeat('+(window.l3Keep?l3Keep(PAGES,"cal/senaman",page):PAGES).length+',minmax(0,1fr))">'+(window.l3Keep?l3Keep(PAGES,"cal/senaman",page):PAGES).map(function(p){ return '<button class="chip'+(page===p[0]?" on":"")+'" data-fp="'+p[0]+'"><span>'+p[1]+'</span>'+L2(p[2],p[3])+'</button>'; }).join("")+'</div></div>');
+      :'<div class="dock fitdock"><div class="fitg6" style="grid-template-columns:repeat('+(pg_.length+1)+',minmax(0,1fr))">'+pg_.map(function(p){ return '<button class="chip'+(cardOn && page===p[0]?" on":"")+'" data-fp="'+p[0]+'"><span>'+p[1]+'</span>'+L2(p[2],p[3])+'</button>'; }).join("")+'<button class="chip'+(hfm?" on":"")+'" data-fmode="huruf"><span>🔤</span>'+L2("Huruf","Letters")+'</button></div></div>');
   if(TV) [].forEach.call(el.querySelectorAll(".dock"), function(d){ d.parentNode.removeChild(d); });
   el.querySelectorAll("[data-fmode]").forEach(function(b){ b.onclick=function(){ if(window.FitRun && FitRun.active() && b.getAttribute("data-fmode")!=="travel"){ H.toast(L2("Rakaman sedang berjalan","A recording is in progress")); } D.mode=b.getAttribute("data-fmode"); sv(); draw(); document.getElementById("view").scrollTop=0; }; });
+  el.querySelectorAll("[data-fp]").forEach(function(b){ b.onclick=function(){ page=b.getAttribute("data-fp"); D.mode="cardio"; sv(); draw(); document.getElementById("view").scrollTop=0; }; });
   el.querySelectorAll("[data-ftt]").forEach(function(b){ b.onclick=function(){ if(window.FitRun && FitRun.active()){ H.toast(L2("Tamatkan rakaman dahulu","Finish the recording first")); return; } D.tty=b.getAttribute("data-ftt"); sv(); draw(); document.getElementById("view").scrollTop=0; }; });
   var body=el.querySelector("#ftBody");
   if(fdm){ if(H.findView) try{ H.findView(body); }catch(e){ console.error(e); } try{ H.dockFix(); }catch(e){} return; }
@@ -137,7 +141,6 @@ function view(el, h){
     if(window.FitRun) rgo(); else { body.innerHTML='<div class="card mut">'+L2("Memuatkan…","Loading…")+'</div>'; H.loadJs(["fit/runplus.js","fit/run.js"], rgo, function(){ body.innerHTML='<div class="card">'+L2("Gagal dimuatkan","Could not load")+'</div>'; }); }
     try{ H.dockFix(); }catch(e){} return; }
   fn(page)(body);
-  el.querySelectorAll("[data-fp]").forEach(function(b){ b.onclick=function(){ page=b.getAttribute("data-fp"); draw(); document.getElementById("view").scrollTop=0; }; });
   try{ H.dockFix(); }catch(e){}
   if(window.IbSwipe && window.ibWrap){
     var ks=(window.l3Keep?l3Keep(PAGES,"cal/senaman",page):PAGES).map(function(x){ return x[0]; }), nb=function(s){ return ks[ks.indexOf(page)+(s<0?1:-1)]; };

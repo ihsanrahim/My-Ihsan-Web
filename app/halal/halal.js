@@ -74,7 +74,7 @@ function analyse(raw){
 }
 
 // ---------------- screen ----------------
-var H = null, st = {open:false, busy:false, img:null, res:null, text:"", msg:"", prog:0, typing:false, prod:null, jq:"", lq:"", lf:"all", lk:"all", lo:null, ln:12};
+var H = null, st = {open:false, busy:false, img:null, res:null, text:"", msg:"", prog:0, typing:false, prod:null, jq:"", lq:"", lf:"all", lk:"all", lo:null, ln:3};   // 0.8.62 (owner): 3 rows, then Show more opens the whole list
 var HIST_KEY = "ihsan_halal_hist";
 function L2(a,b){ return H.L2x(a,b); }
 function nm(it){ return L2(it.ms, it.en); }
@@ -111,8 +111,8 @@ function render(el){
   if(RP && RP.page()!=="check"){ RP.render(el, H); return; }   // 0.2.9: Resepi / Rancang / Beli pages
   var en = H.S.lang==="en", html = RP ? RP.tabs() : '';
   html += '<div class="card hhero"><div class="hhTop"><div class="hhIc">🔍</div><div><b>'+L2("Penyemak Halal","Halal checker")+'</b><div class="mut">'+L2("Imbas kod bar, ambil gambar label, taip ramuan, atau cari satu ramuan dalam senarai di bawah. Senarai dan semakan teks berjalan tanpa internet; gambar dibaca oleh AI dalam talian.","Scan the barcode, photo the label, type the ingredients, or look up one ingredient in the list below. The list and text check work offline; photos are read by the online AI.")+'</div></div></div>'+
-    '<button class="btn gold full hBig" id="hMain">'+(st.open?'▲ ':'▼ ')+L2("Semak Halal","Check Halal")+'</button>'+
-    '<div class="hDrop'+(st.open?' open':'')+'"><div class="hOpts">'+
+    '<div class="hDrop open"><div class="hOpts">'+   // 0.8.62 (owner): no Check Halal button, the 4 ways show at once
+
       '<button class="hOpt" id="hBc"><span class="bcIc">'+BC_IC+'</span>'+L2("Imbas kod bar","Scan barcode")+'</button>'+
       '<button class="hOpt" id="hCam"><span>📷</span>'+L2("Kamera","Camera")+'</button>'+
       '<button class="hOpt" id="hUp"><span>🖼️</span>'+L2("Muat naik gambar","Upload image")+'</button>'+
@@ -230,7 +230,6 @@ function pick(mode, el){
   inp.click(); rerender();
 }
 function bind(el){
-  el.querySelector("#hMain").onclick = function(){ st.open = !st.open; rerender(); };
   var aq = el.querySelector("#hAiQuick"); if(aq) aq.onclick = function(){ var a=AI(), c=a.cfg(); c.on=true; if(!a.PROV[c.prov].nokey && !c.keys[c.prov]) c.prov="pollinations"; a.saveCfg(c); askAI(); };
   var am = el.querySelector("#hAiMore"); if(am) am.onclick = openAiSet;
   var t2 = el.querySelector("#hType2"); if(t2) t2.onclick = function(){ st.typing=true; st.img=null; st.res=null; st.text=""; rerender(); setTimeout(function(){ var t=document.getElementById("hTxt"); if(t){ t.focus(); t.scrollIntoView({behavior:"smooth", block:"center"}); } },50); };
@@ -368,15 +367,15 @@ function listHtml(){
 }
 function bindRows(el){
   el.querySelectorAll("[data-li]").forEach(function(b){ b.onclick = function(){ var id=b.getAttribute("data-li"); st.lo = st.lo===id ? null : id; refreshRows(); }; });
-  var m = el.querySelector("#hlMore"); if(m) m.onclick = function(){ if(st.lq){ var q=document.getElementById("hlQ"); if(q) q.focus(); return; } st.ln += 30; refreshRows(); };
+  var m = el.querySelector("#hlMore"); if(m) m.onclick = function(){ if(st.lq){ var q=document.getElementById("hlQ"); if(q) q.focus(); return; } st.ln = 1e9; refreshRows(); };
 }
 function refreshRows(){ var r = document.getElementById("hlRes"); if(r){ r.innerHTML = listRows(); bindRows(r); } }
 function bindList(el){
   var box = el.querySelector("#hList"); if(!box) return;
   var q = box.querySelector("#hlQ");
   q.oninput = function(){ st.lq = q.value; st.lo = null; refreshRows(); };
-  box.querySelectorAll("[data-lf]").forEach(function(b){ b.onclick = function(){ st.lf = b.getAttribute("data-lf"); st.ln = 12; st.lo = null; rerender(); var l=document.getElementById("hList"); if(l) l.scrollIntoView({block:"start"}); }; });
-  box.querySelectorAll("[data-lk]").forEach(function(b){ b.onclick = function(){ st.lk = b.getAttribute("data-lk"); st.ln = 12; st.lo = null; rerender(); var l=document.getElementById("hList"); if(l) l.scrollIntoView({block:"start"}); }; });
+  box.querySelectorAll("[data-lf]").forEach(function(b){ b.onclick = function(){ st.lf = b.getAttribute("data-lf"); st.ln = 3; st.lo = null; rerender(); var l=document.getElementById("hList"); if(l) l.scrollIntoView({block:"start"}); }; });
+  box.querySelectorAll("[data-lk]").forEach(function(b){ b.onclick = function(){ st.lk = b.getAttribute("data-lk"); st.ln = 3; st.lo = null; rerender(); var l=document.getElementById("hList"); if(l) l.scrollIntoView({block:"start"}); }; });
   bindRows(box);
 }
 

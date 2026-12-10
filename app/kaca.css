@@ -112,7 +112,9 @@ html[data-th=kaca] nav#nav,html[data-th=kaca] #subnav,html[data-th=kaca] .dock,h
   -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-rim),var(--lg-drop);border-color:rgba(255,255,255,.14)}
 html[data-th=kaca] #qtBar{border-top:1px solid rgba(255,255,255,.14)}
 html[data-th=kaca] nav#nav button.on,html[data-th=kaca] #subnav button.on,html[data-th=kaca] .dock button.on:not(.btn),html[data-th=kaca] .dock .chip.on.on{
-  background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.10))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.18),0 4px 12px -4px rgba(0,0,0,.45);color:#fff}
+  background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 62%,transparent),color-mix(in srgb,var(--gold) 30%,transparent))!important;border-color:var(--gold)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.18),0 0 0 1px color-mix(in srgb,var(--gold) 70%,transparent),0 0 14px -2px color-mix(in srgb,var(--gold) 70%,transparent),0 4px 12px -4px rgba(0,0,0,.45);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+/* 0.8.61 (owner: "change glass selected button at bottom to color highlighted, currently hard to see"): the selected button is a gold glass pill with a glow */
 /* stacked bars read as one sheet of glass: no shadow between them */
 html[data-th=kaca] .dock+#subnav,html[data-th=kaca] #subnav+nav#nav{box-shadow:var(--lg-rim)}
 html.lowfx[data-th=kaca]{--card:#1E2638;--nav:#1A2132;--well:#242C40;--card2:#2A3348}

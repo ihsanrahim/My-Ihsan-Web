@@ -690,10 +690,10 @@ function tabs(){
   // 0.5.4 (Ihsan): Resepi first (the default page), Semak at the far right
   // 0.5.69: the recipe row is the level-3 dock at the bottom, just above the level-2 bar
   // 0.7.96 (owner): label under the icon; pages unticked in the left bar (Suite › Halal) are left out
-  var T = [["list","🍲","Resepi","Recipes"],["kal","🥗","Kalori","Calories"],["plan","🍱","Rancang","Plan"],["shop","🛒","Beli","Shop"],["check","🔍","Semak","Check"]].filter(function(x){ return !window.l3On || window.l3On("alat/halal/"+x[0]) || on(x[0]); });
+  var T = [["list","🍲","Resepi","Recipes"],["plan","🍱","Rancang","Plan"],["shop","🛒","Beli","Shop"],["check","🔍","Semak","Check"],["kal","🥗","Kalori","Calories"]].filter(function(x){ return !window.l3On || window.l3On("alat/halal/"+x[0]) || on(x[0]); });
   return '<div class="dock rtabs"><div class="lfNav" style="grid-template-columns:repeat('+T.length+',minmax(0,1fr))">'+T.map(function(x){ return '<button data-rtab="'+x[0]+'" class="'+on(x[0]).trim()+'"><span>'+x[1]+'</span>'+L2(x[2],x[3])+'</button>'; }).join("")+'</div></div>';
 }
-var PGS = ["list","kal","plan","shop","check"];   // 0.7.90: Kalori second
+var PGS = ["list","plan","shop","check","kal"];   // 0.8.62 (owner): Kalori on the far right
 function pgIdx(){ var p = R.page; if(p.indexOf("r:")===0 || p.indexOf("edit:")===0) return -1; var i = PGS.indexOf(p); return i<0 ? 0 : i; }
 function openPg(t){ if(t==="check"){ R.page = "check"; H.appRender(); var v = view(); if(v) v.scrollTop = 0; return; } go(t); }
 function bindTabs(el){ el.querySelectorAll("[data-rtab]").forEach(function(b){ b.onclick = function(){ openPg(b.getAttribute("data-rtab")); }; }); swipePg(el); if(window.IBH && IBH.dockFix) IBH.dockFix(); if(window.ibChips) setTimeout(window.ibChips, 30); }

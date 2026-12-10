@@ -65,22 +65,13 @@ function thumb(id){ return window.Att && id ? Att.thumb(id) : ""; }
 function full(img, id){ if(!window.Att || !id || !img) return; Att.get(id).then(function(v){ if(v && img.isConnected) img.src = v; }, function(){}); }
 function keepPic(url, src){ return window.Att ? Att.put(url, {src: src}) : Promise.resolve(""); }
 function pick(cb, px){ (H.pick || window.ibPickImage)("ask", px || 1600, cb); }
-// a generic saloon for a car without a photo
-function silhouette(){ return '<svg class="vhSil" viewBox="0 0 320 120" aria-hidden="true"><defs><linearGradient id="vhSg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4560"/><stop offset="1" stop-color="#141a28"/></linearGradient>' +
-  '<linearGradient id="vhGl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fb4d8" stop-opacity=".55"/><stop offset="1" stop-color="#9fb4d8" stop-opacity=".12"/></linearGradient></defs>' +
-  '<ellipse cx="160" cy="104" rx="140" ry="7" fill="rgba(0,0,0,.45)"/>' +
-  '<path d="M22 86C20 74 28 66 44 63L96 56C112 40 134 30 168 30C196 30 214 38 232 54L276 62C292 66 300 74 298 86L296 92H24Z" fill="url(#vhSg)" stroke="rgba(201,166,70,.55)" stroke-width="1.2"/>' +
-  '<path d="M108 56C122 42 140 36 166 36C188 36 204 42 218 54Z" fill="url(#vhGl)"/><path d="M164 36V56" stroke="rgba(0,0,0,.4)" stroke-width="2"/>' +
-  '<path d="M30 76H58M262 70L292 74" stroke="rgba(255,236,190,.7)" stroke-width="3" stroke-linecap="round"/>' +
-  '<circle cx="82" cy="92" r="17" fill="#0b0e15" stroke="#3b4458" stroke-width="3"/><circle cx="82" cy="92" r="7" fill="#7d8799"/>' +
-  '<circle cx="240" cy="92" r="17" fill="#0b0e15" stroke="#3b4458" stroke-width="3"/><circle cx="240" cy="92" r="7" fill="#7d8799"/></svg>'; }
 function ring(s){ var p = s.n == null ? 0 : s.n < 0 ? 1 : Math.max(.04, Math.min(1, s.n / 365)), C = 2*Math.PI*17;
   return '<svg viewBox="0 0 40 40" class="vhRing ' + s.c + '"><circle cx="20" cy="20" r="17" class="r0"/><circle cx="20" cy="20" r="17" class="r1" stroke-dasharray="' + (C*p).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 20 20)"/></svg>'; }
 
 // ---------- page ----------
 function view(el, h){ H = h; EL = el; load(); draw(); }
 function draw(){ if(!EL || !document.body.contains(EL)) return;   // D is loaded once in view(): a photo saved after a redraw must land on the same objects
-  if(!D.cars.length){ EL.innerHTML = '<div class="vh"><div class="vhHero empty"><div class="vhK">' + L("GARAJ SAYA", "MY GARAGE") + '</div>' + silhouette() +
+  if(!D.cars.length){ EL.innerHTML = '<div class="vh"><div class="vhHero empty"><div class="vhK">' + L("GARAJ SAYA", "MY GARAGE") + '</div>' +
       '<h2>' + L("Kenderaan anda, tersusun.", "Your vehicle, beautifully kept.") + '</h2><p>' + L("Gambar kereta, cukai jalan, insurans, servis, setiap resit dan dokumen di satu tempat, dibaca oleh AI dari gambar.", "Its photo, road tax, insurance, service, every receipt and document in one place, read by AI from a photo.") + '</p>' +
       '<button class="vhBtn gold" id="vhAdd">＋ ' + L("Tambah kenderaan", "Add your vehicle") + '</button></div></div>';
     EL.querySelector("#vhAdd").onclick = function(){ carSheet(null); }; return; }
@@ -91,7 +82,7 @@ function draw(){ if(!EL || !document.body.contains(EL)) return;   // D is loaded
   if(D.cars.length > 1) h += '<div class="vhCars">' + D.cars.map(function(x){ var t = thumb(x.ph); return '<button class="vhCar' + (x.id === c.id ? " on" : "") + '" data-vcar="' + x.id + '">' + (t ? '<img src="' + E(t) + '" alt="">' : '<span>🚘</span>') + '<b>' + E(x.n) + '</b></button>'; }).join("") + '<button class="vhCar add" id="vhAdd"><span>＋</span><b>' + L("Tambah", "Add") + '</b></button></div>';
   // hero
   var t0 = thumb(c.ph);
-  h += '<div class="vhHero' + (t0 ? " ph" : "") + '">' + (t0 ? '<img class="vhHi" id="vhHi" src="' + E(t0) + '" alt="">' : silhouette()) + '<div class="vhShade"></div>' +
+  h += '<div class="vhHero' + (t0 ? " ph" : "") + '">' + (t0 ? '<img class="vhHi" id="vhHi" src="' + E(t0) + '" alt="">' : '') + '<div class="vhShade"></div>' +
     '<div class="vhTop"><span class="vhK">' + L("GARAJ SAYA", "MY GARAGE") + '</span><span class="vhTb"><button class="vhIc" id="vhPh" aria-label="' + E(L("Gambar kenderaan", "Vehicle photo")) + '">📷</button><button class="vhIc" id="vhEd" aria-label="' + E(L("Ubah", "Edit")) + '">✎</button>' + (D.cars.length < 2 ? '<button class="vhIc" id="vhAdd" aria-label="' + E(L("Tambah kenderaan", "Add a vehicle")) + '">＋</button>' : '') + '</span></div>' +
     '<div class="vhId"><h2>' + E(c.n) + '</h2><div class="vhSub">' + E([c.make, c.model, c.yr].filter(Boolean).join(" · ") || L("Tambah jenama dan model", "Add make and model")) + '</div>' + plate + '</div>' +
     '<div class="vhMeta"><div><b>' + (c.odo ? (+c.odo).toLocaleString() : "–") + '</b><small>km</small></div><div><b>' + (FUELS.filter(function(f){ return f[0] === c.ft; })[0] || ["", "–"])[1] + '</b><small>' + L("bahan api", "fuel") + '</small></div>' +

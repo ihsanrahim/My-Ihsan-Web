@@ -75,9 +75,14 @@ function extract(m){ var S = sentences(m), base = m.t0 || Date.now(), act = [], 
 // ---------- list ----------
 function view(el, h){ H = h; EL = el; if(window.__meetPg){ PGM = window.__meetPg; CUR = null; window.__meetPg = null; } draw(); recover(); }
 // 0.6.48 (owner): Meeting has three sub-tabs: 📋 Meetings · 🔊 Speaker · 👂 Listen
-var PGM = "ev";   // 0.7.75 (owner): Meeting became Gather, with Events as the first tab (window.__pgNow = window.__pgNow || {}).__meetPg = function(){ return PGM; };   // 0.6.56: the app remembers the open tab
-function subTabs(){ var T = [["ev", "🎉 " + L("Majlis", "Events")], ["list", "📋 " + L("Mesyuarat", "Meetings")], ["spk", "🔊 " + L("Pembesar suara", "Speaker")], ["wt", "📻 Walkie"]];   // 0.7.76 (owner): Listen lives inside Speaker if(window.l3Keep) T = l3Keep(T, "cal/mesyuarat", PGM);
-  return '<div class="dock mtDock"><div class="' + (T.length >= 5 ? 'chips mtChips' : 'grp' + (T.length === 2 ? '2' : T.length === 4 ? '3 grp4' : '3')) + '">' + T.map(function(x){ return '<button class="chip g3d' + (PGM === x[0] || (x[0] === "spk" && PGM === "lis") ? ' on' : '') + '" data-mtp="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div></div>'; }
+var PGM = "ev";   // 0.7.75 (owner): Meeting became Gather, with Events as the first tab
+try{ PGM = JSON.parse(localStorage.getItem("ihsan_meetpg")) || "ev"; }catch(e){}   // 0.8.62 (owner): Gather reopens on the last tab, even after a restart
+(window.__pgNow = window.__pgNow || {}).__meetPg = function(){ return PGM; };   // 0.6.56: the app remembers the open tab (this line sat inside a comment until 0.8.62)
+function subTabs(){ try{ localStorage.setItem("ihsan_meetpg", JSON.stringify(PGM)); }catch(e){}
+  var T = [["ev", "🎉", L("Majlis", "Events")], ["list", "📋", L("Mesyuarat", "Meetings")], ["spk", "🔊", L("Pembesar suara", "Speaker")], ["wt", "📻", "Walkie"]];   // 0.7.76 (owner): Listen lives inside Speaker
+  if(window.l3Keep) T = l3Keep(T, "cal/mesyuarat", PGM);
+  // 0.8.62 (owner): the word sits under the icon, like the other third-level docks
+  return '<div class="dock mtDock"><div class="mtG" style="grid-template-columns:repeat(' + T.length + ',minmax(0,1fr))">' + T.map(function(x){ return '<button class="chip g3d' + (PGM === x[0] || (x[0] === "spk" && PGM === "lis") ? ' on' : '') + '" data-mtp="' + x[0] + '"><span>' + x[1] + '</span>' + x[2] + '</button>'; }).join("") + '</div></div>'; }
 function spkSeg(){ return '<div class="mtSeg">' + [["spk", "🔊 " + L("Pembesar suara", "Speaker")], ["lis", "👂 " + L("Dengar", "Listen")]].map(function(x){ return '<button class="' + (PGM === x[0] ? 'on' : '') + '" data-mts="' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div>'; }
 function bindSeg(){ EL.querySelectorAll("[data-mts]").forEach(function(b){ b.onclick = function(){ if(PGM === b.getAttribute("data-mts")) return; PGM = b.getAttribute("data-mts"); draw(); }; }); }
 function bindTabs(){ try{ if(H.dockFix) setTimeout(H.dockFix, 0); }catch(e){} EL.querySelectorAll("[data-mtp]").forEach(function(b){ b.onclick = function(){ SEEN_NOW = {}; PGM = b.getAttribute("data-mtp"); draw(); var v = document.getElementById("view"); if(v) v.scrollTop = 0; }; }); }

@@ -6,8 +6,6 @@
 .vhHero.empty{text-align:center;padding:22px 18px}
 .vhHero.empty h2{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:24px;margin:6px 0 6px;color:#fff}
 .vhHero.empty p{font-size:13.5px;line-height:1.5;opacity:.78;margin:0 0 14px}
-.vhHero .vhSil{display:block;width:84%;max-width:340px;margin:8px auto 0}
-.vhHero:not(.empty) .vhSil{position:absolute;right:-6%;top:40px;width:78%;opacity:.95}
 .vhHi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vhShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,9,16,.55) 0%,rgba(6,9,16,0) 32%,rgba(6,9,16,.2) 52%,rgba(6,9,16,.9) 100%);pointer-events:none}
 .vhHero.empty .vhShade{display:none}
@@ -94,3 +92,4 @@
 .vhSpin{width:30px;height:30px;border-radius:50%;border:3px solid rgba(201,166,70,.25);border-top-color:#c9a646;animation:vhSp 1s linear infinite}
 @keyframes vhSp{to{transform:rotate(360deg)}}
 #enPh{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}#enPh .vhPend{margin-top:0;order:-1}
+.vhHero:not(.ph):not(.empty){min-height:168px}   /* 0.8.62 (owner): no drawn car, so no empty space for it */

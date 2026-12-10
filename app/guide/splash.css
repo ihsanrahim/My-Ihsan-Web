@@ -1,0 +1,76 @@
+/* My Ihsan 0.8.63 (owner): tab splash screens (guide/splash.js). Colours come from the theme variables. */
+.spl{position:fixed;left:calc(8px + var(--sal,0px));right:calc(8px + var(--sar,0px));top:60px;bottom:120px;z-index:60;display:flex;padding:8px 0;pointer-events:none;animation:splIn .26s ease-out}
+.spl.out{animation:splOut .22s ease-in forwards}
+@keyframes splIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes splOut{to{opacity:0;transform:translateY(8px) scale(.985)}}
+.splFr{pointer-events:auto;position:relative;flex:1;display:flex;flex-direction:column;min-height:0;max-width:720px;margin:0 auto;width:100%;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--card2,#14301f) 96%,transparent),color-mix(in srgb,var(--card,#0f2219) 97%,transparent));color:var(--fg,#eef5ef);
+  border:1.5px solid color-mix(in srgb,var(--gold,#c9a646) 70%,transparent);border-radius:24px;
+  box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--card,#0f2219) 100%,transparent),inset 0 0 0 6px color-mix(in srgb,var(--gold,#c9a646) 30%,transparent),0 18px 50px rgba(0,0,0,.45);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden}
+.splFr::before,.splFr::after{content:"✦";position:absolute;top:9px;font-size:11px;color:var(--gold,#c9a646);opacity:.8;pointer-events:none}
+.splFr::before{left:14px}.splFr::after{right:14px;top:auto;bottom:9px}
+.splTop{display:flex;align-items:center;gap:8px;padding:14px 14px 6px 30px}
+.splOff{flex:1;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut,#9db5a5);cursor:pointer;min-width:0}
+.splOff input{width:18px;height:18px;margin:0;accent-color:var(--gold,#c9a646);flex:none}
+.splX{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid color-mix(in srgb,var(--fg,#fff) 18%,transparent);background:color-mix(in srgb,var(--fg,#fff) 8%,transparent);color:var(--fg,#fff);font-size:15px;padding:0;cursor:pointer}
+.splBar{height:4px;margin:4px 18px 0;border-radius:4px;background:color-mix(in srgb,var(--fg,#fff) 10%,transparent);overflow:hidden}
+.splBar i{display:block;height:100%;width:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold,#c9a646),color-mix(in srgb,var(--gold,#c9a646) 55%,#fff));transform-origin:left;animation:splCount 3s linear forwards}
+@keyframes splCount{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.spl.held .splBar i{animation-play-state:paused;opacity:.35}
+.splHint{font-size:11.5px;text-align:center;color:var(--mut,#9db5a5);margin:5px 0 0;transition:opacity .2s}
+.spl.held .splHint{opacity:0;height:0;margin:0;overflow:hidden}
+.splBody{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 20px 22px;font-size:15.5px;line-height:1.65}
+.splBody p{margin:0 0 12px}
+.splH{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:25px;line-height:1.25;margin:8px 0 10px;color:var(--fg,#fff);letter-spacing:.2px}
+.splH3{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:19px;margin:4px 0 6px;color:var(--gold,#c9a646)}
+.splLead{font-size:16px;color:color-mix(in srgb,var(--fg,#fff) 88%,var(--mut,#9db5a5))}
+.splOrn{text-align:center;color:var(--gold,#c9a646);letter-spacing:14px;margin:6px 0 10px;opacity:.75}
+.splOrn::before,.splOrn::after{content:"✦"}
+.splHow{list-style:none;padding:0;margin:4px 0 14px;display:grid;gap:10px}
+.splHow li{display:flex;gap:12px;align-items:flex-start;line-height:1.5}
+.splIc{flex:none;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px;background:color-mix(in srgb,var(--gold,#c9a646) 15%,transparent);border:1px solid color-mix(in srgb,var(--gold,#c9a646) 30%,transparent)}
+.splIc .ico{width:20px!important;height:20px!important;font-size:17px}
+.splNote{font-size:14.5px;color:var(--mut,#9db5a5);border-top:1px solid color-mix(in srgb,var(--fg,#fff) 10%,transparent);padding-top:12px}
+.splCount{display:inline-block;font-size:12px;color:var(--gold,#c9a646);border:1px solid color-mix(in srgb,var(--gold,#c9a646) 35%,transparent);border-radius:20px;padding:2px 10px;margin:-2px 0 12px}
+.splSec{margin:0 0 12px;border-radius:16px;background:color-mix(in srgb,var(--fg,#fff) 4%,transparent);border:1px solid color-mix(in srgb,var(--fg,#fff) 8%,transparent);overflow:hidden}
+.splIt summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 12px;cursor:pointer}
+.splIt summary::-webkit-details-marker{display:none}
+.splTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.splTx b{font-size:16px;font-weight:650;line-height:1.3}
+.splTx span{font-size:14px;line-height:1.45;color:var(--mut,#9db5a5)}
+.splIt.l3 summary{padding:9px 12px 9px 20px}
+.splIt.l3 .splIc{width:28px;height:28px;border-radius:9px;font-size:14px;background:transparent}
+.splIt.l3 .splTx b{font-size:15px}
+.splTk{flex:none;font-style:normal;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:transparent;border:1.5px solid color-mix(in srgb,var(--fg,#fff) 18%,transparent)}
+.splIt.read>summary .splTk{color:#06130c;background:var(--exHi,#34d399);border-color:var(--exHi,#34d399)}
+.splCh{flex:none;font-style:normal;color:var(--mut,#9db5a5);transition:transform .2s}
+.splIt[open]>summary .splCh{transform:rotate(180deg)}
+.splIt[open]>summary{background:color-mix(in srgb,var(--gold,#c9a646) 8%,transparent)}
+.splFull{padding:4px 16px 14px 58px;font-size:15px;line-height:1.7}
+.splIt.l3 .splFull{padding-left:60px}
+.splSteps{margin:0 0 10px;padding-left:20px}
+.splSteps li{margin:0 0 6px;padding-left:2px}
+.splSteps li::marker{color:var(--gold,#c9a646);font-weight:700}
+.splSub{border-top:1px solid color-mix(in srgb,var(--fg,#fff) 8%,transparent);padding:2px 0 4px}
+.splSub .splIt+.splIt{border-top:1px dashed color-mix(in srgb,var(--fg,#fff) 7%,transparent)}
+.splGo{margin-top:2px;border:1px solid color-mix(in srgb,var(--gold,#c9a646) 45%,transparent);background:transparent;color:var(--gold,#c9a646);border-radius:20px;padding:6px 14px;font-size:13.5px;cursor:pointer}
+#splCard .splRow{display:flex;align-items:center;gap:8px}
+#splCard .splRow .set{flex:1}
+/* 0.8.63 follow-up (owner): each 2nd-level tab is a highlighted header; its text and 3rd-level tabs drop down, closed at the start */
+.splIt.l2>summary{background:linear-gradient(90deg,color-mix(in srgb,var(--gold,#c9a646) 20%,transparent),color-mix(in srgb,var(--gold,#c9a646) 6%,transparent));border-left:3px solid var(--gold,#c9a646);padding:13px 12px}
+.splIt.l2>summary .splTx b{color:color-mix(in srgb,var(--gold,#c9a646) 70%,var(--fg,#fff));font-size:17px}
+.splIt.l2>summary .splTx span{color:color-mix(in srgb,var(--fg,#fff) 78%,var(--mut,#9db5a5))}
+.splIt.l2>summary .splIc{background:color-mix(in srgb,var(--gold,#c9a646) 26%,transparent);border-color:color-mix(in srgb,var(--gold,#c9a646) 55%,transparent)}
+.splIt.l2[open]>summary{background:linear-gradient(90deg,color-mix(in srgb,var(--gold,#c9a646) 28%,transparent),color-mix(in srgb,var(--gold,#c9a646) 10%,transparent))}
+.splIt.l2>.splFull{padding:12px 16px 10px 18px}
+.splSubH{font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--gold,#c9a646);padding:8px 18px 2px;opacity:.85}
+.splIt.l2 .splSub{margin:0 10px 10px;border:1px solid color-mix(in srgb,var(--fg,#fff) 8%,transparent);border-radius:12px;background:color-mix(in srgb,var(--fg,#fff) 3%,transparent)}
+.splIt.l2 .splIt.l3 summary{padding:9px 12px}
+.splIt.l2 .splIt.l3 .splFull{padding-left:52px}
+/* follow-up 2 (owner): Go on the right of each row, header tick = progress ring, bigger hint */
+.splIt summary .splGo{flex:none;margin:0;padding:5px 11px;font-size:13px;font-weight:600;border-radius:16px;background:color-mix(in srgb,var(--gold,#c9a646) 14%,transparent)}
+.splIt.l3 summary .splGo{padding:4px 9px;font-size:12px}
+.splTk.ring{width:24px;height:24px;border:0;color:transparent;background:conic-gradient(var(--exHi,#34d399) var(--p,0deg),color-mix(in srgb,var(--fg,#fff) 16%,transparent) 0);-webkit-mask:radial-gradient(circle,transparent 7.5px,#000 8px);mask:radial-gradient(circle,transparent 7.5px,#000 8px)}
+.splIt.read>summary .splTk.ring{-webkit-mask:none;mask:none;background:var(--exHi,#34d399);color:#06130c}
+.splHint{font-size:14px;font-weight:600;margin-top:7px;color:color-mix(in srgb,var(--gold,#c9a646) 65%,var(--fg,#fff))}

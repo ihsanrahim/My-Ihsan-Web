@@ -3106,3 +3106,51 @@ body.safeTop.ntTop.hdStrip .hbar{border-radius:20px}body.safeTop.ntTop.hdStrip .
 .dsPt{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-top:4px;font-variant-numeric:tabular-nums}
 .dsPt span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hSync.hsPr::after{content:"";position:absolute;inset:-2px;border-radius:50%;pointer-events:none;background:conic-gradient(var(--gold) var(--dsp,0%),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px))}
+
+/* 0.8.61 (owner): explore progress. Pressed bar buttons get a faint wash of the theme colour (the selected one keeps its own, stronger look);
+   the ring sits bottom left just above the bars, its % shows for 2 s when it grows */
+html.exOn #nav button.exV:not(.on),html.exOn #subnav button.exV:not(.on):not(.cur),html.exOn #view .dock button.exV:not(.on){position:relative}
+html.exOn #nav button.exV:not(.on)::before,html.exOn #subnav button.exV:not(.on):not(.cur)::before,html.exOn #view .dock button.exV:not(.on)::before{content:"";position:absolute;inset:2px;border-radius:inherit;background:color-mix(in srgb,var(--gold) 16%,transparent);pointer-events:none}
+#exRing{position:fixed;left:calc(10px + var(--sal,0px));bottom:90px;z-index:38;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:color-mix(in srgb,var(--card2,#1b2530) 70%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 2px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;transition:bottom .25s,opacity .25s}
+#exRing svg{position:absolute;inset:0;width:100%;height:100%}
+#exRing .exBg{fill:none;stroke:color-mix(in srgb,var(--fg,#fff) 14%,transparent);stroke-width:3}
+#exRing .exFg{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;transition:stroke-dasharray .6s ease}
+#exRing b{position:relative;font-size:9px;font-weight:700;color:var(--gold);opacity:0;transition:opacity .3s}
+#exRing.pct b{opacity:1}
+body.scrolling #exRing{opacity:.25;pointer-events:none}
+body.setOn #exRing,body.sideOn #exRing,body.ib3dOn #exRing{display:none}
+.exSum{display:block!important;margin:8px 0 6px;text-align:left}.exSum b{color:var(--gold)}
+.exBar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--fg,#fff) 12%,transparent);overflow:hidden}.exBar i{display:block;height:100%;background:var(--gold);border-radius:3px}
+/* 0.8.61: each main tab's own explore outline, following the button's shape (hides with the switch); a finished tab, the main ring and the bars turn highlighted */
+html.exOn #nav button.exT{position:relative}
+#nav .exTB{display:none}
+html.exOn #nav button.exT .exTB{display:block;position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:1;
+  background:conic-gradient(from 0deg,var(--gold) calc(var(--exP,0) * 1turn),color-mix(in srgb,var(--fg,#fff) 10%,transparent) 0);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.exOn #nav button.exT.exDone .exTB{background:var(--exHi,#34d399);filter:drop-shadow(0 0 3px var(--exHi,#34d399))}
+#exRing.exDone .exFg{stroke:var(--exHi,#34d399);filter:drop-shadow(0 0 3px var(--exHi,#34d399))}#exRing.exDone b{color:var(--exHi,#34d399)}
+.exBar.exDone i,.exTr.exDone .exBar i{background:var(--exHi,#34d399);box-shadow:0 0 6px var(--exHi,#34d399)}
+.exTabs{display:grid!important;grid-template-columns:1fr!important;gap:6px;margin:10px 0}
+.exTr{display:grid!important;grid-template-columns:78px minmax(0,1fr) 48px!important;width:100%;align-items:center;gap:8px;font-size:12px}.exTr small{text-align:right;opacity:.8}.exTr.exDone span,.exTr.exDone small{color:var(--exHi,#34d399)}
+/* 0.8.61: app themes in 2 columns, light | dark */
+.throw.thRows.th2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.th2 .ths.thRow{height:auto!important;min-height:62px;padding:8px 10px;font-size:12.5px;line-height:1.25;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;text-align:left}
+.th2 .ths.thRow .thN{white-space:normal}
+.thCols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 6px;text-align:center}
+/* 0.8.61: Explore progress › All buttons (one drop-down, closed by default; each main tab's buttons with ✓ when explored; tap = go there) */
+.exAll{margin:8px 0;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--card2) 60%,transparent)}
+.exAll>summary{cursor:pointer;padding:10px 12px;font-weight:600;font-size:13px;list-style:none}.exAll>summary::-webkit-details-marker{display:none}
+.exAll>summary::after{content:"⌄";float:right;opacity:.7}.exAll[open]>summary::after{content:"⌃"}
+.exList{max-height:55vh;overflow-y:auto;padding:0 8px 8px}
+.exGrp{margin-top:6px}.exGh{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:6px 6px;background:var(--card);border-bottom:1px solid var(--line);font-size:13px}
+.exGh.exDone b,.exGh.exDone small{color:var(--exHi,#34d399)}
+.exIt{display:flex!important;width:100%;align-items:center;gap:8px;padding:7px 6px;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);background:transparent;color:var(--fg);text-align:left;font-size:13px;border-radius:0}
+.exIt i{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#fff}
+.exIt.on i{background:var(--exHi,#34d399);border-color:var(--exHi,#34d399)}
+.exIt>span{flex:1;min-width:0;display:block;line-height:1.3}.exIt small{display:block;opacity:.6;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exIt .ico{display:inline-block!important;width:1.15em!important;height:1.15em!important;margin:0 4px 0 0;vertical-align:-3px;position:static!important}.exIt small .ico{width:1em!important;height:1em!important;margin-right:2px}
+.exIt .ico svg{width:100%!important;height:100%!important}.exIt .ico b{display:none!important}
+.exGh .ico{display:inline-block!important;width:1.1em!important;height:1.1em!important;vertical-align:-3px;margin-right:4px}.exGh .ico svg{width:100%!important;height:100%!important}.exGh .ico b{display:none!important}
+.exIt em{font-style:normal;opacity:.5}
+#nav button.exFlash,#subnav button.exFlash,#view .dock button.exFlash{animation:exFl .5s ease-in-out 3}
+@keyframes exFl{50%{box-shadow:0 0 0 3px var(--exHi,#34d399),0 0 16px var(--exHi,#34d399)}}
