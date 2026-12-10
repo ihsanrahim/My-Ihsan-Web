@@ -3162,3 +3162,9 @@ html.applewk #ntPanel{background:linear-gradient(color-mix(in srgb,var(--card) 8
 html.applewk .wEditF{background:var(--card2);background:linear-gradient(var(--card2),var(--card2)),var(--bg)}
 /* 0.8.70: the bottom bar follows the zoom correction measured in app.js (zFixMeasure; 0 except where WebKit places fixed bars inside the zoomed #app lower) */
 #app[id]>nav#nav[id]{bottom:var(--zfix,0px)}
+
+/* 0.8.72: the lowest dock (side rail on, nothing below it) keeps the home-indicator safe area, as the bottom bar does */
+#view .dock.dkLow{padding-bottom:calc(3px + env(safe-area-inset-bottom,0px))}
+/* 0.8.72 (owner: "Remove the strip"): on iPhone / iPad (html.applewk) the bottom tab bar no longer keeps an empty home-indicator strip
+   under the tabs; the tabs sit at the bottom edge. Not with the side rail. Android: env() is 0 there, so nothing changes. */
+html.applewk #app:not(.rail)>nav#nav[id]{padding-bottom:2px!important}
