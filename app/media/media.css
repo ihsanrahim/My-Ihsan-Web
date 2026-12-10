@@ -59,7 +59,7 @@
 /* podcasts */
 .ptabs{display:flex;width:100%;margin-bottom:8px}
 .ptabs button{flex:1;font-size:12px}
-.spl{display:flex;flex-direction:column;gap:6px}
+.spkList{display:flex;flex-direction:column;gap:6px}
 .spb{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--fg);text-align:left}
 .spi{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none;background:var(--deep);color:#fff}
 .spi.l-en{background:#2d4f8a}.spi.l-id{background:#8a2d2d}.spi.l-ms{background:#0b5d3b}
