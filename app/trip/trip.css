@@ -248,6 +248,8 @@
 .tpKinds span{padding:5px 12px;border-radius:16px;border:1px solid var(--line);font-size:13px;color:var(--mut);background:transparent;pointer-events:none}
 .tpFact>div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.tpFact b{font-size:14px}
 .tpCkI{display:flex;align-items:center;gap:8px;padding:4px 0}
+/* 0.8.60: the edge notches (32 px, fixed at both sides) sat over the ≡ handle and the tick box, so drag and ✕ missed; rows keep clear of them */
+.tpCkI{padding:4px 22px 4px 18px}
 .tpCkI input[type=checkbox]{flex:none;width:20px;height:20px}
 .tpCkT{flex:1;min-width:0}
 .tpCkAdd{flex:none;width:40px;height:var(--fh,40px);border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--gold);font-size:18px;padding:0}

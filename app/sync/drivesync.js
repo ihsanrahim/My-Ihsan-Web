@@ -122,7 +122,7 @@ function req(method, url, body, ctype, retry){ return S.opt.getToken(false).then
       if(r.status === 403 || r.status === 429 || r.status >= 500) return r.text().then(function(t){ var e2 = new Error(/storageQuotaExceeded/.test(t) ? "full" : "HTTP " + r.status); e2.code = /storageQuotaExceeded/.test(t) ? "full" : "retry"; throw e2; });
       if(!r.ok){ var e3 = new Error("HTTP " + r.status); e3.code = "http"; throw e3; }
       return r.status === 204 ? null : (/json/.test(r.headers.get("content-type") || "") ? r.json() : r.text()); }); }); }
-function list(){ return req("GET", "/drive/v3/files?spaces=appDataFolder&pageSize=1000&fields=files(id,name,modifiedTime)").then(function(r){ var o = {}; ((r && r.files) || []).forEach(function(f){ o[f.name] = f; }); return o; }); }
+function list(){ return req("GET", "/drive/v3/files?spaces=appDataFolder&pageSize=1000&fields=files(id,name,modifiedTime,size)").then(function(r){ var o = {}; ((r && r.files) || []).forEach(function(f){ o[f.name] = f; }); return o; }); }
 function download(id){ return req("GET", "/drive/v3/files/" + id + "?alt=media").then(function(t){ return typeof t === "string" ? JSON.parse(t) : t; }); }
 function fmeta(id){ return req("GET", "/drive/v3/files/" + id + "?fields=id,modifiedTime"); }
 function upload(name, id, obj){ var data = JSON.stringify(obj);
@@ -136,9 +136,19 @@ function upText(name, text){ var b = "ihsan" + Math.random().toString(36).slice(
 function downText(id){ return req("GET", "/drive/v3/files/" + id + "?alt=media").then(function(t){ return typeof t === "string" ? t : ""; }); }
 function attApi(){ return {up:upText, down:downText, del:remove, meta:meta}; }
 
+// ---------- progress (0.8.60, owner: "can it detect how many kb/mb to sync, and actually countdown or progress bar rather than empty waiting") ----------
+// S.prog = {phase, step, n, of, done, total (bytes), t0, eta (ms)}; sent to opt.onProgress. Sizes: Drive's own file size for what comes down,
+// the stored text for what goes up (characters, close to bytes for this JSON). Photos are counted one by one as they go.
+function prog(p){ var P = S.prog || (S.prog = {}); for(var k in p) P[k] = p[k];
+  var el = Date.now() - (P.t0 || Date.now()); P.eta = P.done > 0 && P.total > P.done && el > 800 ? Math.round(el / P.done * (P.total - P.done)) : null;
+  if(S.opt && S.opt.onProgress) try{ S.opt.onProgress(P); }catch(e){}
+  try{ if(root.dispatchEvent && root.CustomEvent) root.dispatchEvent(new root.CustomEvent("dsprogress", {detail:P})); }catch(e){} }
+function grow(n){ if(S.prog && S.prog.phase !== "data") prog({done:(S.prog.done || 0) + (n || 0)}); else if(S.prog) prog({done:Math.min(S.prog.total || 0, (S.prog.done || 0) + (n || 0))}); }
+function localSize(sec){ var n = 0; keysOf(sec, null).forEach(function(k){ var v = st().get(k); n += v ? String(v).length : 0; }); return n; }
+
 // ---------- one section ----------
 function doSection(sec, file, tries){ var m = meta(), now = Date.now();
-  return (file ? download(file.id) : Promise.resolve(null)).then(function(remote){ remote = remote && remote.keys ? remote : {v:1, section:sec, keys:{}, conflicts:[]};
+  return (file ? download(file.id) : Promise.resolve(null)).then(function(remote){ if(file && !tries) grow(+file.size || 0); remote = remote && remote.keys ? remote : {v:1, section:sec, keys:{}, conflicts:[]};
     var before = JSON.stringify(remote.keys), nk = {}, conf = [], ch = false;
     keysOf(sec, remote).forEach(function(k){ var r = mergeKey(k, remote.keys[k], now); if(Object.keys(r.node.items).length || remote.keys[k]) nk[k] = r.node; conf = conf.concat(r.conflicts); if(r.changedLocal) ch = true; });
     var same = JSON.stringify(nk) === before && !conf.length;
@@ -151,22 +161,32 @@ function doSection(sec, file, tries){ var m = meta(), now = Date.now();
     var doc = {v:1, section:sec, updatedAt:now, by:m.dev, keys:nk, conflicts:(conf.concat(remote.conflicts || [])).slice(0, 60)};
     return (file ? fmeta(file.id) : Promise.resolve(null)).then(function(cur){
       if(file && cur && cur.modifiedTime !== file.modifiedTime){ if((tries || 0) >= 2) throw new Error("busy"); return doSection(sec, cur, (tries || 0) + 1); }
-      return upload(sec + ".json", file && file.id, doc).then(after); }); }); }
+      return upload(sec + ".json", file && file.id, doc).then(function(fm){ grow(JSON.stringify(doc).length); return after(fm); }); }); }); }
 
 // ---------- the sync cycle ----------
 function sync(opts){ opts = opts || {}; if(S.busy) return S.busy; var m = meta();
   if((!m.auto && !opts.manual) || !m.signed){ status(); return Promise.resolve(); }
   var start = Date.now(); S.changed = false; status("busy");
-  S.busy = list().then(function(files){ var chain = Promise.resolve();
+  S.prog = null; prog({phase:"check", step:"", n:0, of:0, done:0, total:0, t0:Date.now()});
+  S.busy = list().then(function(files){ var chain = Promise.resolve(), todo = [];
       SECTIONS.forEach(function(s){ var id = s[0]; if(!sectionOn(id)) return; var f = files[id + ".json"], dirty = Object.keys(m.dirty).some(function(k){ return sectionOf(k) === id; });
         if(f && m.rm[id] === f.modifiedTime && !dirty && !opts.full) return;
         if(!f && !dirty && !keysOf(id, null).length) return;
-        chain = chain.then(function(){ return doSection(id, f); }); });
+        todo.push(id); });
+      // what this run will move: down = Drive's size, up = the local data (an estimate until the merge is done)
+      var tot = 0, plan = {}, acc = 0; todo.forEach(function(id){ var f = files[id + ".json"]; plan[id] = (f ? +f.size || 0 : 0) + localSize(id); tot += plan[id]; });
+      prog({phase:"data", n:0, of:todo.length, total:tot, t0:Date.now()});
+      // inside a section the bar moves when its file comes down and goes up; at its end it stands at exactly what was planned so far
+      todo.forEach(function(id, i){ var f = files[id + ".json"]; chain = chain.then(function(){ prog({step:id, n:i + 1}); return doSection(id, f); }).then(function(){ acc += plan[id]; prog({done:Math.max(acc, S.prog.done || 0)}); }); });
       return chain.then(function(){ var man = {v:1, by:m.dev, at:Date.now(), sections:{}}; SECTIONS.forEach(function(s){ if(m.fid[s[0]]) man.sections[s[0]] = {fileId:m.fid[s[0]], updatedAt:m.rm[s[0]]}; });
         if(JSON.stringify(man.sections) !== JSON.stringify(m.lastMan || {})){ m.lastMan = man.sections; return upload("manifest.json", files["manifest.json"] && files["manifest.json"].id, man); } }); })
-    .then(function(){ var A = root.Att; if(!A || !A.push || !sectionOn("photos")) return; return A.push(attApi()).then(function(ch){ if(ch) S.changed = true; }, function(){}); })   /* 0.8.14: full photos to Drive; a failure never stops the sync */
-    .then(function(){ Object.keys(m.dirty).forEach(function(k){ if(m.dirty[k] <= start) delete m.dirty[k]; }); m.last = Date.now(); m.err = ""; S.fail = 0; saveMeta(); status("ok"); if(S.changed && S.opt.onChanged) S.opt.onChanged(); })
-    .catch(function(e){ m.err = e && e.code || "net"; saveMeta(); S.fail++; status(m.err === "signin" ? "signin" : m.err === "full" ? "full" : "err");
+    .then(function(){ var A = root.Att; if(!A || !A.push || !sectionOn("photos")) return; var api = attApi();
+      // photos: how many and how big comes from Att; each one adds its size to the bar when it is up
+      api.plan = function(n, bytes){ if(n) prog({phase:"photos", step:"photos", n:0, of:n, total:(S.prog.total || 0) + bytes}); };
+      api.one = function(i, bytes){ prog({n:i}); grow(bytes); };
+      return A.push(api).then(function(ch){ if(ch) S.changed = true; }, function(){}); })   /* 0.8.14: full photos to Drive; a failure never stops the sync */
+    .then(function(){ Object.keys(m.dirty).forEach(function(k){ if(m.dirty[k] <= start) delete m.dirty[k]; }); m.last = Date.now(); m.err = ""; S.fail = 0; saveMeta(); prog({phase:"done", done:S.prog.total, eta:0}); status("ok"); if(S.changed && S.opt.onChanged) S.opt.onChanged(); })
+    .catch(function(e){ m.err = e && e.code || "net"; saveMeta(); S.fail++; prog({phase:"fail"}); status(m.err === "signin" ? "signin" : m.err === "full" ? "full" : "err");
       if(m.auto && m.err !== "signin") schedule(Math.min(15 * 60000, 10000 * Math.pow(2, S.fail))); })
     .then(function(){ S.busy = null; });
   return S.busy; }
@@ -197,6 +217,7 @@ var DriveSync = {
   restoreConflict:function(i){ var m = meta(), c = m.conflicts[i]; if(!c) return false; var raw = st().get(c.key), L = raw == null ? {shape:{t:"json"}, items:{}} : itemize(raw);
     L.items[c.item] = {v:c.lost, o:(L.items[c.item] || {}).o}; var nv = build(L.shape, L.items); m.conflicts.splice(i, 1); saveMeta(); if(nv != null){ st().set(c.key, nv); markDirty(c.key); m.dirty[c.key] = Date.now(); saveMeta(); } return true; },
   wipe:function(){ return list().then(function(files){ return Promise.all(Object.keys(files).map(function(n){ return remove(files[n].id); })); }).then(function(){ var m = meta(); m.rm = {}; m.fid = {}; m.k = {}; m.lastMan = null; m.last = 0; saveMeta(); status(); }); },
+  progress:function(){ return S.prog; },
   _list:function(){ return list(); }, _download:function(id){ return download(id); }};
 root.DriveSync = DriveSync;
 if(typeof module !== "undefined" && module.exports) module.exports = DriveSync;

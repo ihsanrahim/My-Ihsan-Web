@@ -75,9 +75,10 @@ function shell(k, o){ o = o || {}; var s = o.s || 1, x0 = o.x0 || 0, x1 = o.x1 =
   var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
 function mat(c, o){ o = o || {}; return new THREE.MeshStandardMaterial({color: c, roughness: o.r == null ? 0.65 : o.r, metalness: o.m || 0, transparent: o.t != null, opacity: o.t == null ? 1 : o.t, side: THREE.DoubleSide, wireframe: !!o.w}); }
 // builds the parts: [{id, mesh, y (stack level), dx (sideways explode)}]
-function build(cat){ var k = K[cat] || K.walk, list = [], mid = k.mid == null ? 2.2 : k.mid, drop = k.drop == null ? 0.9 : k.drop, add = function(id, mesh, lvl, dx){ mesh.userData.part = id; list.push({id: id, m: mesh, lvl: lvl, dx: dx || 0}); };
+function build(cat){ var k = K[cat] || K.walk, list = [], mid = k.mid == null ? 2.2 : k.mid, drop = k.drop == null ? 0.9 : k.drop, rl = real(cat, k), done = {}, add = function(id, mesh, lvl, dx){ mesh.userData.part = id; list.push({id: id, m: mesh, lvl: lvl, dx: dx || 0}); };
+  if(rl) rl.list.forEach(function(x){ done[x.id] = 1; });
   var C = function(id){ return P[id][0]; };
-  k.p.forEach(function(id){ var m;
+  k.p.forEach(function(id){ var m; if(done[id]){ list.push(rl.list.filter(function(x){ return x.id === id; })[0]); return; }
     if(id === "outsole") add(id, new THREE.Mesh(footGeo(1, 0.8, 0), mat(C(id))), 0);
     else if(id === "midsole") add(id, new THREE.Mesh(footGeo(0.99, mid, drop), mat(C(id))), 1);
     else if(id === "plate" || id === "rock" || id === "punct") add(id, new THREE.Mesh(footGeo(0.9, 0.22, 0), mat(C(id), id === "punct" ? {m: 0.6, r: 0.4} : {r: 0.3})), 1.5);
@@ -104,9 +105,37 @@ function build(cat){ var k = K[cat] || K.walk, list = [], mid = k.mid == null ? 
     else if(id === "dial"){ m = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.8, 20), mat(C(id))); m.rotation.x = Math.PI/2; m.position.set(-1, 5.6, -3.8); add(id, m, 6, 0); }
     else if(id === "zip"){ m = new THREE.Mesh(new THREE.BoxGeometry(9, 0.6, 0.3), mat(C(id))); m.position.set(-4, 4, 4.3); m.rotation.z = -0.25; add(id, m, 4, -0.5); }
   });
+  if(rl){ // the inner parts sit on the realistic sole, just inside its upper
+    list.forEach(function(x){ if(done[x.id]) return; var inner = {lining: .95, heelc: .97, toecap: .97, steel: .97, tongue: .97}[x.id];
+      if(x.id === "insole") x.m.position.y = rl.top-0.5; else if(x.id === "plate" || x.id === "rock" || x.id === "punct") x.m.position.y = rl.top*0.55;
+      else if(inner){ x.m.scale.set(inner, 1, 0.88*inner); x.m.position.y = rl.top-0.3; } });
+    // extra parts the realistic model has but this kind's list doesn't name are kept under their own id
+    rl.list.forEach(function(x){ if(list.indexOf(x) < 0) list.push(x); });
+    return list; }
   if(k.heel) list.forEach(function(x){ if(x.id !== "heel") x.m.rotation.z = 0.16; });
   return list; }
 
+// 0.8.60 (owner: "can the see inside 3d footwear actually use the update 3d?"): the outer parts (upper, sole, laces, lugs, straps) come from the
+// realistic model (fit/shoe_model3d.js, 1 unit = shoe length, heel at 0) scaled to this view's 26 units; the hidden inner parts keep this builder
+function real(cat, k){ if(!window.ShoeModel3D || !window.ShoeArt) return null; var g; try{ g = window.ShoeModel3D.build(cat); }catch(e){ return null; }
+  var has = function(id){ return k.p.indexOf(id) >= 0; }, kids = g.children.slice(), by = {}, slabs = [], put = function(id, o){ (by[id] = by[id] || []).push(o); };
+  kids.forEach(function(o, i){ var t = o.geometry ? o.geometry.type : "Group";
+    if(t === "TubeGeometry" || t === "TorusGeometry") put(has("laces") ? "laces" : has("bands") ? "bands" : has("strap") ? "strap" : "upper", o);
+    else if(t === "BoxGeometry") put(has("lugs") ? "lugs" : has("cleat") ? "cleat" : "outsole", o);
+    else if(t === "CylinderGeometry") put(has("studs") ? "studs" : "outsole", o);
+    else if(t === "Group") put(has("dial") ? "dial" : "upper", o);
+    else if(i === 0 && !has("bands")) put(has("mesh") ? "mesh" : "upper", o);
+    else if(has("bands") && slabs.length >= 1) put("bands", o);
+    else slabs.push(o); });
+  // sole slabs: foam/lug = midsole then outsole; one slab = outsole; a third = the heel block
+  if(slabs.length === 1) put(has("footbed") ? "footbed" : "outsole", slabs[0]);
+  else slabs.forEach(function(o, i){ put(i === 0 ? (has("midsole") ? "midsole" : has("welt") ? "welt" : "outsole") : i === 1 ? "outsole" : has("heel") ? "heel" : "outsole", o); });
+  var lvl = {outsole: 0, midsole: 1, welt: 0.5, heel: -1, lugs: -1, studs: -1, cleat: -1, footbed: 2, upper: 4, mesh: 4, laces: 6, strap: 6, bands: 3, dial: 6}, out = [], top = 0;
+  Object.keys(by).forEach(function(id){ var w = new THREE.Group(); w.scale.setScalar(26); w.position.x = -13; by[id].forEach(function(o){ w.add(o); });
+    w.traverse(function(o){ if(o.isMesh){ o.userData.part = id; if(o.material && !o.material.userData.own){ o.material = o.material.clone(); o.material.userData.own = 1; } } }); w.userData.part = id;
+    if(id === "midsole" || id === "outsole" || id === "footbed"){ w.updateMatrixWorld(true); top = Math.max(top, new THREE.Box3().setFromObject(w).max.y); }
+    out.push({id: id, m: w, lvl: lvl[id] == null ? 4 : lvl[id], dx: 0}); });
+  return {list: out, top: top}; }
 function open(H, cat){ var L2 = H.L2x, E = H.esc, k = K[cat] || K.walk;
   var ov = H.showSheet("🔍 "+L2("Di dalam kasut", "Inside the shoe"), '<div class="shz s3"><div class="s3W" id="s3W"><canvas id="s3C"></canvas><div id="s3N"></div><div class="s3Hint mut tiny">'+L2("Seret untuk pusing · ketik bahagian", "Drag to turn · tap a part")+'</div></div>'+
     '<div class="shzRow s3Ctl"><span class="mut small">'+L2("Pasang", "Built")+'</span><input type="range" id="s3E" min="0" max="100" value="0"><span class="mut small">'+L2("Pecah", "Exploded")+'</span></div>'+

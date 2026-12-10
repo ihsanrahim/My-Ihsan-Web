@@ -103,6 +103,18 @@ html[data-th=kaca] hr,html[data-th=kaca] .sep{border-color:var(--line)}
 html[data-th=kaca] a{color:var(--gold)}
 
 /* ---- low-fx: solid panels, same layout and contrast ---- */
+/* 0.8.60 (owner: "glass theme transparent bottom bars, make it liquid glass, so its not see through. also for the bottom shortcut at home"):
+   the tab bars, docks and the Home shortcut row become liquid glass: a deeper tint so text behind can't be read, a stronger blur with more
+   colour, a bright top rim and a soft sheen. The active tab is a raised glass pill. */
+html[data-th=kaca]{--lg-tint:rgba(16,21,36,.80);--lg-sheen:linear-gradient(180deg,rgba(255,255,255,.17) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,0) 70%);
+  --lg-blur:blur(34px) saturate(1.9);--lg-rim:inset 0 1px 0 rgba(255,255,255,.38),inset 0 0 0 .5px rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.25);--lg-drop:0 -12px 32px -14px rgba(0,0,0,.55)}
+html[data-th=kaca] nav#nav,html[data-th=kaca] #subnav,html[data-th=kaca] .dock,html[data-th=kaca] #qtBar{background:var(--lg-sheen),var(--lg-tint)!important;
+  -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-rim),var(--lg-drop);border-color:rgba(255,255,255,.14)}
+html[data-th=kaca] #qtBar{border-top:1px solid rgba(255,255,255,.14)}
+html[data-th=kaca] nav#nav button.on,html[data-th=kaca] #subnav button.on,html[data-th=kaca] .dock button.on:not(.btn),html[data-th=kaca] .dock .chip.on.on{
+  background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.10))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.18),0 4px 12px -4px rgba(0,0,0,.45);color:#fff}
+/* stacked bars read as one sheet of glass: no shadow between them */
+html[data-th=kaca] .dock+#subnav,html[data-th=kaca] #subnav+nav#nav{box-shadow:var(--lg-rim)}
 html.lowfx[data-th=kaca]{--card:#1E2638;--nav:#1A2132;--well:#242C40;--card2:#2A3348}
 html.lowfx[data-th=kaca] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html[data-th=kaca]{--card:#1E2638;--nav:#1A2132;--well:#242C40;--card2:#2A3348}}

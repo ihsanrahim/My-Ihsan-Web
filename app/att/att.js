@@ -68,7 +68,11 @@ function sweep(){ if(!cfg().auto30) return 0; var lim = Date.now() - 30 * 864e5,
 function wifiOk(m){ if(!m || !m.wifi) return true; var c = navigator.connection || {}; return !c.type || c.type === "wifi" || c.type === "ethernet"; }
 function push(api){ DRV = api; var a = idx(), m = api.meta ? api.meta() : null, ch = Promise.resolve(), changed = false;
   var g = load(GONE, []); if(g.length){ ch = ch.then(function(){ return Promise.all(g.map(function(fid){ return api.del(fid).catch(function(){}); })).then(function(){ localStorage.removeItem(GONE); }); }); }
-  if(wifiOk(m)) a.forEach(function(r){ if(r.d) return; ch = ch.then(function(){ return fullLocal(r.id).then(function(v){ if(!v) return; return api.up("att_" + r.id + ".txt", v).then(function(f){ if(f && f.id){ var cur = rec(r.id); if(cur){ var b = idx().map(function(x){ if(x.id === r.id) x.d = f.id; return x; }); saveIdx(b); changed = true; } } }); }); }); });
+  // 0.8.60: tell DriveSync how many photos and how many bytes are waiting (api.plan), then each one as it goes up (api.one)
+  var wait = wifiOk(m) ? a.filter(function(r){ return !r.d; }) : [], sizes = {}, k = 0;
+  if(wait.length && api.plan){ var pc = Promise.resolve(); wait.forEach(function(r){ pc = pc.then(function(){ return fullLocal(r.id).then(function(v){ sizes[r.id] = v ? v.length : 0; }, function(){}); }); });
+    ch = ch.then(function(){ return pc; }).then(function(){ var t = 0; Object.keys(sizes).forEach(function(i){ t += sizes[i]; }); api.plan(wait.length, t); }); }
+  wait.forEach(function(r){ ch = ch.then(function(){ return fullLocal(r.id).then(function(v){ if(!v){ k++; return; } return api.up("att_" + r.id + ".txt", v).then(function(f){ k++; if(api.one) api.one(k, v.length); if(f && f.id){ var cur = rec(r.id); if(cur){ var b = idx().map(function(x){ if(x.id === r.id) x.d = f.id; return x; }); saveIdx(b); changed = true; } } }); }); }); });
   return ch.then(function(){ return changed; }); }
 // ---------- thumbnails and the viewer ----------
 function strip(ids, o){ o = o || {}; ids = (ids || []).filter(Boolean);

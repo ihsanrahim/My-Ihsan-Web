@@ -32,7 +32,8 @@ function feed(key, url, bundled, done){
 // and the Maybank account details (tap a row to copy it). Money goes straight to the owner's own account; the app never handles it.
 var ME = {name:"Muhammad Ihsan Bin Abd Rahim", acct:"162384842254", bank:"Maybank", mail:"myihsan.app@gmail.com",
   qr:[["give/qr_tng.png", "Touch 'n Go eWallet", "MyIhsan-TouchNGo-QR.png"], ["give/qr_maybank.png", "Maybank", "MyIhsan-Maybank-QR.png"]]};
-function meCard(){ return '<div class="gvMeW"><button class="gvMe" id="gvMe"><span class="gvMeI">💚</span><span class="gvMeT"><b>' + L("Derma kepada My Ihsan", "Donate to My Ihsan") + '</b><small>' +
+// 0.8.60 (owner, App Store): on iPhone/iPad the developer's own QR codes and bank details are not shown (Apple guideline 3.1.1); NGO giving stays
+function meCard(){ if(window.IHSAN_IOS) return ""; return '<div class="gvMeW"><button class="gvMe" id="gvMe"><span class="gvMeI">💚</span><span class="gvMeT"><b>' + L("Derma kepada My Ihsan", "Donate to My Ihsan") + '</b><small>' +
   L("Bantu kami teruskan projek ini untuk semua", "Help keep this project going for everyone") + '</small></span><span class="gvMeG">' + L("Derma", "Donate") + ' ›</span></button></div>'; }
 function copy(t, what){ try{ if(window.Native && H.N && H.N.copyText) H.N.copyText(t); else navigator.clipboard.writeText(t); }catch(e){} H.toast("📋 " + what + " " + L("disalin", "copied")); }
 function asDataUrl(src, cb){ var x = new XMLHttpRequest(); x.open("GET", src); x.responseType = "blob"; x.onload = function(){ var r = new FileReader(); r.onload = function(){ cb(r.result); }; r.readAsDataURL(x.response); }; x.onerror = function(){ cb(null); }; x.send(); }

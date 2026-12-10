@@ -1440,6 +1440,9 @@ nav#nav{z-index:8}
 .pkskov .pkBar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#1B2A44;color:#fff;flex:0 0 auto}
 .pkskov .pkX{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;min-width:40px;min-height:38px;font-size:16px}
 .pkskov .pkF{flex:1 1 auto;width:100%;border:0;background:#F6F3EA}
+/* 0.8.60 (owner: "the quiz is full screen so its layout not fit with iphone/ipad, top is covered by clock battery"): a page inside an iframe never sees the notch (env() is 0 there), so the overlay keeps the safe areas around it */
+#overlay.pkskov{box-sizing:border-box;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#overlay.pkskov:has(.skF){background:#161B48}
 /* 0.2.4: Tajwid hero (Belajar) and Fiqh Syafi'i hero (Ilmu › Fiqh Syafi'i) */
 .bn-tajwid .bnSc{background:radial-gradient(circle at 86% 40%,rgba(255,255,255,.16),transparent 55%),linear-gradient(135deg,#5b2a6e,#8e3b7c 55%,#e08a3c)}
 .bn-tajwid .bnSc::after{left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(90deg,#e04848 0 12px,#2e9e5b 12px 24px,#3a6fd8 24px 36px,#e0a33c 36px 48px);opacity:.75}
@@ -3078,6 +3081,13 @@ html[data-dz=s] body.ntTop #hBtns button,html[data-dz=s] body.ntTop #hMenu{trans
 header#top{border-top:calc(var(--sat) / var(--appz,1)) solid transparent!important;border-left:calc(var(--sal) / var(--appz,1)) solid transparent!important;border-right:calc(var(--sar) / var(--appz,1)) solid transparent!important;background-origin:border-box!important}   /* inside #app: undo its text-size zoom */
 #side,#setp,#obx{border-top:var(--sat) solid transparent!important;background-origin:border-box!important}
 #side{border-left:var(--sal) solid transparent!important}#setp{border-right:var(--sar) solid transparent!important}
+/* 0.8.60 (owner: "review all full screen apps that block by clock in iphone"): every full-screen layer (workout, Quran camera, Umrah map,
+   players, readers, scanners, photo and QR zooms, Home settings, 3D full view) starts below the clock / Dynamic Island and clear of it in
+   landscape. A transparent border, so absolute close buttons move too and the background still runs under the clock. Layers whose own top bar
+   already adds the inset (Hajj, Fiqh, Kids, Iman, History, Sirah, Ibadah 3D, School quiz, run plan, Display, Lens, Scan, barcode, pop-up sheet,
+   Grow timer) are left as they are. Android: 0 px */
+#overlay:not(.hajjov):not(.fqov):not(.kgov):not(.i2ov):not(.hsov):not(.sirahov):not(.ib3dov):not(.pkskov):not(.rnPlanOv):not(.dspov):not(.utLens):not(.dsov):not(.bcov):not(.fpopov),
+.fzfull,.fmhero.full,.ib3dFull,.rcZoom,.ibView,.ngZoom,.gvZoom,.kyPrevOv,.hspage{border-top:var(--sat) solid transparent!important;border-left:var(--sal) solid transparent!important;border-right:var(--sar) solid transparent!important;background-origin:border-box!important}
 body.safeTop.ntTop.hdStrip #hMenu,body.safeTop.ntTop.hdStrip #topTitle,body.safeTop.ntTop.hdStrip #hBtns{grid-row:1}
 body.safeTop.ntTop.hdStrip .hL{grid-row:2}
 body.safeTop.ntTop.hdStrip .hR,body.safeTop.ntTop.hdStrip .hbar{grid-row:3}
@@ -3086,3 +3096,13 @@ body.safeTop.ntTop.hdStrip .hbar{border-radius:20px}body.safeTop.ntTop.hdStrip .
 
 /* 0.8.59: Time › Travel sub tabs hide with the other bars when a trip is open full screen */
 #app.tpFull #view .dock.trvDock{display:none!important}
+
+/* 0.8.60 Drive sync progress: a bar with size and time left in Settings › Drive, a ring on the top ⟳ button */
+.dsProg{margin:8px 0 4px}
+.dsPb{height:8px;border-radius:5px;background:var(--line);overflow:hidden;position:relative}
+.dsPb i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--gold),#f1d98a);transition:width .35s ease}
+.dsPb.ind i{width:35%!important;position:absolute;animation:dsInd 1.1s ease-in-out infinite}
+@keyframes dsInd{0%{left:-35%}100%{left:100%}}
+.dsPt{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin-top:4px;font-variant-numeric:tabular-nums}
+.dsPt span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hSync.hsPr::after{content:"";position:absolute;inset:-2px;border-radius:50%;pointer-events:none;background:conic-gradient(var(--gold) var(--dsp,0%),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px))}

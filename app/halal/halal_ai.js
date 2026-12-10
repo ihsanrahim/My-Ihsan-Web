@@ -316,7 +316,7 @@ function runChain(id, img, only){ var c=cfg(), f=FEAT[id]||{}, out=[], seen={};
 var NOKEEP={bookocr:1};
 function keepImgs(id, messages){ var out=[]; if(!window.Att || !Att.keep || NOKEEP[id]) return out; (messages||[]).forEach(function(m){ if(!Array.isArray(m.content)) return; m.content.forEach(function(p){ var u=p && p.type==="image_url" && p.image_url ? String(p.image_url.url||"") : ""; if(/^data:image\//.test(u)) out.push(Att.keep(u, {src:id, ai:true})); }); }); return out; }
 function run(id, messages, opt, step){ opt=opt||{}; var kept=[]; try{ kept=keepImgs(id, messages); }catch(e){} var f=FEAT[id]||FEAT.ask, img=hasImg(messages), list=runChain(id, img, opt.only), i=0, errs=[], t0=Date.now(), L2=opt.L2||function(a,b){ return b; };
-  var job=!opt.quiet && window.AIRun && window.AIRun.start ? window.AIRun.start(id) : null; if(job) job.att=kept;   /* the progress pill shows the picture being read */
+  var job=!opt.quiet && window.AIRun && window.AIRun.start ? window.AIRun.start(id, img) : null; if(job) job.att=kept;   /* the progress pill shows the picture being read */
   var fin=function(ok){ if(job) job.end(ok); };
   if(!list.length){ fin(false); return Promise.reject(new Error(L2("Tiada AI yang sesuai. Tambah kunci dalam Tetapan › AI.","No suitable AI. Add a key in Settings › AI."))); }
   var tryOne=function(e, k, again){

@@ -1,4 +1,4 @@
-/* My Ihsan app - prototype 0.8.59 */
+/* My Ihsan app - prototype 0.8.60 */
 /* 0.7.49 security: the AI keys inside ihsan_halal_ai are kept encrypted in the Android Keystore (Native.secSet/secGet); localStorage holds the settings without the keys. Every caller still reads and writes the same item. */
 (function(){ try{ var N=window.Native; if(!N || !N.secSet || !window.Storage) return; var K="ihsan_halal_ai", gi=Storage.prototype.getItem, si=Storage.prototype.setItem;
   function keysOf(c){ return c && c.keys && typeof c.keys==="object" ? c.keys : null; }
@@ -190,7 +190,8 @@ try{ if(JSON.parse(N.info()||"{}").lowRam) document.documentElement.classList.ad
 function dialogTheme(){ if(!(window.Native && N.dialogTheme)) return; setTimeout(function(){ try{ var cs=getComputedStyle(document.documentElement), v=function(k){ return (cs.getPropertyValue(k)||"").trim(); }, card=v("--card");
   if(!card || /rgba?\([^)]*,\s*0?\.\d+\)/.test(card)) card=getComputedStyle(document.body).backgroundColor||v("--bg"); if(/rgba\([^)]*,\s*0\)$/.test(card)||card==="transparent") card=v("--bg");
   N.dialogTheme(JSON.stringify({card:card, fg:v("--fg"), mut:v("--mut"), gold:v("--gold"), line:v("--line"), ongold:"#1a1405", red:"#c0392b", lang:S.lang==="en"?"en":"ms"})); }catch(e){} }, 60); }
-function applyIco(){ document.body.classList.toggle("hdStrip", (S.hdStyle||"strip")==="strip"); var de=document.documentElement; de.setAttribute("data-ico", S.icoTh||"line"); de.setAttribute("data-icoanim", S.icoAnim||"tab"); }
+function applyIco(){ if(S.icoTh==="3d"){ S.icoTh="clay"; try{ saveS(); }catch(e){} }   /* 0.8.60 (owner): the 3D icon style is gone; it moves to Clay */
+  document.body.classList.toggle("hdStrip", (S.hdStyle||"strip")==="strip"); var de=document.documentElement; de.setAttribute("data-ico", S.icoTh||"line"); de.setAttribute("data-icoanim", S.icoAnim||"tab"); }
 function applyTheme(){ applyIco(); dialogTheme(); var want=nightNow()?"night":S.appTheme; themeNow=want; var th=APP_THEMES.filter(function(t){return t[0]===want;})[0]||APP_THEMES.filter(function(t){return t[0]==="kaca";})[0]; document.documentElement.setAttribute("data-th", th[0]); try{ if(N.setBars && !(function(){ var po=document.getElementById("overlay"); return po && !po.classList.contains("hidden") && /(^|\s)theme-/.test(po.className); })()) N.setBars(th[5], th[6]); }catch(e){} applyWaktu(); }
 function saveS(){ save("ihsan_settings", S); pushSchedule(); }
 document.documentElement.style.setProperty('--arsize', S.arSize+'px');
@@ -386,7 +387,14 @@ function pushSchedule(){
     quietPray:true, alertStyle:S.alertStyle, lockShow:S.lockShow, azan:(azanReady()?(S.azan||"off"):"off"), pauseUntil:(S.pauseMode==="haid"?S.pauseUntil:0)})); }catch(e){}
   try{ if(N.setExtras) N.setExtras(JSON.stringify(buildExtras())); }catch(e){ console.error(e); }
 }
-function zoneShort(){ if(overseasNow()) return S.lang==="en"?"Overseas":"Luar negara"; var z=zoneById(S.zone); return z[2].split(",")[0]; }
+// 0.8.60: the place name is the town picked in Settings, else the nearest town in this zone to the GPS fix (within 25 km), else the zone's first district
+function townNear(lat, lon, zone){ var T_=window.TOWNS||[], best=null, bd=1e9; if(lat==null||lon==null) return null;
+  T_.forEach(function(t){ if(zone && t[1]!==zone) return; var d=Math.pow(t[2]-lat,2)+Math.pow((t[3]-lon)*Math.cos(lat*D2R),2); if(d<bd){ bd=d; best=t; } });
+  return best && Math.sqrt(bd)*111<=25 ? best : null; }
+function zoneTown(){ var z=zoneById(S.zone);
+  if(S.town && (window.TOWNS||[]).some(function(t){ return t[0]===S.town && t[1]===S.zone; })) return S.town;
+  var t=townNear(S.lat, S.lon, S.zone); return t ? t[0] : z[2].split(",")[0]; }
+function zoneShort(){ if(overseasNow()) return S.lang==="en"?"Overseas":"Luar negara"; return zoneTown(); }
 function nextPrev(){
   var u=upcoming(3), now=Date.now(), prev=null, next=null;
   for(var i=0;i<u.length;i++){ if(u[i].t<=now) prev=u[i]; else { next=u[i]; break; } }
@@ -1013,7 +1021,7 @@ function askLocation(setZone){
     var wasAbroad=S.overseas; S.overseas=!inMalaysia(r.lat,r.lon); if(S.overseas) methodAuto();
     if(S.overseas && !wasAbroad && S.locMode==="auto") toast(S.lang==="en"?"Outside Malaysia: using calculated prayer times":"Di luar Malaysia: guna waktu solat kiraan");
     var wasMus=musafirNow._last; var mNow=musafirNow(); if(mNow && !wasMus) toast(S.lang==="en"?"You are travelling (musafir): qasar and jamak shown on Solat":"Anda musafir: qasar dan jamak dipaparkan di tab Solat"); musafirNow._last=mNow;
-    if(!S.overseas && (setZone || S.zoneAuto)){ var z=nearestZone(r.lat,r.lon); if(z && z[0]!==S.zone){ S.zone=z[0]; S.state=z[1]; toast(T("zone")+": "+z[0]+" · "+z[2].split(",")[0]); ensureData(true);} }
+    if(!S.overseas && (setZone || S.zoneAuto)){ var z=nearestZone(r.lat,r.lon); if(z && z[0]!==S.zone){ S.zone=z[0]; S.state=z[1]; S.town=null; toast(T("zone")+": "+z[0]+" · "+zoneTown()); ensureData(true);} }
     saveS(); render(); };
   var hp=function(p){ if(p.which!=="location") return; off("perm",hp); if(p.granted){ on("location",hl); N.getLocation(); } else toast(S.lang==="en"?"Location permission denied":"Kebenaran lokasi ditolak"); };
   if(N.hasPerm("location")){ on("location",hl); N.getLocation(); } else { on("perm",hp); N.requestPerm("location"); }
@@ -1626,7 +1634,7 @@ function speakLangThen(text, lang, cb){ var tok=++spkTok, t=String(text||"").rep
   var fin=function(){ if(done) return; done=true; off("ttsdone",td); clearTimeout(tm); if(tok===spkTok && cb) cb(); }, td=function(r){ if(r && r.stopped) return; fin(); };
   tm=setTimeout(fin, est*2+4000);
   if(window.Native && N.speak){ on("ttsdone",td); N.speak(t, lang); return; }
-  try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang=lang==="ms"?"ms-MY":"en-GB"; u.onend=fin; u.onerror=fin; speechSynthesis.speak(u); }catch(e){ clearTimeout(tm); tm=setTimeout(fin, est); } }
+  try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang=lang==="ms"?"ms-MY":"en-GB"; webVoice(u, lang); u.onend=fin; u.onerror=fin; speechSynthesis.speak(u); }catch(e){ clearTimeout(tm); tm=setTimeout(fin, est); } }
 // 0.5.23: a random doa on Home with ‹ › and 🔊 (Hisnul Muslim style widget)
 var rdOff=0;
 function wRandDoa(){ var all=[]; DOA.forEach(function(c, ci){ (c.items||[]).forEach(function(it, ii){ all.push([ci, ii]); }); }); if(!all.length) return '';
@@ -1925,8 +1933,8 @@ function vMore0(el){
    '<div class="set"><span>'+(en?"Sources as links":"Sumber sebagai pautan")+'</span>'+sw("sLinks",S.srcLinks)+'</div></div>';
   html+='<div class="card cmp"><h3>🎨 '+T("apptheme")+'</h3><div class="throw noDrop thRows">'+APP_THEMES.filter(function(t){ return t[0]!=="night"; }).map(function(t){ var r=THEME_ROW[t[0]]||[t[2],"#fff"], on=S.appTheme===t[0];
     return '<button class="ths thRow '+(on?"on":"")+'" data-th="'+t[0]+'" style="background:'+r[0]+';color:'+r[1]+'"><span class="thN">'+esc(en?t[4]:t[1])+'</span><span class="thD"><i style="background:'+t[2]+'"></i><i style="background:'+t[3]+'"></i>'+(on?'<b>✓</b>':'')+'</span></button>'; }).join("")+'</div></div>';
-  // 0.7.99 (owner): icon theme — Classic, 3D or Animated outline (tools/icons/theme.js); the moving icons can be limited to the selected tab
-  var ICT=[["classic",L2x("Klasik","Classic")],["3d","3D"],["clay",L2x("3D Tanah Liat","Clay 3D")],["line",L2x("Garis beranimasi","Animated outline")]], ICA=[["tab",L2x("Tab dipilih","Selected tab")],["all",L2x("Semua","All")],["off",L2x("Tutup","Off")]], ict=S.icoTh||"line";
+  // 0.7.99 (owner): icon theme (tools/icons/theme.js); 0.8.60 (owner): Flat, Clay, Animated (3D removed); the moving icons can be limited to the selected tab
+  var ICT=[["classic",L2x("Rata","Flat")],["clay",L2x("Tanah liat","Clay")],["line",L2x("Beranimasi","Animated")]], ICA=[["tab",L2x("Tab dipilih","Selected tab")],["all",L2x("Semua","All")],["off",L2x("Tutup","Off")]], ict=S.icoTh||"line";
   html+='<div class="card cmp" id="icoCard"><h3>🎨 '+L2x("Tema ikon","Icon theme")+'</h3><div class="chips icoTh" style="margin:4px 0 0;flex-wrap:wrap">'+ICT.map(function(x){ return '<button class="chip'+(ict===x[0]?" on":"")+'" data-icot="'+x[0]+'">'+esc(x[1])+'</button>'; }).join("")+'</div>'+
    '<div class="icoPrev">'+["home","masjid","ilmu","watch","toolbox","tetapan"].map(function(k){ return window.ICO?ICO(k,26):""; }).join("")+'</div>'+
    (ict==="line"?'<div class="small" style="margin:8px 0 4px">'+L2x("Gerakkan ikon","Animate icons")+'</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px">'+ICA.map(function(x){ return '<button class="chip'+((S.icoAnim||"tab")===x[0]?" on":"")+'" data-icoa="'+x[0]+'">'+esc(x[1])+'</button>'; }).join("")+'</div>':'')+
@@ -1953,7 +1961,7 @@ function vMore0(el){
    '<div class="set"><span>'+(S.lang==="en"?"Face threshold":"Ambang wajah")+'</span><b>'+S.sujud.threshold.toFixed(2)+'</b></div>'+
    '<button class="btn alt full" id="sCalib" style="margin-top:8px">🎯 '+T("calib")+'</button></div>';
   html+=mqCard();
-  html+='<div class="card" id="aboutCard"><h3>ℹ️ '+T("about")+'</h3><div class="small" style="line-height:1.55"><img src="logo.svg" alt="" width="56" height="56" style="border-radius:14px;float:right;margin:0 0 6px 10px">My Ihsan 0.8.59 ('+L2x("prototaip","prototype")+').<br>'+(S.lang==="en"?"Prayer times: JAKIM e-Solat (estimate shown until data loads). All Arabic text, translations and hadith references are pending review by a qualified ustaz. Please report errors. Camera frames are processed on the phone only and never saved or sent. Halal checker: the ingredient database and list work on the phone; label photos are read by the online AI you choose; its verdicts are a guide only, not a fatwa. Recipe builder: recipes are read from the shared page or post (or by the online AI you choose for posts, photos and videos); halal swaps come from the swap table in the app and are a guide only, not a fatwa. Hajj & Umrah 3D uses Three.js (MIT licence), bundled in the app; the scene is stylised and not to scale. Umrah DIY maps use MapLibre GL (BSD licence) with map data © OpenStreetMap contributors via OpenFreeMap; prices and distances are estimates. Al-Quran: KFGQPC Uthmani Hafs text and font (King Fahd Complex) via quran.ws (CC BY 4.0); tajwid text and word meanings from Quran.com; English by Saheeh International; Malay by Abdullah Muhammad Basmeih (downloaded from AlQuran Cloud); recitation by Mishary Rashid Alafasy (EveryAyah); tafsir, surah introductions and Indonesian word meanings from Quran.com; word roots from the Quranic Arabic Corpus, University of Leeds (GPL). Shafi'i Fiqh mind map: chapter tree, ayat references and hadith from Fiqh Syafii by H. Idris Ahmad (Pustaka Antara), read from a scan and pending ustaz review. Books: PDFs are shown with pdf.js (Mozilla, Apache-2.0) and written with pdf-lib (MIT), both inside the app. Kalori: product nutrition from Open Food Facts (ODbL, openfoodfacts.org); ideas and formulas inspired by openCalory (MIT).":"Waktu solat: JAKIM e-Solat (anggaran dipaparkan sehingga data dimuatkan). Semua teks Arab, terjemahan dan rujukan hadis sedang menunggu semakan ustaz bertauliah. Sila laporkan kesilapan. Imej kamera diproses dalam telefon sahaja dan tidak disimpan atau dihantar. Penyemak halal: pangkalan data dan senarai ramuan berjalan di dalam telefon; gambar label dibaca oleh AI dalam talian yang anda pilih; keputusannya panduan sahaja, bukan fatwa. Pembina resepi: resepi dibaca daripada laman atau hantaran yang dikongsi (atau oleh AI dalam talian pilihan anda untuk hantaran, gambar dan video); tukaran halal daripada jadual tukaran dalam aplikasi, panduan sahaja dan bukan fatwa. Haji & Umrah 3D menggunakan Three.js (lesen MIT) yang disertakan dalam aplikasi; paparannya ilustrasi dan tidak mengikut skala. Peta Umrah DIY menggunakan MapLibre GL (lesen BSD) dengan data peta © penyumbang OpenStreetMap melalui OpenFreeMap; harga dan jarak ialah anggaran. Al-Quran: teks dan fon KFGQPC Uthmani Hafs (Kompleks Raja Fahd) melalui quran.ws (CC BY 4.0); teks tajwid dan maksud perkataan daripada Quran.com; terjemahan Inggeris Saheeh International; terjemahan Melayu Abdullah Muhammad Basmeih (dimuat turun daripada AlQuran Cloud); bacaan Mishary Rashid Alafasy (EveryAyah); tafsir, pengenalan surah dan maksud perkataan Bahasa Indonesia daripada Quran.com; akar kata daripada Quranic Arabic Corpus, Universiti Leeds (GPL). Peta minda Fiqh Syafi'i: susunan bab, rujukan ayat dan hadis daripada Fiqh Syafii oleh H. Idris Ahmad (Pustaka Antara), dibaca daripada imbasan dan menunggu semakan ustaz. Buku: PDF dipaparkan dengan pdf.js (Mozilla, Apache-2.0) dan ditulis dengan pdf-lib (MIT), kedua-duanya dalam aplikasi. Kalori: nutrisi produk dari Open Food Facts (ODbL, openfoodfacts.org); idea dan formula diilhamkan oleh openCalory (MIT).")+'</div></div>';
+  html+='<div class="card" id="aboutCard"><h3>ℹ️ '+T("about")+'</h3><div class="small" style="line-height:1.55"><img src="logo.svg" alt="" width="56" height="56" style="border-radius:14px;float:right;margin:0 0 6px 10px">My Ihsan 0.8.60 ('+L2x("prototaip","prototype")+').<br>'+(S.lang==="en"?"Prayer times: JAKIM e-Solat (estimate shown until data loads). All Arabic text, translations and hadith references are pending review by a qualified ustaz. Please report errors. Camera frames are processed on the phone only and never saved or sent. Halal checker: the ingredient database and list work on the phone; label photos are read by the online AI you choose; its verdicts are a guide only, not a fatwa. Recipe builder: recipes are read from the shared page or post (or by the online AI you choose for posts, photos and videos); halal swaps come from the swap table in the app and are a guide only, not a fatwa. Hajj & Umrah 3D uses Three.js (MIT licence), bundled in the app; the scene is stylised and not to scale. Umrah DIY maps use MapLibre GL (BSD licence) with map data © OpenStreetMap contributors via OpenFreeMap; prices and distances are estimates. Al-Quran: KFGQPC Uthmani Hafs text and font (King Fahd Complex) via quran.ws (CC BY 4.0); tajwid text and word meanings from Quran.com; English by Saheeh International; Malay by Abdullah Muhammad Basmeih (downloaded from AlQuran Cloud); recitation by Mishary Rashid Alafasy (EveryAyah); tafsir, surah introductions and Indonesian word meanings from Quran.com; word roots from the Quranic Arabic Corpus, University of Leeds (GPL). Shafi'i Fiqh mind map: chapter tree, ayat references and hadith from Fiqh Syafii by H. Idris Ahmad (Pustaka Antara), read from a scan and pending ustaz review. Books: PDFs are shown with pdf.js (Mozilla, Apache-2.0) and written with pdf-lib (MIT), both inside the app. Kalori: product nutrition from Open Food Facts (ODbL, openfoodfacts.org); ideas and formulas inspired by openCalory (MIT).":"Waktu solat: JAKIM e-Solat (anggaran dipaparkan sehingga data dimuatkan). Semua teks Arab, terjemahan dan rujukan hadis sedang menunggu semakan ustaz bertauliah. Sila laporkan kesilapan. Imej kamera diproses dalam telefon sahaja dan tidak disimpan atau dihantar. Penyemak halal: pangkalan data dan senarai ramuan berjalan di dalam telefon; gambar label dibaca oleh AI dalam talian yang anda pilih; keputusannya panduan sahaja, bukan fatwa. Pembina resepi: resepi dibaca daripada laman atau hantaran yang dikongsi (atau oleh AI dalam talian pilihan anda untuk hantaran, gambar dan video); tukaran halal daripada jadual tukaran dalam aplikasi, panduan sahaja dan bukan fatwa. Haji & Umrah 3D menggunakan Three.js (lesen MIT) yang disertakan dalam aplikasi; paparannya ilustrasi dan tidak mengikut skala. Peta Umrah DIY menggunakan MapLibre GL (lesen BSD) dengan data peta © penyumbang OpenStreetMap melalui OpenFreeMap; harga dan jarak ialah anggaran. Al-Quran: teks dan fon KFGQPC Uthmani Hafs (Kompleks Raja Fahd) melalui quran.ws (CC BY 4.0); teks tajwid dan maksud perkataan daripada Quran.com; terjemahan Inggeris Saheeh International; terjemahan Melayu Abdullah Muhammad Basmeih (dimuat turun daripada AlQuran Cloud); bacaan Mishary Rashid Alafasy (EveryAyah); tafsir, pengenalan surah dan maksud perkataan Bahasa Indonesia daripada Quran.com; akar kata daripada Quranic Arabic Corpus, Universiti Leeds (GPL). Peta minda Fiqh Syafi'i: susunan bab, rujukan ayat dan hadis daripada Fiqh Syafii oleh H. Idris Ahmad (Pustaka Antara), dibaca daripada imbasan dan menunggu semakan ustaz. Buku: PDF dipaparkan dengan pdf.js (Mozilla, Apache-2.0) dan ditulis dengan pdf-lib (MIT), kedua-duanya dalam aplikasi. Kalori: nutrisi produk dari Open Food Facts (ODbL, openfoodfacts.org); idea dan formula diilhamkan oleh openCalory (MIT).")+'</div></div>';
   el.innerHTML=html;
   el.querySelectorAll("[data-maps]").forEach(function(b){ b.onclick=function(){ openFinder(b.getAttribute("data-maps")); }; });
   bindMoreNew(el); bindMq(el); bindRkSet(el.querySelector("#rkSetC"));
@@ -4333,7 +4341,7 @@ var fSeq=0;
 function nFetch(url, cb){ var id="m"+(++fSeq)+"_"+Date.now(); var h=function(r){ if(r.id!==id) return; off("fetch",h); cb(r.status, r.body); }; on("fetch",h);
   if(window.Native && N.fetchText) N.fetchText(id,url); else if(window.Native) N.fetchUrl(id,url);
   else fetch(url).then(function(r){ return r.text().then(function(t){ window.onNative("fetch",{id:id,status:r.status,body:t}); }); }).catch(function(e){ window.onNative("fetch",{id:id,status:0,body:String(e)}); }); }
-window.IBH={wg:function(){ wList(); return WG; }, poseState:function(lm){ return rkPoseState(lm); }, saveNote:function(t, b, lb){ NOTES.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), t:String(t||"").slice(0,120), b:String(b||""), lb:lb||[], u:Date.now()}); ntSave(); },
+window.IBH={wg:function(){ wList(); return WG; }, zoneTown:function(){ return zoneTown(); }, zonePicker:function(){ zonePicker(); }, setShow:function(o){ setShow(o); }, townNear:function(a, b, z){ return townNear(a, b, z); }, dsProgHtml:function(p){ return dsProgHtml(p); }, dsProg:function(p){ dsProg(p); }, poseState:function(lm){ return rkPoseState(lm); }, saveNote:function(t, b, lb){ NOTES.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5), t:String(t||"").slice(0,120), b:String(b||""), lb:lb||[], u:Date.now()}); ntSave(); },
   ai:function(prompt){ return new Promise(function(res, rej){ var go_=function(){ HalalAI.run("ask", [{role:"user", content:prompt}], {max_tokens:900, L2:L2x}).then(function(r){ res(r.text); }, rej); }; if(window.HalalAI) go_(); else loadJs(["halal/halal_ai.js"], go_, function(){ rej(new Error(L2x("AI gagal dimuatkan","The AI could not load"))); }); }); },
   reviewShare:function(){ reviewShare(); }, curNow:function(){ return curNow(); }, ctryOf:function(a,o){ return ctryOf(a,o); }, askLocation:function(z){ askLocation(z); }, pushSchedule:function(){ pushSchedule(); }, S:function(){ return S; }, saveS:function(){ saveS(); }, N:N, on:on, off:off, load:load, save:save, esc:esc, L2x:L2x, en:en_, toast:toast, showSheet:showSheet, closeOverlay:closeOverlay, render:render, go:go,
   fetch:nFetch, loadJs:loadJs, prayNow:function(){ try{ var t=getDay(new Date()), n=new Date(), m=n.getHours()*60+n.getMinutes(); return PR.some(function(k){ var p=String(t[k]||'').split(':'); if(p.length<2) return false; var x=(+p[0])*60+(+p[1]); return m>=x && m<x+2; }); }catch(e){ return false; } }, dockFix:dockFix, view:function(){ return view; }, learnPg:function(){ return learnPg; }, setLearn:function(p){ learnPg=p; }, durEn:durEn, cdStr:cdStr, locTag:locTag, t523:{xrem:xrem, upcoming:function(){ return upcoming(10); }, card:function(o){ openCardMaker(o); }, pdf:canvasPdf, dspH:function(){ return dspH(); }, note:function(n){ ntEdit(n, false, null); }}};
@@ -4700,11 +4708,14 @@ function monthCard(){
 function zonePicker(){ var today=new Date(), q="";
   var ov=showSheet("📍 "+L2x("Zon waktu solat JAKIM","JAKIM prayer zones"), '<input id="zpQ" class="rin" type="search" placeholder="🔎 '+L2x("Cari bandar, daerah atau kod zon","Search a town, district or zone code")+'"><div id="zpL" class="zpL"></div>');
   var draw=function(){ var L=ov.querySelector("#zpL"), qq=q.toLowerCase(), h="";
+    var tw=qq.length<2?[]:(window.TOWNS||[]).filter(function(t){ return (t[0]+" "+t[1]).toLowerCase().indexOf(qq)>=0; }).slice(0,30);
+    if(tw.length) h+='<div class="snl">'+L2x("Bandar","Towns")+'</div>'+tw.map(function(t){ var cur=t[1]===S.zone&&t[0]===zoneTown();
+      return '<button class="zpI'+(cur?' on':'')+'" data-zt="'+esc(t[0])+'" data-zp="'+t[1]+'"><b>'+t[1]+'</b><span>'+esc(t[0])+'</span><small>'+esc(STATES[zoneById(t[1])[1]]||"")+'</small></button>'; }).join("");
     Object.keys(STATES).forEach(function(st){ var zs=ZONES.filter(function(z){ return z[1]===st && (!qq || (z[0]+" "+z[2]+" "+STATES[st]).toLowerCase().indexOf(qq)>=0); }); if(!zs.length) return;
       h+='<div class="snl">'+esc(STATES[st])+'</div>'+zs.map(function(z){ var cur=z[0]===S.zone, t=cur?getDay(today):calcDay(today, z[3][0][0], z[3][0][1]);
         return '<button class="zpI'+(cur?' on':'')+'" data-zp="'+z[0]+'"><b>'+z[0]+'</b><span>'+esc(z[2])+'</span><small>'+T("imsak")+' '+fmt12(t.imsak)+' · '+T("subuh")+' '+fmt12(t.subuh)+' · '+T("syuruk")+' '+fmt12(t.syuruk)+(cur?' · ✓':' · ≈')+'</small></button>'; }).join(""); });
     L.innerHTML=h||'<div class="mut small">'+L2x("Tiada zon yang sepadan.","No matching zone.")+'</div>';
-    L.querySelectorAll("[data-zp]").forEach(function(b){ b.onclick=function(){ S.zone=b.getAttribute("data-zp"); S.zoneAuto=false; if(S.locMode==="auto") S.overseas=false; S.state=zoneById(S.zone)[1]; saveS(); closeOverlay(); ensureData(true); render(); toast(L2x("Zon: ","Zone: ")+S.zone); }; }); };
+    L.querySelectorAll("[data-zp]").forEach(function(b){ b.onclick=function(){ S.zone=b.getAttribute("data-zp"); S.town=b.getAttribute("data-zt")||null; S.zoneAuto=false; if(S.locMode==="auto") S.overseas=false; S.state=zoneById(S.zone)[1]; saveS(); closeOverlay(); ensureData(true); render(); toast(L2x("Zon: ","Zone: ")+S.zone+" · "+zoneTown()); }; }); };
   ov.querySelector("#zpQ").oninput=function(){ q=this.value; draw(); }; draw();
   setTimeout(function(){ var on=ov.querySelector(".zpI.on"); if(on) on.scrollIntoView({block:"center"}); }, 60); }
 // 0.5.23 (Athan-style): a printable monthly timetable as a picture (A4 proportions), shared to print, WhatsApp or a notice board
@@ -6425,15 +6436,22 @@ function vStyles(list){ var out=[], nv=list.length;
 function vSay(lang, st){
   var t=VSAMPLE[lang];
   if(window.Native && N.speak){ if(N.setVoiceFor) N.setVoiceFor(lang, st.n, st.p, st.r); N.speak(lang==="ar"?waqfAr(t):t, lang); return; }
-  try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang=lang==="ar"?"ar-SA":lang==="ms"?"ms-MY":"en-GB"; u.pitch=st.p; u.rate=st.r*(lang==="ar"?0.8:0.95); var vv=speechSynthesis.getVoices().filter(function(v){ return v.name===st.n; })[0]; if(vv) u.voice=vv; speechSynthesis.speak(u); }catch(e){}
+  try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.lang=lang==="ar"?"ar-SA":lang==="ms"?"ms-MY":"en-GB"; u.pitch=st.p; u.rate=st.r*(lang==="ar"?0.8:0.95); var vv=speechSynthesis.getVoices().filter(function(v){ return v.name===st.n; })[0]; if(vv){ u.voice=vv; u.lang=vv.lang; } else webVoice(u, lang); speechSynthesis.speak(u); }catch(e){}
 }
+// 0.8.60 (owner: "why is ipad not showing reading voice"): iPhone, iPad and the web read with the browser's voices. The chosen voice for the
+// language (Settings › Reading voice), else the first that matches; Malay has no voice on Apple devices, so the Indonesian one (Damayanti) reads it.
+function webVoices(lg){ var all=[]; try{ all=speechSynthesis.getVoices()||[]; }catch(e){}
+  var re=lg==="ms"?/^(ms|id|in)/i:new RegExp("^"+lg,"i"), vs=all.filter(function(v){ return re.test(v.lang||""); });
+  if(lg==="ms") vs.sort(function(a,b){ return (/^ms/i.test(a.lang)?0:1)-(/^ms/i.test(b.lang)?0:1); });
+  return vs; }
+function webVoice(u, lg){ try{ var cur=(S.vsty||{})[lg], vs=webVoices(lg), v=(cur&&vs.filter(function(x){ return x.name===cur.n; })[0])||vs[0]; if(v){ u.voice=v; u.lang=v.lang; } if(cur){ u.pitch=cur.p; u.rate=cur.r*(lg==="ar"?0.8:0.95); } }catch(e){} }
 function voiceCard(){
   // 0.5.69 (owner): the three reading voices (Arabic, Malay, English) are three dropdowns, 8 choices each
   var c=document.createElement("div"); c.className="card"; c.id="vStyCard"; var LG=[["ar","العربية","Arab","Arabic"],["ms","Melayu","Melayu","Malay"],["en","English","Inggeris","English"]];
   var draw=function(){
     c.innerHTML='<h3>🌐 '+L2x("Suara bacaan: 8 pilihan setiap bahasa","Reading voice: 8 choices per language")+'</h3>'+LG.map(function(x){ var list=vCache[x[0]], cur=(S.vsty||{})[x[0]];
       return '<div class="set"><span>'+x[1]+'</span>'+(list?'<select data-vsl="'+x[0]+'" style="flex:1;min-width:0;max-width:64%;padding:6px">'+(cur?'':'<option value="" selected>'+L2x("Asal","Default")+'</option>')+vStyles(list).map(function(v,i){ return '<option value="'+i+'"'+(cur&&cur.i===i?' selected':'')+'>'+L2x("Suara ","Voice ")+(i+1)+' · '+(v.male===true?"♂ ":v.male===false&&v.n?"♀ ":"")+esc(v.lab)+(v.net?" ☁":"")+(v.id?" · "+L2x("Indonesia (terdekat)","Indonesian (closest)"):"")+'</option>'; }).join("")+'</select>':'<span class="mut small">…</span>')+'<button class="chip" data-vplay="'+x[0]+'" aria-label="▶">▶</button></div>'; }).join("")+
-      '<div class="mut tiny">'+L2x("Pilih suara untuk setiap bahasa; ▶ untuk dengar. Pasang lebih banyak suara: Tetapan telefon → Teks ke pertuturan → Enjin Google → Pasang data suara.","Choose a voice for each language; ▶ to listen. Add voices: phone Settings → Text-to-speech → Google engine → Install voice data.")+'</div>';
+      '<div class="mut tiny">'+(window.IHSAN_IOS||WEB&&(/iPad|iPhone/.test(navigator.userAgent||"")||/Macintosh/.test(navigator.userAgent||"")&&navigator.maxTouchPoints>1)?L2x("Pilih suara untuk setiap bahasa; ▶ untuk dengar. Bahasa Melayu dibaca dengan suara Indonesia (Damayanti). Tambah suara: Tetapan iPhone/iPad › Kebolehcapaian › Pertuturan Langsung › Suara pilihan.","Choose a voice for each language; ▶ to listen. Malay is read with the Indonesian voice (Damayanti). Add voices: iPhone/iPad Settings › Accessibility › Live Speech › Preferred voices."):WEB?L2x("Pilih suara untuk setiap bahasa; ▶ untuk dengar. Suara datang daripada pelayar dan sistem anda.","Choose a voice for each language; ▶ to listen. The voices come from your browser and system."):L2x("Pilih suara untuk setiap bahasa; ▶ untuk dengar. Pasang lebih banyak suara: Tetapan telefon → Teks ke pertuturan → Enjin Google → Pasang data suara.","Choose a voice for each language; ▶ to listen. Add voices: phone Settings → Text-to-speech → Google engine → Install voice data."))+'</div>';
     c.querySelectorAll("[data-vsl]").forEach(function(sl){ sl.onchange=function(){ var lg=sl.getAttribute("data-vsl"); if(sl.value===""){ return; } var i=+sl.value, st=vStyles(vCache[lg])[i]; S.vsty=S.vsty||{}; S.vsty[lg]={i:i, n:st.n, p:st.p, r:st.r}; if(lg==="ar"){ S.voice=st.n; S.pitch=st.p; } saveS(); vSay(lg, st); }; });
     c.querySelectorAll("[data-vplay]").forEach(function(b){ b.onclick=function(){ var lg=b.getAttribute("data-vplay"), cur=(S.vsty||{})[lg], l=vCache[lg]; var st=cur&&l?vStyles(l)[cur.i]:(l?vStyles(l)[0]:null); if(st) vSay(lg, st); }; });
   };
@@ -6464,7 +6482,11 @@ function voiceCard(){
   };
   var load_=function(lg){ if(vCache[lg]) return;
     if(window.Native && N.getVoicesFor){ var hv=function(r){ if(!r || r.lang!==lg) return; off("voices2",hv); vCache[lg]=r.list||[]; if(document.body.contains(c)) draw(); }; on("voices2",hv); N.getVoicesFor(lg); }
-    else { var vs=[]; try{ vs=speechSynthesis.getVoices().filter(function(v){ return (lg==="ms"?/^(ms|id|in)/i:new RegExp("^"+lg,"i")).test(v.lang); }).map(function(v){ return {n:v.name, male:/male/i.test(v.name)&&!/female/i.test(v.name), net:!v.localService}; }); }catch(e){} vCache[lg]=vs; } };
+    else { var mk=function(){ return webVoices(lg).map(function(v){ return {n:v.name, male:/male/i.test(v.name)&&!/female/i.test(v.name), net:!v.localService, loc:v.lang}; }); }, vs=mk();
+      if(vs.length || !window.speechSynthesis){ vCache[lg]=vs; return; }
+      // Safari and Chrome fill the list a moment later
+      var dn=false, fin=function(){ if(dn) return; dn=true; try{ speechSynthesis.removeEventListener("voiceschanged", fin); }catch(e){} vCache[lg]=mk(); if(document.body.contains(c)) draw(); };
+      try{ speechSynthesis.addEventListener("voiceschanged", fin); }catch(e){} setTimeout(fin, 2500); } };
   // one language at a time: the phone answers voices2 per request
   var i=0, nextL=function(){ if(i>=LG.length) return; var lg=LG[i++][0]; if(vCache[lg]){ nextL(); return; } load_(lg); var k=0, t=setInterval(function(){ if(vCache[lg] || !document.body.contains(c) || ++k>40){ clearInterval(t); nextL(); } }, 150); };
   draw(); nextL(); if(window.Native && N.msVoiceInfo){ var mb=document.createElement("div"); mb.id="msvBox"; c.appendChild(mb); var d0=draw; draw=function(){ d0(); c.appendChild(mb); msv(); }; msv(); } return c;
@@ -6485,7 +6507,7 @@ function barCard(){ var c=document.createElement("div"); c.className="card"; var
   return c; }
 function vMore(el){
   vMore0(el);
-  if(!WEB) el.appendChild(voiceCard());
+  if(!WEB || window.speechSynthesis) el.appendChild(voiceCard());
   el.appendChild(nameCard());
   el.appendChild(barCard());
   var cards=[].slice.call(el.children);
@@ -6566,7 +6588,7 @@ function aiSetMount(bd){ if(!bd) return; bd.innerHTML='<div class="mut small" st
     try{ AISet.render(bd.querySelector("#aiSetBox"), {N:N, S:S, esc:esc, L2x:L2x, toast:toast, load:load, save:save, on:on, off:off}); }catch(err){ console.error(err); }
     try{ vIlmu(bd.querySelector("#askBox"), "askai", true); }catch(err){ console.error(err); } };   // 0.7.59 (owner): Ask AI (explanation + text box) sits at the top of Online AI
   if(window.AISet && window.HalalAI) go_(); else loadJs((window.HalalAI?[]:["halal/halal_ai.js"]).concat(window.AISet?[]:["ai/aiset.js"]), go_, function(){ bd.innerHTML='<div class="card">'+L2x("Gagal dimuatkan","Could not load")+'</div>'; }); }
-var APP_VER="0.8.59";
+var APP_VER="0.8.60";
 // ---------- 0.4.3 phone home screen (launcher) ----------
 function homeCard(c){
   var st={}; try{ st=JSON.parse(N.homeState?N.homeState():"{}"); }catch(e){}
@@ -6624,7 +6646,7 @@ function pick8(){
 function arBlock(ar, ms, en, src){ var o={ar:ar,text:L2x(ms,en),src:src||""}; return '<div class="ar" style="font-size:calc(var(--arsize) - 2px);line-height:1.9">'+ar+'</div>'+rumiDiv(ar)+'<div class="tr">'+esc(L2x(ms,en))+'</div>'+(src?'<div class="src">'+srcHtml(src)+'</div>':'')+'<div class="tools">'+sayBtn(ar)+shareBtn(o)+'<button class="ib" data-rep="'+(SHR.length-1)+'">⚑ '+L2x("Lapor kesilapan","Report a mistake")+'</button></div>'; }
 document.addEventListener("click", function(e){ var b=e.target.closest&&e.target.closest("[data-rep]"); if(!b) return; e.preventDefault(); var o=SHR[+b.getAttribute("data-rep")]||{};
   var pg=view+(learnPg?" › "+learnPg:"");
-  var txt=L2x("Laporan kesilapan · My Ihsan 0.8.59","Mistake report · My Ihsan 0.8.59")+"\n"+L2x("Halaman: ","Page: ")+pg+"\n"+(o.ar?o.ar+"\n":"")+(o.text?o.text+"\n":"")+(o.src?L2x("Sumber: ","Source: ")+o.src+"\n":"")+L2x("Catatan saya: ","My note: ");
+  var txt=L2x("Laporan kesilapan · My Ihsan 0.8.60","Mistake report · My Ihsan 0.8.60")+"\n"+L2x("Halaman: ","Page: ")+pg+"\n"+(o.ar?o.ar+"\n":"")+(o.text?o.text+"\n":"")+(o.src?L2x("Sumber: ","Source: ")+o.src+"\n":"")+L2x("Catatan saya: ","My note: ");
   if(window.Native && N.shareTo) N.shareTo("", "", txt); else if(navigator.share) navigator.share({text:txt}).catch(function(){}); else toast(txt); }, true);
 
 // ---------- global search ----------
@@ -6656,12 +6678,21 @@ function dsGetToken(interactive){ if(dsTok && dsTok.exp>Date.now()+60000) return
     on("drive",h); N.driveToken(id, !!interactive); }); }
 function dsInit(){ if(!window.DriveSync || DriveSync._app) return; DriveSync._app=1;
   DriveSync.init({apiBase:window.DRIVE_API_BASE, getToken:dsGetToken, invalidate:function(){ if(dsTok && N.driveInvalidate) N.driveInvalidate(dsTok.t); dsTok=null; }, play:!!window.IHSAN_PLAY,
-    onStatus:dsPaint, onChanged:function(){ var ov=document.getElementById("overlay"); if(ov && ov.classList.contains("hidden")) try{ render(); }catch(e){} }});
+    onStatus:dsPaint, onProgress:dsProg, onChanged:function(){ var ov=document.getElementById("overlay"); if(ov && ov.classList.contains("hidden")) try{ render(); }catch(e){} }});
   var go2=function(){ if(DriveSync.meta().signed) DriveSync.auto(); };   // 0.8.31 (owner): also while School/Kids is locked, so a child's progress reaches the parent
   setTimeout(go2, 8000); setInterval(go2, 5*60000); on("resume", function(){ setTimeout(go2, 1500); }); on("pause", go2); window.addEventListener("online", go2); }
 function dsPaint(st){ var b=document.getElementById("hSync"); if(!b) return; st=st||DriveSync.status();
   var cls=st.state==="busy"?"busy":st.state==="ok"?(st.pending?"wait":"ok"):st.state==="off"?"off":"bad"; b.className="g3d hs-"+cls;
-  b.title=dsText(st); var sh=document.getElementById("dsSt"); if(sh) sh.innerHTML=dsStatusHtml(st); }
+  b.title=dsText(st); var sh=document.getElementById("dsSt"); if(sh) sh.innerHTML=dsStatusHtml(st); if(st.state!=="busy"){ b.classList.remove("hsPr"); var bx=document.getElementById("dsPrBox"); if(bx) bx.innerHTML=""; } }
+// 0.8.60 (owner: "can it detect how many kb/mb to sync, and actually countdown or progress bar rather than empty waiting")
+function dsSize(n){ n=+n||0; return n<1024?n+" B":n<1048576?(n/1024).toFixed(n<10240?1:0)+" KB":(n/1048576).toFixed(1)+" MB"; }
+function dsProgHtml(P){ if(!P || P.phase==="done" || P.phase==="fail") return "";
+  var pc=P.total>0?Math.min(100, Math.round(P.done/P.total*100)):0, sx=(DriveSync.SECTIONS||[]).filter(function(x){ return x[0]===P.step; })[0], nm=sx?sx[1]+" "+L2x(sx[2],sx[3]):(P.step||"");
+  var what=P.phase==="check"?L2x("Menyemak apa yang berubah…","Checking what changed…"):P.phase==="photos"?"📷 "+L2x("Gambar ","Photos ")+P.n+"/"+P.of:(nm?nm+" · ":"")+P.n+"/"+P.of;
+  var eta=P.eta>0?(P.eta<60000?Math.max(1,Math.round(P.eta/1000))+L2x(" saat lagi"," s left"):Math.round(P.eta/60000)+L2x(" min lagi"," min left")):"";
+  return '<div class="dsProg"><div class="dsPb'+(P.phase==="check"?" ind":"")+'"><i style="width:'+(P.phase==="check"?100:pc)+'%"></i></div><div class="dsPt"><span>'+esc(what)+'</span><span>'+(P.total>0?dsSize(P.done)+" / "+dsSize(P.total)+" · "+pc+"%":"")+'</span></div>'+(eta?'<div class="mut tiny">⏱ '+eta+'</div>':'')+'</div>'; }
+function dsProg(P){ var b=document.getElementById("hSync"); if(b){ var pc=P && P.total>0 && P.phase!=="check"?Math.min(100, Math.round(P.done/P.total*100)):0; b.style.setProperty("--dsp", pc+"%"); b.classList.toggle("hsPr", !!P && (P.phase==="data"||P.phase==="photos")); }
+  var box=document.getElementById("dsPrBox"); if(box) box.innerHTML=dsProgHtml(P); }
 function dsAgo(t){ if(!t) return L2x("belum pernah","never"); var m=Math.round((Date.now()-t)/60000); return m<1?L2x("baru tadi","just now"):m<60?m+L2x(" min lalu"," min ago"):m<1440?Math.round(m/60)+L2x(" jam lalu"," h ago"):Math.round(m/1440)+L2x(" hari lalu"," d ago"); }
 function dsText(st){ if(st.state==="busy") return L2x("Menyegerak dengan Google Drive…","Syncing with Google Drive…");
   if(st.state==="off") return L2x("Sync belum dihidupkan","Sync is not on");
@@ -6670,7 +6701,7 @@ function dsText(st){ if(st.state==="busy") return L2x("Menyegerak dengan Google 
   if(st.state==="err") return (navigator.onLine===false?L2x("Luar talian","Offline"):L2x("Belum dapat sync","Could not sync"))+(st.pending?" · "+st.pending+L2x(" perubahan belum sync"," changes not synced"):"");
   return st.pending?"⏳ "+st.pending+L2x(" perubahan menunggu"," changes waiting"):L2x("Sync · ","Synced · ")+dsAgo(st.last); }
 function dsStatusHtml(st){ var ic={busy:"⟳",ok:st.pending?"⚠":"✓",off:"○",signin:"✕",full:"✕",err:"⚠"}[st.state]||"○", cl={busy:"",ok:st.pending?"amber":"good",off:"",signin:"bad",full:"bad",err:"amber"}[st.state]||"";
-  return '<div class="dsSt '+cl+'"><b>'+ic+'</b> '+esc(dsText(st))+'</div>'+(st.state!=="off"?'<div class="mut tiny">'+L2x("Terakhir: ","Last synced: ")+dsAgo(st.last)+' · '+L2x("Menunggu: ","Waiting: ")+(st.pending||0)+'</div>':''); }
+  return '<div class="dsSt '+cl+'"><b>'+ic+'</b> '+esc(dsText(st))+'</div>'+(st.state==="busy"?'<div id="dsPrBox">'+dsProgHtml(DriveSync.progress && DriveSync.progress())+'</div>':'')+(st.state!=="off"?'<div class="mut tiny">'+L2x("Terakhir: ","Last synced: ")+dsAgo(st.last)+' · '+L2x("Menunggu: ","Waiting: ")+(st.pending||0)+'</div>':''); }
 function openSync(){ dsInit(); var m=DriveSync.meta(), st=DriveSync.status(), nat=dsNative(), noPlay=nat && N.playServicesOk && !N.playServicesOk();
   var link='<div class="snl">🌐 '+L2x("Buka di web (komputer, tablet, telefon lain)","Open on the web (laptop, tablet, another phone)")+'</div><div class="dsLink"><code>'+WEBDASH+'</code></div><div class="mut tiny">'+L2x("Pautan untuk dikongsi (berfungsi juga di Wi-Fi pejabat yang menyekat myihsan.app): ","Link to share (also works on office Wi-Fi that blocks myihsan.app): ")+'<code>'+SITE_GO+'?app/</code></div>'+
     '<div class="btns"><button class="btn gold g3d" id="dsCopy">📋 '+L2x("Salin pautan","Copy link")+'</button><button class="btn alt g3d" id="dsShare">📤 '+L2x("Kongsi","Share")+'</button><button class="btn alt g3d" id="dsOpen">↗ '+L2x("Buka","Open")+'</button></div>'+
@@ -7167,7 +7198,7 @@ function applyName(){ var t=document.getElementById("topTitle"); if(t) t.textCon
 // (English by default), location, prayer-time alerts (solat only) and all the lessons; Bismillah starts Quick Start, then
 // Lesson 1 (AI) and so on. After an update there is no welcome: the feature list shows for a few seconds instead (featShow).
 function obTimes(){ try{ var t=getDay(new Date()); return ["subuh","zohor","asar","maghrib","isyak"].map(function(k){ return t[k]?'<div><small>'+esc(L[k][en_()?1:0])+'</small><b>'+esc(t[k])+'</b></div>':''; }).join(""); }catch(e){ return ""; } }
-function obZone(){ var z=(window.ZONES||[]).filter(function(x){ return x[0]===S.zone; })[0]; return S.overseas?L2x("Luar Malaysia · waktu kiraan","Outside Malaysia · calculated times"):(S.zone||"")+(z?" · "+z[2].split(",")[0]:""); }
+function obZone(){ var z=(window.ZONES||[]).filter(function(x){ return x[0]===S.zone; })[0]; return S.overseas?L2x("Luar Malaysia · waktu kiraan","Outside Malaysia · calculated times"):(S.zone||"")+(z?" · "+zoneTown():""); }
 function dsSignIn(done){ dsInit(); var h=function(r){ if(!r || r.id!=="signin") return; off("drive",h); if(!r.ok){ done({err:r.err||"err"}); return; }
     dsTok={t:r.token, exp:r.exp}; DriveSync.signedIn({email:r.email});
     fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+r.token}}).then(function(x){ return x.json(); }).then(function(u){ DriveSync.signedIn({email:u.email||r.email, name:u.name||"", photo:u.picture||""}); done({ok:1, name:u.given_name||u.name||"", email:u.email||r.email}); }).catch(function(){ done({ok:1, name:"", email:r.email}); })
