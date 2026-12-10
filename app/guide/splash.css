@@ -4,7 +4,8 @@
 @keyframes splIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes splOut{to{opacity:0;transform:translateY(8px) scale(.985)}}
 .splFr{pointer-events:auto;position:relative;flex:1;display:flex;flex-direction:column;min-height:0;max-width:720px;margin:0 auto;width:100%;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--card2,#14301f) 96%,transparent),color-mix(in srgb,var(--card,#0f2219) 97%,transparent));color:var(--fg,#eef5ef);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--card2,#14301f) 96%,transparent),color-mix(in srgb,var(--card,#0f2219) 97%,transparent)),var(--bg,#0f2219);color:var(--fg,#eef5ef);   /* 0.8.66: solid theme background under the tint, so the guide never shows the page through it (iPad drew no blur) */
+  
   border:1.5px solid color-mix(in srgb,var(--gold,#c9a646) 70%,transparent);border-radius:24px;
   box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--card,#0f2219) 100%,transparent),inset 0 0 0 6px color-mix(in srgb,var(--gold,#c9a646) 30%,transparent),0 18px 50px rgba(0,0,0,.45);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow:hidden}

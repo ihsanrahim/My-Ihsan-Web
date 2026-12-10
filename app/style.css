@@ -3154,3 +3154,9 @@ html.exOn #nav button.exT.exDone .exTB{background:var(--exHi,#34d399);filter:dro
 .exIt em{font-style:normal;opacity:.5}
 #nav button.exFlash,#subnav button.exFlash,#view .dock button.exFlash{animation:exFl .5s ease-in-out 3}
 @keyframes exFl{50%{box-shadow:0 0 0 3px var(--exHi,#34d399),0 0 16px var(--exHi,#34d399)}}
+
+/* 0.8.66 (owner photo, iPad mini 5 on iPadOS 26: the guide and panels were see-through): on Apple WebKit (html.applewk, set in app.js) the
+   panels that float over the page get a near-solid theme background, because the backdrop blur they relied on may draw nothing there. */
+html.applewk #side{background:color-mix(in srgb,var(--bg) 96%,transparent)}
+html.applewk #ntPanel{background:linear-gradient(color-mix(in srgb,var(--card) 88%,transparent),color-mix(in srgb,var(--card) 88%,transparent)),var(--bg)}
+html.applewk .wEditF{background:var(--card2);background:linear-gradient(var(--card2),var(--card2)),var(--bg)}
