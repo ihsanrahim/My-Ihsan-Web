@@ -66,8 +66,10 @@ header.top nav{margin-left:auto;display:flex;gap:8px;align-items:center}
 
 /* sections: tall, with a sticky glass card so each hour has time to breathe */
 main{position:relative}
-.hour{position:relative;min-height:170vh}
-.hour.short{min-height:120vh}
+.hour{position:relative}
+/* the card stays pinned for this much scrolling (a quarter of the old 170vh section) */
+.hour::after{content:"";display:block;height:26vh}
+.hour.short::after{height:17vh}
 .stick{min-width:0;width:100%;position:sticky;top:clamp(110px,16vh,170px);padding:0 max(22px,env(safe-area-inset-left,0px));max-width:1240px;margin:0 auto}
 .card{min-width:0;max-width:560px;border-radius:28px;padding:28px 28px 24px}
 .kick{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 12px}
@@ -150,7 +152,10 @@ footer .sp{margin-left:auto}
 .btn:focus-visible,.lang:focus-visible,a:focus-visible,.chip:focus-visible,.nav:focus-visible,.ths button:focus-visible,.play:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 @media (max-width:860px){
  .stick{top:auto;bottom:0;position:sticky}
- .hour{min-height:180vh;display:flex;flex-direction:column;justify-content:flex-end}
+ .hour{display:flex;flex-direction:column;justify-content:flex-end}
+ .hour::after{display:none}
+ .hour::before{content:"";flex:0 0 18vh}
+ .hour.short::before{flex-basis:4vh}
  .hour .stick{padding-top:52vh;padding-bottom:16px}
  .card{padding:20px 18px 18px;border-radius:24px}
  #rail{display:none}
@@ -358,7 +363,7 @@ var secEls = [].slice.call(document.querySelectorAll("section.hour"));
 var hourNow = 5.68, hourTarget = 5.68, activeSi = 0;
 function anchors(){ var vh = innerHeight; return secEls.map(function(el){ var r = el.getBoundingClientRect(); return {top:r.top + scrollY - vh * 0.5, h:SECTIONS[+el.dataset.si].clock, el:el}; }); }
 var ANC = anchors();
-function hourAtScroll(y){ var a = ANC; if(y <= a[0].top) return a[0].h; for(var i = 0; i < a.length - 1; i++){ if(y < a[i+1].top){ var t = (y - a[i].top) / (a[i+1].top - a[i].top); return lerp(a[i].h, a[i+1].h, t); } }
+function hourAtScroll(y){ var a = ANC; if(y <= a[0].top) return a[0].h; for(var i = 0; i < a.length - 1; i++){ if(y < a[i+1].top){ var t = (y - a[i].top) / (a[i+1].top - a[i].top); return lerp(a[i].h, a[i+1].h, t * 0.25); /* the clock moves a quarter of the way while this card shows, then glides on when the next card comes */ } }
   var end = document.documentElement.scrollHeight - innerHeight * 1.5; var last = a[a.length-1]; return Math.min(22.4, last.h + Math.max(0, (y - last.top) / Math.max(1, end - last.top)) * 0.5); }
 function fmt(h){ var H = Math.floor(h), M = Math.floor((h - H) * 60), am = H < 12; return (H % 12 || 12) + ":" + (M < 10 ? "0" : "") + M + (am ? " AM" : " PM"); }
 var clockT = document.querySelector("#clock .t"), clockP = document.querySelector("#clock .p"), skyEl = document.getElementById("sky"), themeMeta = document.querySelector('meta[name="theme-color"]');
