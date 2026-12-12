@@ -724,7 +724,7 @@ function whFrame(){
 function startAudioPoll(){ clearInterval(audioTimer); audioTimer=setInterval(audioTick, 700); audioTick(); }
 
 function audioSheet(k){
-  var r=fromIdx(k), s=r[0], last=M.sa[s-1]+sMeta(s)[4]-1, ch=function(id, opts, cur){ return segH("a", id, opts, cur); };
+  var r=fromIdx(k), s=r[0], last=M.sa[s-1]+sMeta(s)[4]-1, ch=function(id, opts, cur){ return segH("a", id, opts, cur); }, rw=function(t, seg){ return '<div class="qOpt"><span>'+t+'</span>'+seg+'</div>'; };
   var A=D.set, rg=audioSheet.rg||"surah";
   var files=[]; for(var a=1;a<=sMeta(s)[4];a++) files.push(aFile(s,a));
   var have=window.Native&&H.N.qCount?H.N.qCount(JSON.stringify(files)):0;
@@ -734,14 +734,17 @@ function audioSheet(k){
     (rg==="range"?'<div class="qrng"><label>'+L2("Dari ayat","From ayat")+'<input type="number" id="qRa" min="1" max="'+sMeta(s)[4]+'" value="'+(audioSheet.ra&&audioSheet.rs===s?audioSheet.ra:r[1])+'"></label><span>→</span><label>'+L2("Hingga ayat","To ayat")+'<input type="number" id="qRb" min="1" max="'+sMeta(s)[4]+'" value="'+(audioSheet.rb&&audioSheet.rs===s?audioSheet.rb:sMeta(s)[4])+'"></label><span class="mut tiny">/ '+sMeta(s)[4]+'</span></div>':'')+
     '<div class="snl" style="margin-top:10px">'+L2("Apa yang didengar","What to hear")+'</div>'+ch("lis",[["ar","🎙 "+L2("Qari (Arab)","Reciter (Arabic)")],["ms","🗣 "+L2("Terjemahan Melayu","Malay translation")],["en","🗣 "+L2("Terjemahan Inggeris","English translation")]],A.lis||"ar")+
     ((A.lis||"ar")!=="ar"?'<div class="mut tiny">'+L2("Dibaca oleh suara teks-ke-pertuturan telefon. Ulang, jeda dan kelajuan di bawah hanya untuk bacaan Arab.","Read by the phone's text-to-speech voice. Repeat, pause and speed below apply to the Arabic recitation only.")+'</div>':'')+
-    '<div class="snl" style="margin-top:10px">'+L2("Ulang setiap ayat","Repeat each ayat")+'</div>'+ch("rep",[[1,"1×"],[2,"2×"],[3,"3×"],[5,"5×"],[10,"10×"]],A.rep)+
-    '<div class="snl" style="margin-top:10px">'+L2("Ulang seluruh julat","Repeat the whole range")+'</div>'+ch("repAll",[[1,"1×"],[2,"2×"],[3,"3×"],[0,"∞"]],A.repAll)+
-    '<div class="snl" style="margin-top:10px">'+L2("Jeda antara ayat","Pause between ayat")+'</div>'+ch("gap",[[0,"0"],[1,"1 s"],[2,"2 s"],[3,"3 s"],[5,"5 s"]],A.gap)+
-    '<div class="snl" style="margin-top:10px">🗣 '+L2("Giliran anda","Your turn")+'</div>'+ch("yt",[["false",L2("Tutup","Off")],["true",L2("Jeda selepas setiap ayat","Pause after each ayat")]],!!A.yt)+
-    (A.yt?'<div class="mut tiny">'+L2("Setiap ayat dimainkan, kemudian berhenti selama panjang ayat itu supaya anda boleh mengulanginya.","Each ayat plays, then waits as long as the ayat took, so you can repeat it.")+'</div>':'')+
-    '<div class="snl" style="margin-top:10px">'+L2("Kelajuan","Speed")+'</div>'+ch("spd",[[75,"0.75×"],[100,"1×"],[125,"1.25×"],[150,"1.5×"]],A.spd)+
-    '<div class="snl" style="margin-top:10px">'+L2("Ikut ayat yang dibaca","Follow the playing ayat")+'</div>'+ch("follow",[["true",L2("Ya","Yes")],["false",L2("Tidak","No")]],A.follow)+
-    '<div class="snl" style="margin-top:10px">'+L2("Serlahkan perkataan semasa bacaan","Highlight each word as it is recited")+'</div>'+ch("wh",[["true",L2("Ya","Yes")],["false",L2("Tidak","No")]],A.wh!==false)+
+    // 0.8.79 (owner): "Compact all selectables from repeat until highlight, all next to the title words": one aligned row each, title left, choices right
+    '<div class="qOpts">'+
+    rw(L2("Ulang setiap ayat","Repeat each ayat"), ch("rep",[[1,"1×"],[2,"2×"],[3,"3×"],[5,"5×"],[10,"10×"]],A.rep))+
+    rw(L2("Ulang seluruh julat","Repeat the range"), ch("repAll",[[1,"1×"],[2,"2×"],[3,"3×"],[0,"∞"]],A.repAll))+
+    rw(L2("Jeda antara ayat","Pause between ayat"), ch("gap",[[0,"0"],[1,"1s"],[2,"2s"],[3,"3s"],[5,"5s"]],A.gap))+
+    rw("🗣 "+L2("Giliran anda","Your turn"), ch("yt",[["false",L2("Tutup","Off")],["true",L2("Jeda","Pause")]],!!A.yt))+
+    (A.yt?'<div class="mut tiny qOptN">'+L2("Setiap ayat dimainkan, kemudian berhenti selama panjang ayat itu supaya anda boleh mengulanginya.","Each ayat plays, then waits as long as the ayat took, so you can repeat it.")+'</div>':'')+
+    rw(L2("Kelajuan","Speed"), ch("spd",[[75,"0.75×"],[100,"1×"],[125,"1.25×"],[150,"1.5×"]],A.spd))+
+    rw(L2("Ikut ayat yang dibaca","Follow the playing ayat"), ch("follow",[["true",L2("Ya","Yes")],["false",L2("Tidak","No")]],A.follow))+
+    rw(L2("Serlahkan setiap perkataan","Highlight each word"), ch("wh",[["true",L2("Ya","Yes")],["false",L2("Tidak","No")]],A.wh!==false))+
+    '</div>'+
     '<button class="btn gold full" id="qGo" style="margin-top:14px">▶ '+L2("Mula dengar","Start listening")+'</button>'+
     '<div class="card" style="margin-top:12px"><h3>⬇ '+L2("Audio luar talian","Offline audio")+'</h3>'+
     '<div class="small">'+E(sName(s))+': <b id="qHave">'+have+'</b>/'+sMeta(s)[4]+' '+L2("ayat di telefon","ayat on the phone")+'</div><div class="bar"><div id="qDlBar" style="width:'+Math.round(have*100/sMeta(s)[4])+'%"></div></div>'+

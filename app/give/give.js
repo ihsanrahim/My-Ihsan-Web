@@ -161,7 +161,7 @@ function drawGift(el, data){
   }
   h += '<div class="card gvjoin"><h3>🛍 '+L("Penjual: tonjolkan produk anda","Sellers: feature your products")+'</h3><div class="small">'+L("Ada produk Islamik yang berkualiti? Hantar pautan kedai anda untuk dipertimbangkan.","Have quality Islamic products? Send your shop link to be considered.")+'</div><button class="btn alt full g3d" id="gvSell" style="margin-top:8px">📝 '+L("Hubungi kami","Contact us")+'</button></div>';
   el.innerHTML = h;
-  el.querySelectorAll("[data-gk]").forEach(function(b){ b.onclick = function(){ G.cat = b.getAttribute("data-gk"); drawGift(el, data); var v = document.getElementById("view"); if(v) v.scrollTop = 0; }; });
+  el.querySelectorAll("[data-gk]").forEach(function(b){ b.onclick = function(){ G.cat = b.getAttribute("data-gk"); drawGift(el, data); var v = el.closest("#ghBody") || document.getElementById("view"); if(v) v.scrollTop = 0; }; });
   el.querySelectorAll("[data-gz]").forEach(function(b){ b.onclick = function(){ var m = +H.load("ihsan_giftn", 3) || 3; m = Math.max(2, Math.min(5, m + +b.getAttribute("data-gz"))); H.save("ihsan_giftn", m); drawGift(el, data); }; });
   el.querySelectorAll("[data-url]").forEach(function(b){ b.onclick = function(){ var u = b.getAttribute("data-url"); if(u) open(u); }; });
   el.querySelector("#gvSell").onclick = function(){

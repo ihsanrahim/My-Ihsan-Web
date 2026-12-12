@@ -75,6 +75,7 @@ var S0=[
   ["p.khatam","tab:sunat/quran","~🏁","Pilih tarikh tamat dan dapatkan sasaran harian.","Pick an end date and get a daily target."],
   ["p.doa","tab:sunat/doa","#view","Doa untuk setiap ketika. ☆ menyimpan satu di Utama.","A doa for every moment. ☆ keeps one on Home."],
   ["p.wirid","tab:sunat/wirid","#view","Wirid pagi dan petang serta Ma'thurat, dengan audio dan pembilang.","Morning and evening wirid and Ma'thurat, with audio and counters."],
+  ["p.tahlil","tab:sunat/tahlil","#view","Yasin dan tahlil langkah demi langkah, dengan maksud dan pembilang. Ketik Yasin untuk membacanya.","Yasin and tahlil step by step, with meanings and a counter. Tap Yasin to read it."],
   ["p.deeds","tab:sunat/amal","#view","Tetapkan amalan harian dan tandakan: Al-Quran, Dhuha, sedekah, puasa.","Set daily deeds and tick them off: Quran, Dhuha, charity, fasting."],
   ["p.ask","set:ai","#askBox","Ada soalan tentang Islam? Tanya AI di Tetapan › AI dalam talian.","A question about Islam? Ask the AI in Settings › Online AI.","ai"],
   ["l2.done","close","","Siap ✓","Done ✓"]

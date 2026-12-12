@@ -209,7 +209,21 @@
 .lqAns .w{border-color:rgba(224,96,90,.55)}.lqAns .w b{color:var(--red,#e0605a)}.lqAns .r{border-color:rgba(76,209,138,.55)}.lqAns .r b{color:#4cd18a}
 .lqChips{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;padding-bottom:2px}
 .lqChips .chip{flex:none}
-.lqDay{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);margin:8px 2px 4px}.lqDay b{color:var(--fg);font-size:13px}
+/* 0.8.79 (owner): each day folds; its header carries the numbers */
+.lqDg{margin:0 0 8px}
+.lqDay{list-style:none;display:block;cursor:pointer;padding:9px 12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);color:var(--mut);font-size:12px}
+.lqDay::-webkit-details-marker{display:none}
+.lqDg[open]>.lqDay{border-color:rgba(201,166,70,.45)}
+.lqDt{display:flex;align-items:center;gap:8px}
+.lqDt b{color:var(--fg);font-size:14px;flex:1}
+.lqDt b::before{content:"›";display:inline-block;width:14px;color:var(--gold);transition:transform .2s}
+.lqDg[open] .lqDt b::before{transform:rotate(90deg)}
+.lqPc{font-style:normal;font-weight:800;font-size:14px}.lqPc.ok{color:#4cd18a}.lqPc.mid{color:var(--gold)}.lqPc.no{color:var(--red,#e0605a)}
+.lqSt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.lqSt>span{display:flex;flex-direction:column;align-items:center;padding:4px 2px;border-radius:9px;background:rgba(127,127,127,.1);font-size:10.5px;line-height:1.2}
+.lqSt b{font-size:15px;color:var(--fg)}.lqSt .ok b{color:#4cd18a}.lqSt .no b{color:var(--red,#e0605a)}
+.lqDg>.lqC{margin-top:6px}
+.lqFl{margin-bottom:2px}
 
 /* 0.8.32 More materials (exam papers) under the textbook in the 📘 sheet */
 .ppHead{margin:14px 2px 4px;font-weight:600}.ppHead small{font-weight:400;opacity:.7}

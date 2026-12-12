@@ -245,6 +245,7 @@ var GLOSSARY = [
 {k:"khusyuk",w:["khusyuk","khushu"],ms:"Hati yang hadir, tenang dan rendah diri di hadapan Allah ketika solat.",en:"A present, calm and humble heart before Allah in prayer."},
 {k:"aurat",w:["aurat"],ms:"Bahagian tubuh yang wajib ditutup. Menutup aurat ialah syarat sah solat.",en:"The parts of the body that must be covered. Covering it is a condition of a valid prayer."},
 {k:"mahram",w:["mahram"],ms:"Ahli keluarga yang haram dikahwini selama-lamanya, seperti ibu, ayah, adik-beradik.",en:"Close relatives one can never marry, such as parents and siblings."},
+{k:"tahlil",w:["tahlil"],ms:"Menyebut Lā ilāha illallāh. Juga nama majlis membaca Yasin, zikir dan doa untuk arwah.",en:"Saying Lā ilāha illallāh. Also a gathering that reads Yasin, zikir and doa for those who have passed away."},
 {k:"wirid",w:["wirid"],ms:"Zikir dan doa yang dibaca secara tetap, contohnya selepas solat.",en:"Zikir and doa read regularly, e.g. after prayers."},
 {k:"rakaat",w:["rakaat"],ms:"Satu kitaran solat: berdiri, rukuk, iktidal, dua sujud.",en:"One cycle of prayer: standing, bowing, rising and two prostrations."},
 {k:"lailatulqadar",w:["lailatul qadar"],ms:"Malam yang lebih baik daripada seribu bulan, pada 10 malam terakhir Ramadan.",en:"The night better than a thousand months, in the last 10 nights of Ramadan."},

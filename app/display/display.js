@@ -799,7 +799,7 @@ function masjidWizard(){ var c = clkDefault(), iq = c.iq;
     '<div class="mut small">'+L("Tema","Theme")+'</div><div class="dsChips">'+["nabawi","haram","ottoman","songket","kufi"].map(function(id, i){ var t = theme(id); return '<button class="chip'+(i===0?' on':'')+'" data-mwt="'+id+'">'+esc(L(t[1], t[2]))+'</button>'; }).join("")+'</div>'+
     '<label class="obChk"><input type="checkbox" id="mwL" checked> 🔒 '+L("Kunci paparan","Lock the display")+'</label>'+
     '<label class="obChk"><input type="checkbox" id="mwB" checked> ⏻ '+L("Selepas telefon hidup semula: makluman untuk mula","After the phone restarts: a notification to start")+'</label>'+
-    '<label class="obChk"><input type="checkbox" id="mwC" checked> 🔌 '+L("Mula sendiri bila dicas (semasa My Ihsan dibuka)","Start by itself when charging (while My Ihsan is open)")+'</label>'+
+    '<label class="obChk"><input type="checkbox" id="mwC"> 🔌 '+L("Mula sendiri bila dicas (semasa My Ihsan dibuka)","Start by itself when charging (while My Ihsan is open)")+'</label>'+
     '<label class="obChk"><input type="checkbox" id="mwR" checked> 🔄 '+L("Mula semula setiap hari pukul 3 pagi","Fresh restart every day at 3 am")+'</label>'+
     '<button class="btn gold full g3d" id="mwGo">▶ '+L("Simpan & mula","Save & start")+'</button>';
   var ov = H.showSheet("🕌 "+L("Paparan TV masjid","Masjid TV display"), h), th = "nabawi";
@@ -824,11 +824,16 @@ function autoSheet(p){ var au = H.load("ihsan_dsauto", {}) || {}, mine = String(
   var ov = H.showSheet("⏻ "+esc(p.name), h);
   ov.querySelector("#asOk").onclick = function(){ var b = ov.querySelector("#asB").checked, c2 = ov.querySelector("#asC").checked, r = ov.querySelector("#asR").checked;
     if(b || c2 || r) setAuto({id: p.id, name: p.name, boot: b, charge: c2, restart: r}); else if(mine) setAuto({}); H.closeOverlay(); H.toast(L("Disimpan","Saved")); back(); }; }
+// 0.8.78 (owner: "if ticked, it will start screen display when charging ... works only if ticked direct to screen. Not from anywhere else"):
+// the charger opens the chosen display straight to its full screen, without first showing Suite › Display; leaving it returns to where you were
+function playOnly(id, helpers, onExit){ H = helpers || H; var x = onExit || function(){};
+  if(String(id)==="tvd"){ needTvd(function(){ fullscreen(window.TVD.cfg(), x); }); return true; }
+  var p = presets().filter(function(q){ return String(q.id)===String(id); })[0]; if(p){ fullscreen(p.cfg, x); return true; } return false; }
 function play(id){ if(String(id)==="tvd"){ tvPlay(); return true; } var p = presets().filter(function(x){ return String(x.id)===String(id); })[0]; if(p){ fullscreen(p.cfg, home); return true; } return false; }
 function resume(cfg){ if(cfg && cfg.mode==="tvd") tvPlay(cfg); else fullscreen(cfg, home); }
 // the home widget: first saved billboard's text, or the next prayer countdown
 function widget(helpers){ H = helpers || H; var ps = presets(), bb = ps.filter(function(p){ return p.cfg.mode==="bb"; })[0], np = nextPrayer(new Date());
   return (bb ? '<div class="small"><b>'+esc(bb.cfg.lines.map(function(l){ return fields(l.t, bb.cfg); }).join(" · ").slice(0, 90))+'</b></div>' : '')+'<div class="small">🕌 '+pName(np.k, np.t.getDay()===5)+' '+L("dalam ","in ")+dur(np.t - new Date()).replace(/:\d\d$/, "")+'</div>'; }
 
-window.DisplayView = {_x: {THEMES: THEMES, PATTERNS: PATTERNS, SILHOUETTE: SILHOUETTE, svgUrl: svgUrl, font: font, FONTS: FONTS, day: day, nextPrayer: nextPrayer, pName: pName, dur: dur, hm: hm, atTime: atTime, PKEYS: PKEYS, qrSvg: qrSvg}, tvPlay: tvPlay, play: play, resume: resume, widget: widget, open: open, render: render, renderClock: renderClock, _t: {drawBB: drawBB, weather: weather, setAuto: setAuto, fields: fields, nextPrayer: nextPrayer, code: code, uncode: uncode, ANIMS: ANIMS, THEMES: THEMES, FONTS: FONTS, BB_TPL: BB_TPL}};
+window.DisplayView = {_x: {THEMES: THEMES, PATTERNS: PATTERNS, SILHOUETTE: SILHOUETTE, svgUrl: svgUrl, font: font, FONTS: FONTS, day: day, nextPrayer: nextPrayer, pName: pName, dur: dur, hm: hm, atTime: atTime, PKEYS: PKEYS, qrSvg: qrSvg}, tvPlay: tvPlay, play: play, playOnly: playOnly, resume: resume, widget: widget, open: open, render: render, renderClock: renderClock, _t: {drawBB: drawBB, weather: weather, setAuto: setAuto, fields: fields, nextPrayer: nextPrayer, code: code, uncode: uncode, ANIMS: ANIMS, THEMES: THEMES, FONTS: FONTS, BB_TPL: BB_TPL}};
 })();
