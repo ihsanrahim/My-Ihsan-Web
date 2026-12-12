@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Ihsan Kawal · Telefon jadi tetikus & papan kekunci · Phone as mouse & keyboard</title>
+<meta name="description" content="Program percuma untuk komputer: telefon dengan My Ihsan menjadi tetikus dan papan kekunci melalui Wi-Fi. Free program: your phone becomes the computer's mouse and keyboard over Wi-Fi.">
+<meta name="theme-color" content="#0f2219">
+<link rel="icon" href="../img/icon-192.png">
+<style>
+/* myihsan.app/kawal: download page for the free PC program (source: My-Ihsan tools/web/kawal, program kawal/). No third-party requests. */
+@font-face{font-family:"Fraunces";src:url(../app/fonts/fraunces-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Figtree";src:url(../app/fonts/figtree-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+:root{--bg:#f6f7f5;--fg:#18241d;--mut:#5f6f65;--gold:#9a7a1c;--line:#dde3dc;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#07130d;--fg:#eef5ef;--mut:#9db5a5;--gold:#c9a646;--line:#1f3d2c;--card:#0f2219}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:18px 18px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:8px;color:var(--fg);text-decoration:none;font-weight:700}.brand img{width:32px;height:32px;border-radius:9px}
+.lang{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:20px;padding:5px 14px;font:inherit;font-weight:700;cursor:pointer}
+.hero{border-radius:22px;padding:24px 20px;background:radial-gradient(120% 90% at 80% 0%,#1d4a36 0%,#0f2a1f 55%,#081710 100%);color:#eef5ef}
+.hero .art{font-size:40px;line-height:1}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:28px;line-height:1.2;margin:10px 0 6px;color:#f1d98a}
+h2{font-size:15px;letter-spacing:.04em;margin:26px 0 10px;color:var(--gold)}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.dl a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);text-decoration:none;font-weight:700}
+.dl a small{font-weight:400;color:var(--mut);font-size:13px}
+.dl a.me{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+ol{padding-left:22px}li{margin:6px 0}
+code{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13.5px;overflow-wrap:anywhere}
+.mut{color:var(--mut);font-size:13.5px;line-height:1.5}
+.card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:12px 16px}
+[data-en]{display:none!important}html[lang=en] [data-en]{display:revert!important}html[lang=en] [data-ms]{display:none!important}
+</style></head>
+<body><main>
+<div class="top"><a class="brand" href="../"><img src="../img/icon-192.png" alt=""><span>My Ihsan</span></a><button class="lang" id="lang" type="button" aria-label="Bahasa / Language">EN</button></div>
+
+<section class="hero">
+  <div class="art">⌨️🖱️</div>
+  <h1>My Ihsan Kawal</h1>
+  <p><span data-ms>Telefon anda menjadi tetikus, pad sentuh dan papan kekunci komputer. Percuma, tiada akaun, tiada iklan. Hanya di Wi-Fi yang sama: tiada apa-apa melalui internet.</span><span data-en>Your phone becomes the computer's mouse, touchpad and keyboard. Free, no account, no ads. Same Wi-Fi only: nothing goes through the internet.</span></p>
+</section>
+
+<h2>🔵 <span data-ms>TIDAK PERLU PROGRAM? GUNA BLUETOOTH</span><span data-en>NO PROGRAM NEEDED? USE BLUETOOTH</span></h2>
+<p><span data-ms>Telefon Android 9 ke atas boleh bersambung terus melalui Bluetooth, seperti papan kekunci biasa, ke Windows, Mac, Chromebook, Linux, iPad dan TV pintar. Tiada apa-apa perlu dipasang. Buka My Ihsan › Suite › Kit › Utiliti › Kekunci &amp; Pad › Pasang Bluetooth.</span><span data-en>Android 9 and later can connect straight over Bluetooth, like an ordinary keyboard, to Windows, Mac, Chromebook, Linux, iPad and smart TVs. Nothing to install. Open My Ihsan › Suite › Kit › Utility › Keyboard &amp; Pad › Pair Bluetooth.</span></p>
+<p class="mut"><span data-ms>Program di bawah ini untuk iPhone, telefon yang tidak membenarkan mod Bluetooth, dan untuk menaip Arab atau emoji.</span><span data-en>The program below is for iPhone, phones that don't allow Bluetooth mode, and for typing Arabic or emoji.</span></p>
+
+<h2>⬇️ <span data-ms>MUAT TURUN UNTUK KOMPUTER</span><span data-en>DOWNLOAD FOR THE COMPUTER</span></h2>
+<div class="dl" id="dl">
+  <a data-os="win" href="https://github.com/ihsanrahim/my-ihsan-web/releases/latest/download/MyIhsanKawal-windows-x64.exe">Windows<small>Windows 10 / 11 · Intel / AMD</small></a>
+  <a data-os="winarm" href="https://github.com/ihsanrahim/my-ihsan-web/releases/latest/download/MyIhsanKawal-windows-arm64.exe">Windows ARM<small>Snapdragon</small></a>
+  <a data-os="mac" href="https://github.com/ihsanrahim/my-ihsan-web/releases/latest/download/MyIhsanKawal-mac-arm64">Mac (Apple M)<small>macOS 11+</small></a>
+  <a data-os="macintel" href="https://github.com/ihsanrahim/my-ihsan-web/releases/latest/download/MyIhsanKawal-mac-intel">Mac (Intel)<small>macOS 10.15+</small></a>
+  <a data-os="linux" href="https://github.com/ihsanrahim/my-ihsan-web/releases/latest/download/MyIhsanKawal-linux-x64">Linux<small>x64</small></a>
+  <a data-os="linuxarm" href="https://github.com/ihsanrahim/my-ihsan-web/releases/latest/download/MyIhsanKawal-linux-arm64">Linux ARM<small>arm64 · Raspberry Pi</small></a>
+</div>
+<p class="mut"><span data-ms>Semakan fail: </span><span data-en>File checksums: </span><a href="https://github.com/ihsanrahim/my-ihsan-web/releases/latest/download/SHA256SUMS.txt">SHA256SUMS.txt</a> · <span data-ms>kod sumber: </span><span data-en>source code: </span><a href="https://github.com/ihsanrahim/my-ihsan-web/tree/main/kawal-src">kawal-src</a></p>
+
+<h2>🚀 <span data-ms>CARA MULA</span><span data-en>HOW TO START</span></h2>
+<ol>
+  <li><span data-ms>Buka program di komputer. Kod QR dan kod 6 huruf akan keluar.</span><span data-en>Open the program on the computer. A QR code and a 6-letter code appear.</span></li>
+  <li><span data-ms>Di telefon: My Ihsan › Suite › Kit › Utiliti › Kekunci &amp; Pad › Wi-Fi.</span><span data-en>On the phone: My Ihsan › Suite › Kit › Utility › Keyboard &amp; Pad › Wi-Fi.</span></li>
+  <li><span data-ms>Imbas QR, atau pilih nama komputer dan taip kodnya. Kali seterusnya ia bersambung sendiri.</span><span data-en>Scan the QR, or pick the computer's name and type its code. Next time it connects by itself.</span></li>
+</ol>
+
+<h2>🛡️ <span data-ms>KALI PERTAMA DIBUKA</span><span data-en>THE FIRST TIME YOU OPEN IT</span></h2>
+<div class="card">
+<p><b>Windows</b> · <span data-ms>Jika SmartScreen berkata "Windows protected your PC": klik Maklumat lanjut › Jalankan juga. Benarkan di Firewall untuk rangkaian Persendirian.</span><span data-en>If SmartScreen says "Windows protected your PC": click More info › Run anyway. Allow it in the firewall for Private networks.</span></p>
+<p><b>Mac</b> · <span data-ms>Di Terminal: </span><span data-en>In Terminal: </span><code>chmod +x ~/Downloads/MyIhsanKawal-mac-*; xattr -d com.apple.quarantine ~/Downloads/MyIhsanKawal-mac-*; ~/Downloads/MyIhsanKawal-mac-*</code> <span data-ms>Kemudian benarkan dalam Tetapan Sistem › Privasi &amp; Keselamatan › Kebolehcapaian.</span><span data-en>Then allow it in System Settings › Privacy &amp; Security › Accessibility.</span></p>
+<p><b>Linux</b> · <code>chmod +x MyIhsanKawal-linux-*; sudo setfacl -m u:$USER:rw /dev/uinput; ./MyIhsanKawal-linux-x64</code> <span data-ms>Ia berfungsi pada X11 dan Wayland. Di Linux, huruf di luar papan kekunci US (Arab, emoji) dilangkau.</span><span data-en>Works on X11 and Wayland. On Linux, letters outside the US keyboard (Arabic, emoji) are skipped.</span></p>
+</div>
+
+<h2>🔒 <span data-ms>PRIVASI</span><span data-en>PRIVACY</span></h2>
+<p class="mut"><span data-ms>Telefon dan komputer bercakap terus di Wi-Fi anda, disulitkan (TLS) dan dikunci pada sijil komputer anda. Kod hanya berfungsi sekali; 5 kod salah menukar kod. Program tidak menyimpan apa yang anda taip, tidak menghantar apa-apa ke internet, dan tidak mengumpul data. Tetapan disimpan dalam folder konfigurasi pengguna (MyIhsanKawal). Untuk lupakan semua telefon: jalankan dengan </span><span data-en>The phone and computer talk directly on your Wi-Fi, encrypted (TLS) and pinned to your computer's certificate. A code works once; 5 wrong codes change it. The program doesn't keep what you type, sends nothing to the internet and collects no data. Settings are kept in the user's config folder (MyIhsanKawal). To forget every phone: run it with </span><code>-forget</code>.</p>
+
+<footer class="mut"><a href="../"><span data-ms>← Kembali ke myihsan.app</span><span data-en>← Back to myihsan.app</span></a> · <a href="../privacy.html"><span data-ms>Dasar privasi</span><span data-en>Privacy policy</span></a></footer>
+</main>
+<script>
+"use strict";
+(function(){
+  var H = document.documentElement, b = document.getElementById("lang");
+  var set = function(l){ H.lang = l; b.textContent = l === "en" ? "BM" : "EN"; try{ localStorage.setItem("mi_site_lang", l); }catch(e){} };
+  var l0 = "ms"; try{ l0 = localStorage.getItem("mi_site_lang") || (/^ms|^id/i.test(navigator.language || "") ? "ms" : "en"); }catch(e){}
+  set(l0); b.onclick = function(){ set(H.lang === "en" ? "ms" : "en"); };
+  // the likely download for this computer gets a gold ring
+  var ua = navigator.userAgent || "", os = /Windows/.test(ua) ? (/ARM|aarch64/i.test(ua) ? "winarm" : "win") : /Macintosh|Mac OS X/.test(ua) ? "mac" : /Linux/.test(ua) && !/Android/.test(ua) ? (/aarch64|arm/i.test(ua) ? "linuxarm" : "linux") : "";
+  var a = os && document.querySelector('#dl [data-os="' + os + '"]'); if(a) a.className = "me";
+})();
+</script>
+</body></html>

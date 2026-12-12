@@ -34,9 +34,9 @@ var TOOLS = [["conv","📐","Penukar","Converter","Panjang, berat, masak, sukata
   ["cd","⏳","Kiraan detik","Countdown","Ramadan, raya, peperiksaan…","Ramadan, Eid, exams…"]];
 
 function render(el, h, tool){ H = h; root = el; if(tool != null) U.tool = tool; if(!document.querySelector('link[href="utility/utility.css"]')){ var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "utility/utility.css"; document.head.appendChild(l); } draw(); }
-function draw(){ stopLive(); if(!root) return;
+function draw(){ stopLive(); if(window.Kawal && U.tool !== "kawal") window.Kawal.leave(); if(!root) return;
   if(!U.tool || !FN[U.tool]){ U.tool = "";
-    root.innerHTML = '<div class="utGrid">' + TOOLS.map(function(t){ return '<button class="utTile" data-ut="' + t[0] + '"><span>' + t[1] + '</span><b>' + E(L(t[2], t[3])) + '</b><small>' + E(L(t[4], t[5])) + '</small></button>'; }).join("") + '</div>' +
+    root.innerHTML = '<div class="utGrid">' + TOOLS.map(function(t){ return '<button class="utTile" data-ut="' + t[0] + '"><span>' + t[1] + '</span><b>' + E(L(t[2], t[3])) + '</b><small>' + E(L(t[4], t[5])) + '</small>' + (t[0] === "kawal" && H.kawalNew && H.kawalNew() ? '<i class="nwTag">' + E(L("BAHARU", "NEW")) + '</i>' : '') + '</button>'; }).join("") + '</div>' +
       '<div class="mut tiny utFoot">' + L("Semua alat berfungsi tanpa internet kecuali kadar matawang dan ambil teks (AI dalam talian). Data kekal dalam telefon.", "Every tool works offline except currency rates and the text grabber (online AI). Data stays on the phone.") + '</div>';
     root.querySelectorAll("[data-ut]").forEach(function(b){ b.onclick = function(){ U.tool = b.getAttribute("data-ut"); draw(); var v = document.getElementById("view"); if(v) v.scrollTop = 0; }; });
     return; }

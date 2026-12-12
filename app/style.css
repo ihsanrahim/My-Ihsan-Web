@@ -3224,3 +3224,5 @@ html.applewk #app:not(.rail)>nav#nav[id]{padding-bottom:2px!important}
 .hn4 .hn-cd{font-size:23px}.hn4 .h4n b{font-size:16px}
 .hn4 .h4c .tc{padding:2px 0 3px;border-radius:8px}.hn4 .h4c i{font-size:9px}.hn4 .h4c b{font-size:clamp(12px,3.4vw,14px)}
 .hn4 .hnBar{height:4px;min-height:4px;margin:2px 0}
+/* 0.8.83: "NEW" tag on a sub-tab (Kit › Utility › Keyboard & Pad tile, 14 days or until opened) */
+#subnav button,.utTile{position:relative}.nwTag{position:absolute;top:-6px;right:2px;font-style:normal;font-size:8.5px;font-weight:800;letter-spacing:.04em;background:var(--red,#c0392b);color:#fff;border-radius:8px;padding:1px 5px;line-height:1.3}

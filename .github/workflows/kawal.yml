@@ -1,0 +1,60 @@
+# My Ihsan Kawal (the free PC program for Suite › Kit › Utility › Keyboard & Pad, Wi-Fi mode).
+# Source of truth: My-Ihsan kawal/ (copied to kawal-src/ here by tools/web/build-webapp.sh).
+# Push a tag kawal-vX.Y.Z to build every system and publish a release; myihsan.app/kawal links to releases/latest.
+name: Kawal PC program
+on:
+  push:
+    tags: ['kawal-v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, goos: windows, goarch: amd64, cgo: '0', out: MyIhsanKawal-windows-x64.exe}
+          - {os: ubuntu-latest, goos: windows, goarch: arm64, cgo: '0', out: MyIhsanKawal-windows-arm64.exe}
+          - {os: ubuntu-latest, goos: linux, goarch: amd64, cgo: '0', out: MyIhsanKawal-linux-x64}
+          - {os: ubuntu-latest, goos: linux, goarch: arm64, cgo: '0', out: MyIhsanKawal-linux-arm64}
+          - {os: macos-latest, goos: darwin, goarch: arm64, cgo: '1', out: MyIhsanKawal-mac-arm64}
+          - {os: macos-latest, goos: darwin, goarch: amd64, cgo: '1', out: MyIhsanKawal-mac-intel}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: kawal-src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache-dependency-path: kawal-src/go.sum
+      - name: Test
+        if: matrix.goos == 'linux' && matrix.goarch == 'amd64'
+        run: go test ./...
+      - name: Build
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: ${{ matrix.cgo }}
+        run: go build -trimpath -ldflags "-s -w" -o "../${{ matrix.out }}" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.out }}
+          path: ${{ matrix.out }}
+  release:
+    needs: build
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/kawal-v') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - run: cd out && chmod +x MyIhsanKawal-linux-* MyIhsanKawal-mac-* 2>/dev/null; sha256sum * > SHA256SUMS.txt; ls -l
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: My Ihsan Kawal ${{ github.ref_name }}
+          body: "Free PC program for My Ihsan › Suite › Kit › Utility › Keyboard & Pad (Wi-Fi mode). How to use: https://myihsan.app/kawal"
+          files: out/*

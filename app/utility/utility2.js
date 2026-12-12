@@ -312,8 +312,9 @@ window.UtilityMore = function(api){ A = api; L = api.L; E = api.E; num = api.num
       ["qr","🔳","Kod QR","QR codes","Imbas & buat (Wi-Fi, kenalan)","Scan & make (Wi-Fi, contact)"],
       ["ocr","📑","Ambil teks","Text grabber","Gambar → teks (AI)","Photo → text (AI)"],
       ["elec","⚡","Elektrik","Electricity","Bil TNB & kos peralatan","TNB bill & appliance cost"],
-      ["lux","🌓","Cahaya, warna & sudut","Light, colour & angle","Lux, pemilih warna, protraktor","Lux, colour picker, protractor"]],
-    fn: {sci: vSci, meas: vMeas, room: vRoom, land: vLand, loan: vLoan, qr: vQr, ocr: vOcr, elec: vElec, lux: vLux},
+      ["lux","🌓","Cahaya, warna & sudut","Light, colour & angle","Lux, pemilih warna, protraktor","Lux, colour picker, protractor"],
+      ["kawal","⌨️","Kekunci & Pad","Keyboard & Pad","Telefon jadi tetikus & papan kekunci PC / TV","Phone as a PC / TV mouse & keyboard"]],   // 0.8.83 (owner: "Put the new mouse here")
+    fn: {sci: vSci, meas: vMeas, room: vRoom, land: vLand, loan: vLoan, qr: vQr, ocr: vOcr, elec: vElec, lux: vLux, kawal: function(el){ var h = A.H(); if(h && h.kawal) h.kawal(el); }},
     pure: {calcEval: calcEval, calcFmt: calcFmt, measDist: measDist, measHeight: measHeight, roomCalc: roomCalc, cans: cans, hav: hav, bearing: bearing, polyArea: polyArea, hpFlat: hpFlat, rule78: rule78, hpSettle: hpSettle, reducing: reducing, balanceAfter: balanceAfter, bill: bill, qrText: qrText, nearest: nearest, luxLabel: luxLabel}};
 };
 })();
