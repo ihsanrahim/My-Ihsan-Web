@@ -11,6 +11,7 @@ var STT = [["auto", "Auto"], ["groq", "Groq"], ["gemini", "Gemini"], ["openai", 
 function L2(a, b){ return H.L2x(a, b); }
 function A(){ return window.HalalAI; }
 function esc(s){ return H.esc(s == null ? "" : String(s)); }
+function tyBtn(){ try{ return (JSON.parse(localStorage.getItem("ihsan_tanya_set") || "{}") || {}).btn !== false; }catch(e){ return true; } }
 function rerender(){ if(box && document.body.contains(box)) render(); }
 function render(){ var sc = box.closest(".setpb"), y = sc ? sc.scrollTop : 0; box.innerHTML = html(); bind(box); if(sc) sc.scrollTop = y; if(window.AIRun) AIRun.refresh(); }
 function url(u){ if(H.N.openUrl) H.N.openUrl(u); else window.open(u); }
@@ -48,6 +49,7 @@ function sttRow(){ var s = H.load("ihsan_rcp_set", {}) || {}, v = s.stt || "auto
 function html(){ var a = A(), c = a.cfg();
   return '<div class="card cmp aisetc aiS" id="aiSetCard"><h3>✨ AI <span class="badge' + (c.on !== false ? '' : ' warn') + '">' + (c.on !== false ? L2("Hidup", "On") : L2("Tutup", "Off")) + '</span></h3>' +
     '<label class="hrow"><span>' + L2("Guna AI dalam talian", "Use online AI") + '</span><input type="checkbox" id="aiOn"' + (c.on !== false ? ' checked' : '') + '></label>' +
+    '<label class="hrow"><span>✦ ' + L2("Butang Tanya Ihsan (bintang, bawah kanan)", "Ask Ihsan button (star, bottom right)") + '</span><input type="checkbox" id="aiTy"' + (tyBtn() ? ' checked' : '') + '></label>' +   // 0.8.85
     '<h4>🔑 ' + L2("Kunci", "Keys") + '</h4>' + MAIN.map(keyRow).join("") +
     '<details' + (st.more ? ' open' : '') + ' id="aiMoreK"><summary class="mut small">' + L2("Lagi", "More") + ' (' + (AND0 ? 'Mistral, ' : '') + 'Qwen, DeepSeek, OpenAI, Claude, Grok, ' + L2("lain", "custom") + ')</summary>' + MORE.map(keyRow).join("") + '</details>' +
     '<div class="aiKey"><b>' + L2("AI percuma", "Free AI") + '</b><span class="mut tiny">' + L2("tanpa kunci", "no key") + '</span><span></span><div class="st">' + dot("pollinations") + '</div></div>' +
@@ -66,6 +68,7 @@ function bind(el){ var a = A();
   var mk = el.querySelector("#aiMoreK"); if(mk) mk.addEventListener("toggle", function(){ st.more = mk.open; });
   var wh = el.querySelector("#aiWhich"); if(wh) wh.addEventListener("toggle", function(){ st.which = wh.open; });
   var on = el.querySelector("#aiOn"); on.onchange = function(){ var c = a.cfg(); c.on = on.checked; a.saveCfg(c); rerender(); };
+  var ty = el.querySelector("#aiTy"); if(ty) ty.onchange = function(){ var t = {}; try{ t = JSON.parse(localStorage.getItem("ihsan_tanya_set") || "{}") || {}; }catch(e){} t.btn = ty.checked; localStorage.setItem("ihsan_tanya_set", JSON.stringify(t)); if(window.AIStat) AIStat.place(); };
   el.querySelector("#aiKeys").onclick = function(){ var c = a.cfg(), ch = [];
     el.querySelectorAll("[data-key]").forEach(function(i){ var p = i.getAttribute("data-key"), v = i.value.trim(); if((c.keys[p] || "") !== v){ c.keys[p] = v; ch.push(p); } });
     var u = el.querySelector("#aiUrl"); if(u) c.customUrl = u.value.trim();

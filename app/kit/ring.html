@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Loceng</title><link rel="stylesheet" href="kit.css"></head>
+<body class="rgBody"><div id="rg" class="rgRoot"></div>
+<script src="../halal/zxing.min.js"></script><script src="ring.js"></script>
+<script>
+/* My Ihsan 0.8.85 · the page AlarmActivity shows over the lock screen. Native bridge "Ring": data(), dismiss(), snooze(), quiet(sec), vib(ms),
+   bright(f), again(), close(), listen(lang), stopListen(), speak(text, lang). Speech results come back through window.ringEv("speech", {...}). */
+(function(){ "use strict";
+var R = window.Ring, d = {}; try{ d = JSON.parse(R.data()) || {}; }catch(e){}
+var en = d.lang === "en", sp = null;
+window.ringEv = function(type, x){ if(type === "speech" && sp) sp(x); };
+var api = {L: function(a, b){ return en ? b : a; }, dismiss: function(){ R.dismiss(); }, snooze: function(){ R.snooze(); }, quiet: function(s){ R.quiet(s | 0); }, vib: function(ms){ R.vib(ms | 0); },
+  bright: function(f){ R.bright(String(f)); }, again: function(){ R.again(); }, close: function(){ R.close(); },
+  listen: function(lang, cb){ sp = cb; R.listen(lang); return function(){ sp = null; R.stopListen(); }; },
+  speak: function(t, lg){ R.speak(t, lg || d.lang || "ms"); }};
+RingKit.mount(document.getElementById("rg"), d.alarm || {}, api, d.mode || "ring");
+})();
+</script></body></html>

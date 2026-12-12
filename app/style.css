@@ -3226,3 +3226,71 @@ html.applewk #app:not(.rail)>nav#nav[id]{padding-bottom:2px!important}
 .hn4 .hnBar{height:4px;min-height:4px;margin:2px 0}
 /* 0.8.83: "NEW" tag on a sub-tab (Kit › Utility › Keyboard & Pad tile, 14 days or until opened) */
 #subnav button,.utTile{position:relative}.nwTag{position:absolute;top:-6px;right:2px;font-style:normal;font-size:8.5px;font-weight:800;letter-spacing:.04em;background:var(--red,#c0392b);color:#fff;border-radius:8px;padding:1px 5px;line-height:1.3}
+
+/* 0.8.91 app drawer: the ▦ button is the last slot of the Home shortcut row; the panel fills the space between the top bar and the
+   tab bar; tiles as in Add widget, 4–8 a row (--dc) */
+#qtBar .qtAll{margin-left:auto;border:1px solid color-mix(in srgb,var(--gold) 70%,transparent)!important}
+#qtBar .qtAll.on{background:color-mix(in srgb,var(--gold) 30%,transparent)!important}
+.qtDots{display:grid!important;grid-template-columns:repeat(3,4px);gap:2.5px;height:17px;align-content:center}
+.qtDots i{width:4px;height:4px;border-radius:50%;background:var(--gold)}
+#qtBar.qtTight .qtDots{grid-template-columns:repeat(3,3px);gap:2px;height:14px}#qtBar.qtTight .qtDots i{width:3px;height:3px}
+#dwPan{position:fixed;left:0;right:0;top:0;bottom:0;z-index:9;display:flex;flex-direction:column;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);
+  border-bottom:1px solid var(--line);animation:dwIn .18s ease-out;padding:0 calc(8px + var(--sar,0px)) 0 calc(8px + var(--sal,0px))}
+@keyframes dwIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.dwHd{display:flex;align-items:center;gap:6px;padding:6px 0 4px}
+.dwHd input{box-sizing:border-box;flex:1;min-width:0;height:32px!important;min-height:0!important;margin:0!important;padding:4px 10px;font-size:13px;border-radius:16px}
+.dwSt{display:flex;align-items:center;border:1px solid var(--line);border-radius:16px;height:32px;background:var(--card2)}
+.dwSt button,#dwX{width:32px;height:32px;border:0;background:transparent;color:var(--fg);font:700 16px var(--uiFont,system-ui);padding:0}
+.dwSt b{min-width:18px;text-align:center;font-size:13px;color:var(--gold)}
+#dwX{border:1px solid var(--line);border-radius:50%;background:var(--card2);font-size:13px}
+.dwCat{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px}.dwCat::-webkit-scrollbar{display:none}
+.dwCat button{flex:0 0 auto;height:26px;padding:0 9px;border-radius:13px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:11.5px;white-space:nowrap}
+.dwB{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:8px}
+.dwG .wahd{margin:6px 2px 2px;font-size:11px}
+.dwG .waSub{margin:4px 2px 1px;font-size:10px}
+.dwG .waTG{grid-template-columns:repeat(var(--dc,5),minmax(0,1fr));gap:5px;margin:2px 0 4px}
+.dwG .waT{padding:6px 1px 5px;gap:2px;border-radius:12px}
+.dwG .waT .wi{font-size:calc(30px - var(--dc,5) * 2px)}
+.dwG .waT .wtn{font-size:calc(12px - var(--dc,5) * .3px);word-break:normal;overflow-wrap:normal}
+#nav .railAll{border:1px solid color-mix(in srgb,var(--gold) 70%,transparent)}#nav .railAll.on{background:color-mix(in srgb,var(--gold) 30%,transparent)}
+body.dwOn #tyBtn,body.dwOn #exRing,body.dwOn #edgeL,body.dwOn #edgeR{display:none}
+#dwPan #dwQ{height:32px!important;min-height:0!important;max-height:32px!important}
+
+/* 0.8.92 (owner): swipe arrows in the highlight colour, on the ring/star line */
+.ibarr{background:var(--gold)!important;color:#1a1408!important;border-color:transparent!important;font-weight:700;backdrop-filter:none;-webkit-backdrop-filter:none}
+/* 0.8.92 (owner): level-3 / level-4 tab rows match the level-1/2 rows — icon above the word, one height, standard size */
+#app:not(.bs2):not(.bs3):not(.bs4):not(.bs5) #view .dock .dkRow{display:flex;flex-wrap:nowrap;align-items:stretch;gap:4px;overflow-x:auto;scrollbar-width:none}
+#app:not(.bs2):not(.bs3):not(.bs4):not(.bs5) #view .dock .dkRow>.dkS{flex:1 1 0;width:auto!important;min-width:54px!important;max-width:none;height:var(--dkH,46px)!important;min-height:var(--dkH,46px)!important;max-height:var(--dkH,46px);margin:0!important;padding:2px 6px!important;display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:2px!important;font-size:10.5px!important;line-height:1.15!important;white-space:nowrap;border-radius:10px!important;letter-spacing:-.2px}
+#app:not(.bs2):not(.bs3):not(.bs4):not(.bs5) #view .dock .dkRow>.dkS>span:first-child{font-size:min(17px,calc(var(--dkH,46px)*.38))!important;line-height:1!important;height:min(20px,calc(var(--dkH,46px)*.42));display:flex;align-items:center;justify-content:center}
+#app:not(.bs2):not(.bs3):not(.bs4):not(.bs5) #view .dock .dkRow>.dkS>b{font-weight:600;font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#app:not(.bs2):not(.bs3):not(.bs4):not(.bs5) #view .dock .dkRow>.dkS.on>b{font-weight:700}
+#view .dock .dkI{font-style:normal}
+/* 0.8.92 (owner): drawer — categories squeezed to fit above the bottom search row; starred pages (left bar ★ / shortcut row) glow gold */
+.dwCat{display:flex;gap:3px;overflow:hidden!important;padding:4px 0 4px;border-top:1px solid var(--line)}
+.dwCat button{flex:1 1 0;min-width:0;height:auto;padding:3px 1px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:9.5px;line-height:1.1}
+.dwCat button span{font-size:15px;line-height:1}
+.dwCat button b{font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dwHd{padding:2px 0 6px}
+.dwG .waT{position:relative}
+.dwG .waT.dwFv{border-color:var(--gold)!important;box-shadow:0 0 0 1px var(--gold) inset,0 0 10px color-mix(in srgb,var(--gold) 35%,transparent);background:color-mix(in srgb,var(--gold) 16%,var(--card2))}
+.dwG .waT .dwStar{position:absolute;top:2px;right:4px;font-style:normal;font-size:10px;color:var(--gold);line-height:1}
+/* 0.8.92 (owner): "fix the notes (revise) text in icon not aligned. Fix all icon to align": every shortcut icon sits in one fixed box, word under it on one line */
+#qtBar .qtB{justify-content:flex-start}
+#qtBar .qtB .ic:not(.qtDots){height:20px;width:100%;display:flex!important;align-items:center;justify-content:center;font-size:17px;line-height:1;overflow:visible;font-family:var(--emojiFont,inherit)}
+#qtBar .qtB .ic>img,#qtBar .qtB .ic>svg{width:19px;height:19px;max-width:19px;max-height:19px;display:block;margin:0 auto;object-fit:contain}
+#qtBar .qtB .lb{line-height:1.15;height:1.15em}
+#qtBar.qtTight .qtB .ic{height:17px}#qtBar.qtTight .qtB .ic>img,#qtBar.qtTight .qtB .ic>svg{width:16px;height:16px}
+#qtBar .qtB .ic.qtDots{width:auto;height:20px;justify-content:center}
+/* 0.8.92: Arabic course half banner (desert dusk) */
+.bn-arab .bnSc{background:radial-gradient(circle at 82% 28%,rgba(255,230,160,.35),transparent 42%),linear-gradient(135deg,#6b3a1a,#b8732e 55%,#e9b45a)}
+.bn-arab .bnSc::after{left:0;right:0;bottom:0;height:14px;background:radial-gradient(60% 100% at 30% 100%,rgba(80,40,10,.45),transparent 70%),radial-gradient(50% 100% at 80% 100%,rgba(80,40,10,.35),transparent 70%)}
+/* 0.8.92 (owner): Home grid in thirds so small shortcuts sit six a row (app.js wSpan) */
+#view .wgrid:not(.waPvG){grid-template-columns:repeat(24,minmax(0,1fr))}
+@media (min-width:840px){ #view .wgrid:not(.waPvG){grid-template-columns:repeat(48,minmax(0,1fr))} }
+/* 0.8.92 (owner): ‹ Back under the left notch, › Forward under the right one (only after Back) */
+.edgeNav{position:fixed;z-index:39;height:44px;width:32px;padding:0;border:1px solid var(--line);background:color-mix(in srgb,var(--card2) 70%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:var(--gold);font:700 26px/1 var(--uiFont,system-ui);box-shadow:0 2px 8px rgba(0,0,0,.3);opacity:.9}
+#edgeNvB{left:0;border-left:0;border-radius:0 14px 14px 0}#edgeNvF{right:0;border-right:0;border-radius:14px 0 0 14px}
+.edgeNav.hidden,body.sideOn .edgeNav,body.setOn .edgeNav,body.ib3dOn .edgeNav,body.dwOn .edgeNav{display:none}
+.edgeNav:active{transform:scale(.92)}
+body.scrolling #edgeNvB{transform:translateX(-100%)}body.scrolling #edgeNvF{transform:translateX(100%)}
+html[dir=rtl] #edgeNvB{left:auto;right:0;border-radius:14px 0 0 14px}html[dir=rtl] #edgeNvF{right:auto;left:0;border-radius:0 14px 14px 0}

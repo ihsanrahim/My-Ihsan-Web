@@ -313,8 +313,15 @@ window.UtilityMore = function(api){ A = api; L = api.L; E = api.E; num = api.num
       ["ocr","📑","Ambil teks","Text grabber","Gambar → teks (AI)","Photo → text (AI)"],
       ["elec","⚡","Elektrik","Electricity","Bil TNB & kos peralatan","TNB bill & appliance cost"],
       ["lux","🌓","Cahaya, warna & sudut","Light, colour & angle","Lux, pemilih warna, protraktor","Lux, colour picker, protractor"],
-      ["kawal","⌨️","Kekunci & Pad","Keyboard & Pad","Telefon jadi tetikus & papan kekunci PC / TV","Phone as a PC / TV mouse & keyboard"]],   // 0.8.83 (owner: "Put the new mouse here")
-    fn: {sci: vSci, meas: vMeas, room: vRoom, land: vLand, loan: vLoan, qr: vQr, ocr: vOcr, elec: vElec, lux: vLux, kawal: function(el){ var h = A.H(); if(h && h.kawal) h.kawal(el); }},
+      ["kawal","⌨️","Kekunci & Pad","Keyboard & Pad","Telefon jadi tetikus & papan kekunci PC / TV","Phone as a PC / TV mouse & keyboard"],   // 0.8.83 (owner: "Put the new mouse here")
+      // 0.8.85 (owner plan docs/plans/utility-five.md; "remove obd" = no Car Scanner)
+      ["alarm","⏰","Jam Loceng Super","Super Alarm","Subuh, tugasan bangun, taklimat pagi","Subuh, wake tasks, morning brief"],
+      ["irr","📡","Alat Kawalan Jauh","Universal Remote","Aircond, TV, Astro (IR)","Aircond, TV, Astro (IR)"],
+      ["wifi","📶","Peta Wi-Fi","Wi-Fi Map","Cari kawasan lemah di rumah","Find weak spots at home"],
+      ["cam","📹","Kamera Rumah","Home Camera","Telefon lama jadi kamera & monitor bayi","Old phone as camera & baby monitor"]],
+    fn: {sci: vSci, meas: vMeas, room: vRoom, land: vLand, loan: vLoan, qr: vQr, ocr: vOcr, elec: vElec, lux: vLux, kawal: function(el){ var h = A.H(); if(h && h.kawal) h.kawal(el); },
+      alarm: function(el){ var h = A.H(); if(h && h.kit) h.kit("alarm", el); }, irr: function(el){ var h = A.H(); if(h && h.kit) h.kit("irr", el); },
+      wifi: function(el){ var h = A.H(); if(h && h.kit) h.kit("wifi", el); }, cam: function(el){ var h = A.H(); if(h && h.kit) h.kit("cam", el); }},
     pure: {calcEval: calcEval, calcFmt: calcFmt, measDist: measDist, measHeight: measHeight, roomCalc: roomCalc, cans: cans, hav: hav, bearing: bearing, polyArea: polyArea, hpFlat: hpFlat, rule78: rule78, hpSettle: hpSettle, reducing: reducing, balanceAfter: balanceAfter, bill: bill, qrText: qrText, nearest: nearest, luxLabel: luxLabel}};
 };
 })();

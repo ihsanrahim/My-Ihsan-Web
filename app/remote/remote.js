@@ -14,7 +14,7 @@ function N(){ return H.N(); }
 function has(f){ var n=N(); return !!(n && typeof n[f]==="function"); }
 
 // ---------- settings ----------
-var DEF={spd:1, scr:1, nat:false, tap:true, vib:true, os:"win", layout:"us", vol:true, stay:true, awake:false, left:false, auto:true, macNav:true, devs:[], own:[]};
+var DEF={spd:1, scr:1, nat:false, tap:true, vib:true, os:"win", layout:"us", vol:true, stay:true, awake:false, left:false, auto:true, macNav:true, kb:"phone", devs:[], own:[]};
 function C(){ var S=H.S(); if(!S.kawal || typeof S.kawal!=="object") S.kawal={}; for(var k in DEF) if(S.kawal[k]===undefined) S.kawal[k]=JSON.parse(JSON.stringify(DEF[k])); return S.kawal; }
 function saveC(){ H.saveS(); }
 
@@ -146,8 +146,8 @@ function top(){ var d=ST.st==="on"?(ST.name||L("Peranti","Device")):(ST.st==="co
   return '<div class="kwTop"><span class="kwDot '+(ST.st==="on"?"on":ST.st==="connecting"||ST.st==="pairing"?"mid":"")+'"></span><div class="kwTn"><b>'+E(d)+'</b><small>'+(KIND==="net"?"Wi-Fi":"Bluetooth")+'</small></div>'+
     '<button class="kwTb" data-kgo="connect">'+L("Tukar","Change")+'</button><button class="kwTb kwIc" data-kgo="set" aria-label="'+L("Tetapan","Settings")+'">⚙</button></div>'; }
 function modeBar(){ return '<div class="kwModes">'+[["pad","🖱",L("Pad","Pad")],["keys","⌨",L("Kekunci","Keys")],["short","⚡",L("Pintasan","Shortcuts")]].map(function(x){ return '<button data-mode="'+x[0]+'" class="'+(MODE===x[0]?"on":"")+'"><span>'+x[1]+'</span>'+x[2]+'</button>'; }).join("")+'</div>'; }
-function mbtns(){ return '<div class="kwBtns"><button data-mb="1">'+L("Kiri","Left")+'</button><button data-mb="4" class="mid" aria-label="'+L("Tengah","Middle")+'">⊙<small>'+L("Tengah","Middle")+'</small></button><button data-mb="2">'+L("Kanan","Right")+'</button></div>'+
-  '<div class="kwNav"><button data-mb="8">← '+L("Undur","Back")+'</button><button data-mb="16">'+L("Maju","Forward")+' →</button></div>'; }
+// 0.8.92 (owner: "Make the back button left of left button and forward on right of right button, squeeze to become 1 row")
+function mbtns(){ return '<div class="kwBtns kw5"><button data-mb="8" class="nav" aria-label="'+L("Undur","Back")+'">←<small>'+L("Undur","Back")+'</small></button><button data-mb="1">'+L("Kiri","Left")+'</button><button data-mb="4" class="mid" aria-label="'+L("Tengah","Middle")+'">⊙<small>'+L("Tengah","Middle")+'</small></button><button data-mb="2">'+L("Kanan","Right")+'</button><button data-mb="16" class="nav" aria-label="'+L("Maju","Forward")+'">→<small>'+L("Maju","Forward")+'</small></button></div>'; }
 function padHtml(mini){ return '<div class="kwPadW'+(mini?" mini":"")+'"><div class="kwPad" id="kwPad">'+(mini?'':'<div class="kwHint">'+L("1 jari gerak · ketik klik · 2 jari skrol / klik kanan · 3 jari ketik tengah · leret 3 jari undur / maju","1 finger move · tap click · 2 fingers scroll / right click · 3-finger tap middle · 3-finger swipe back / forward")+'</div>')+'</div><div class="kwScroll" aria-label="'+L("Skrol","Scroll")+'"><i></i></div></div>'; }
 function keyRow(){ var os=C().os, g=os==="mac"?"⌘":os==="cros"?"🔍":"⊞";
   return '<div class="kwKeys">'+[["esc","Esc"],["tab","Tab"]].map(function(x){ return '<button data-k="'+x[0]+'">'+x[1]+'</button>'; }).join("")+
@@ -156,8 +156,65 @@ function keyRow(){ var os=C().os, g=os==="mac"?"⌘":os==="cros"?"🔍":"⊞";
     '<button data-fk="1">F1–F12</button></div>'; }
 function osSeg(){ var os=C().os; return '<div class="kwSeg">'+[["win","Windows"],["mac","Mac"],["cros","ChromeOS"],["tv","TV"]].map(function(x){ return '<button data-os="'+x[0]+'" class="'+(os===x[0]?"on":"")+'">'+x[1]+'</button>'; }).join("")+'</div>'; }
 
-function pgPad(){ return top()+'<div class="kwBody'+(C().left?" left":"")+'">'+padHtml(false)+mbtns()+'</div>'+modeBar(); }
-function pgKeys(){ return top()+'<div class="kwBody">'+padHtml(true)+'<div class="kwField"><input id="kwIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+E(L("Taip di sini, ia dihantar terus","Type here, it is sent as you type"))+'">'+(has("listen")?'<button id="kwMic" aria-label="'+L("Cakap","Speak")+'">🎤</button>':'')+'</div>'+keyRow()+'<div class="kwFk hidden" id="kwFk">'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(i){ return '<button data-k="f'+i+'">F'+i+'</button>'; }).join("")+'</div></div>'+modeBar(); }
+function pgPad(){ return top()+'<div class="kwBody'+(C().left?" left":"")+'">'+padHtml(false)+'<div class="kwGrip" role="slider" tabindex="0" aria-label="'+E(L("Tinggi pad: seret, ketik dua kali untuk penuh","Pad height: drag, double-tap for full"))+'"><i></i></div>'+mbtns()+'</div>'+modeBar(); }
+// 0.8.92 (owner: "Make the pad height resizable, default to maximise and push button down to fill empty space below"): the pad grows
+// until the mode bar sits just above the floating ring / star line; the grip under it sets a smaller height (C().padH, null = full)
+function padMax(w){ var last=ROOT.lastElementChild, lim=(window.ibFloatTop?window.ibFloatTop():innerHeight)-50; if(!last) return 0;
+  var r=w.getBoundingClientRect(), k=padK(w); return Math.round((r.height+(lim-last.getBoundingClientRect().bottom))/k); }
+function padK(w){ var r=w.getBoundingClientRect(); return w.offsetHeight&&r.height ? r.height/w.offsetHeight : 1; }   // the page can be zoomed (text size): screen px per CSS px
+function fitPad(){ if(!ROOT || !document.body.contains(ROOT)) return; var w=ROOT.querySelector(".kwPadW:not(.mini)"); if(!w) return; w.style.height=""; var mx=Math.max(160, padMax(w)), h=C().padH?Math.max(160, Math.min(mx, C().padH)):mx; w.style.height=h+"px"; return mx; }
+function bindGrip(g){ var w=ROOT.querySelector(".kwPadW:not(.mini)"); if(!g || !w) return; var y0=0, h0=0, mx=0, on=false, lastT=0, kk=1;
+  var down=function(e){ var t=e.touches?e.touches[0]:e; on=true; fitPad.busy=1; y0=t.clientY; h0=w.offsetHeight; mx=fitPad()||h0; kk=padK(w); w.style.height=h0+"px"; g.classList.add("on"); if(e.cancelable) e.preventDefault(); };
+  var move=function(e){ if(!on) return; var t=e.touches?e.touches[0]:e; var h=Math.max(160, Math.min(mx, h0+(t.clientY-y0)/kk)); w.style.height=h+"px"; if(e.cancelable) e.preventDefault(); };
+  var up=function(){ if(!on) return; on=false; fitPad.busy=0; g.classList.remove("on"); var h=w.offsetHeight; C().padH=h>=mx-6?null:Math.round(h); saveC(); var n=Date.now(); if(n-lastT<350){ C().padH=null; saveC(); fitPad(); } lastT=n; };
+  g.addEventListener("touchstart", down, {passive:false}); g.addEventListener("touchmove", move, {passive:false}); g.addEventListener("touchend", up); g.addEventListener("touchcancel", up);
+  g.addEventListener("mousedown", function(e){ down(e); var mm=function(ev){ move(ev); }, mu=function(){ up(); removeEventListener("mousemove", mm); removeEventListener("mouseup", mu); }; addEventListener("mousemove", mm); addEventListener("mouseup", mu); }); }
+// ---------- 0.8.84 on-screen Windows / Mac keyboard (owner: "Also offer besides phone, windows & mac keyboard") ----------
+// Each key sends its HID usage, so the computer's own layout decides the letter (Malay, Arabic, AZERTY … work, Bluetooth too).
+// Row item: [id, label, shifted label, width]. "m:ctrl" etc. are the sticky modifiers (as on the phone row).
+var KBU={"`":0x35,"-":0x2D,"=":0x2E,"[":0x2F,"]":0x30,"\\":0x31,";":0x33,"'":0x34,",":0x36,".":0x37,"/":0x38,caps:0x39,space:0x2C,prt:0x46,ins:0x49};
+function kbUsage(id){ if(/^[a-z]$/.test(id)) return 4+id.charCodeAt(0)-97; if(/^[1-9]$/.test(id)) return 0x1E+(+id)-1; if(id==="0") return 0x27; return KBU[id]||K[id]||0; }
+function kbRows(mac){ var r=[], i, f=[["esc",mac?"esc":"Esc","",1.2]];
+  for(i=1;i<=12;i++) f.push(["f"+i,"F"+i,"",1]);
+  if(!mac) f.push(["prt","PrtSc","",1.3]);
+  r.push(f);
+  var n=[["`","`","~",1]], sh="!@#$%^&*()", d="1234567890";
+  for(i=0;i<10;i++) n.push([d[i], d[i], sh[i], 1]);
+  n.push(["-","-","_",1],["=","=","+",1],["bksp",mac?"delete":"⌫","",1.8]); r.push(n);
+  var q=[["tab",mac?"tab":"Tab","",1.5]]; "qwertyuiop".split("").forEach(function(c){ q.push([c,c,c.toUpperCase(),1]); });
+  q.push(["[","[","{",1],["]","]","}",1],["\\","\\","|",1.3]); r.push(q);
+  var a=[["caps",mac?"caps":"Caps","",1.8]]; "asdfghjkl".split("").forEach(function(c){ a.push([c,c,c.toUpperCase(),1]); });
+  a.push([";",";",":",1],["'","'","\"",1],["enter",mac?"return ↩":"Enter ↵","",2]); r.push(a);
+  var z=[["m:shift",mac?"⇧ shift":"⇧ Shift","",2.3]]; "zxcvbnm".split("").forEach(function(c){ z.push([c,c,c.toUpperCase(),1]); });
+  z.push([",",",","<",1],[".",".",">",1],["/","/","?",1],["up","↑","",1],["m:shift","⇧","",1.3]); r.push(z);
+  r.push(mac?[["m:ctrl","⌃ ctrl","",1.4],["m:alt","⌥ opt","",1.4],["m:gui","⌘ cmd","",1.6],["space","","",5],["m:gui","⌘","",1.2],["m:alt","⌥","",1.1],["left","←","",1],["down","↓","",1],["right","→","",1]]
+    :[["m:ctrl","Ctrl","",1.4],["m:gui","⊞ Win","",1.4],["m:alt","Alt","",1.2],["space","","",5.1],["m:alt","Alt","",1.2],["m:ctrl","Ctrl","",1.3],["left","←","",1],["down","↓","",1],["right","→","",1]]);
+  r.push(mac?[["home","home","",1],["end","end","",1],["pgup","page ↑","",1],["pgdn","page ↓","",1],["del","⌦ delete","",1.2]]
+    :[["ins","Ins","",1],["del","Del","",1],["home","Home","",1],["end","End","",1],["pgup","PgUp","",1],["pgdn","PgDn","",1]]);
+  return r; }
+function kbHtml(mac){ var shf=!!STK.shift;
+  return '<div class="kwKb'+(mac?" mac":"")+'" id="kwKb">'+kbRows(mac).map(function(row, ri){ return '<div class="kwKr'+(ri===0||ri===6?" sm":"")+'">'+row.map(function(k){
+      var m=k[0].indexOf("m:")===0, lab=shf && k[2]?k[2]:k[1];
+      return '<button style="flex:'+k[3]+'" '+(m?'data-kmod="'+k[0].slice(2)+'"':'data-kb="'+E(k[0])+'"')+(k[0]==="space"?' aria-label="'+E(L("Ruang","Space"))+'"':'')+'>'+E(lab)+'</button>'; }).join("")+'</div>'; }).join("")+'</div>'; }
+function kbSeg(){ var v=C().kb; return '<div class="kwSeg kwKbSeg">'+[["phone","📱 "+L("Telefon","Phone")],["win","⊞ Windows"],["mac","⌘ Mac"]].map(function(x){ return '<button data-kbs="'+x[0]+'" class="'+(v===x[0]?"on":"")+'">'+E(x[1])+'</button>'; }).join("")+'</div>'; }
+// Shift shows the shifted symbols (! @ # … A B C) while it is on
+function kbLabels(kb){ var mac=kb.classList.contains("mac"), shf=!!STK.shift, btns=kb.querySelectorAll(".kwKr");
+  kbRows(mac).forEach(function(row, ri){ var bs=btns[ri] && btns[ri].children; if(!bs) return; row.forEach(function(k, ki){ if(k[2] && bs[ki]) bs[ki].textContent=shf?k[2]:k[1]; }); }); }
+// hold a key = it repeats, as on a real keyboard (the modifiers of the first press are kept)
+var kbRep=null;
+function kbStop(){ if(kbRep){ clearTimeout(kbRep.t); clearInterval(kbRep.i); kbRep=null; } }
+function kbBind(el){ var kb=el.querySelector("#kwKb"); if(!kb) return;
+  kb.querySelectorAll("[data-kb]").forEach(function(b){ var u=kbUsage(b.getAttribute("data-kb"));
+    b.addEventListener("pointerdown", function(e){ e.preventDefault(); if(!u || !live()) return; kbStop(); var m=sticky(); try{ T().key(m, u); }catch(er){} buzz(); b.classList.add("dn");
+      setTimeout(function(){ kbLabels(kb); }, 0);
+      var r={t:0, i:0}; kbRep=r; r.t=setTimeout(function(){ r.i=setInterval(function(){ if(!live() || kbRep!==r){ clearInterval(r.i); return; } try{ T().key(m, u); }catch(er){} }, 60); }, 420); });
+    var up=function(){ b.classList.remove("dn"); kbStop(); };
+    b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up); b.addEventListener("pointerleave", up); });
+  kb.querySelectorAll("[data-kmod]").forEach(function(b){ b.addEventListener("click", function(){ setTimeout(function(){ kbLabels(kb); }, 0); }); }); }
+
+function pgKeys(){ var kb=C().kb;
+  if(kb==="win" || kb==="mac") return top()+'<div class="kwBody">'+padHtml(true)+kbSeg()+kbHtml(kb==="mac")+'<p class="kwTip">'+L("Pusingkan telefon untuk kekunci lebih besar. Tahan kekunci untuk ulang.","Turn the phone sideways for bigger keys. Hold a key to repeat.")+'</p></div>'+modeBar();
+  return top()+'<div class="kwBody">'+padHtml(true)+kbSeg()+'<div class="kwField"><input id="kwIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+E(L("Taip di sini, ia dihantar terus","Type here, it is sent as you type"))+'">'+(has("listen")?'<button id="kwMic" aria-label="'+L("Cakap","Speak")+'">🎤</button>':'')+'</div>'+keyRow()+'<div class="kwFk hidden" id="kwFk">'+[1,2,3,4,5,6,7,8,9,10,11,12].map(function(i){ return '<button data-k="f'+i+'">F'+i+'</button>'; }).join("")+'</div></div>'+modeBar(); }
 function pgShort(){ var s=SC(), own=C().own;
   return top()+'<div class="kwBody">'+osSeg()+
     '<div class="kwH">'+L("Sunting","Edit")+'</div><div class="kwGrid">'+s.edit.map(function(x,i){ return scBtn(x,i,"edit"); }).join("")+'</div>'+
@@ -200,20 +257,24 @@ function pgConnect(){ var bt=canBt(), c=C(), tab=PAGE==="wifi"||bt==="ios"||bt==
     '<ol class="kwSteps"><li>'+L("Di komputer, muat turun program percuma ","On the computer, download the free program ")+'<b>My Ihsan Kawal</b>: <button class="kwLink in" id="kwGet">myihsan.app/kawal</button></li><li>'+L("Buka program itu. Ia menunjukkan kod QR dan kod 6 aksara.","Open it. It shows a QR code and a 6-character code.")+'</li><li>'+L("Imbas QR, atau pilih komputer di bawah dan taip kod.","Scan the QR, or pick the computer below and type the code.")+'</li></ol>'+
     (canNet()?'<button class="btn gold full" id="kwScan">📷 '+L("Imbas kod QR","Scan the QR code")+'</button>':'')+found+'<div class="kwNote">'+L("Telefon dan komputer mesti di Wi-Fi yang sama. Tiada data keluar dari rangkaian anda.","The phone and computer must be on the same Wi-Fi. No data leaves your network.")+'</div>')+saved+'</div>'; }
 
-function render(){ if(!ROOT) return; var p=PAGE;
+function render(){ if(!ROOT) return; kbStop(); var p=PAGE;
   if((p==="pad"||p==="keys"||p==="short") && !live()) p=PAGE="connect";
-  ROOT.className="kwRoot kw-"+p+(C().left?" kwLeft":"");
+  ROOT.className="kwRoot kw-"+p+" kwm-"+MODE+(C().left?" kwLeft":"");
   ROOT.innerHTML=p==="set"?pgSet():p==="connect"||p==="wifi"?pgConnect():MODE==="keys"?pgKeys():MODE==="short"?pgShort():pgPad();
-  bind(); paintMods(); }
+  bind(); paintMods(); fitPad(); setTimeout(fitPad, 60); setTimeout(fitPad, 400); }
+addEventListener("resize", function(){ setTimeout(fitPad, 80); });
+window.kwFitPad = function(){ if(!fitPad.busy) try{ fitPad(); }catch(e){} };   // ai/tanyabtn.js calls this each time the floating line moves
 function go(p){ if(p==="back"){ p=live()?"pad":"connect"; } if(p==="pad"||p==="keys"||p==="short"){ if(p!=="pad") MODE=p; PAGE="pad"; } else PAGE=p; if(p==="wifi") netFind(); render(); }
 
 function bind(){ var el=ROOT;
   el.querySelectorAll("[data-kgo]").forEach(function(b){ b.onclick=function(){ go(b.getAttribute("data-kgo")); }; });
   el.querySelectorAll("[data-mode]").forEach(function(b){ b.onclick=function(){ MODE=b.getAttribute("data-mode"); render(); }; });
-  var pad=el.querySelector("#kwPad"); if(pad) bindPad(pad);
+  var pad=el.querySelector("#kwPad"); if(pad) bindPad(pad); bindGrip(el.querySelector(".kwGrip"));
   bindBtns(el);
   el.querySelectorAll("[data-k]").forEach(function(b){ b.onclick=function(){ key(0, K[b.getAttribute("data-k")]); buzz(); }; });
   el.querySelectorAll("[data-kmod]").forEach(function(b){ b.onclick=function(){ var k=b.getAttribute("data-kmod"); STK[k]=((STK[k]||0)+1)%3; paintMods(); }; });
+  el.querySelectorAll("[data-kbs]").forEach(function(b){ b.onclick=function(){ C().kb=b.getAttribute("data-kbs"); saveC(); render(); }; });
+  kbBind(el);
   var fk=el.querySelector("[data-fk]"); if(fk) fk.onclick=function(){ el.querySelector("#kwFk").classList.toggle("hidden"); };
   var f=el.querySelector("#kwIn"); if(f){ bindField(f); setTimeout(function(){ try{ f.focus(); }catch(e){} }, 60); }
   var mic=el.querySelector("#kwMic"); if(mic) mic.onclick=function(){ var hs=function(r){ if(!r) return; if(r.err){ H.off("speech", hs); mic.classList.remove("rec"); return; } if(r["final"] && r.t){ H.off("speech", hs); mic.classList.remove("rec"); typed(r.t+" "); } };
@@ -293,6 +354,6 @@ window.Kawal={
     if(!C().stay && live()) disconnect(); ROOT=null; },
   back:function(){ if(!ROOT || !document.body.contains(ROOT)) return false; if(document.querySelector(".kwSheet")){ closeSheet(); return true; } if(PAGE==="set"){ go("back"); return true; } if(PAGE==="wifi" && canBt()==="ok"){ go("connect"); return true; } if(PAGE==="pad" && MODE!=="pad"){ MODE="pad"; render(); return true; } return false; },
   // for tests
-  _t:{usageOf:usageOf, nav:nav, typed:typed, flush:flush, onEv:onEv, state:function(){ return {page:PAGE, mode:MODE, kind:KIND, st:ST.st}; }}
+  _t:{usageOf:usageOf, kbUsage:kbUsage, nav:nav, typed:typed, flush:flush, onEv:onEv, state:function(){ return {page:PAGE, mode:MODE, kind:KIND, st:ST.st}; }}
 };
 })();

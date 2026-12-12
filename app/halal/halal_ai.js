@@ -115,7 +115,20 @@ var FALLBACK = {
   openai:["gpt-4.1-mini","gpt-4o-mini"], mistral:["mistral-small-latest","pixtral-12b-2409"], xai:["grok-4","grok-3-mini"],
   anthropic:["claude-haiku-5-5"], qwen:["qwen-vl-plus","qwen-vl-max"], deepseek:["deepseek-chat"]
 };
-function fallbacks(prov, used){ var l = liveIds(prov).concat([PROV[prov] ? PROV[prov].model : ""], FALLBACK[prov]||[]); return l.filter(function(m, i){ return m && m!==used && l.indexOf(m)===i; }); }
+// 0.8.87 (owner: "fallback also good selection to ensure all models always work"): strong general models first when the key has them,
+// a model that worked last time next, and a model that failed with "not found" in the last day is skipped.
+var PREF = {
+  openrouter:["google/gemini-2.5-flash","openai/gpt-4.1-mini","google/gemini-2.5-flash-lite","openai/gpt-4o-mini","anthropic/claude-haiku-4.5","deepseek/deepseek-chat-v3.1","meta-llama/llama-4-maverick","qwen/qwen3-235b-a22b-2507","google/gemma-3-27b-it:free","meta-llama/llama-4-scout:free"],
+  gemini:["gemini-2.5-flash","gemini-2.5-flash-lite","gemini-2.0-flash"], groq:["llama-3.3-70b-versatile","meta-llama/llama-4-maverick-17b-128e-instruct","meta-llama/llama-4-scout-17b-16e-instruct"],
+  mistral:["mistral-medium-latest","mistral-small-latest"], openai:["gpt-4.1-mini","gpt-4o-mini"], deepseek:["deepseek-chat"]};
+function hKey(p, m){ return p + "|" + m; }
+function isBad(p, m){ var c = cfg(), t = c.badM && c.badM[hKey(p, m)]; return !!t && Date.now() - t < 864e5; }
+function markBad(p, m){ if(!m) return; var c = cfg(); c.badM = c.badM || {}; c.badM[hKey(p, m)] = Date.now(); if(c.okM && c.okM[p] === m) delete c.okM[p]; saveCfg(c); }
+function markOk(p, m){ if(!m) return; var c = cfg(), ch = false; c.okM = c.okM || {}; if(c.okM[p] !== m){ c.okM[p] = m; ch = true; } if(c.badM && c.badM[hKey(p, m)]){ delete c.badM[hKey(p, m)]; ch = true; } if(ch) saveCfg(c); }
+function okModel(p){ var c = cfg(); return c.okM && c.okM[p] || ""; }
+function fallbacks(prov, used){ var live = liveIds(prov), pref = (PREF[prov] || []).filter(function(m){ return !live.length || live.indexOf(m) >= 0; });
+  var l = pref.concat([okModel(prov)], live, [PROV[prov] ? PROV[prov].model : ""], FALLBACK[prov]||[]);
+  return l.filter(function(m, i){ return m && m!==used && l.indexOf(m)===i && !isBad(prov, m); }); }
 // 0.2.13: the models this key really has (from the provider's /models), best first; kept for a day in the settings.
 // Built-in names go out of date when a provider retires models, so the live list always wins.
 function rankModels(prov, ids){
@@ -130,7 +143,8 @@ function rankModels(prov, ids){
   return ids.slice().sort(function(a, b){ return score(b) - score(a); });
 }
 function liveIds(prov){ var c = cfg(), l = c.live && c.live[prov]; return l && l.ids && Date.now() - l.t < 864e5 ? l.ids : []; }
-function rememberLive(prov, list){ if(!list || !list.length) return; var c = cfg(); c.live = c.live || {}; c.live[prov] = {t:Date.now(), ids:rankModels(prov, list.map(function(m){ return m.id; })).slice(0, 12)}; saveCfg(c); }
+function rememberLive(prov, list){ if(!list || !list.length) return; var c = cfg(); c.live = c.live || {}; var all = list.map(function(m){ return m.id; }), top = rankModels(prov, all).slice(0, 12), pref = (PREF[prov] || []).filter(function(m){ return all.indexOf(m) >= 0 && top.indexOf(m) < 0; });
+  c.live[prov] = {t:Date.now(), ids:top.concat(pref)}; saveCfg(c); }
 // best model to use for a provider: the person's choice when that provider is theirs, else the best live one, else the default
 function bestModel(prov){ var c = cfg(); if(c.prov===prov && c.models[prov]) return modelOf(c); return liveIds(prov)[0] || (PROV[prov] ? PROV[prov].model : ""); }
 function retryAfter(body){ var m = /retry(?:Delay| in)["\s:]*"?(\d+(?:\.\d+)?)\s*s/i.exec(String(body||"")); return m ? parseFloat(m[1]) : 0; }
@@ -143,7 +157,7 @@ function post(c, body){
   var first = body.model, tried = 0, waited = false, list = null, why = "";
   var go = function(){ return post0(c, body).then(function(d){
     d.model = body.model;
-    var bad = (d.status===400 || d.status===404) && /model/i.test(String(d.body||"")), busy = d.status===429 || d.status===503 || d.status===529;
+    var bad = d.status===404 || (d.status===400 && /model|endpoint|does not exist|not supported/i.test(String(d.body||""))), busy = d.status===429 || d.status===503 || d.status===529;
     d.tried = triedSet.slice();
     // 0.2.16: a slow answer (timeout) is repeated once; a provider that does not take reasoning_effort is asked again without it
     if(d.status===0 && /timeout|timed out/i.test(String(d.body||"")) && !timedOut){ timedOut = true; return go(); }
@@ -151,7 +165,8 @@ function post(c, body){
     // 0.2.14: no credit / billing on the whole account: another model cannot help, stop here
     // (Gemini's per-model limit also says "check your plan and billing", so it is NOT matched here: other models may still work)
     if(d.status===402 || (c.prov!=="gemini" && busy && /insufficient_quota|insufficient[_ ]balance|credit balance is too low|purchase credits|payment required/i.test(String(d.body||"")))){ d.account = "nocredit"; return d; }
-    if(!bad && !busy) { if(body.model!==first){ d.fixedModel = body.model; d.fixedWhy = why; d.firstModel = first; } return d; }
+    if(bad) markBad(c.prov, body.model);
+    if(!bad && !busy) { if(d.status>=200 && d.status<300) markOk(c.prov, body.model); if(body.model!==first){ d.fixedModel = body.model; d.fixedWhy = why; d.firstModel = first; } return d; }
     if(busy && !waited){ var ra = retryAfter(d.body); if(ra > 0 && ra <= 15){ waited = true; return wait(ra + 0.5).then(go); } }
     if(bad && body.model===first){ var c2 = cfg(); if(c2.prov===c.prov && cleanModel(c.prov, c2.models[c.prov])===first){ c2.models[c.prov] = ""; saveCfg(c2); } }
     if(!why) why = bad ? "name" : "limit";
@@ -166,6 +181,8 @@ function post(c, body){
     return tryNext() || d;
   }); };
   var fetched = false, triedSet = [first], timedOut = false;
+  // 0.8.87: a model that failed with "not found" today is not tried first again; the one that worked last time goes first
+  if(isBad(c.prov, first)){ var alt = okModel(c.prov) || fallbacks(c.prov, first)[0]; if(alt){ body.model = alt; triedSet.push(alt); why = "name"; } }
   return go();
 }
 function post0(c, body){
@@ -186,6 +203,7 @@ function errMsg(d, L2){
   if(s===0 && /timeout|timed out/i.test(b)) return L2("AI mengambil masa terlalu lama untuk menjawab (dicuba dua kali). Cuba lagi, atau pilih model yang lebih pantas (⭐ \"flash\" atau \"lite\").","The AI took too long to answer (tried twice). Try again, or choose a faster model (⭐ \"flash\" or \"lite\").");
   if(s===0) return L2("Tiada sambungan internet atau pelayan tidak dapat dihubungi.","No internet connection, or the server could not be reached.");
   if(s===401||s===403) return L2("Kunci API ditolak. Semak kunci dalam tetapan AI.","The API key was refused. Check the key in the AI settings.");
+  if(s===404 && /data policy|privacy/i.test(b)) return L2("Tetapan privasi OpenRouter anda menyekat model ini. Benarkan di openrouter.ai/settings/privacy, atau pilih model lain.","Your OpenRouter privacy settings block this model. Allow it at openrouter.ai/settings/privacy, or choose another model.");
   if(s===404) return L2("Model tidak dijumpai. Tukar nama model dalam tetapan AI.","Model not found. Change the model name in the AI settings.");
   var who = d.prov ? (PROV[d.prov]||{}).name || d.prov : "";
   if(d.account==="nocredit"){
@@ -318,7 +336,7 @@ var NOKEEP={bookocr:1};
 function keepImgs(id, messages){ var out=[]; if(!window.Att || !Att.keep || NOKEEP[id]) return out; (messages||[]).forEach(function(m){ if(!Array.isArray(m.content)) return; m.content.forEach(function(p){ var u=p && p.type==="image_url" && p.image_url ? String(p.image_url.url||"") : ""; if(/^data:image\//.test(u)) out.push(Att.keep(u, {src:id, ai:true})); }); }); return out; }
 function run(id, messages, opt, step){ opt=opt||{}; var kept=[]; try{ kept=keepImgs(id, messages); }catch(e){} var f=FEAT[id]||FEAT.ask, img=hasImg(messages), list=runChain(id, img, opt.only), i=0, errs=[], t0=Date.now(), L2=opt.L2||function(a,b){ return b; };
   var job=!opt.quiet && window.AIRun && window.AIRun.start ? window.AIRun.start(id, img) : null; if(job) job.att=kept;   /* the progress pill shows the picture being read */
-  var fin=function(ok){ if(job) job.end(ok); };
+  var fin=function(ok, er){ if(job) job.end(ok, er); };
   if(!list.length){ fin(false); return Promise.reject(new Error(L2("Tiada AI yang sesuai. Tambah kunci dalam Tetapan › AI.","No suitable AI. Add a key in Settings › AI."))); }
   var tryOne=function(e, k, again){
     if(job && job.dead) return Promise.reject(Object.assign(new Error(L2("Dibatalkan","Cancelled")), {cancel:true}));
@@ -351,5 +369,5 @@ function run(id, messages, opt, step){ opt=opt||{}; var kept=[]; try{ kept=keepI
   return next().then(function(r){ fin(true); return r; }, function(e){ fin(false, e); throw e; }); }
 // older entry points keep their shape
 function complete(messages, maxTok, L2, prov, feat){ return run(feat || "ask", messages, {max_tokens:maxTok||3000, only:prov||"", L2:L2}); }
-window.HalalAI = {ANDROID:AND, APPS:APPS, complete:complete, errMsg:errMsg, MODELS:MODELS, FALLBACK:FALLBACK, listModels:listModels, rememberLive:rememberLive, rankModels:rankModels, bestModel:bestModel, liveIds:liveIds, cleanModel:cleanModel, sharePrompt:sharePrompt, login:login, orModels:orModels, PROV:PROV, cfg:cfg, saveCfg:saveCfg, ready:ready, ask:ask, chat:chat, chatChain:chatChain, writeChain:writeChain, askChain:askChain, run:run, runChain:runChain, featCfg:featCfg, featLabel:featLabel, FEATS:FEATS, FEAT:FEAT, ORDER:ORDER, usable:usable, shortName:shortName, modelFor:modelFor, chatProvider:chatProvider, urlOf:urlOf, modelOf:modelOf, _on:null, _off:null};
+window.HalalAI = {ANDROID:AND, APPS:APPS, complete:complete, errMsg:errMsg, MODELS:MODELS, FALLBACK:FALLBACK, listModels:listModels, rememberLive:rememberLive, rankModels:rankModels, bestModel:bestModel, liveIds:liveIds, isBad:isBad, markBad:markBad, markOk:markOk, okModel:okModel, fallbacks:fallbacks, PREF:PREF, cleanModel:cleanModel, sharePrompt:sharePrompt, login:login, orModels:orModels, PROV:PROV, cfg:cfg, saveCfg:saveCfg, ready:ready, ask:ask, chat:chat, chatChain:chatChain, writeChain:writeChain, askChain:askChain, run:run, runChain:runChain, featCfg:featCfg, featLabel:featLabel, FEATS:FEATS, FEAT:FEAT, ORDER:ORDER, usable:usable, shortName:shortName, modelFor:modelFor, chatProvider:chatProvider, urlOf:urlOf, modelOf:modelOf, _on:null, _off:null};
 })();

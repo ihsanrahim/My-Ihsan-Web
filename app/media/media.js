@@ -29,10 +29,11 @@ if(NATIVE){
   var A=new Audio(), meta={}, wst="idle";
   A.addEventListener("playing",function(){ wst="playing"; }); A.addEventListener("pause",function(){ if(wst!=="idle") wst="paused"; });
   A.addEventListener("waiting",function(){ wst="loading"; }); A.addEventListener("error",function(){ if(wst!=="idle") wst="error"; }); A.addEventListener("ended",function(){ wst="ended"; });
-  P={ play:function(o){ meta=o; wst="loading"; A.src=o.url; A.playbackRate=1; try{ A.currentTime=(o.start||0)/1000; }catch(e){} A.play().catch(function(){ wst="error"; }); },
-      cmd:function(c,v){ if(c==="toggle"){ if(A.paused){ A.play().catch(function(){}); } else A.pause(); } else if(c==="pause") A.pause(); else if(c==="resume") A.play().catch(function(){});
+  P={ play:function(o){ if(window.QWeb) try{ QWeb.cmd("stop",0); }catch(e){} meta=o; wst="loading"; A.src=o.url; A.playbackRate=1; try{ A.currentTime=(o.start||0)/1000; }catch(e){} A.play().catch(function(){ wst="error"; }); },
+      cmd:function(c,v){ if(wst==="idle" && window.QWeb){ var qs=QWeb.state(); if(qs && qs.st!=="idle"){ QWeb.cmd(c,v); return; } }   // 0.8.92: Quran on iPhone / web
+        if(c==="toggle"){ if(A.paused){ A.play().catch(function(){}); } else A.pause(); } else if(c==="pause") A.pause(); else if(c==="resume") A.play().catch(function(){});
         else if(c==="stop"){ A.pause(); A.removeAttribute("src"); wst="idle"; meta={}; } else if(c==="seek") A.currentTime=v/1000; else if(c==="skip") A.currentTime=Math.max(0,A.currentTime+v/1000); else if(c==="speed") A.playbackRate=v/100; },
-      state:function(){ return {st:wst, url:meta.url||"", title:meta.title||"", artist:meta.artist||"", art:meta.art||"", icy:"", key:meta.key||"", live:!!meta.live,
+      state:function(){ if(wst==="idle" && window.QWeb){ var qs=QWeb.state(); if(qs && qs.st!=="idle") return qs; } return {st:wst, url:meta.url||"", title:meta.title||"", artist:meta.artist||"", art:meta.art||"", icy:"", key:meta.key||"", live:!!meta.live,
         pos:Math.round((A.currentTime||0)*1000), dur:meta.live||!isFinite(A.duration)?0:Math.round(A.duration*1000), speed:A.playbackRate||1}; } };
 }
 function playing(){ return M.st.st==="playing"||M.st.st==="loading"; }

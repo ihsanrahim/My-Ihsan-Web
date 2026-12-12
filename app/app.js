@@ -1,4 +1,4 @@
-/* My Ihsan app - prototype 0.8.83 */
+/* My Ihsan app - prototype 0.8.93 */
 /* 0.7.49 security: the AI keys inside ihsan_halal_ai are kept encrypted in the Android Keystore (Native.secSet/secGet); localStorage holds the settings without the keys. Every caller still reads and writes the same item. */
 (function(){ try{ var N=window.Native; if(!N || !N.secSet || !window.Storage) return; var K="ihsan_halal_ai", gi=Storage.prototype.getItem, si=Storage.prototype.setItem;
   function keysOf(c){ return c && c.keys && typeof c.keys==="object" ? c.keys : null; }
@@ -580,12 +580,17 @@ var QT_MAX=10;
 function qtOn(){ return view==="home" && !S.senior && !S.kidLock && !railOn(); }
 function qtList(){ sideBuild(); return (SD.fav||[]).filter(function(id){ return sideLb[id]; }).slice(0, QT_MAX); }
 function qtTxt(x){ return String(x==null?"":x).replace(/<[^>]+>/g,"").trim(); }
-function qtabsDraw(nav){ var old=document.getElementById("qtBar"); if(old) old.remove(); if(!nav || !qtOn()) return; var l=qtList(), n=l.length, items=n+(n<QT_MAX?1:0);
+function qtAllBtn(cls){ return '<button class="'+cls+(dwOpen_()?' on':'')+'" id="qtAll" aria-label="'+L2x("Semua aplikasi","All apps")+'"><span class="ic qtDots">'+new Array(10).join("<i></i>")+'</span><span class="lb">'+L2x("Semua","All apps")+'</span></button>'; }
+function qtabsDraw(nav){ var old=document.getElementById("qtBar"); if(old) old.remove(); var ra=document.getElementById("qtAll"); if(ra) ra.remove();
+  // 0.8.91: on a foldable the tabs are a side rail and there is no shortcut row, so ▦ All apps sits in the rail under Suite (Home only)
+  if(nav && !qtOn() && railOn() && view==="home" && !barEdit){ nav.insertAdjacentHTML("beforeend", qtAllBtn("g3d railAll")); nav.querySelector("#qtAll").onclick=function(e){ e.stopPropagation(); N.vibrate(10); drawer(); }; }
+  if(!nav || !qtOn()) return; var l=qtList(), n=l.length, items=n+(n<QT_MAX?1:0)+1;   // +1: the ▦ All apps button (0.8.91)
   // 0.5.93 (owner): its own transparent row floating just above the tab row (the tab row itself stays as it is)
   var row=document.createElement("div"); row.id="qtBar"; row.className="qtRow"+(items>6?" qtTight":""); row.style.setProperty("--qtn", Math.max(6, items));
   row.innerHTML=l.map(function(id, i){ var lb=sideLb[id]||["⭐",""]; return '<button class="qtB" data-qt="'+i+'" title="'+esc(qtTxt(lb[1]))+'"><span class="ic">'+(lb[0]||"⭐")+'</span><span class="lb">'+esc(qtTxt(lb[1]))+'</span></button>'; }).join("")+
-    (n<QT_MAX?'<button class="qtB qtAdd" id="qtAdd" aria-label="'+L2x("Tambah kegemaran dari menu kandungan","Add a favourite from the contents menu")+'"><span class="ic">＋</span></button>':'');
-  document.getElementById("app").appendChild(row); row.style.bottom=navH()+"px";
+    (n<QT_MAX?'<button class="qtB qtAdd" id="qtAdd" aria-label="'+L2x("Tambah kegemaran dari menu kandungan","Add a favourite from the contents menu")+'"><span class="ic">＋</span></button>':'')+
+    qtAllBtn("qtB qtAll");
+  document.getElementById("app").appendChild(row); row.querySelector("#qtAll").onclick=function(){ N.vibrate(10); drawer(); }; row.style.bottom=navH()+"px";
   var add=row.querySelector("#qtAdd"); if(add) add.onclick=function(){ sideShow(true); toast("☆ "+L2x("Ketik bintang di sebelah mana-mana halaman untuk jadikan kegemaran","Tap the star beside any page to make it a favourite")); };
   row.querySelectorAll("[data-qt]").forEach(function(b){ var i=+b.getAttribute("data-qt"), pressed=0, lp=null;
     var start=function(){ pressed=0; lp=setTimeout(function(){ pressed=1; qtRemove(l[i]); }, 550); }, stop=function(){ clearTimeout(lp); };
@@ -651,6 +656,24 @@ function zFixMeasure(){ var ap=document.getElementById("app"); if(!ap) return 0;
   pr.style.pointerEvents="none"; pr.style.visibility="hidden";
   if(d===null) return zFixPx;
   zFixPx=Math.abs(d)>1?Math.round(d):0; ap.style.setProperty("--zfix", zFixPx+"px"); return zFixPx; }
+// 0.8.92 (owner: "Make all 3rd level tabs like the listen, rakaat, & doa row, same size height like 1st & 2nd row, for all 3rd & 4th
+// level tab. Standardize. Text under icon. Same height."): every tab-like row of buttons in a level-3/4 dock gets the icon above its
+// word ("📖 Learn" → <span>📖</span><b>Learn</b>) and one height (style.css .dkS). Rows holding inputs, and the small helper bars, keep their own look.
+var DK_IC=/^([^A-Za-z0-9\s\u00C0-\u024F\u0600-\u06FF(\[«"'.,:;!?+\-−×÷=<>\/]+)\s*([\s\S]+)$/;
+function dkStd(d){ if(!d || d.classList.contains("qasbar")) return;
+  var rows=[d].concat([].slice.call(d.children)); rows.forEach(function(r){ if(r.classList && (r.classList.contains("qasbar") || r.classList.contains("hidden") || r.classList.contains("dkNoStd"))) return;
+    var bs=[].slice.call(r.children).filter(function(b){ return b.tagName==="BUTTON" || (b.tagName==="A" && b.classList.contains("chip")); });
+    if(bs.length<2 || r.querySelector("input,select,textarea")) return;
+    var ic=0; bs.forEach(function(b){
+      if(!b.children.length){ var t=(b.textContent||"").replace(/^\s+|\s+$/g,""), m=DK_IC.exec(t); if(m && m[2].length>=2) b.innerHTML='<span class="dkI">'+esc(m[1])+'</span><b class="dkW">'+esc(m[2])+'</b>'; }
+      if(b.firstElementChild && b.firstElementChild.tagName==="SPAN") ic++; });
+    if(!ic) return;   // a words-only grid (e.g. the doa sub-topics) keeps its own compact look
+    r.classList.add("dkRow"); bs.forEach(function(b){ b.classList.add("dkS"); }); }); }
+// 0.8.93 (owner: "Currently most 3rd & 4th level tabs are higher than 1st & 2nd. Reduce height for all 3rd & 4th to be same like 1st & 2nd"):
+// level-3/4 tabs take the real height of the level-1/2 tabs (it changes with text size and bar size), not a fixed 46 px
+function dkHeight(){ var ap=document.getElementById("app"); if(!ap) return; if(ap.classList.contains("rail")){ ap.style.removeProperty("--dkH"); return; }
+  var h=0; [].slice.call(document.querySelectorAll("nav#nav button, #subnav button")).forEach(function(b){ if(b.offsetParent!==null && b.offsetHeight>h) h=b.offsetHeight; });
+  if(h>=26 && h<=60){ if(ap.style.getPropertyValue("--dkH")!==h+"px") ap.style.setProperty("--dkH", h+"px"); } else ap.style.removeProperty("--dkH"); }
 function dockFix(){
   document.body.classList.toggle("ib3dOn", !!document.querySelector(".ib3dFull"));   // 0.5.98 (owner): never leave the bars hidden once no 3D view is full screen
   railApply(); tabShort(document.getElementById("app"));
@@ -665,19 +688,21 @@ function dockFix(){
   if(mini) mini.style.bottom=(nav.offsetHeight+snH+zf)+"px";
   if(!d){ el.style.paddingTop=""; el.style.paddingBottom=(90+snH+mH+48)+"px"; notchFix(nav.offsetHeight+snH+mH+zf); return; }
   // 0.34.0: more than one dock (Alat › Kewangan pages under a page's own dock) stack upwards
-  var ds=[].slice.call(el.querySelectorAll(".dock")).filter(function(x){ return !x.closest(".ibghost"); }), b0=nav.offsetHeight+snH+mH+zf, hh=0;
+  var ds=[].slice.call(el.querySelectorAll(".dock")).filter(function(x){ return !x.closest(".ibghost"); }), b0=nav.offsetHeight+snH+zf, hh=0;   // 0.8.92 (owner): Now Playing sits above every bar, so the docks no longer stack on it
   // 0.5.20 (review 1): the level-3 dock is a segmented control at the top of the page by default, so only two bars stay at the bottom
   // 0.5.20 round 2: level 3 is the dock nearest the sub-tabs (first on the page), level 4 (a page's own options) stacks above it
-  ds.forEach(function(x, i){ x.classList.toggle("dk3", i===0); x.classList.toggle("dk4", i>0); });
+  ds.forEach(function(x, i){ x.classList.toggle("dk3", i===0); x.classList.toggle("dk4", i>0); dkStd(x); });
+  dkHeight();
   // 0.5.69 (owner): level 3 always sits at the bottom, just above level 2 (the top option is gone)
   if(false){ var t0=el.getBoundingClientRect().top; ds.forEach(function(x){ x.classList.add("dkTop"); x.style.bottom="auto"; x.style.top=(t0+hh)+"px"; hh+=x.offsetHeight; });
     el.style.paddingTop=(hh+8)+"px"; el.style.paddingBottom=(90+snH+mH+48)+"px"; notchFix(b0); return; }
   // 0.8.72 (owner screenshot, iPad landscape with the side rail: the School bar was cut at the bottom; portrait was right because the
   // bottom bar there keeps the home-indicator safe area as padding). The lowest dock now keeps that safe area too when nothing is below it.
-  var low=!nav.offsetHeight && !snH && !mH; ds.forEach(function(x, i){ x.classList.toggle("dkLow", low && i===0); });
+  var low=!nav.offsetHeight && !snH; ds.forEach(function(x, i){ x.classList.toggle("dkLow", low && i===0); });
   el.style.paddingTop=""; ds.forEach(function(x){ x.classList.remove("dkTop"); x.style.top=""; x.style.bottom=(b0+hh-stk)+"px"; hh+=x.offsetHeight-stk; });
+  if(mini && mH) mini.style.bottom=(b0+hh)+"px";
   el.style.paddingBottom=(90+snH+mH+hh+48)+"px";
-  notchFix(b0+hh);
+  notchFix(b0+hh+mH);
 }
 
 // 0.18.0 notch: ▾ hides the header and every bottom bar (▴ brings them back); ✕ turns on auto-hide while scrolling down
@@ -1996,7 +2021,7 @@ function vMore0(el){
    '<div class="set"><span>'+(S.lang==="en"?"Face threshold":"Ambang wajah")+'</span><b>'+S.sujud.threshold.toFixed(2)+'</b></div>'+
    '<button class="btn alt full" id="sCalib" style="margin-top:8px">🎯 '+T("calib")+'</button></div>';
   html+=mqCard();
-  html+='<div class="card" id="aboutCard"><h3>ℹ️ '+T("about")+'</h3><div class="small" style="line-height:1.55"><img src="logo.svg" alt="" width="56" height="56" style="border-radius:14px;float:right;margin:0 0 6px 10px">My Ihsan 0.8.83 ('+L2x("prototaip","prototype")+').<br>'+(S.lang==="en"?"Prayer times: JAKIM e-Solat (estimate shown until data loads). All Arabic text, translations and hadith references are pending review by a qualified ustaz. Please report errors. Camera frames are processed on the phone only and never saved or sent. Halal checker: the ingredient database and list work on the phone; label photos are read by the online AI you choose; its verdicts are a guide only, not a fatwa. Recipe builder: recipes are read from the shared page or post (or by the online AI you choose for posts, photos and videos); halal swaps come from the swap table in the app and are a guide only, not a fatwa. Hajj & Umrah 3D uses Three.js (MIT licence), bundled in the app; the scene is stylised and not to scale. Umrah DIY maps use MapLibre GL (BSD licence) with map data © OpenStreetMap contributors via OpenFreeMap; prices and distances are estimates. Al-Quran: KFGQPC Uthmani Hafs text and font (King Fahd Complex) via quran.ws (CC BY 4.0); tajwid text and word meanings from Quran.com; English by Saheeh International; Malay by Abdullah Muhammad Basmeih (downloaded from AlQuran Cloud); recitation by Mishary Rashid Alafasy (EveryAyah); tafsir, surah introductions and Indonesian word meanings from Quran.com; word roots from the Quranic Arabic Corpus, University of Leeds (GPL). Shafi'i Fiqh mind map: chapter tree, ayat references and hadith from Fiqh Syafii by H. Idris Ahmad (Pustaka Antara), read from a scan and pending ustaz review. Books: PDFs are shown with pdf.js (Mozilla, Apache-2.0) and written with pdf-lib (MIT), both inside the app. Kalori: product nutrition from Open Food Facts (ODbL, openfoodfacts.org); ideas and formulas inspired by openCalory (MIT).":"Waktu solat: JAKIM e-Solat (anggaran dipaparkan sehingga data dimuatkan). Semua teks Arab, terjemahan dan rujukan hadis sedang menunggu semakan ustaz bertauliah. Sila laporkan kesilapan. Imej kamera diproses dalam telefon sahaja dan tidak disimpan atau dihantar. Penyemak halal: pangkalan data dan senarai ramuan berjalan di dalam telefon; gambar label dibaca oleh AI dalam talian yang anda pilih; keputusannya panduan sahaja, bukan fatwa. Pembina resepi: resepi dibaca daripada laman atau hantaran yang dikongsi (atau oleh AI dalam talian pilihan anda untuk hantaran, gambar dan video); tukaran halal daripada jadual tukaran dalam aplikasi, panduan sahaja dan bukan fatwa. Haji & Umrah 3D menggunakan Three.js (lesen MIT) yang disertakan dalam aplikasi; paparannya ilustrasi dan tidak mengikut skala. Peta Umrah DIY menggunakan MapLibre GL (lesen BSD) dengan data peta © penyumbang OpenStreetMap melalui OpenFreeMap; harga dan jarak ialah anggaran. Al-Quran: teks dan fon KFGQPC Uthmani Hafs (Kompleks Raja Fahd) melalui quran.ws (CC BY 4.0); teks tajwid dan maksud perkataan daripada Quran.com; terjemahan Inggeris Saheeh International; terjemahan Melayu Abdullah Muhammad Basmeih (dimuat turun daripada AlQuran Cloud); bacaan Mishary Rashid Alafasy (EveryAyah); tafsir, pengenalan surah dan maksud perkataan Bahasa Indonesia daripada Quran.com; akar kata daripada Quranic Arabic Corpus, Universiti Leeds (GPL). Peta minda Fiqh Syafi'i: susunan bab, rujukan ayat dan hadis daripada Fiqh Syafii oleh H. Idris Ahmad (Pustaka Antara), dibaca daripada imbasan dan menunggu semakan ustaz. Buku: PDF dipaparkan dengan pdf.js (Mozilla, Apache-2.0) dan ditulis dengan pdf-lib (MIT), kedua-duanya dalam aplikasi. Kalori: nutrisi produk dari Open Food Facts (ODbL, openfoodfacts.org); idea dan formula diilhamkan oleh openCalory (MIT).")+'</div></div>';
+  html+='<div class="card" id="aboutCard"><h3>ℹ️ '+T("about")+'</h3><div class="small" style="line-height:1.55"><img src="logo.svg" alt="" width="56" height="56" style="border-radius:14px;float:right;margin:0 0 6px 10px">My Ihsan 0.8.93 ('+L2x("prototaip","prototype")+').<br>'+(S.lang==="en"?"Prayer times: JAKIM e-Solat (estimate shown until data loads). All Arabic text, translations and hadith references are pending review by a qualified ustaz. Please report errors. Camera frames are processed on the phone only and never saved or sent. Halal checker: the ingredient database and list work on the phone; label photos are read by the online AI you choose; its verdicts are a guide only, not a fatwa. Recipe builder: recipes are read from the shared page or post (or by the online AI you choose for posts, photos and videos); halal swaps come from the swap table in the app and are a guide only, not a fatwa. Hajj & Umrah 3D uses Three.js (MIT licence), bundled in the app; the scene is stylised and not to scale. Umrah DIY maps use MapLibre GL (BSD licence) with map data © OpenStreetMap contributors via OpenFreeMap; prices and distances are estimates. Al-Quran: KFGQPC Uthmani Hafs text and font (King Fahd Complex) via quran.ws (CC BY 4.0); tajwid text and word meanings from Quran.com; English by Saheeh International; Malay by Abdullah Muhammad Basmeih (downloaded from AlQuran Cloud); recitation by Mishary Rashid Alafasy (EveryAyah); tafsir, surah introductions and Indonesian word meanings from Quran.com; word roots from the Quranic Arabic Corpus, University of Leeds (GPL). Shafi'i Fiqh mind map: chapter tree, ayat references and hadith from Fiqh Syafii by H. Idris Ahmad (Pustaka Antara), read from a scan and pending ustaz review. Books: PDFs are shown with pdf.js (Mozilla, Apache-2.0) and written with pdf-lib (MIT), both inside the app. Kalori: product nutrition from Open Food Facts (ODbL, openfoodfacts.org); ideas and formulas inspired by openCalory (MIT).":"Waktu solat: JAKIM e-Solat (anggaran dipaparkan sehingga data dimuatkan). Semua teks Arab, terjemahan dan rujukan hadis sedang menunggu semakan ustaz bertauliah. Sila laporkan kesilapan. Imej kamera diproses dalam telefon sahaja dan tidak disimpan atau dihantar. Penyemak halal: pangkalan data dan senarai ramuan berjalan di dalam telefon; gambar label dibaca oleh AI dalam talian yang anda pilih; keputusannya panduan sahaja, bukan fatwa. Pembina resepi: resepi dibaca daripada laman atau hantaran yang dikongsi (atau oleh AI dalam talian pilihan anda untuk hantaran, gambar dan video); tukaran halal daripada jadual tukaran dalam aplikasi, panduan sahaja dan bukan fatwa. Haji & Umrah 3D menggunakan Three.js (lesen MIT) yang disertakan dalam aplikasi; paparannya ilustrasi dan tidak mengikut skala. Peta Umrah DIY menggunakan MapLibre GL (lesen BSD) dengan data peta © penyumbang OpenStreetMap melalui OpenFreeMap; harga dan jarak ialah anggaran. Al-Quran: teks dan fon KFGQPC Uthmani Hafs (Kompleks Raja Fahd) melalui quran.ws (CC BY 4.0); teks tajwid dan maksud perkataan daripada Quran.com; terjemahan Inggeris Saheeh International; terjemahan Melayu Abdullah Muhammad Basmeih (dimuat turun daripada AlQuran Cloud); bacaan Mishary Rashid Alafasy (EveryAyah); tafsir, pengenalan surah dan maksud perkataan Bahasa Indonesia daripada Quran.com; akar kata daripada Quranic Arabic Corpus, Universiti Leeds (GPL). Peta minda Fiqh Syafi'i: susunan bab, rujukan ayat dan hadis daripada Fiqh Syafii oleh H. Idris Ahmad (Pustaka Antara), dibaca daripada imbasan dan menunggu semakan ustaz. Buku: PDF dipaparkan dengan pdf.js (Mozilla, Apache-2.0) dan ditulis dengan pdf-lib (MIT), kedua-duanya dalam aplikasi. Kalori: nutrisi produk dari Open Food Facts (ODbL, openfoodfacts.org); idea dan formula diilhamkan oleh openCalory (MIT).")+'</div></div>';
   el.innerHTML=html;
   el.querySelectorAll("[data-maps]").forEach(function(b){ b.onclick=function(){ openFinder(b.getAttribute("data-maps")); }; });
   bindMoreNew(el); bindMq(el); bindRkSet(el.querySelector("#rkSetC"));
@@ -2815,6 +2840,9 @@ function wUsage(w,h){ usageFlush(); var k=ymd(new Date()), u=useSec(k), p=plogSe
 function wUsageWeek(w,h){ usageFlush(); var t=new Date(), mon=addDays(t,-((t.getDay()+6)%7)), mx=60, ds=[], tot=0;
   for(var i=0;i<7;i++){ var d=addDays(mon,i), k=ymd(d); ds.push({d:d,k:k,u:useSec(k),p:plogSec(k)}); mx=Math.max(mx,useSec(k)); tot+=useSec(k); }
   return '<div class="card wusew" data-wsc="sc-cal"><div class="row"><span class="mut tiny">📊 '+L2x("Minggu ini","This week")+'</span><b class="small">'+durEn(tot)+'</b></div><div class="uweek">'+ds.map(function(x){ return '<div class="uw'+(x.k===ymd(t)?' sel':'')+'"><div class="uwb"><i class="a" style="height:'+Math.round(x.u*100/mx)+'%"></i><i class="p" style="height:'+Math.round(x.p*100/mx)+'%"></i></div><div class="uwl">'+x.d.toLocaleDateString(locTag(),{weekday:"narrow"})+'</div></div>'; }).join("")+'</div></div>'; }
+// 0.8.92 (owner: "the individual shortcut buttons, 6 in a row, instead of 4"): the Home grid has 24 columns (3 per old column);
+// a small shortcut (old width 2) spans 4 = six a row, everything else keeps its old size (width × 3)
+function wSpan(x){ return WG[x.id] && WG[x.id].sc && x.w<=2 ? 4 : x.w*3; }
 function wShortcut(id,w,h){ var d=WG[id], nm=String(en_()?d.en:d.ms).split(" › ").pop(), ds=d.d[en_()?1:0];
   var cw=Math.max(1,Math.floor(w)), ch=Math.max(1,Math.floor(h));
   return '<button class="wsc s'+cw+'x'+ch+(w*2<=2&&h*2<=2?'':'')+'" data-wsc="'+id+'"><span class="wi">'+d.ic+'</span><span class="wn">'+esc(nm)+'</span>'+(w>=2&&h>=2&&ds?'<span class="wd">'+esc(ds)+'</span>':'')+'</button>'; }
@@ -2906,7 +2934,7 @@ function vHome(el){
   ORD.forEach(function(o){ var x=o.x, i=o.i, body=o.b;
     if(!body && !hEditing) return;
     if(!body) body='<div class="card wempty"><b>'+WG[x.id].ic+' '+esc(wName(x.id))+'</b><span class="mut tiny">'+esc(WG[x.id].cond||L2x("Tiada untuk dipapar sekarang","Nothing to show right now"))+'</span></div>';
-    html+='<div class="wg'+(WG[x.id].sc?' isSc':'')+'" data-wi="'+i+'" style="grid-column:span '+x.w+';grid-row:span '+x.h+'"><div class="wgc">'+body+'</div>'+
+    html+='<div class="wg'+(WG[x.id].sc?' isSc':'')+'" data-wi="'+i+'" style="grid-column:span '+wSpan(x)+';grid-row:span '+x.h+'"><div class="wgc">'+body+'</div>'+
       (hEditing?'<div class="wctl"><button class="wmv" aria-label="move">⠿</button><span class="wsz">'+x.w+'×'+x.h+'</span><button class="wx" data-wx="'+i+'" aria-label="remove">✕</button><span class="wrs" aria-label="resize"></span></div>':'')+'</div>';
   });
   html+='</div>';
@@ -3011,8 +3039,8 @@ var WTABS=[["home","🏠","Utama","Home"],["iman","🕌","Iman","Iman"],["learn"
 var WTAB_SEG={Home:"home",Iman:"iman",Learn:"learn",Time:"time",Suite:"suite",Settings:"right"}, WTAB_CAT={solat:"iman",zikir:"iman",khutbah:"iman",learn:"learn",kal:"time",stats:"time",fin:"suite",fam:"suite",tools:"suite",media:"suite",left:"left"};
 var WTAB_ID={"sc-more":"right","sc-quran":"iman","sc-kahf":"iman","sc-mulk":"iman","sc-yasin":"iman","sc-baq":"iman","sc-cal":"time","sc-jadual":"time","sc-learn":"learn"};
 function wScTab(id){ var d=WG[id]; if(id.indexOf("sc-n-")===0) return WTAB_SEG[d.en.split(" › ")[0]]||"left"; return WTAB_ID[id]||WTAB_CAT[d.cat]||"suite"; }
-function wScGroups(ids, have, kf){ if(kf==="wg") return ""; var en=en_(), sc=ids.filter(function(id){ return WG[id].sc; });
-  var tile=function(id){ var d=WG[id], nm=wName(id), sh=nm.split(" › ").pop(); return '<button class="waT'+(have[id]?' on':'')+'" '+(have[id]?'disabled':'data-wadd="'+esc(id)+'"')+' title="'+esc(nm)+'"><span class="wi">'+d.ic+'</span><span class="wtn">'+esc(sh)+'</span>'+(have[id]?'<i>✓</i>':'<i>＋</i>')+'</button>'; };
+function wScGroups(ids, have, kf, tileFn){ if(kf==="wg") return ""; var en=en_(), sc=ids.filter(function(id){ return WG[id].sc; });
+  var tile=tileFn||function(id){ var d=WG[id], nm=wName(id), sh=nm.split(" › ").pop(); return '<button class="waT'+(have[id]?' on':'')+'" '+(have[id]?'disabled':'data-wadd="'+esc(id)+'"')+' title="'+esc(nm)+'"><span class="wi">'+d.ic+'</span><span class="wtn">'+esc(sh)+'</span>'+(have[id]?'<i>✓</i>':'<i>＋</i>')+'</button>'; };
   return WTABS.map(function(t){ var l=sc.filter(function(id){ return wScTab(id)===t[0]; }); if(!l.length) return "";
     var own=l.filter(function(id){ return id.indexOf("sc-n-")!==0 || WG[id].en.split(" › ").length<3; }), sub={}, order=[];
     l.forEach(function(id){ if(own.indexOf(id)>=0) return; var k=WG[id].en.split(" › ").slice(0,2).join(" › "); if(!sub[k]){ sub[k]=[]; order.push(k); } sub[k].push(id); });
@@ -3020,6 +3048,53 @@ function wScGroups(ids, have, kf){ if(kf==="wg") return ""; var en=en_(), sc=ids
     return '<div class="snl wahd" id="wac_t-'+t[0]+'">'+t[1]+' '+esc(en?t[3]:t[2])+' <span class="mut tiny">'+l.length+'</span></div>'+
       (own.length?'<div class="waTG">'+own.map(tile).join("")+'</div>':'')+
       order.map(function(k){ return '<div class="mut tiny waSub">'+esc(nm(k))+'</div><div class="waTG">'+sub[k].map(tile).join("")+'</div>'; }).join(""); }).join(""); }
+// 0.8.91 (owner): "a fixed app drawer button on most right [of the Home shortcut row], same size as the shortcut buttons, which
+// take up the last button … same style like image app list … resize from 4 to 8 in a row, default 5", then: "No, shortcut bar,
+// right above suite in home, just the app drawer button, nothing else, also the resize is a - + & number. Make it compact. Fill
+// screen under top bar & above 1st level bar". The ▦ button is the last slot of the Home shortcut row (#qtBar); the drawer is a
+// panel from the top bar down to the tab bar with the shortcut list of Add widget (same groups and tiles); a tap opens the page.
+var dwKeep=0;   // 0.8.92: a long-press star from inside the drawer re-renders Home without closing the drawer
+function dwCols(){ return Math.max(4, Math.min(8, +S.dockCols||5)); }
+function dwOpen_(){ return !!document.getElementById("dwPan"); }
+function dwClose(){ var p=document.getElementById("dwPan"); if(!p) return false; p.remove(); var b=document.getElementById("qtAll"); if(b) b.classList.remove("on"); document.body.classList.remove("dwOn"); return true; }
+function dwPlace(){ var p=document.getElementById("dwPan"); if(!p) return; var t=document.getElementById("top"), n=document.getElementById("nav"), tb=t?t.getBoundingClientRect().bottom:0, nb=n&&!railOn()?n.getBoundingClientRect().top:innerHeight;
+  p.style.top=Math.round(Math.max(0,tb))+"px"; p.style.bottom=Math.round(Math.max(0,innerHeight-nb))+"px"; p.style.right=n&&railOn()?Math.round(innerWidth-n.getBoundingClientRect().left)+"px":""; }
+addEventListener("resize", dwPlace);
+function drawer(){ if(dwClose()) return; wPages(); var qy="";
+  if(!drawer.back){ drawer.back=1; var ob=window.onBack; window.onBack=function(){ if(dwClose()) return true; return ob ? ob.apply(this, arguments) : false; }; }
+  var p=document.createElement("div"); p.id="dwPan"; p.setAttribute("role","dialog"); p.setAttribute("aria-label", L2x("Semua aplikasi","All apps"));
+  function list(){ var n=dwCols(), ids=Object.keys(WG).filter(function(id){ return WG[id].sc && !WG[id].hide && (!qy || wName(id).toLowerCase().indexOf(qy)>=0); });
+    var tile=function(id){ var d=WG[id], nm=wName(id), fv=dwFav(id); return '<button class="waT'+(fv?' dwFv':'')+'" data-dw="'+esc(id)+'" title="'+esc(nm)+'"><span class="wi">'+d.ic+'</span><span class="wtn">'+esc(nm.split(" › ").pop())+'</span>'+(fv?'<i class="dwStar">★</i>':'')+'</button>'; };
+    return '<div class="dwG" style="--dc:'+n+'">'+(wScGroups(ids, {}, "sc", tile)||'<div class="mut small" style="text-align:center;padding:20px">'+L2x("Tiada padanan","No matches")+'</div>')+'</div>'; }
+  // 0.8.92 (owner): the list fills the top; the categories (squeezed to fit, no side scroll) sit above the search row at the bottom
+  p.innerHTML='<div class="dwB" id="dwB">'+list()+'</div>'+
+    '<div class="dwCat">'+WTABS.map(function(c){ return '<button data-wcat="t-'+c[0]+'"><span>'+c[1]+'</span><b>'+esc(en_()?c[3]:c[2])+'</b></button>'; }).join("")+'</div>'+
+    '<div class="dwHd"><input type="search" id="dwQ" placeholder="🔍 '+L2x("Cari aplikasi","Search apps")+'">'+
+    '<span class="dwSt"><button id="dwM" aria-label="'+L2x("Kurang sebaris","Fewer per row")+'">−</button><b id="dwN">'+dwCols()+'</b><button id="dwP" aria-label="'+L2x("Lebih sebaris","More per row")+'">＋</button></span>'+
+    '<button id="dwX" aria-label="'+L2x("Tutup","Close")+'">✕</button></div>';
+  document.getElementById("app").appendChild(p); document.body.classList.add("dwOn"); var qa=document.getElementById("qtAll"); if(qa) qa.classList.add("on"); dwPlace();
+  var B=p.querySelector("#dwB"), redraw=function(){ var st=B.scrollTop; B.innerHTML=list(); B.scrollTop=st; p.querySelector("#dwN").textContent=dwCols(); };
+  var step=function(d){ var n=dwCols()+d; if(n<4||n>8) return; S.dockCols=n; saveS(); N.vibrate(10); redraw(); };
+  p.querySelector("#dwM").onclick=function(){ step(-1); }; p.querySelector("#dwP").onclick=function(){ step(1); }; p.querySelector("#dwX").onclick=dwClose;
+  p.querySelector("#dwQ").oninput=function(){ qy=this.value.trim().toLowerCase(); B.innerHTML=list(); B.scrollTop=0; };
+  p.querySelectorAll("[data-wcat]").forEach(function(x){ x.onclick=function(){ var h=B.querySelector("#wac_"+x.getAttribute("data-wcat")); if(h) B.scrollTop+=h.getBoundingClientRect().top-B.getBoundingClientRect().top; }; });
+  // 0.8.92 (owner): "can long press in app drawer to become shortcut" — long-press stars / unstars the page (left bar ★ = shortcut row)
+  var lp=0, lpT=null, lpX=0, lpY=0, lpAt=0;
+  B.addEventListener("touchstart", function(e){ var t=e.target.closest("[data-dw]"); lp=0; clearTimeout(lpT); if(!t) return; var p0=e.touches[0]; lpX=p0.clientX; lpY=p0.clientY;
+    lpT=setTimeout(function(){ lp=1; lpAt=Date.now(); dwFavToggle(t.getAttribute("data-dw"), redraw); }, 520); }, {passive:true});
+  B.addEventListener("touchmove", function(e){ var p0=e.touches[0]; if(Math.abs(p0.clientX-lpX)>10 || Math.abs(p0.clientY-lpY)>10) clearTimeout(lpT); }, {passive:true});
+  B.addEventListener("touchend", function(){ clearTimeout(lpT); }, {passive:true});
+  B.addEventListener("contextmenu", function(e){ var t=e.target.closest("[data-dw]"); if(!t) return; e.preventDefault(); if(Date.now()-lpAt>800){ lp=1; lpAt=Date.now(); dwFavToggle(t.getAttribute("data-dw"), redraw); } });   // Android also fires contextmenu after the timer: once only
+  B.onclick=function(e){ var t=e.target.closest("[data-dw]"); if(!t) return; if(lp){ lp=0; e.preventDefault(); return; } var id=t.getAttribute("data-dw"); dwClose(); runSc(id); }; }
+// the left-bar page behind a drawer tile ("side:<id>"), or null for a tile that is not a page
+function dwSide(id){ var d=WG[id], a=d&&d.sc; if(typeof a==="string" && a.indexOf("side:")===0) return a.slice(5); if(id.indexOf("sc-n-")===0) return id.slice(5);
+  var m=Object.keys(WG).filter(function(k){ return k.indexOf("sc-n-")===0 && WG[k].sc===a; })[0]; return m?m.slice(5):null; }
+function dwFav(id){ var s=dwSide(id); return !!s && (SD.fav||[]).indexOf(s)>=0; }
+function dwFavToggle(id, after){ var s=dwSide(id); N.vibrate(25); if(!s){ toast(L2x("Hanya halaman boleh jadi pintasan","Only pages can be shortcuts")); return; }
+  sideBuild(); if(!sideLb[s]){ toast(L2x("Hanya halaman boleh jadi pintasan","Only pages can be shortcuts")); return; }
+  var on=(SD.fav||[]).indexOf(s)<0; if(on && qtList().length>=QT_MAX){ toast(L2x("Baris pintasan penuh ("+QT_MAX+")","The shortcut row is full ("+QT_MAX+")")); return; }
+  dwKeep=1; try{ sideFavToggle(s); }finally{ dwKeep=0; } toast((on?"★ ":"☆ ")+(on?L2x("Ditambah ke pintasan","Added to shortcuts"):L2x("Dibuang dari pintasan","Removed from shortcuts"))+": "+(sideLb[s][1]||""));
+  if(after) after(); var qa=document.getElementById("qtAll"); if(qa && dwOpen_()) qa.classList.add("on"); }
 // 0.7.93 (owner): the Add widget list shows each widget as it looks on Home (default size, drawn when scrolled into view)
 function wPreview(box){ if(box.getAttribute("data-wdone")) return; box.setAttribute("data-wdone","1"); var id=box.getAttribute("data-wpv"), d=WG[id]; if(!d) return;
   var x={id:id, w:d.def[0]*2, h:d.def[1]*2}; wClamp(x); var b=""; try{ b=wBody(x); }catch(e){ b=""; }
@@ -3224,6 +3299,8 @@ function vNews(el){ if(S.kidLock){ learnPg=null; render(); return; } if(!documen
   if(window.IbNews) go_(); else { el.innerHTML='<div class="card mut">'+L2x("Memuatkan…","Loading…")+'</div>'; loadJs(["news/news_data.js","news/news.js"], go_); } }
 function liveHero(){ return '<button class="bnHero bn-live" data-learn="live"><span class="bnSc"></span><span class="bnI">📺</span><span class="shTxt"><b>'+L2x("Siaran langsung Makkah & Madinah","Live from Makkah & Madinah")+'</b><small>'+L2x("Masjidil Haram dan Masjid Nabawi, 24 jam","Masjid al-Haram and the Prophet\'s Mosque, 24 hours")+'</small></span><span class="shGo">›</span></button>'; }
 // PKSK (Pentaksiran Kemasukan Sekolah Khusus) notes and practice exam: a free, offline page bundled in pksk/pksk.html, opened in a full-screen frame
+// 0.8.92 (owner): "arab lesson will become a half banner next to solat … in ilmu"
+function arabHero(){ return '<button class="bnHero bn-arab" data-learn="arab"><span class="bnSc"></span><span class="bnI">🗣</span><span class="shTxt"><b>'+L2x("Bahasa Arab","Arabic")+'</b><small>'+L2x("Fusha & perbualan, 5–10 minit sehari, bertutur dan dengar","Fusha & conversation, 5–10 minutes a day, speak and listen")+'</small></span><span class="shGo">›</span></button>'; }
 function tajwidHero(){ return '<button class="bnHero bn-tajwid" data-learn="tajwid"><span class="bnSc"></span><span class="bnI">🎨</span><span class="shTxt"><b>'+L2x("Tajwid","Tajweed")+'</b><small>'+L2x("Hukum nun mati, mim mati, mad dan lain-lain, berwarna dan boleh didengar","Rules of nun and mim sakinah, madd and more, colour-coded with audio")+'</small></span><span class="shGo">›</span></button>'; }
 // 0.2.4: Fiqh Syafi'i 3D mind map (fiqh/fiqh.js, three.js from hajj/), opened full screen like Haji & Umrah 3D
 function fiqhHero(){ return '<button class="bnHero bn-fiqh" data-fiqh="-1"><span class="bnSc"></span><span class="bnI">⚖️</span><span class="shTxt"><b>'+L2x("Fiqh Syafi'i: peta minda 3D","Shafi'i Fiqh: 3D mind map")+'</b><small>'+L2x("Ibadat, Muamalat, Munakahat dan Jinayat. Ayat dan hadis untuk setiap topik","Worship, transactions, marriage and criminal law. Ayat and hadith for every topic")+'</small></span><span class="shGo">›</span></button>'; }
@@ -3300,6 +3377,8 @@ function vLearn0(el){
     el.innerHTML='<div class="row" style="margin:4px 2px 8px"><button class="chip" id="lBack">‹ '+L2x("Teroka","Explore")+'</button><b>'+tl[1]+' '+esc(L2x(tl[2],tl[3]))+'</b><span></span></div><div id="sciBox"><div class="card mut">'+L2x("Memuatkan…","Loading…")+'</div></div>';
     el.querySelector("#lBack").onclick=function(){ if(window.SciView) SciView.stop(); learnBack(); };
     loadJs((window.THREE?[]:["hajj/three.min.js"]).concat(["science/science_data.js","science/science.js"]), function(){ var bx=el.querySelector("#sciBox"); if(bx && document.body.contains(bx)) SciView.render(bx, sciId, {esc:esc, load:load, save:save, en:en_}); }, function(){}); return; }
+  if(learnPg==="arab"){ el.innerHTML='<div class="row" style="margin:4px 2px 8px"><button class="chip" id="lBack">‹ Ilmu</button><b>🗣 '+L2x("Bahasa Arab","Arabic")+'</b><span></span></div><div id="arBox"></div>';
+    el.querySelector("#lBack").onclick=function(){ if(window.ArabView){ if(ArabView.back()) return; try{ ArabView.leave(); }catch(e){} } learnBack(); }; arabMount(el.querySelector("#arBox")); return; }
   if(learnPg==="tajwid"){ el.innerHTML='<div class="row" style="margin:4px 2px 8px"><button class="chip" id="lBack">‹ '+L2x("Belajar","Study")+'</button><b>🎨 '+L2x("Tajwid","Tajweed")+'</b><span></span></div><div id="bcBox"></div>';
     el.querySelector("#lBack").onclick=function(){ if(window.BacaanView && BacaanView.back()) return; learnBack(); }; vBacaan(el.querySelector("#bcBox"), "tajwid"); return; }
   if(learnPg==="iqra"){ el.innerHTML='<div class="row" style="margin:4px 2px 8px"><button class="chip" id="lBack">‹ '+T("learn")+'</button><b>📗 '+L2x("Asas Membaca","Learn to Read")+'</b><span></span></div><div id="bcBox"></div>';
@@ -4546,7 +4625,7 @@ function ordered(list, saved){ if(!saved || !saved.length) return list.slice(); 
 var SUBS={
   solat:[["waktu","🕰","Waktu","Times"],["rakaat","🧎","Rakaat","Rakaat"],["zikir","📿","Zikir","Zikir"],["kiblat","🧭","Kiblat","Qibla"],["ssunat","🌅","Sunat & Amalan","Sunnah & Deeds"]],
   sunat:[["quran","📖","Al-Quran","Quran"],["doa","🤲","Doa","Doa"],["wirid","🌄","Wirid","Wirid"],["mathurat","📙","Ma'thurat","Ma'thurat"],["amal","✅","Amal","Deeds"]],   /* 0.7.59: Ask moved to Settings › Online AI */   // 0.6.23 (owner): Ask moved here, far right
-  learn:[["sekolah","🎒","Sekolah","School"],["buku","📕","Buku","Books"],["bahasa","📖","Asas","Basics"],["panduan","🚀","Teroka","Explore"],["dengar","🎧","Sebut","Say"],["kisah","🪁","Kanak-kanak","Kids"]],   /* 0.7.60 (owner): Stories → Kids (last), it opens straight on Iqra | Planet */   // 0.6.23 (owner): Books moved here, right of School
+  learn:[["sekolah","🎒","Sekolah","School"],["buku","📕","Buku","Books"],["bahasa","📖","Asas","Basics"],["panduan","🚀","Teroka","Explore"],["dengar","🎧","Dengar","Listen"],["kisah","🪁","Kanak-kanak","Kids"]],   /* 0.7.60 (owner): Stories → Kids (last), it opens straight on Iqra | Planet */   // 0.6.23 (owner): Books moved here, right of School
   cal:[["bulan","📓","Perancang","Planner"],["mesyuarat","🧑‍🤝‍🧑","Himpun","Gather"],["trip","🧳","Perjalanan","Travel"],["senaman","🏃","Gerak","Move"],["statistik","📈","Jejak","Track"]],
   fin:[["hutang","📒","Hutang","Debts"],["komitmen","📆","Komitmen","Commit"],["bahagi","✂️","Bahagi","Split"],["zakat","🪙","Zakat","Zakat"],["wasiat","📜","Wasiat","Will"],["cukai","🏛","Cukai","Tax"],["belanja","👛","Belanja","Expense"],["waranti","🧾","Waranti","Warranty"],["tukaran","💱","Tukaran","Currency"]],
   alat:[["keluarga","🍃","Hidup","Life"],["kumpulan","👥","Kumpulan","Groups"],["halal","🏷️","Halal","Halal"],["kit","🛠","Kit","Kit"],["niaga","🏬","Niaga","Business"],["kewangan","💰","Kewangan","Finance"]]
@@ -4623,6 +4702,7 @@ window.onBack = function(){
   if(view==="learn" && learnPg==="chess" && window.ChessView && ChessView.back && ChessView.back()) return true;   // 0.6.66 chess guide → setup
  if(view==="learn" && learnPg==="jamma" && window.QuranView && QuranView.kidsBack()) return true;
   if(view==="learn" && (learnPg==="iqra" || learnPg==="tajwid") && window.BacaanView && BacaanView.back()) return true;
+  if(view==="learn" && learnPg==="arab" && window.ArabView && ArabView.back()) return true;   // 0.8.92
   if(view==="learn" && learnPg==="martial" && window.MartialView && MartialView.back()) return true;   // 0.7.42: Back closes the 3D lesson, then the art
   if(view==="learn" && learnPg){ learnBack(); return true; }
   if(view==="kids" && kidsSel){ kidsBack(); return true; }   // 0.7.56: Back from the Planet or Simple view returns to the two banners
@@ -4637,7 +4717,7 @@ window.onBack = function(){
   return false;
 };
 function render(){
-  tlLeave(); if(window.Kawal && !(view==="alat" && SUB2.alat==="kit" && SUB2.kit==="util")) Kawal.leave(); ibPager=null; document.body.classList.remove("wallOn"); var _wv=document.getElementById("view"); if(_wv && _wv.style.background) _wv.style.background="";
+  tlLeave(); if(!dwKeep) dwClose(); if(window.Kawal && !(view==="alat" && SUB2.alat==="kit" && SUB2.kit==="util")) Kawal.leave(); ibPager=null; document.body.classList.remove("wallOn"); var _wv=document.getElementById("view"); if(_wv && _wv.style.background) _wv.style.background="";
   if(view==="fin"){ view="alat"; SUB2.alat="kewangan"; }
   kitNorm();
   if(WEB){ if(S.rmode!=="tap" && !IOS) S.rmode="tap"; if(IOS && !S.rmIos){ S.rmode="tap"; S.rmIos=1; }   /* 0.7.58 (owner): iOS starts on tap; the camera stays a choice in Settings › Rakaat counter */   /* 0.7.57: iOS counts with the front camera (ios-app/bridge.js) */ Object.keys(SUB2).forEach(function(k){ if(WEB_OFF.indexOf(SUB2[k])>=0 && SUBS[k] && SUBS[k][0]) SUB2[k]=SUBS[k][0][0]; }); }
@@ -5110,11 +5190,11 @@ function vLearn(el){
     h+='<div class="row" style="margin:4px 2px 8px"><button class="chip" id="bsBack">‹ '+(basicsFrom==="rakaat"?"Rakaat":"Ilmu")+'</button><b>'+({bersuci:"💧 "+L2x("Bersuci","Purification"), solat:"🧎 "+L2x("Latihan solat berpandu","Guided solat practice"), haji:"🕋 "+L2x("Haji & Umrah","Hajj & Umrah"), azan:"📢 Azan"})[basicsPg]+'</b><span></span></div><div class="gdPage">'+guideHtml(basicsPg)+'</div>';
   } else if(s==="bahasa"){
     // 0.7.56 (owner): half-height banners in two columns; Fiqh, Sirah and Prophets & Companions stay full width (with their shortcuts); the four-option Fiqh card is gone
-    h+=guideHero("solat")+'<div class="bnHalf">'+guideHero("haji")+guideHero("azan")+iqraHero()+tajwidHero()+qmeanHero()+hadithHero()+fiqhHero()+peopleHero()+'</div>'+sirahHeroB()+'<div id="xSnip"></div>';   // 0.7.60 (owner): Fiqh and Companions half too; every half banner keeps its short brief
+    h+='<div class="bnHalf">'+guideHero("solat")+arabHero()+guideHero("haji")+guideHero("azan")+iqraHero()+tajwidHero()+qmeanHero()+hadithHero()+fiqhHero()+peopleHero()+'</div>'+sirahHeroB()+'<div id="xSnip"></div>';   // 0.7.60 (owner): Fiqh and Companions half too; every half banner keeps its short brief
   } else if(s==="dengar"){
     // 0.8.25 (owner: "make arab lesson speak, in ilmu > say (replace listen) > new subtab (speak) + (listen)"): Listen became Say, with 🗣 Speak (Arabic lessons) and 🎧 Listen (radio, podcasts, live, news)
-    var sayT=S.sayTab||"speak"; h+='<div class="dock sayD"><div class="grp2">'+[["speak","🗣",L2x("Bertutur","Speak")],["listen","🎧",L2x("Dengar","Listen")]].map(function(t){ return '<button class="chip g3d'+(sayT===t[0]?" on":"")+'" data-sayt="'+t[0]+'">'+t[1]+' '+t[2]+'</button>'; }).join("")+'</div></div>';   // 0.8.25b (owner): Speak | Listen as the Say tab's own bottom sub-tabs
-    if(sayT==="speak") h+='<div id="arBox"></div>'; else {
+    // 0.8.92 (owner: "remove say & speak, so listen will be a 2nd level tab"): 🎧 Listen is the tab itself again; the Arabic course is a half banner in Ilmu, next to Solat
+    {
     h+=radioHero()+podHero()+liveHero()+newsHero()+'<button class="bnHero bn-pod tnHero" id="tnHero"><span class="bnSc"></span><span class="bnI">📝</span><span class="shTxt"><b>'+L2x("Nota kuliah","Talk notes")+'</b><small>'+L2x("Tanda masa penting semasa mendengar, AI ringkaskan 5 isi, simpan ke Nota","Mark moments while listening, the AI sums up 5 points, saved to Notes")+' · '+NOTES.filter(function(n){ return (n.lb||[]).indexOf("kuliah")>=0; }).length+'</small></span></button>';
     }
   } else if(s==="tanya"){
@@ -5122,7 +5202,6 @@ function vLearn(el){
   }
   h+='<div class="mut small" style="padding:10px 4px 12px">'+L2x("Kandungan prototaip mengikut mazhab Syafi'i: sila dapatkan semakan ustaz.","Prototype content following the Shafi'i school: please have it reviewed by an ustaz.")+'</div>';
   el.innerHTML=h;
-  el.querySelectorAll("[data-sayt]").forEach(function(b){ b.onclick=function(){ S.sayTab=b.getAttribute("data-sayt"); saveS(); render(); }; });
   var arb=el.querySelector("#arBox"); if(arb) arabMount(arb);
   var hsh=el.querySelector("#hsHero"); if(hsh) hsh.onclick=function(){ openHist(); };
   var tnh=el.querySelector("#tnHero"); if(tnh) tnh.onclick=function(){ if(NOTES.some(function(n){ return (n.lb||[]).indexOf("kuliah")>=0; })){ ntLab="kuliah"; wrTab="nota"; SUB2.alat="nota"; go("alat"); } else { learnPg="podcast"; learnFrom=null; render(); toast(L2x("Main satu episod, kemudian buka tab 📌 Nota kuliah dalam pemain.","Play an episode, then open the 📌 Talk notes tab in the player.")); } };
@@ -6145,8 +6224,8 @@ function vAlat(el){
 function openFind(){ SUB2.cal="trip"; SUB2.trv="find"; save("ihsan_trv","find"); go("cal"); }   // 0.8.62: Find lives in Time › Travel
 function findInto(el){ withExtra(el, function(){ el.innerHTML=IbExtra.vCari(el, xH())+'<div id="mqSlot" style="margin-top:12px"><div class="snl">🔕 '+L2x("Senyap di masjid (hanya tempat yang anda tambah)","Silent at the masjid (only places you add)")+'</div>'+mqCard()+'</div>'; IbExtra.bindCari(el, xH()); bindMq(el); }); }
 // 0.7.92 (owner): Tools › 🧮 Utility (utility/utility.js, lazy). utilGo = the tool to open next ("" = the tile grid)
-var UTIL_T=[["sci","🔢","Kalkulator","Calculator"],["conv","📐","Penukar","Converter"],["fx","💱","Matawang","Currency"],["calc","➕","Kira pantas","Quick maths"],["level","📏","Aras & pembaris","Level & ruler"],["lens","👓","Kanta","Magnifier"],["db","🎚","Desibel","Sound meter"],["sw","⏱","Jam randik","Stopwatch"],["pick","🎲","Undi","Random picker"],["cd","⏳","Kiraan detik","Countdown"],["meas","🔭","Ukur jarak & tinggi","Measure distance & height"],["room","🖌","Perancang bilik","Room planner"],["land","🛰","Tanah & GPS","Land & GPS"],["loan","🏦","Pinjaman & sewa beli","Loan & hire purchase"],["qr","🔳","Kod QR","QR codes"],["ocr","📑","Ambil teks","Text grabber"],["elec","⚡","Elektrik","Electricity"],["lux","🌓","Cahaya, warna & sudut","Light, colour & angle"],["kawal","⌨️","Kekunci & Pad","Keyboard & Pad"]], utilGo=null;
-function utilH(){ var h=finH2(); h.hijri=hijriOf; h.kawal=function(el){ kawalMount(el); }; h.kawalNew=kawalNew;
+var UTIL_T=[["kawal","⌨️","Kekunci & Pad","Keyboard & Pad"],["sci","🔢","Kalkulator","Calculator"],["conv","📐","Penukar","Converter"],["fx","💱","Matawang","Currency"],["calc","➕","Kira pantas","Quick maths"],["level","📏","Aras & pembaris","Level & ruler"],["lens","👓","Kanta","Magnifier"],["db","🎚","Desibel","Sound meter"],["sw","⏱","Jam randik","Stopwatch"],["pick","🎲","Undi","Random picker"],["cd","⏳","Kiraan detik","Countdown"],["meas","🔭","Ukur jarak & tinggi","Measure distance & height"],["room","🖌","Perancang bilik","Room planner"],["land","🛰","Tanah & GPS","Land & GPS"],["loan","🏦","Pinjaman & sewa beli","Loan & hire purchase"],["qr","🔳","Kod QR","QR codes"],["ocr","📑","Ambil teks","Text grabber"],["elec","⚡","Elektrik","Electricity"],["lux","🌓","Cahaya, warna & sudut","Light, colour & angle"],["alarm","⏰","Jam Loceng Super","Super Alarm"],["irr","📡","Alat Kawalan Jauh","Universal Remote"],["wifi","📶","Peta Wi-Fi","Wi-Fi Map"],["cam","📹","Kamera Rumah","Home Camera"]], utilGo=null;
+function utilH(){ var h=finH2(); h.hijri=hijriOf; h.kawal=function(el){ kawalMount(el); }; h.kawalNew=kawalNew; h.kit=kitMount; h.kitOk=kitOk; h.kitNew=kitNew;
   // 0.8.08 helpers for utility2.js: QR make/scan, Online AI (text grabber), Notes, read aloud
   h.qrSvg=function(t, cb){ if(window.NostrKit) cb(qrSvgApp(t)); else loadJs(["groups/nostrkit.js"], function(){ cb(qrSvgApp(t)); }, function(){ toast(L2x("Gagal dimuatkan","Could not load")); }); };
   h.qrScan=function(done){ qrScanApp(function(){ return true; }, done, L2x("Imbas kod QR","Scan a QR code")); };
@@ -6184,6 +6263,94 @@ function kawalMount(el){ if(S.kawalSeen!==-1){ S.kawalSeen=-1; saveS(); }
     perm:function(which, cb){ if(!(window.Native && N.requestPerm)){ cb(true); return; } var ph=function(r){ if(r.which!==which) return; off("perm", ph); cb(!!r.granted); }; on("perm", ph); N.requestPerm(which); }};
   var go_=function(){ if(document.body.contains(el)) Kawal.open(el, window.KWH); };
   if(window.Kawal) go_(); else loadJs(["remote/remote.js"], go_, function(){ el.innerHTML='<div class="card">'+L2x("Kekunci & Pad gagal dimuatkan","Keyboard & Pad could not load")+'</div>'; }); }
+// 0.8.85 (owner plan docs/plans/utility-five.md, "remove obd"): Super Alarm, Universal Remote, Wi-Fi Map, Home Camera (kit/*.js, loaded on first use).
+// They need the Android app's native parts (alarm clock, IR blaster, Wi-Fi signal, camera server), so the tiles show in the Android app only
+// (ihsan_kit_all = 1 shows them anywhere, for tests). Universal Remote also needs an IR blaster.
+var KITJS={alarm:["kit/ring.js","kit/alarm.js"], irr:["kit/ir.js","kit/irui.js"], wifi:["kit/wifimap.js"], cam:["groups/nostrkit.js","kit/homecam.js"]}, KITOBJ={alarm:"SuperAlarm", irr:"IrRemote", wifi:"WifiMap", cam:"HomeCam"};
+function kitOk(t){ if(!KITJS[t]) return true; if(load("ihsan_kit_all",0)) return true; if(IOS || !window.Native) return false;
+  return t==="alarm" ? !!N.alarmSet : t==="irr" ? !!N.irHas : t==="wifi" ? !!N.wifiInfo : t==="cam" ? !!N.camServe : true; }
+function kitNew(t){ if(!KITJS[t]) return false; var m=S.kitSeen||{}; if(m[t]===-1) return false; if(!m[t]){ m[t]=Date.now(); S.kitSeen=m; saveS(); } return Date.now()-m[t] < 14*864e5; }
+function prayerMs(d, k){ try{ if(k==="tahajjud") return lastThirdMs(addDays(d,-1)); var t=getDay(d); return t[k] ? at(ymd(d), t[k]).getTime() : null; }catch(e){ return null; } }
+// the morning briefing read after an alarm: date, Hijri date, when Subuh ends, today's events
+function alarmBrief(d, lg){ var ms=lg!=="en", out=[], t=null; try{ t=getDay(d); }catch(e){}
+  out.push((ms?"Selamat pagi. Hari ini ":"Good morning. Today is ")+d.toLocaleDateString(ms?"ms-MY":"en-GB",{weekday:"long", day:"numeric", month:"long"})+", "+hijriStr(hijriOf(d))+".");
+  if(t && t.syuruk) out.push((ms?"Waktu Subuh berakhir pukul ":"Subuh ends at ")+fmt12(t.syuruk)+".");
+  try{ var ev=((load("ihsan_events",null)||{}).list||[]).filter(function(e){ return e.d===ymd(d); }).map(function(e){ return e.n+(e.t?" "+fmt12(e.t):""); }); if(ev.length) out.push((ms?"Hari ini: ":"Today: ")+ev.slice(0,4).join(", ")+"."); }catch(e){}
+  try{ var hs=holidaysOn(ymd(d)).filter(function(x){ return x.mine; }); if(hs.length) out.push((ms?"Cuti: ":"Holiday: ")+hs.map(function(x){ return ms?x.ms:x.en; }).join(", ")+"."); }catch(e){}
+  return out.join("\n"); }
+function u5h(){ var h=finH2(); h.L=L2x; h.esc=esc; h.N=function(){ return N; }; h.S=function(){ return S; }; h.saveS=saveS; h.ios=function(){ return !!IOS; };
+  h.prayerMs=prayerMs; h.holiday=function(ds){ try{ return holidaysOn(ds).some(function(x){ return x.mine; }); }catch(e){ return false; } }; h.brief=alarmBrief;
+  h.qrScan=function(done){ qrScanApp(function(){ return true; }, done, L2x("Imbas kod","Scan a code")); }; h.qrSvg=function(t){ return qrSvgApp(t); };
+  h.perm=function(which, cb){ if(!(window.Native && N.requestPerm)){ cb(true); return; } if(N.hasPerm && N.hasPerm(which)){ cb(true); return; } var ph=function(r){ if(r.which!==which) return; off("perm", ph); cb(!!r.granted); }; on("perm", ph); N.requestPerm(which); };
+  h.listen=function(lang, cb){ return window.TYH.listen(lang, cb); }; h.speak=function(t, lg, cb){ speakLangThen(t, lg==="en"?"en":"ms", cb); };
+  h.plans=function(){ try{ return (load("ihsan_util",{})||{}).room||null; }catch(e){ return null; } };
+  return h; }
+function kitMount(t, el){ var m=S.kitSeen||{}; if(m[t]!==-1){ m[t]=-1; S.kitSeen=m; saveS(); }
+  if(!document.querySelector('link[href="kit/kit.css"]')){ var lk=document.createElement("link"); lk.rel="stylesheet"; lk.href="kit/kit.css"; document.head.appendChild(lk); }
+  var go_=function(){ if(document.body.contains(el)) window[KITOBJ[t]].open(el, u5h()); };
+  if(window[KITOBJ[t]]) go_(); else { el.innerHTML='<div class="card mut">'+L2x("Memuatkan…","Loading…")+'</div>'; loadJs(KITJS[t].filter(function(f){ return !(f==="groups/nostrkit.js" && window.NostrKit); }), go_, function(){ el.innerHTML='<div class="card">'+L2x("Gagal dimuatkan","Could not load")+'</div>'; }); } }
+// alarms are handed to the phone 21 days ahead; refresh at start and every 6 hours so prayer alarms follow the times
+function alarmPush(){ if(!(window.Native && N.alarmSet) || !(load("ihsan_alarms",[])||[]).length) return; var go_=function(){ SuperAlarm.push(u5h()); }; if(window.SuperAlarm) go_(); else loadJs(KITJS.alarm, go_); }
+// 0.8.86 Universal Remote schedules: the same 14-day refresh (prayer-time schedules move every day)
+function irPush(){ if(!(window.Native && N.irSched) || !((load("ihsan_remote",{})||{}).sched||[]).length) return; var go_=function(){ IrRemote.push(u5h()); }; if(window.IrRemote) go_(); else loadJs(KITJS.irr, go_); }
+setTimeout(function(){ alarmPush(); irPush(); }, 6000); setInterval(function(){ alarmPush(); irPush(); }, 6*36e5);
+// 0.8.85 (owner plan docs/plans/tanya-ihsan.md + "make ai button bottom right of screen instead, transparent, floating, not overlap any other floating"):
+// helpers for ai/tanyabtn.js (the floating star, loaded at start) and ai/tanya.js (the card, loaded on first tap)
+var tyPg=null, tyPgT=0;
+function tyPages(){ if(tyPg && Date.now()-tyPgT<60000) return tyPg; var out=[], seen={};
+  var walk=function(arr, path){ (arr||[]).forEach(function(x){ if(!x || !x.id) return; var lb=String(x.lb||"").replace(/<[^>]*>/g,"").trim(), p=path.concat([lb]); if(x.f && !seen[x.id]){ seen[x.id]=1; out.push({id:x.id, lb:lb, where:p.join(" › ")}); } if(x.k) walk(x.k, p); }); };
+  try{ walk(sideTree(), []); }catch(e){ console.error(e); } tyPg=out; tyPgT=Date.now(); return out; }
+function tyThemes(){ return APP_THEMES.map(function(t){ return {id:t[0], ms:t[1], en:t[4], light:!!t[6]}; }); }
+window.TYH={L:L2x, esc:esc, toast:toast, S:function(){ return S; }, saveS:saveS, loadJs:loadJs, N:function(){ return N; },
+  hidden:function(){ return !!(S.kidLock || praying); },
+  pages:tyPages, openPage:function(id){ var sn=sideFind(id); if(sn && sn.f) sn.f(); }, openUtil:function(t){ openUtil(t); },
+  zoom:function(z){ S.textZoom=z; saveS(); applyZoom(); render(); },
+  theme:function(id){ S.appTheme=id; saveS(); applyTheme(); render(); },
+  themeFor:function(dark){ var cur=tyThemes().filter(function(t){ return t.id===S.appTheme; })[0]; if(cur && cur.light===!dark) return cur.id;
+    var pair=cur ? tyThemes().filter(function(t){ return t.light===!dark && (t.id===cur.id+"night" || cur.id===t.id+"night"); })[0] : null; if(pair) return pair.id;
+    var any=tyThemes().filter(function(t){ return t.light===!dark; })[0]; return any ? any.id : ""; },
+  themeFind:function(q){ q=sideNorm(q); var r=tyThemes().filter(function(t){ return sideNorm(t.ms).indexOf(q)>=0 || sideNorm(t.en).indexOf(q)>=0 || t.id===q; })[0]; return r ? r.id : ""; },
+  themes:function(){ return tyThemes(); },
+  themeName:function(id){ var t=tyThemes().filter(function(x){ return x.id===id; })[0]; return t ? L2x(t.ms, t.en) : id; },
+  notch:function(on){ S.notch=S.notch||{}; S.notch.on=!!on; saveS(); render(); },
+  quiet:(window.Native && N.quiet) ? function(on){ N.quiet(!!on); } : null,
+  xrem:function(id, t, ti, b, o, loud){ return xrem(id, t, ti, b, o, loud); },
+  prayers:function(){ try{ var d=new Date(), t=getDay(d), np=nextPrev(), ks=["imsak","subuh","syuruk","zohor","asar","maghrib","isyak"];
+      return {town:zoneShort(), list:ks.filter(function(k){ return t[k]; }).map(function(k){ return {k:k, n:L[k]?L[k][0]:k, ne:L[k]?L[k][1]:k, hm:fmt12(t[k]), t:at(ymd(d), t[k]).getTime()}; }), next:np.next ? {n:np.next.n, ne:np.next.ne, t:np.next.t} : null}; }catch(e){ return null; } },
+  hijri:function(){ try{ return hijriStr(hijriOf(new Date())); }catch(e){ return ""; } },
+  next:function(){ try{ return next3().filter(function(x){ return x.t; }).slice(0, 6); }catch(e){ return []; } },
+  noteTitles:function(){ try{ return NOTES.filter(function(n){ return !n.arch; }).map(function(n){ return ntTitle(n); }); }catch(e){ return []; } },
+  ai:function(msgs, o){ return new Promise(function(res, rej){ var go_=function(){ HalalAI.run("ask", msgs, {max_tokens:(o && o.max) || 900, temperature:0.3, L2:L2x}).then(res, rej); }; if(window.HalalAI) go_(); else loadJs(["halal/halal_ai.js"], go_, function(){ rej(new Error(L2x("AI gagal dimuatkan","The AI could not load"))); }); }); },
+  aiProv:function(){ try{ if(window.HalalAI) return HalalAI.featCfg("ask").prov; var c=load("ihsan_halal_ai",{})||{}; var f=(c.feat||{}).ask; return f&&f.prov || c.prov || "pollinations"; }catch(e){ return "pollinations"; } },
+  aiName:function(p){ return window.HalalAI && HalalAI.PROV[p] ? HalalAI.shortName(p) : (p==="pollinations" ? "Pollinations" : p); },
+  aiLabel:function(){ var p=window.TYH.aiProv(); if(window.AIRun && window.HalalAI) return AIRun.label("ask"); return p==="pollinations" ? L2x("AI percuma","Free AI") : window.TYH.aiName(p); },
+  useFree:function(){ var go_=function(){ var c=HalalAI.cfg(); c.feat=c.feat||{}; c.feat.ask={prov:"pollinations", model:"openai"}; c.on=true; HalalAI.saveCfg(c); }; if(window.HalalAI) go_(); else loadJs(["halal/halal_ai.js"], go_); },
+  copy:function(t){ if(window.Native && N.copyText) N.copyText(t); else if(navigator.clipboard) navigator.clipboard.writeText(t).catch(function(){}); toast(L2x("Disalin","Copied")); },
+  speak:function(t, lg, cb){ speakLangThen(t, lg==="en"?"en":"ms", cb); },
+  speakStop:function(){ speakStop(); },
+  // speech to text: Android SpeechRecognizer through Native.listen; the browser's own where it has one. Returns a stop function, or null.
+  listen:function(lang, cb){
+    if(window.Native && N.listen && (!N.canListen || N.canListen())){
+      if(N.hasPerm && !N.hasPerm("mic")){ var hp=function(p){ if(p.which!=="mic") return; off("perm", hp); if(p.granted) window.TYH.listen(lang, cb); else cb({err:1, msg:L2x("Kebenaran mikrofon diperlukan","Microphone permission is needed")}); }; on("perm", hp); N.requestPerm("mic"); return function(){ off("perm", hp); }; }
+      var hs=function(r){ cb(r); if(r.final || r.err!=null) off("speech", hs); }; on("speech", hs); N.listen(lang); return function(){ off("speech", hs); try{ if(N.stopListen) N.stopListen(); }catch(e){} }; }
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return null;
+    try{ var rc=new SR(); rc.lang=lang; rc.interimResults=true; rc.onresult=function(e){ var r=e.results[e.results.length-1]; cb({t:r[0].transcript, final:r.isFinal}); }; rc.onerror=function(e){ cb({err:1, msg:e.error}); }; rc.start(); return function(){ try{ rc.abort(); }catch(e){} }; }catch(e){ return null; } },
+  mail:function(to, sub, body){ var u="mailto:"+to+"?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body); if(window.Native && N.openUrl) N.openUrl(u); else location.href=u; },
+  alarm:function(t, lb){ if(!window.SuperAlarm) return null; SuperAlarm.push(u5h()); return SuperAlarm.add(t, lb); }, alarmDel:function(id){ if(window.SuperAlarm && id) SuperAlarm.del(id); },
+  // 0.8.87 Ask Ihsan: photo, Split bill hand-off, Quran
+  pickImg:function(mode, cb){ var Nat=window.Native && N.pickImage;
+    if(Nat){ var go_=function(){ var h=function(r){ off("image", h); if(!r || r.cancel) return; if(r.error || !r.data){ toast(L2x("Gambar tidak dapat dibuka","The image could not be opened")); return; } cb(r.data); }; on("image", h); N.pickImage(mode); };
+      if(mode==="camera" && N.hasPerm && !N.hasPerm("camera")){ var hp=function(p){ if(!p || p.which!=="camera") return; off("perm", hp); if(p.granted) go_(); else toast(L2x("Kebenaran kamera diperlukan","Camera permission is needed")); }; on("perm", hp); N.requestPerm("camera"); } else go_(); return; }
+    var inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; if(mode==="camera") inp.setAttribute("capture","environment");
+    inp.onchange=function(){ var f=inp.files && inp.files[0]; if(!f) return; var rd=new FileReader(); rd.onload=function(){ cb(rd.result); }; rd.readAsDataURL(f); }; inp.click(); },
+  openReceipt:function(id){ var go_=function(){ ReceiptSplit.open({esc:esc, load:load, save:function(k, v){ if(v===null){ try{ localStorage.removeItem(k); }catch(e){} return; } save(k, v); }, en:en_, toast:toast, close:closeOverlay,
+      share:function(t, txt){ if(window.Native && N.shareText) N.shareText(txt); else if(navigator.share) navigator.share({title:t, text:txt}).catch(function(){}); else if(navigator.clipboard) navigator.clipboard.writeText(txt).then(function(){ toast(L2x("Disalin","Copied")); }); },
+      N:N, on:on, off:off, onClose:function(){}}, id); };
+    if(window.ReceiptSplit) go_(); else loadJs(["finance/receipt.js"], go_); },
+  surahs:function(cb){ if(window.QMETA) cb(QMETA.s); else loadJs(["quran/qmeta.js"], function(){ cb(window.QMETA ? QMETA.s : []); }, function(){ cb([]); }); },
+  quran:function(su, a){ openQuranAt(su, a||1); },
+  cur:function(){ try{ return curNow(); }catch(e){ return "RM"; } },
+  alarmPreload:function(){ if(window.Native && N.alarmSet && !window.SuperAlarm) loadJs(KITJS.alarm, function(){ SuperAlarm.push(u5h()); }); }};
 function vNiaga(el){ var start=function(){ if(!document.body.contains(el)) return; try{ FinView(el, "niaga", finH()); }catch(err){ console.error(err); el.innerHTML='<div class="card">'+L2x("Gagal dibuka","Could not open")+'</div>'; } };
   if(window.FinView && window.FinMore && FinMore.niaga && window.NiagaSheet && window.NiagaExp) start(); else { el.innerHTML='<div class="card mut">'+L2x("Memuatkan…","Loading…")+'</div>'; loadJs(NIAGAJS.filter(function(f){ return !(f==="finance/finance.js" && window.FinView); }), start); } }
 // ---------- 0.21.0 KEWANGAN: Hutang / Komitmen / Zakat / Saham (finance/finance.js) ----------
@@ -6752,7 +6919,7 @@ function aiSetMount(bd){ if(!bd) return; bd.innerHTML='<div class="mut small" st
     try{ AISet.render(bd.querySelector("#aiSetBox"), {N:N, S:S, esc:esc, L2x:L2x, toast:toast, load:load, save:save, on:on, off:off}); }catch(err){ console.error(err); }
     try{ vIlmu(bd.querySelector("#askBox"), "askai", true); }catch(err){ console.error(err); } };   // 0.7.59 (owner): Ask AI (explanation + text box) sits at the top of Online AI
   if(window.AISet && window.HalalAI) go_(); else loadJs((window.HalalAI?[]:["halal/halal_ai.js"]).concat(window.AISet?[]:["ai/aiset.js"]), go_, function(){ bd.innerHTML='<div class="card">'+L2x("Gagal dimuatkan","Could not load")+'</div>'; }); }
-var APP_VER="0.8.83";
+var APP_VER="0.8.93";
 // ---------- 0.4.3 phone home screen (launcher) ----------
 function homeCard(c){
   var st={}; try{ st=JSON.parse(N.homeState?N.homeState():"{}"); }catch(e){}
@@ -6810,7 +6977,7 @@ function pick8(){
 function arBlock(ar, ms, en, src){ var o={ar:ar,text:L2x(ms,en),src:src||""}; return '<div class="ar" style="font-size:calc(var(--arsize) - 2px);line-height:1.9">'+ar+'</div>'+rumiDiv(ar)+'<div class="tr">'+esc(L2x(ms,en))+'</div>'+(src?'<div class="src">'+srcHtml(src)+'</div>':'')+'<div class="tools">'+sayBtn(ar)+shareBtn(o)+'<button class="ib" data-rep="'+(SHR.length-1)+'">⚑ '+L2x("Lapor kesilapan","Report a mistake")+'</button></div>'; }
 document.addEventListener("click", function(e){ var b=e.target.closest&&e.target.closest("[data-rep]"); if(!b) return; e.preventDefault(); var o=SHR[+b.getAttribute("data-rep")]||{};
   var pg=view+(learnPg?" › "+learnPg:"");
-  var txt=L2x("Laporan kesilapan · My Ihsan 0.8.83","Mistake report · My Ihsan 0.8.83")+"\n"+L2x("Halaman: ","Page: ")+pg+"\n"+(o.ar?o.ar+"\n":"")+(o.text?o.text+"\n":"")+(o.src?L2x("Sumber: ","Source: ")+o.src+"\n":"")+L2x("Catatan saya: ","My note: ");
+  var txt=L2x("Laporan kesilapan · My Ihsan 0.8.93","Mistake report · My Ihsan 0.8.93")+"\n"+L2x("Halaman: ","Page: ")+pg+"\n"+(o.ar?o.ar+"\n":"")+(o.text?o.text+"\n":"")+(o.src?L2x("Sumber: ","Source: ")+o.src+"\n":"")+L2x("Catatan saya: ","My note: ");
   if(window.Native && N.shareTo) N.shareTo("", "", txt); else if(navigator.share) navigator.share({text:txt}).catch(function(){}); else toast(txt); }, true);
 
 // ---------- global search ----------
@@ -6922,7 +7089,7 @@ var sideOpen=false, SD=load("ihsan_side",{o:{},st:0}), sideLang=null, sideF={};
 // 0.5.27: every note and book is in the ☰ menu (under Read › Notes / Books), each with its own ☆ for Favourites
 function ntTitle(nt){ return (nt.t||(nt.cl?(nt.cl[0]||{}).x:(nt.b||"").split("\n")[0])||L2x("Nota","Note")).slice(0,40); }
 function sideNotes(){ return NOTES.filter(function(nt){ return !nt.arch; }).sort(function(a,b){ return (b.p?1:0)-(a.p?1:0) || b.u-a.u; }).slice(0,60).map(function(nt){
-  return {id:"alat/nota/nota/"+nt.id, ic:nt.cl?"☑":"📝", lb:ntTitle(nt), f:function(){ var x=NOTES.filter(function(y){ return y.id===nt.id; })[0]; wrTab="nota"; SUB2.alat="nota"; go("alat"); if(x) setTimeout(function(){ ntEdit(x, !!x.cl, document.querySelector("#view .ntGrid")?document.querySelector("#view .ntGrid").parentNode:null); }, 120); }}; }); }
+  return {id:"alat/nota/nota/"+nt.id, ic:nt.cl?"☑️":"📝", lb:ntTitle(nt), f:function(){ var x=NOTES.filter(function(y){ return y.id===nt.id; })[0]; wrTab="nota"; SUB2.alat="nota"; go("alat"); if(x) setTimeout(function(){ ntEdit(x, !!x.cl, document.querySelector("#view .ntGrid")?document.querySelector("#view .ntGrid").parentNode:null); }, 120); }}; }); }
 function sideBooks(){ var l=load("ihsan_books",[]); if(!Array.isArray(l)) return []; return l.slice(0,60).map(function(b){ return {id:"alat/nota/buku/"+b.id, ic:"📖", lb:String(b.name||L2x("Buku","Book")).replace(/\.pdf$/i,"").slice(0,40), f:function(){ homeAct("q-book:"+b.id); }}; }); }
 function sideSig(){ var b=load("ihsan_books",[]); return NOTES.map(function(nt){ return nt.arch?"":nt.id+ntTitle(nt); }).join("|")+"#"+(Array.isArray(b)?b.map(function(x){ return x.id+x.name; }).join("|"):""); }
 function sideTree(){
@@ -6950,7 +7117,7 @@ function sideTree(){
     "sunat/amal":SUNAT_TOP.filter(function(c){ return ["solat","bersuci","haji"].indexOf(c[0])<0; }).map(function(c){ return n("sunat/amal/"+c[0],NAVIC["sunat/amal/"+c[0]]||"🌱",L(c[1],c[2]),function(){ sunTop=c[0]; sunOpen=null; go("amal"); }); }).concat([n("sunat/amal/balang","🫙",L("Balang sedekah","Sadaqah jar"),function(){ openIman2("sdq"); })]),
     "learn/panduan":[n("learn/panduan/chess","♟️",L("Catur 3D","3D chess"),function(){ openChess(); }),n("learn/panduan/sejarah","🏺",L("Garis masa sejarah Islam","Islamic history timeline"),function(){ openHist(); }),n("learn/panduan/falak","🪐",L("Falak","Astronomy"),function(){ openFalak(); }),n("learn/panduan/sci","🔬",L("Sains dalam Sejarah Islam","Science in Islamic History"),function(){ openSciHub(); },SCI_TILES.map(function(x){ return n("learn/panduan/sci/"+x[0],x[1],L(x[2],x[3]),function(){ openSci(x[0]); }); }))],
     "learn/kisah":[n("learn/kisah/kids","🧸",T("kids"),function(){ go("kids"); })].concat(KG_BAN.map(function(h){ return n("learn/kisah/kg-"+h[0],h[1],L(h[2],h[3]),function(){ openKG(h[0]); }); })).concat([n("learn/kisah/sirah","🐪",L("Sirah Nabi ﷺ","Sirah of the Prophet ﷺ"),function(){ openSirah(false); })].concat(lps("learn/kisah/","kisah",[["nabi","🕊","Kisah 25 Nabi","The 25 Prophets"],["sahabat","🐎","Kisah Sahabat","Companion stories"],["n40","🪶","40 Hadis Nawawi","40 Hadith Nawawi"]]))),
-    "learn/bahasa":L3g.concat([n("learn/bahasa/fiqh/map","🧠",L("Peta minda 3D","3D mind map"),function(){ openFiqh(-1); })].concat([["0","🗝","Ibadat","Worship"],["1","🤝","Muamalat","Transactions"],["2","💍","Munakahat","Marriage"],["3","⚖️","Jinayat","Criminal law"]].map(function(x){ return n("learn/bahasa/fiqh/"+x[0],x[1],L(x[2],x[3]),function(){ openFiqh(+x[0]); }); })).concat([n("learn/bahasa/pksk","✏️",L("Latihan PKSK","PKSK practice exam"),function(){ openPksk(); }),n("learn/bahasa/sirah","🐪",L("Sirah Nabi ﷺ","Sirah of the Prophet ﷺ"),function(){ openSirah(false); })].concat(lps("learn/bahasa/","bahasa",[["nabi","🕊","Kisah 25 Nabi","The 25 Prophets"],["sahabat","🐎","Kisah Sahabat","Companion stories"],["iqra","📗","Asas Membaca al-Quran","Learn to Read the Quran"],["tajwid","🌈","Tajwid","Tajweed"],["hijaiyah","🔤","Huruf Hijaiyah","Arabic letters"],["qwords","📔","Maksud al-Quran","Meanings of Quran"],["glosari","📇","Glosari istilah","Glossary"]])))),
+    "learn/bahasa":L3g.concat([n("learn/bahasa/fiqh/map","🧠",L("Peta minda 3D","3D mind map"),function(){ openFiqh(-1); })].concat([["0","🗝","Ibadat","Worship"],["1","🤝","Muamalat","Transactions"],["2","💍","Munakahat","Marriage"],["3","⚖️","Jinayat","Criminal law"]].map(function(x){ return n("learn/bahasa/fiqh/"+x[0],x[1],L(x[2],x[3]),function(){ openFiqh(+x[0]); }); })).concat([n("learn/bahasa/arab","🗣",L("Bahasa Arab","Arabic lessons"),function(){ learnPg="arab"; learnFrom=null; go("learn"); }),n("learn/bahasa/pksk","✏️",L("Latihan PKSK","PKSK practice exam"),function(){ openPksk(); }),n("learn/bahasa/sirah","🐪",L("Sirah Nabi ﷺ","Sirah of the Prophet ﷺ"),function(){ openSirah(false); })].concat(lps("learn/bahasa/","bahasa",[["nabi","🕊","Kisah 25 Nabi","The 25 Prophets"],["sahabat","🐎","Kisah Sahabat","Companion stories"],["iqra","📗","Asas Membaca al-Quran","Learn to Read the Quran"],["tajwid","🌈","Tajwid","Tajweed"],["hijaiyah","🔤","Huruf Hijaiyah","Arabic letters"],["qwords","📔","Maksud al-Quran","Meanings of Quran"],["glosari","📇","Glosari istilah","Glossary"]])))),
     "learn/buku":sideBooks(),
     "alat/kit":(IOS?[]:[t3(n("alat/kit/paparan","📺",L("Paparan","Display"),function(){ SUB2.alat="kit"; SUB2.kit="disp"; go("alat"); }), "kit")]).concat(WRT.map(function(x){ return t3(n("alat/nota/"+x[0],x[1],L(x[2],x[3]),function(){ wrTab=x[0]; SUB2.alat="kit"; SUB2.kit="nota"; go("alat"); }, x[0]==="nota"?sideNotes():null), "kit"); }),[t3(n("alat/kit/util","🧮",L("Utiliti","Utility"),function(){ openUtil(""); },UTIL_T.map(function(x){ return n("alat/kit/"+x[0],x[1],L(x[2],x[3]),function(){ openUtil(x[0]); }); })), "kit")]),
     "alat/kewangan":SUBS_FULL.fin.map(function(x){ return t3(n("fin/"+x[0],x[1],subName(x),function(){ SUB2.fin=x[0]; SUB2.alat="kewangan"; go("alat"); }), "fin"); }),
@@ -7129,7 +7296,7 @@ function edgeApply(){ var c=ntCfg(), top=false, hd=document.getElementById("top"
   var hr=hd && hd.offsetHeight ? hd.getBoundingClientRect() : null;
   ["L","R"].forEach(function(k){ var b=document.getElementById("edge"+k); if(!b) return; b.style.width=c.w+"px"; b.style.opacity=c.op/100; b.classList.toggle("hidden", !c.on || (k==="L" ? !c.l : !c.r));
     if(top && hr){ var h=Math.max(40, Math.round(hr.height-10)); b.style.height=h+"px"; b.style.top=Math.round(hr.top+(hr.height-h)/2)+"px"; b.style.bottom="auto"; }
-    else { b.style.height=c.h+"px"; b.style.top=""; var pk=(S.notch||{})["pos"+k]; b.style.bottom=(pk!=null?pk:c.pos)+"vh"; } }); }
+    else { b.style.height=c.h+"px"; b.style.top=""; var pk=(S.notch||{})["pos"+k]; b.style.bottom=(pk!=null?pk:c.pos)+"vh"; } }); try{ edgeNavPlace(); }catch(e){} }
 // 0.8.50 (owner): iPhone / iPad: the clock, battery and Dynamic Island sit over the top of the app. body.safeTop when the device
 // reports a top safe area (--sat in style.css); then the top bar is ☰ · Salam · buttons, the dates, the prayer pill. Android: no inset, no change.
 function safeTopApply(){ var p=document.getElementById("safeProbe"); if(!p){ p=document.createElement("div"); p.id="safeProbe"; p.setAttribute("aria-hidden","true"); p.style.cssText="position:fixed;top:0;left:0;width:0;height:var(--sat,0px);visibility:hidden;pointer-events:none"; document.body.appendChild(p); }
@@ -7553,7 +7720,7 @@ function navTick(){
   if(!NAVH || navRest || S.kidLock) return;
   var s=navState();
   if(navCur && navCur.j===s.j) return;
-  if(navCur && navDiff(navCur, s)){ NAVH.push(navCur); if(NAVH.length>80) NAVH.shift(); s.y=document.getElementById("view").scrollTop; }
+  if(navCur && navDiff(navCur, s)){ NAVH.push(navCur); if(NAVH.length>80) NAVH.shift(); s.y=document.getElementById("view").scrollTop; NAVF=[]; }   // a new step ends the forward trail
   else if(navCur){ s.y=navCur.y; }
   else s.y=document.getElementById("view").scrollTop;
   navCur=s; navKeep();
@@ -7572,7 +7739,17 @@ function navRestore(s){
   var vEl=document.getElementById("view"), y=s.y||0; vEl.scrollTop=y; [60,250,600].forEach(function(t){ setTimeout(function(){ if(navCur===s && Math.abs(vEl.scrollTop-y)>4) vEl.scrollTop=y; },t); });
   navRest=false; navCur=s;
 }
-function navBack(){ if(S.appLock && !S.kidLock) while(NAVH.length && NAVH[NAVH.length-1].o.v==="more") NAVH.pop(); if(!NAVH.length) return false; navRestore(NAVH.pop()); return true; }
+function navBack(){ if(S.appLock && !S.kidLock) while(NAVH.length && NAVH[NAVH.length-1].o.v==="more") NAVH.pop(); if(!NAVH.length) return false; if(navCur){ NAVF.push(navCur); if(NAVF.length>80) NAVF.shift(); } navRestore(NAVH.pop()); edgeNavPlace(); return true; }
+// 0.8.92 (owner: "Make a back button under the left notch And make a forward button under right notch, only shown if back is pressed")
+var NAVF=[];
+function navFwd(){ if(!NAVF.length) return false; navTick(); if(navCur){ NAVH.push(navCur); if(NAVH.length>80) NAVH.shift(); } navRestore(NAVF.pop()); edgeNavPlace(); return true; }
+function edgeNavPlace(){ [["L","edgeNvB"],["R","edgeNvF"]].forEach(function(x){ var e=document.getElementById("edge"+x[0]), b=document.getElementById(x[1]); if(!e) return;
+    if(!b){ b=document.createElement("button"); b.id=x[1]; b.className="edgeNav"; b.setAttribute("aria-label", x[0]==="L"?L2x("Undur","Back"):L2x("Maju","Forward")); b.textContent=x[0]==="L"?"‹":"›";
+      b.onclick=function(ev){ ev.stopPropagation(); if(N.vibrate) N.vibrate(10); if(x[0]==="L"){ navTick(); if(window.onBack && !window.onBack()) toast(L2x("Tiada halaman sebelum ini","No earlier page")); } else navFwd(); setTimeout(edgeNavPlace, 60); };
+      document.body.appendChild(b); }
+    var cs=getComputedStyle(e), off=e.classList.contains("hidden") || cs.display==="none" || S.kidLock, show=!off && (x[0]==="L" || NAVF.length>0);
+    b.classList.toggle("hidden", !show); if(!show) return; var r=e.getBoundingClientRect(); b.style.top=Math.round(r.bottom+8)+"px"; b.style.width=Math.max(28, Math.round(r.width))+"px"; if(x[0]==="L") b.style.left=Math.max(0, Math.round(r.left))+"px"; else b.style.right=Math.max(0, Math.round(innerWidth-r.right))+"px"; }); }   // under its notch, also when the notch sits beside a side rail
+window.edgeNavPlace=edgeNavPlace; setInterval(function(){ try{ edgeNavPlace(); }catch(e){} }, 1000);
 document.addEventListener("click", function(){ setTimeout(navTick, 40); }, true);
 // 0.5.72 (owner): every in-page ‹ back button goes to the page seen just before (like the phone's Back), except in Sports
 document.addEventListener("click", function(e){ var b=e.target.closest && e.target.closest("#lBack,#bsBack,#gpBack,#skBack"); if(!b || S.kidLock) return;
@@ -7689,8 +7866,14 @@ function ibArr(){
   var t=ibArrTarget(), ov=document.getElementById("overlay"), hide=!t || (ov && !ov.classList.contains("hidden")) || S.kidLock;
   L.classList.toggle("hidden", hide || !t.can(1)); R.classList.toggle("hidden", hide || !t.can(-1));
   if(hide) return;
-  var bars=window.innerHeight; [].slice.call(document.querySelectorAll("#view .dock:not(.dkTop), #subnav, #nav, #mini:not(.hidden)")).forEach(function(x){ if(!x.offsetHeight) return; var r=x.getBoundingClientRect().top; if(r>0 && r<bars) bars=r; });
-  var b=(window.innerHeight-bars+8)+"px";
+  // 0.8.92 (owner): one line for all floating buttons — ring bottom-left, ◀ right of the ring, ▶ left of the AI star, star bottom-right
+  var bars=window.innerHeight; if(window.ibFloatTop) bars=window.ibFloatTop(); else [].slice.call(document.querySelectorAll("#view .dock:not(.dkTop), #subnav, #nav, #mini:not(.hidden)")).forEach(function(x){ if(!x.offsetHeight) return; var r=x.getBoundingClientRect().top; if(r>0 && r<bars) bars=r; });
+  var zk=(R.offsetWidth && R.getBoundingClientRect().width/R.offsetWidth) || (L.offsetWidth && L.getBoundingClientRect().width/L.offsetWidth) || 1;   // screen px → CSS px when the page is zoomed (foldable)
+  var b=Math.max(8, (window.innerHeight-bars+8)/zk)+"px";
+  var ring=document.getElementById("exRing"), star=document.getElementById("tyBtn"), vis=function(e){ if(!e || !e.offsetWidth) return false; var cs=getComputedStyle(e); return cs.display!=="none" && cs.visibility!=="hidden" && !e.classList.contains("gone") && !e.classList.contains("hidden"); };
+  L.style.left=""; R.style.right="";
+  if(vis(ring)){ var rr=ring.getBoundingClientRect(); L.style.left=Math.round((rr.right+8)/zk)+"px"; }
+  if(vis(star)){ var sr=star.getBoundingClientRect(); R.style.setProperty("right", Math.round((window.innerWidth-sr.left+8)/zk)+"px", "important"); }   // from where the star really is (a side rail moves it in)
   // 0.7.30 (owner): on an open trip the arrows sit on the same row as its level-3 bar, one each side (trip/trip.css pads that bar)
   var tdk=document.getElementById("app").classList.contains("tpFull") && document.querySelector("#view .dock.tpDock"); if(tdk && tdk.offsetHeight){ var r2=tdk.getBoundingClientRect(); b=(window.innerHeight-r2.bottom+(r2.height-34)/2)+"px"; }
   L.style.bottom=b; R.style.bottom=b;

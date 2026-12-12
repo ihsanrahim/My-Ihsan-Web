@@ -111,6 +111,9 @@ function home(){ stop3(); if(world){ world.destroy(); world = null; } var p = pr
   A.forEach(function(x, k){ if(firstOpen < 0 && !p.done[x.l.id]) firstOpen = k; });
   var nodes = A.map(function(x, k){ return {ic: x.l.ic, label: esc(tx(x.l.t)), st: p.done[x.l.id] ? "done" : k === firstOpen ? "cur" : "ahead", sec: x.ci, stars: p.done[x.l.id] || 0}; });
   var secs = CH.map(function(c, ci){ return {ic: c.ic, t: mode === "guide" ? esc(tx(c.t)) : L("Bab ", "Chapter ") + (ci + 1) + " · " + esc(tx(c.t)), sub: esc(tx(c.d))}; }), at = firstOpen < 0 ? A.length - 1 : firstOpen;
+  // 0.8.92 (owner: "if skip, or attempt any lesson, it should go back to the last attempt, not restart at start"): the palace opens at the last lesson tried
+  var lastId = (p.lastAt || {})[mode], li = -1; if(lastId) A.forEach(function(x, k){ if(x.l.id === lastId) li = k; });
+  if(li >= 0){ if(p.done[lastId] && li + 1 < A.length) li++; at = li; if(nodes[li].st === "ahead"){ if(firstOpen >= 0 && firstOpen !== li) nodes[firstOpen].st = "ahead"; nodes[li].st = "cur"; } }   // finished it: carry on from the one after
   var nDone = A.filter(function(x){ return p.done[x.l.id]; }).length;
   root.innerHTML = '<div class="ccHome2"><div class="ccTop2"><button class="chip" id="ccBack">‹</button><b>♟ ' + L("Istana Catur", "Chess Palace") + '</b><span class="ccSt" title="' + E2(L("Hari berturut-turut", "Days in a row")) + '">🔥 <b>' + streakN(p) + '</b></span><span class="ccSt" title="' + E2(L("Dinar", "Dinars")) + '">🪙 <b>' + p.xp + '</b></span><span class="ccSt" title="' + E2(L("Lilin", "Candles")) + '">🕯️ <b>' + hn + '</b></span></div>' +
     '<div class="ccMode"><button class="' + (mode === "basic" ? "on" : "") + '" data-md="basic">🎓 ' + L("Asas: belajar sambil main", "Basics: learn by playing") + '</button><button class="' + (mode === "guide" ? "on" : "") + '" data-md="guide">📜 ' + L("Panduan: pelajaran pendek", "Guide: short lessons") + '</button></div>' +
@@ -197,7 +200,8 @@ function preview(box, h){ H = H || h; en = !!(h && h.en()); E = window.ChessEngi
 function streakN(p){ var t = ymd(), y = ymd(new Date(Date.now() - 864e5)); return p.streak.d === t || p.streak.d === y ? p.streak.n : 0; }
 
 // ---------- a lesson ----------
-function lesson(x){ var Q = x.l.steps.map(function(s){ return {s: s, again: false}; }), i = 0, total = Q.length, right = 0, wrong = 0, xpGot = 0, replay = !!prog().done[x.l.id];
+function lesson(x){ try{ var lp = prog(); lp.lastAt = lp.lastAt || {}; lp.lastAt[lp.mode || "basic"] = x.l.id; saveP(lp); }catch(e){}   // 0.8.92: remember the last lesson tried
+  var Q = x.l.steps.map(function(s){ return {s: s, again: false}; }), i = 0, total = Q.length, right = 0, wrong = 0, xpGot = 0, replay = !!prog().done[x.l.id];
   var top = function(){ var hn = hearts(prog()); return '<div class="ccLTop"><button class="chip" id="ccX">✕</button><div class="ccBar"><i style="width:' + Math.round(Math.min(i, total) / total * 100) + '%;background:' + x.c.col + '"></i></div><span class="ccSt">🕯️ <b>' + hn + '</b></span></div>'; };
   var tools = function(t){ var p = prog(); return '<div class="ccTools"><button class="chip' + (p.v3d ? " on" : "") + '" id="cc3d">🧊 3D</button><button class="chip' + (p.info ? " on" : "") + '" id="ccInfo">ℹ️ ' + L("Info buah", "Piece info") + '</button>' +
     (t === "line" || t === "play" ? '<button class="chip" id="ccHint">💡 ' + L("Petunjuk", "Hint") + '</button><button class="chip" id="ccUndo">↩ ' + L("Undur", "Undo") + '</button>' : '') + (t === "play" ? '<button class="chip" id="ccSkip">⏭ ' + L("Langkau", "Skip") + '</button>' : '') + '</div>'; };

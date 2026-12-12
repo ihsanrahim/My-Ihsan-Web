@@ -118,10 +118,12 @@ function css(){ if(document.getElementById("arCss")) return; var s = document.cr
 function goalPct(s){ return Math.min(100, Math.round((s.xp[ymd()] || 0) / s.goal * 100)); }
 function home(){ if(!host || !document.body.contains(host)) return; if(world){ world.destroy(); world = null; } var s = st(), A = lessons(), first = -1, dueN = due(s).length;
   A.forEach(function(x, k){ if(first < 0 && !s.done[x.l.id]) first = k; });
+  // 0.8.92 (owner: "if skip, or attempt any lesson, it should go back to the last attempt, not restart at start"): Continue and the map start at the last lesson tried (the next one once it is finished)
+  var li = -1; if(s.lastAt) A.forEach(function(x, k){ if(x.l.id === s.lastAt) li = k; }); if(li >= 0){ if(s.done[s.lastAt] && li + 1 < A.length) li++; first = li; }
   host.innerHTML = '<div class="arHd"><div class="arR" style="--p:' + goalPct(s) + '"><i>' + (s.xp[ymd()] || 0) + '</i></div><div><b>🗣 ' + L("Bahasa Arab", "Arabic") + '</b><small>' + L("Fusha & perbualan · 5–10 minit sehari · sasaran ", "Fusha & conversation · 5–10 minutes a day · goal ") + s.goal + ' XP</small></div><div class="arS">🔥 ' + streakNow(s) + (s.streak.fz ? ' <small>❄ ' + s.streak.fz + '</small>' : '') + '</div></div>' +
     '<div class="arAct"><button id="arCont"><span>▶</span>' + L("Teruskan", "Continue") + '</button><button id="arRev"><span>🔁</span>' + L("Ulang ", "Review ") + dueN + '</button><button id="arMis"><span>❌</span>' + L("Kesilapan ", "Mistakes ") + s.miss.length + '</button><button id="arBank"><span>📚</span>' + L("Bank kata", "Word bank") + '</button></div>' +
     '<div class="arMap" id="arMap"></div><div class="mut tiny" style="margin:6px 2px">⚙ <a href="#" id="arSet">' + L("Sasaran & paparan", "Goal & display") + '</a> · ' + L("Teks Arab belum disemak oleh ustaz / guru bahasa Arab.", "The Arabic text is still waiting for review by an ustaz / Arabic teacher.") + '</div>';
-  var go = function(n){ if(world){ world.destroy(); world = null; } run(A[n].l, A[n]); };
+  var go = function(n){ if(world){ world.destroy(); world = null; } var s3 = st(); s3.lastAt = A[n].l.id; save(s3); run(A[n].l, A[n]); };
   host.querySelector("#arCont").onclick = function(){ go(first < 0 ? 0 : first); };
   host.querySelector("#arRev").onclick = function(){ var ids = due(st()); if(!ids.length){ H.toast("✅ " + L("Tiada ulangan hari ini", "Nothing due today")); return; } run({id: "rev", t: ["Ulangan", "Review"], ex: review(st(), ids)}, null); };
   host.querySelector("#arMis").onclick = function(){ var s2 = st(); if(!s2.miss.length){ H.toast("🎉 " + L("Tiada kesilapan", "No mistakes")); return; } run({id: "mis", t: ["Kesilapan", "Mistakes"], ex: review(s2, s2.miss)}, null); };

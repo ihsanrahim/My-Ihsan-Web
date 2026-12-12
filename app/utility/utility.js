@@ -36,8 +36,8 @@ var TOOLS = [["conv","📐","Penukar","Converter","Panjang, berat, masak, sukata
 function render(el, h, tool){ H = h; root = el; if(tool != null) U.tool = tool; if(!document.querySelector('link[href="utility/utility.css"]')){ var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "utility/utility.css"; document.head.appendChild(l); } draw(); }
 function draw(){ stopLive(); if(window.Kawal && U.tool !== "kawal") window.Kawal.leave(); if(!root) return;
   if(!U.tool || !FN[U.tool]){ U.tool = "";
-    root.innerHTML = '<div class="utGrid">' + TOOLS.map(function(t){ return '<button class="utTile" data-ut="' + t[0] + '"><span>' + t[1] + '</span><b>' + E(L(t[2], t[3])) + '</b><small>' + E(L(t[4], t[5])) + '</small>' + (t[0] === "kawal" && H.kawalNew && H.kawalNew() ? '<i class="nwTag">' + E(L("BAHARU", "NEW")) + '</i>' : '') + '</button>'; }).join("") + '</div>' +
-      '<div class="mut tiny utFoot">' + L("Semua alat berfungsi tanpa internet kecuali kadar matawang dan ambil teks (AI dalam talian). Data kekal dalam telefon.", "Every tool works offline except currency rates and the text grabber (online AI). Data stays on the phone.") + '</div>';
+    root.innerHTML = '<div class="utGrid">' + TOOLS.filter(function(t){ return !H.kitOk || H.kitOk(t[0]); }).map(function(t){ return '<button class="utTile" data-ut="' + t[0] + '"><span>' + t[1] + '</span><b>' + E(L(t[2], t[3])) + '</b><small>' + E(L(t[4], t[5])) + '</small>' + ((t[0] === "kawal" && H.kawalNew && H.kawalNew()) || (H.kitNew && H.kitNew(t[0])) ? '<i class="nwTag">' + E(L("BAHARU", "NEW")) + '</i>' : '') + '</button>'; }).join("") + '</div>' +
+      '<div class="mut tiny utFoot">' + L("Semua alat berfungsi tanpa internet kecuali kadar matawang dan ambil teks (AI dalam talian). Data kekal dalam telefon. Kamera Rumah dan Kekunci & Pad memakai Wi-Fi rumah sahaja.", "Every tool works offline except currency rates and the text grabber (online AI). Data stays on the phone. Home Camera and Keyboard & Pad use your home Wi-Fi only.") + '</div>';
     root.querySelectorAll("[data-ut]").forEach(function(b){ b.onclick = function(){ U.tool = b.getAttribute("data-ut"); draw(); var v = document.getElementById("view"); if(v) v.scrollTop = 0; }; });
     return; }
   var t = TOOLS.filter(function(x){ return x[0] === U.tool; })[0];
@@ -311,6 +311,8 @@ function nextCd(h){ if(h) H = h; var d = db(), n = Date.now(), best = null; d.cd
 var FN = {conv: vConv, fx: vFx, calc: vCalc, level: vLevel, lens: vLens, db: vDb, sw: vSw, pick: vPick, cd: vCd}, MORE = {};
 // 0.8.08: utility2.js adds nine more tools; 🔢 Calculator goes first (top left), the rest after
 if(window.UtilityMore){ MORE = window.UtilityMore({L: L, E: E, num: num, fmt: fmt, money: money, db: db, put: put, keep: keep, vib: vib, perm: perm, stop: stopLive, H: function(){ return H; }});
-  TOOLS.unshift(MORE.first); TOOLS.push.apply(TOOLS, MORE.tools); Object.keys(MORE.fn).forEach(function(k){ FN[k] = MORE.fn[k]; }); }
+  TOOLS.unshift(MORE.first); TOOLS.push.apply(TOOLS, MORE.tools);
+  // 0.8.92 (owner: "Move keyboard pad to first"): ⌨️ Keyboard & Pad leads the Utility tiles
+  for(var ki = 0; ki < TOOLS.length; ki++) if(TOOLS[ki][0] === "kawal"){ TOOLS.unshift(TOOLS.splice(ki, 1)[0]); break; } Object.keys(MORE.fn).forEach(function(k){ FN[k] = MORE.fn[k]; }); }
 window.Utility = {render: render, tools: TOOLS, more: MORE.pure || {}, conv: conv, bill: bill, giftPairs: giftPairs, teams: teams, fxRate: fxRate, swFmt: swFmt, cdText: cdText, nextCd: nextCd, stop: stopLive};
 })();

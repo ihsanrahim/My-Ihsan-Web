@@ -298,14 +298,14 @@ function reader(){
     (m!=="mushaf"?'<button class="chip g3d" id="qAuto">'+dbH("⇅","Auto")+'</button>':'')+'</div>'+
     '<div id="qAsBar" class="qasbar hidden"><span class="small">⇅ '+L2("Tekan & tahan skrin untuk jeda","Press & hold the screen to pause")+'</span><button class="chip" data-asd="-1">−</button><b id="qAsV"></b><button class="chip" data-asd="1">+</button><button class="chip" id="qAsX">✕</button></div>'+
     '<div id="qRcBar" class="qasbar qrcbar hidden"><span class="qrcdot" id="qRcDot"></span><span id="qRcH" class="qrch" dir="rtl" lang="ar"></span><button class="chip" id="qRcHint" title="'+L2("Perkataan seterusnya","Next word")+'">💡</button><button class="chip" id="qRcPeek" title="'+L2("Intai","Peek")+'">👁</button><button class="chip" id="qRcX">⏹ '+L2("Henti","Stop")+'</button></div></div>';
-  box.innerHTML=h;
+  box.innerHTML=h; pinchBind();
   q("#qBack").onclick=function(){ back(); };
   qa("[data-mode]").forEach(function(b){ b.onclick=function(){ if(b.classList.contains("on")) return; var k=curIdx(); sayStop(); D.set.mode=b.getAttribute("data-mode"); saveD(); openRead(k); }; });
   var sy=q("#qSay"); if(sy) sy.onclick=function(){ if(SAYQ.on) sayStop(); else sayFrom(curIdx()); };
   var rb=q("#qRec"); if(rb) rb.onclick=function(){ if(RC.on) rcStop(); else reciteSheet(); };
   q("#qRcX").onclick=function(){ rcStop(); }; q("#qRcHint").onclick=rcHint; q("#qRcPeek").onclick=rcPeek;
   q("#qSet").onclick=settingsSheet;
-  q("#qPlay").onclick=function(){ if(SAYQ.on){ sayStop(); return; } if(YT.wait){ ytStop(); audioTick(); return; } if(isQPlaying()){ H.N.playerCmd("toggle",0); setTimeout(audioTick,200); } else if(isQActive()){ H.N.playerCmd("toggle",0); setTimeout(audioTick,200); } else audioSheet(curIdx()); };
+  q("#qPlay").onclick=function(){ if(SAYQ.on){ sayStop(); return; } if(YT.wait){ ytStop(); audioTick(); return; } if(isQPlaying()){ qCmd("toggle",0); setTimeout(audioTick,200); } else if(isQActive()){ qCmd("toggle",0); setTimeout(audioTick,200); } else audioSheet(curIdx()); };
   var A=q("#qAuto"); if(A) A.onclick=function(){ if(asOn) stopAuto(); else startAuto(); };
   qa("[data-asd]").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); D.set.as=Math.max(6,Math.min(160,D.set.as+(+b.getAttribute("data-asd"))*(D.set.as<30?2:6))); saveD(); asLabel(); }; });
   var ax=q("#qAsX"); if(ax) ax.onclick=function(){ stopAuto(); };
@@ -415,6 +415,14 @@ function swK(n){ var k=st.pos[n]; return k!=null && k>=M.sa[n-1] && k<M.sa[n-1]+
 function flash(el){ el.classList.add("hl"); setTimeout(function(){ el.classList.remove("hl"); },1600); }
 // 0.5.23 (Quran Majeed style): warm sepia reading, always or automatically at night (7 pm to 6 am)
 function sepiaOn(){ var v=D.set.sep||"off", h=new Date().getHours(); return v==="on" || (v==="auto" && (h>=19 || h<6)); }
+// 0.8.92 (owner): pinch in / out on the page resizes the Arabic (and the translation with it), saved like the Settings slider
+function pinchBind(){ if(!box || box._pz) return; box._pz=1; var P0=null, dist=function(t){ var x=t[0].clientX-t[1].clientX, y=t[0].clientY-t[1].clientY; return Math.sqrt(x*x+y*y); };
+  box.addEventListener("touchstart", function(e){ if(e.touches.length===2 && e.target.closest && e.target.closest("#qBody") && D.set.mode!=="mushaf"){ P0={d:dist(e.touches), ar:D.set.ar, ts:D.set.ts}; e.stopPropagation(); } }, {passive:true, capture:true});
+  box.addEventListener("touchmove", function(e){ if(!P0 || e.touches.length!==2) return; e.preventDefault(); e.stopPropagation(); var f=dist(e.touches)/Math.max(20, P0.d);
+    var ar=Math.max(20, Math.min(56, Math.round(P0.ar*f))), ts=Math.max(12, Math.min(24, Math.round(P0.ts*Math.sqrt(f))));
+    if(ar!==D.set.ar || ts!==D.set.ts){ D.set.ar=ar; D.set.ts=ts; applySizes(); var t=q("#qPzT"); if(!t){ t=document.createElement("div"); t.id="qPzT"; t.className="qpzt"; box.appendChild(t); } t.textContent="Aa "+ar; t.classList.add("on"); } }, {passive:false, capture:true});
+  var end=function(e){ if(!P0 || (e.touches && e.touches.length>=2)) return; P0=null; saveD(); var t=q("#qPzT"); if(t) setTimeout(function(){ t.classList.remove("on"); }, 700); };
+  box.addEventListener("touchend", end, true); box.addEventListener("touchcancel", end, true); }
 function applySizes(){ var B=q("#qBody"); if(!B) return; B.style.setProperty("--qar", D.set.ar+"px"); B.style.setProperty("--qts", D.set.ts+"px"); B.classList.toggle("qsepia", sepiaOn()); }
 
 // word meaning bubble
@@ -632,29 +640,50 @@ function queueFor(k0, k1){
 }
 function playList(ks){
   var items=[]; ks.forEach(function(k){ items=items.concat(queueFor(k,k)); });
-  if(NATIVE){ H.N.playerPlay(JSON.stringify({queue:items, qi:0, rep:D.set.rep||1, repAll:1, gap:D.set.gap*1000, en:en()})); setTimeout(function(){ H.N.playerCmd("speed", D.set.spd); }, 600); }
+  if(NATIVE){ H.N.playerPlay(JSON.stringify({queue:items, qi:0, rep:D.set.rep||1, repAll:1, gap:D.set.gap*1000, en:en()})); setTimeout(function(){ qCmd("speed", D.set.spd); }, 600); }
   else webPlay(items, D.set.rep||1, 1);
   playK=ks[0]; H.toast(L2("Memainkan ","Playing ")+ks.length+L2(" ayat"," ayat"));
 }
 function playRange(k0, k1, rep, repAll, yt){
   if(yt==null) yt=D.set.yt; YT={on:!!yt, k:k0, k1:k1, wait:0, dur:0}; if(yt) k1=k0;
   var items=queueFor(k0,k1);
-  if(NATIVE){ H.N.playerPlay(JSON.stringify({queue:items, qi:0, rep:rep||1, repAll:repAll==null?1:repAll, gap:D.set.gap*1000, en:en()})); setTimeout(function(){ H.N.playerCmd("speed", D.set.spd); }, 600); }
+  if(NATIVE){ H.N.playerPlay(JSON.stringify({queue:items, qi:0, rep:rep||1, repAll:repAll==null?1:repAll, gap:D.set.gap*1000, en:en()})); setTimeout(function(){ qCmd("speed", D.set.spd); }, 600); }
   else webPlay(items, rep||1, repAll==null?1:repAll);
   playK=k0; setTimeout(audioTick,300);
 }
 // browser preview player (the phone uses the native PlayerService queue)
 var WP={a:null, items:null, i:0, r:0, all:0, rep:1, repAll:1, st:"idle"};
+// 0.8.92 (owner: "make it work in iphone, currently the pause doesn't pause … after pause, cant playback to continue"): the iPhone app
+// and the web have no native player service, so pause / resume / stop / speed go to this <audio> queue (WP.up = paused by the user)
 function webPlay(items, rep, repAll){
-  if(WP.a) WP.a.pause(); WP={a:new Audio(), items:items, i:0, r:0, all:0, rep:rep, repAll:repAll, st:"loading"};
-  var go=function(){ WP.a.src=WP.items[WP.i].u; WP.a.playbackRate=D.set.spd/100; WP.a.play().then(function(){ WP.st="playing"; }).catch(function(){ WP.st="error"; }); };
-  WP.a.onended=function(){ WP.r++; if(WP.r>=WP.rep){ WP.r=0; WP.i++; if(WP.i>=WP.items.length){ WP.all++; if(WP.repAll===0||WP.all<WP.repAll) WP.i=0; else { WP.i=WP.items.length-1; WP.st="ended"; return; } } } setTimeout(go, D.set.gap*1000); };
-  WP.a.onerror=function(){ WP.st="error"; }; go();
+  if(WP.a){ try{ WP.a.pause(); }catch(e){} } WP={a:new Audio(), items:items, i:0, r:0, all:0, rep:rep, repAll:repAll, st:"loading", up:0, gt:0};
+  try{ WP.a.setAttribute("playsinline",""); WP.a.preload="auto"; }catch(e){}
+  WP.go=function(){ WP.gt=0; if(WP.up || !WP.items) return; WP.a.src=WP.items[WP.i].u; WP.a.playbackRate=D.set.spd/100; WP.st="loading"; var pr=WP.a.play(); if(pr && pr.then) pr.then(function(){ WP.st="playing"; }).catch(function(){ if(!WP.up) WP.st="error"; }); };
+  WP.a.onplaying=function(){ WP.st="playing"; };
+  WP.a.onended=function(){ WP.r++; if(WP.r>=WP.rep){ WP.r=0; WP.i++; if(WP.i>=WP.items.length){ WP.all++; if(WP.repAll===0||WP.all<WP.repAll) WP.i=0; else { WP.i=WP.items.length-1; WP.st="ended"; return; } } } WP.a._next=1; WP.gt=setTimeout(WP.go, D.set.gap*1000); };
+  WP.a.onerror=function(){ if(!WP.up) WP.st="error"; }; WP.go();
+}
+function qCmd(c, v){
+  if(NATIVE){ H.N.playerCmd(c, v); return; }
+  if(!WP.items || !WP.a) return; var a=WP.a;
+  var pause=function(){ WP.up=1; clearTimeout(WP.gt); WP.gt=0; try{ a.pause(); }catch(e){} };
+  var resume=function(){ WP.up=0; if(WP.st==="ended"){ WP.i=0; WP.r=0; WP.all=0; WP.go(); return; }
+    if(a._next || a.ended || !a.src){ a._next=0; WP.go(); return; }
+    WP.st="loading"; var pr=a.play(); if(pr && pr.then) pr.then(function(){ WP.st="playing"; }).catch(function(){ WP.go(); }); };
+  if(c==="toggle"){ if(WP.up || WP.st==="ended") resume(); else pause(); }
+  else if(c==="pause") pause(); else if(c==="resume"||c==="play") resume();
+  else if(c==="stop"){ pause(); WP.items=null; WP.st="idle"; try{ a.removeAttribute("src"); a.load(); }catch(e){} }
+  else if(c==="speed"){ try{ a.playbackRate=(+v||100)/100; }catch(e){} }
+  else if(c==="seek"){ try{ a.currentTime=(+v||0)/1000; }catch(e){} }
+  else if(c==="skip"){ try{ a.currentTime=Math.max(0, a.currentTime+(+v||0)/1000); }catch(e){} }
 }
 function pState(){
   if(NATIVE){ try{ return JSON.parse(H.N.playerState()); }catch(e){ return {st:"idle"}; } }
-  if(!WP.items) return {st:"idle"}; return {st:WP.a.paused&&WP.st==="playing"?"paused":WP.st, key:WP.items[WP.i].k, pos:WP.a.currentTime*1000, dur:(WP.a.duration||0)*1000};
+  if(!WP.items) return {st:"idle"}; var it=WP.items[WP.i]||{};
+  return {st:WP.up?"paused":WP.st, key:it.k, title:it.t||"", artist:it.a||"", pos:Math.round((WP.a.currentTime||0)*1000), dur:Math.round((WP.a.duration||0)*1000)||0, live:false, speed:WP.a.playbackRate||1};
 }
+// Now Playing (media/media.js) reads and drives this queue when there is no native player
+window.QWeb={ state:function(){ return NATIVE?null:pState(); }, cmd:function(c, v){ qCmd(c, v); } };
 function isQActive(){ var s=pState(); return /^q:/.test(s.key||"") && s.st!=="idle" && s.st!=="ended" && s.st!=="error"; }
 function isQPlaying(){ var s=pState(); return /^q:/.test(s.key||"") && (s.st==="playing"||s.st==="loading"); }
 function audioTick(){
@@ -746,23 +775,23 @@ function audioSheet(k){
     rw(L2("Serlahkan setiap perkataan","Highlight each word"), ch("wh",[["true",L2("Ya","Yes")],["false",L2("Tidak","No")]],A.wh!==false))+
     '</div>'+
     '<button class="btn gold full" id="qGo" style="margin-top:14px">▶ '+L2("Mula dengar","Start listening")+'</button>'+
-    '<div class="card" style="margin-top:12px"><h3>⬇ '+L2("Audio luar talian","Offline audio")+'</h3>'+
+    // 0.8.92 (owner): compact — the download buttons share the title row
+    '<div class="card qDlC" style="margin-top:10px;padding:10px 12px"><div class="qDlH"><h3>⬇ '+L2("Audio luar talian","Offline audio")+'</h3><span class="qDlBt"><button class="chip" id="qDlS">'+L2("Surah ini","This surah")+'</button><button class="chip" id="qDlJ">Juz '+juzOf(k)+'</button><button class="chip" id="qDlX" aria-label="'+L2("Padam","Delete")+'">🗑</button></span></div>'+
     '<div class="small">'+E(sName(s))+': <b id="qHave">'+have+'</b>/'+sMeta(s)[4]+' '+L2("ayat di telefon","ayat on the phone")+'</div><div class="bar"><div id="qDlBar" style="width:'+Math.round(have*100/sMeta(s)[4])+'%"></div></div>'+
-    '<div class="row"><button class="chip" id="qDlS">⬇ '+L2("Surah ini","This surah")+'</button><button class="chip" id="qDlJ">⬇ Juz '+juzOf(k)+'</button><button class="chip" id="qDlX">🗑</button></div>'+
     '<div class="snl" style="margin-top:10px">'+L2("Kualiti","Quality")+'</div>'+ch("kb",[[128,L2("Tinggi 128 kbps (~1 MB/minit)","High 128 kbps (~1 MB/min)")],[64,L2("Jimat 64 kbps","Saver 64 kbps")]],A.kb)+
     '<div class="mut tiny" id="qDlI">'+L2("Seluruh al-Quran kira-kira 600 MB (128 kbps). Audio yang dimuat turun dimainkan tanpa internet.","The whole Quran is about 600 MB (128 kbps). Downloaded audio plays without the internet.")+'</div></div>';
   var ov=H.showSheet("▶ "+L2("Dengar","Listen")+" · "+E(sName(s))+" "+s+":"+r[1], '<div class="qsx">'+body+'</div>');
   ov.querySelectorAll("[data-a]").forEach(function(b){ b.onclick=function(){ var id=b.getAttribute("data-a"), v=b.getAttribute("data-v");
     var ia=ov.querySelector("#qRa"), ib=ov.querySelector("#qRb"); if(ia){ audioSheet.ra=+ia.value; audioSheet.rb=+ib.value; audioSheet.rs=s; }
-    if(id==="rg") audioSheet.rg=v; else if(id==="lis"){ D.set.lis=v; saveD(); } else { D.set[id]=v==="true"?true:v==="false"?false:+v; saveD(); if(id==="spd" && isQActive() && NATIVE) H.N.playerCmd("speed", D.set.spd); }
+    if(id==="rg") audioSheet.rg=v; else if(id==="lis"){ D.set.lis=v; saveD(); } else { D.set[id]=v==="true"?true:v==="false"?false:+v; saveD(); if(id==="spd" && isQActive() && NATIVE) qCmd("speed", D.set.spd); }
     audioSheet(k); }; });
-  ov.querySelector("#qQari").onchange=function(){ D.set.qari=this.value; saveD(); if(isQActive()) try{ H.N.playerCmd("stop",0); }catch(e){} audioSheet(k); };
+  ov.querySelector("#qQari").onchange=function(){ D.set.qari=this.value; saveD(); if(isQActive()) try{ qCmd("stop",0); }catch(e){} audioSheet(k); };
   ov.querySelector("#qGo").onclick=function(){ var rg2=audioSheet.rg||"surah", end=rg2==="one"?k:rg2==="page"?pageEndIdx(pageOf(k)):rg2==="juz"?(juzOf(k)<30?M.ja[juzOf(k)]-1:6235):last;
     var start=rg2==="page"?Math.max(k,M.pa[pageOf(k)-1]):k;
     if(rg2==="range"){ var n=sMeta(s)[4], a1=Math.max(1,Math.min(n,parseInt(ov.querySelector("#qRa").value,10)||1)), a2=Math.max(1,Math.min(n,parseInt(ov.querySelector("#qRb").value,10)||n)); if(a2<a1){ var tq=a1; a1=a2; a2=tq; }
       audioSheet.ra=a1; audioSheet.rb=a2; audioSheet.rs=s; start=M.sa[s-1]+a1-1; end=M.sa[s-1]+a2-1; }
     H.closeOverlay();
-    if((D.set.lis||"ar")!=="ar"){ if(isQActive()) try{ H.N.playerCmd("stop",0); }catch(e){} sayFrom(start, end, D.set.lis); return; }
+    if((D.set.lis||"ar")!=="ar"){ if(isQActive()) try{ qCmd("stop",0); }catch(e){} sayFrom(start, end, D.set.lis); return; }
     playRange(start, end, D.set.rep, D.set.repAll); };
   var dl=function(k0,k1){ if(!window.Native || !H.N.qDownload){ H.toast(L2("Muat turun hanya dalam aplikasi telefon","Downloads work in the phone app")); return; }
     var list=[]; for(var k2=k0;k2<=k1;k2++){ var rr=fromIdx(k2), it=item(rr[0],rr[1]); list.push({u:it.u, f:it.f}); } list.push({u:item(1,1).u, f:aFile(1,1)});
@@ -1309,7 +1338,7 @@ function rcStart(k, mode){
   needRecite(function(){
     if(!QRecite.can(H)){ H.toast("🎤 "+L2("Pengecaman suara tiada di peranti ini","Speech recognition is not available on this device")); return; }
     var r=fromIdx(k); if(r[0]!==st.s || !q("#qa"+k)){ st.s=r[0]; st.go=k; D.set.mode="ayat"; reader(); setTimeout(function(){ rcStart(k, mode); }, 400); return; }
-    try{ if(isQActive()) H.N.playerCmd("stop",0); else if(WP.a) WP.a.pause(); }catch(e){}
+    try{ if(isQActive()) qCmd("stop",0); else if(WP.a) WP.a.pause(); }catch(e){}
     RC={on:true, k:k, wi:0, k0:k, mode:mode, t0:Date.now(), words:0, ok:0, ay:0, done:{}, mis:[], hints:0};
     var B=q("#qBody"); if(B) B.classList.toggle("rchide", mode==="hide");
     qa(".rc-ok,.rc-bad,.rc-skip,.rc-hint").forEach(function(x){ x.classList.remove("rc-ok","rc-bad","rc-skip","rc-hint","rc-t"); });

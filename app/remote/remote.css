@@ -58,3 +58,27 @@
   .kw-pad .kwNav{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.kwDot.mid{animation:none}.kwRing .fg{transition:none}}
+/* 0.8.84 on-screen Windows / Mac keyboard */
+.kwKbSeg{margin:0}
+.kwKb{display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:14px;background:var(--card);border:1px solid var(--line);touch-action:manipulation}
+.kwKr{display:flex;gap:3px}
+.kwKr button{flex:1;min-width:0;height:42px;padding:0 1px;border-radius:7px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:13px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:clip;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18);touch-action:manipulation}
+.kwKr.sm button{height:30px;font-size:10.5px;font-weight:500}
+.kwKr button[data-kmod],.kwKr button[data-kb="bksp"],.kwKr button[data-kb="tab"],.kwKr button[data-kb="caps"],.kwKr button[data-kb="enter"],.kwKr button[data-kb="esc"]{font-size:11px;background:transparent;color:var(--mut,var(--fg))}
+.kwKb.mac .kwKr button{border-radius:9px}
+.kwKr button.dn{background:var(--gold);color:#1a1405;transform:translateY(1px)}
+.kwKr button.on{background:var(--gold);color:#1a1405}.kwKr button.lock{background:var(--deep);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+.kwTip{margin:0;font-size:12px;color:var(--mut);text-align:center}
+@media (orientation:landscape) and (min-width:700px){.kwKr button{height:46px;font-size:15px}.kwKr.sm button{height:32px;font-size:12px}.kwm-keys .kwKb~.kwTip{display:none}.kw-pad.kwm-keys .kwBody{display:flex}.kw-pad.kwm-keys .kwPadW.mini{height:84px}}
+/* 0.8.92 (owner): pad fills the screen by default; the grip under it resizes it (double-tap = full) */
+.kwPadW:not(.mini){min-height:160px;flex:none}
+.kwGrip{height:16px;margin:-6px 0 -4px;display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none}
+.kwGrip i{width:46px;height:5px;border-radius:3px;background:var(--line);transition:background .15s,width .15s}
+.kwGrip.on i,.kwGrip:active i{background:var(--gold);width:64px}
+@media (orientation:landscape) and (min-width:700px){ .kw-pad .kwGrip{display:none} }
+.kw-pad.kwm-pad .kwBody{flex:none}
+/* 0.8.92: Back | Left | Middle | Right | Forward in one row */
+.kwBtns.kw5{grid-template-columns:.62fr 1fr .62fr 1fr .62fr;gap:6px}
+.kwBtns.kw5 button{min-height:56px;padding:0 2px}
+.kwBtns .nav{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;line-height:1}.kwBtns .nav small{font-size:10px;color:var(--mut);margin-top:3px}
+@media (orientation:landscape) and (min-width:700px){ .kw-pad .kwBtns.kw5{grid-template-columns:1fr 1fr} .kw-pad .kwBtns.kw5 .mid{grid-column:1/3;grid-row:2} }
