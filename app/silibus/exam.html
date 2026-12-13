@@ -617,6 +617,13 @@ html,body{overflow-anchor:none}
 .hsSk{padding:3px 8px;border-radius:10px;font-size:12px;background:color-mix(in srgb,var(--teks) 7%,transparent)}.hsSk.lemah{background:color-mix(in srgb,#E0443B 18%,transparent)}.hsSk.kuat{background:color-mix(in srgb,#2F7BEA 16%,transparent)}
 .hsTip{margin:4px 0;font-size:12.5px;line-height:1.45}
 .lekat .tab .semakAtas{flex:1}
+/* 0.8.94: quiz bar at the bottom (beads above; back, Check, See notes below; buttons 20% lower) */
+.lekat.bawah{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;z-index:30;padding:6px max(13px,calc((100% - 634px)/2)) calc(8px + env(safe-area-inset-bottom,0px));border-bottom:0;border-top:var(--sempadan) solid var(--tepi)}
+.lekat.bawah .tab{margin:4px 0 0}
+.lekat.bawah .tab button{min-height:calc(var(--tapak) * .8);padding-top:5px;padding-bottom:5px}
+.lekat.bawah .tab .kuizBalik{flex:none;width:calc(var(--tapak) * .8);padding:0;font-size:22px}
+.lekat.bawah .hudStat{max-height:45vh}
+.skrin.adaBawah{padding-bottom:170px}
 .lekat .tab .semakAtas:disabled{opacity:.55}
 .palang.tipis{height:8px;border-width:2px}
 
@@ -1566,11 +1573,7 @@ function skrinSubjek(){
       <p>${lindung(s.catatan||"")}</p>${s.perlu?`<p style="margin-top:12px;color:var(--emas)">${lindung(s.perlu)}</p>`:""}`;
     m.appendChild(d); return f;
   }
-  if(s.semak && /^pending/.test(s.semak)){
-    const w = document.createElement("details"); w.className = "draf";
-    w.innerHTML = `<summary>📝 Draf</summary><div>Kandungan ini ditulis sendiri dan belum disemak ${/ustaz/.test(s.semak) ? "oleh guru dan ustaz" : "oleh guru"}. Sila laporkan kesilapan.</div>`;
-    m.appendChild(w);
-  }
+  // 0.8.94: the "Draft" note is gone (owner: "remove all draft")
   try{ const tt = JSON.parse(localStorage.getItem("silibus." + ANAK + ".tetapan") || "{}"), hari0 = new Date(); hari0.setHours(0,0,0,0);
     const ux = (tt.ujian || []).map(u => ({n: u.n, d: u.d, h: Math.round((new Date(u.d + "T00:00:00") - hari0) / 864e5)})).filter(u => u.d && u.h >= 0).sort((a, b) => a.h - b.h)[0];
     if(ux){ const cd = document.createElement("div"); cd.className = "kiraUjian"; const EN = (typeof BAHASA !== "undefined" && BAHASA === "en") || /[?&]ui=en(&|$)/.test(location.search);
@@ -1580,7 +1583,7 @@ function skrinSubjek(){
     ub.innerHTML = `<button class="btn utama" id="ujSlip">🧾 Slip keputusan</button><button class="btn" id="ujBaru">🔄 Kertas baharu</button>`;
     m.appendChild(ub); setTimeout(()=>{ const a = document.getElementById("ujSlip"), b = document.getElementById("ujBaru"); if(a) a.onclick = tunjukSlip; if(b) b.onclick = kertasBaru; }, 0);
     m.appendChild(tajukKecil("Bertulis /" + s.topik.filter(x=>!x.uj.lisan).length*5 + " · Lisan /" + s.topik.filter(x=>x.uj.lisan).reduce((a,x)=>a+x.uj.max,0) + " · tiada pemasa", false)); }
-  m.appendChild(tajukKecil(hb + " · " + (MOD === "nota" ? s.topik.filter(t=>!(Array.isArray(t.nota) && !t.nota.length)).length : s.topik.length) + " topik", false));
+  m.appendChild(tajukKecil(MOD === "main" ? hb : hb + " · " + (MOD === "nota" ? s.topik.filter(t=>!(Array.isArray(t.nota) && !t.nota.length)).length : s.topik.length) + " topik", false));
   if(MOD === "kuiz"){   // 0.6.11: done/questions for every topic, at the top of the subject
     const j = document.createElement("div"); j.className = "jalur hudTopik";
     j.innerHTML = s.topik.map((x,n)=>{ const kk = kiraTopik(x); return `<button type="button" class="${kk.jum && kk.jawab===kk.jum ? "penuh" : ""}" title="${lindung(x.nama)}">${n+1} <b>${kk.jawab}/${kk.jum}</b></button>`; }).join("");
@@ -1626,7 +1629,10 @@ function skrinTopik(){
 
   const lekat = document.createElement("div"); lekat.className = "lekat";
   const tb = document.createElement("div"); tb.className="tab"; tb.setAttribute("role","tablist");
-  if(laluan.tab === "kuiz"){   // 0.6.8: Check answers sits at the top
+  if(laluan.tab === "kuiz"){   // 0.8.94: the quiz bar sits at the bottom: beads, then a square back button, Check and See notes
+    lekat.classList.add("bawah"); m.classList.add("adaBawah");
+    const bk = document.createElement("button"); bk.className = "btn kuizBalik"; bk.textContent = "\u2039"; bk.setAttribute("aria-label", T2("Balik","Back"));
+    bk.onclick = ()=> pergi({skrin:"subjek", topik:null}); tb.appendChild(bk);
     const sb = document.createElement("button"); sb.className = "btn utama semakAtas"; sb.onclick = ()=> semakSemua(t); tb.appendChild(sb);
   } else for(const [k,n] of tabs){
     const b = document.createElement("button");
@@ -1634,13 +1640,13 @@ function skrinTopik(){
     b.innerHTML = L(n); b.onclick = ()=> pergi({tab:k});
     tb.appendChild(b);
   }
-  lekat.appendChild(tb);
   hudEl = null;
   if(laluan.tab === "kuiz"){ hudEl = document.createElement("div"); lekat.appendChild(hudEl);
     const ln = document.createElement("button"); ln.className = "btn lihatNota"; ln.textContent = BAHASA === "en" ? "📖 See notes" : bolehTukar() ? "📖 ليهت نوتا" : "📖 Lihat nota";
     ln.onclick = ()=> lihatNota(t); if(MOD !== "ujian" && !(Array.isArray(t.nota) && !t.nota.length)) tb.appendChild(ln);
     if(MOD === "ujian" && t.arahan) setTimeout(()=> SEDIA.speak(t.arahan), 350); }   // §4.8: each section's instruction is read aloud
-  m.appendChild(lekat);
+  lekat.appendChild(tb);
+  if(lekat.classList.contains("bawah")) f.appendChild(lekat); else m.appendChild(lekat);   // fixed bar outside the animated <main>
 
   jawiTakJumpa = 0;
   if(laluan.tab === "nota"){ m.appendChild(panelNota(t)); tandaBaca(t, m); }
@@ -1804,7 +1810,7 @@ function statusManik(t,q){
   if(r && r.disemak && r.disemak[q.id]) return betulJawab(q,v) ? "b" : "s";
   return siapJawab(q,v) ? "j" : "";
 }
-function tinggiLekat(){ const l = document.querySelector(".lekat"); return l ? Math.max(0, l.getBoundingClientRect().bottom) : 120; }
+function tinggiLekat(){ const l = document.querySelector(".lekat"); if(l && l.classList.contains("bawah")){ const h = document.querySelector("header.bar"); return h ? Math.max(0, h.getBoundingClientRect().bottom) : 50; } return l ? Math.max(0, l.getBoundingClientRect().bottom) : 120; }
 function lompatSoalan(qid, lancar){
   const el = document.querySelector(`[data-qid="${qid}"]`); if(!el) return;
   const y = el.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - tinggiLekat() - 8;

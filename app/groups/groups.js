@@ -707,7 +707,7 @@ function shrink(file, cb){ var r = new FileReader(); r.onload = function(){ var 
   var cv = document.createElement("canvas"); cv.width = Math.round(w*s); cv.height = Math.round(h*s); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
   var q = 0.7, d = cv.toDataURL("image/jpeg", q); while(d.length > 60000 && q > 0.3){ q -= 0.1; d = cv.toDataURL("image/jpeg", q); }
   if(d.length > 80000){ cv.width = Math.round(cv.width*0.6); cv.height = Math.round(cv.height*0.6); cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); d = cv.toDataURL("image/jpeg", 0.5); }
-  cb(d); }; im.onerror = function(){ cb(null); }; im.src = r.result; }; r.readAsDataURL(file); }
+  if(window.Att) Att.keep(d, {src: "groups"}); cb(d); }; im.onerror = function(){ cb(null); }; im.src = r.result; }; r.readAsDataURL(file); }   // 0.8.96: also in the shared photo store
 
 function allEvents(){ var out = []; store().list.forEach(function(g){ if(g.archived) return; var st = state(g); st.posts.forEach(function(p){ if(p.k==="event" && !p.gone && p.f.when){ var t = new Date(p.f.when).getTime(); if(t > Date.now()-86400000) out.push({t: t, p: p, g: g, st: st}); } }); });
   out.sort(function(a, b){ return a.t - b.t; });
@@ -955,5 +955,6 @@ function bindTyped(el, g, st){ var m = me().pub, q = function(sel, fn){ el.query
   q("[data-gimg]", function(b){ H.showSheet("📷", '<img src="'+b.getAttribute("src")+'" style="width:100%">'); }); }
 
 // 0.5.72 (owner): the open group and its tab join the app's Back history (Back goes to the page seen before)
-window.GroupsView = {navGet: function(){ var o = {g: UI.g||"", tab: UI.tab||""}; o.k = o.g+"|"+o.tab; return o; }, navSet: function(o){ UI.g = o.g || null; UI.tab = o.tab || ""; }, byDay: byDay, tickerText: tickerText, list: list, open: open, sync: sync, widget: widget, link: link, _t: {parseInvite: parseInvite, inviteLink: inviteLink, seal: seal, open_: open_, tagOf: tagOf, mkEvent: mkEvent, verify: verify, state: state, store: store, create: create, publish: publish, me: me, relays: RELAYS, KIND: KIND}};
+function postTo(helpers, gid, k, f){ H = helpers || H; var g = store().list.filter(function(x){ return x.id===gid; })[0]; if(!g) return false; publish(g, {t: "post", k: k, f: f}); return true; }   // 0.9.02: the shopping list sends a Grocery list post
+window.GroupsView = {post: postTo, navGet: function(){ var o = {g: UI.g||"", tab: UI.tab||""}; o.k = o.g+"|"+o.tab; return o; }, navSet: function(o){ UI.g = o.g || null; UI.tab = o.tab || ""; }, byDay: byDay, tickerText: tickerText, list: list, open: open, sync: sync, widget: widget, link: link, _t: {parseInvite: parseInvite, inviteLink: inviteLink, seal: seal, open_: open_, tagOf: tagOf, mkEvent: mkEvent, verify: verify, state: state, store: store, create: create, publish: publish, me: me, relays: RELAYS, KIND: KIND}};
 })();

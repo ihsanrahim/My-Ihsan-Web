@@ -122,7 +122,7 @@ window.UMX = (function(){
     s.querySelector("#pinOk").onclick=go; i.onkeyup=function(e){ if(i.value.length===4) go(); };
   }
   function pick(mode, cb){
-    var done=function(url){ shrink(url, cb); };
+    var done=function(url){ if(window.Att) Att.keep(url, {src:"umrah", ai:false}); shrink(url, cb); };   // 0.8.96: also in the shared photo store (never sent to an AI)
     if(window.Native && H.N.pickImage){ var h=function(d){ H.off("image",h); if(d.cancel) return; if(d.error||!d.data){ C.toast(T("Gambar tidak dapat dibuka","The image could not be opened")); return; } done(d.data); }; H.on("image",h); H.N.pickImage(mode); return; }
     var inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.onchange=function(){ var f=inp.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ done(r.result); }; r.readAsDataURL(f); }; inp.click();
   }

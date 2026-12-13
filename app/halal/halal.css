@@ -243,3 +243,13 @@ html[data-th=white],html[data-th=lightgy],html[data-th=teman],html[data-th=waktu
 .rTick{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:8px;border:2px solid var(--gold);background:rgba(0,0,0,.35);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:2}
 .rrow .rTick{position:static;flex:none}
 .rTick.on{background:var(--gold)}
+/* 0.9.02 shopping companion */
+.shAi{display:flex;gap:8px;margin-top:8px}.shAi .btn{flex:1;min-width:0}
+.shLive{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px}.shLive span{flex:1;min-width:0}.shLive.off{opacity:.92}
+.shTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 4px 8px}.shBar{flex:1 1 100%;height:6px;border-radius:4px;background:var(--line);overflow:hidden}.shBar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.shH{display:flex;align-items:center;justify-content:space-between;gap:8px}.shH h3{margin:0 0 6px}.shClaim{font-size:12px;white-space:nowrap}.shClaim.on{background:var(--gold);color:#1b1b1b}
+.rsi .shTx{flex:1;min-width:0;cursor:pointer}.shEd{background:none;border:0;color:var(--mut);font-size:16px;padding:0 4px;flex:none;cursor:pointer}
+.shWho{font-size:11px;color:var(--gold);margin-top:2px}.shRm{font-size:12px;color:var(--gold)}.shTag{font-size:11px;color:var(--mut);white-space:nowrap}
+.shPv{display:flex;gap:6px;align-items:center;margin:4px 0}.shPv input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--gold)}.shPv .rin{flex:1;min-width:0;margin:0}.shPv .shPvQ{flex:0 0 28%}
+.shWa{background:#25D366;color:#fff}
+.shOt{font-size:12px;color:var(--mut);font-style:italic}.shPvT{margin:-2px 0 6px 28px}.shLg{align-items:center}

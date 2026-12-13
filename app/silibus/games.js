@@ -64,8 +64,14 @@ function explorer(){ try{ return Object.keys(JSON.parse(localStorage.getItem("si
 
 // ---------- picker (Main on the subject screen) ----------
 var MODES = [["rpg","🗡️","Pengembaraan Wira","Misi, HP, XP, lencana dan raksasa"],["escape","🔐","Bilik Lolos","3 bilik, kod rahsia, petunjuk"],["story","📖","Pilih Pengembaraan","Cerita bercabang, 3 pengakhiran"],["show","📺","Juara Kuiz","3 pusingan, 50:50, jutawan"]];
-function picker(s){ var R = rec(), lvl = level(R.xp);
-  var w = $('<div><div class="gmTop"><select id="gmTopik"><option value="">📚 Semua topik</option>'+s.topik.map(function(t){ return '<option value="'+t.id+'">'+esc(t.nama)+'</option>'; }).join("")+'</select></div>'+
+// 0.8.94: no "All topics": each topic shows answered/total, and the topic after the last finished one is picked
+function nextTopic(ts){ var full = function(t){ var k = kiraTopik(t); return k.jum > 0 && k.jawab >= k.jum; }, last = -1, i;
+  for(i = 0; i < ts.length; i++) if(full(ts[i])) last = i;
+  for(i = last + 1; i < ts.length; i++) if(!full(ts[i])) return ts[i].id;
+  for(i = 0; i < ts.length; i++) if(!full(ts[i])) return ts[i].id;
+  return ts.length ? ts[0].id : ""; }
+function picker(s){ var R = rec(), lvl = level(R.xp), pick = nextTopic(s.topik);
+  var w = $('<div><div class="gmTop"><select id="gmTopik">'+s.topik.map(function(t){ var k = kiraTopik(t); return '<option value="'+t.id+'"'+(t.id===pick?' selected':'')+'>'+esc(t.nama)+' · '+k.jawab+'/'+k.jum+'</option>'; }).join("")+'</select></div>'+
     '<p class="kecil" style="margin:8px 2px">'+(NAMA_ANAK?esc(NAMA_ANAK)+' · ':'')+lvl.name+' · '+R.xp+' XP · 🏅 '+Object.keys(R.lencana).length+'</p><div class="gmPick">'+MODES.map(function(m){ return '<button class="gmCard" data-gm="'+m[0]+'"><span>'+m[1]+'</span><b>'+m[2]+'</b><small>'+m[3]+'</small></button>'; }).join("")+'</div></div>');
   var G10 = window.GAMES10 && GAMES10.webgl() ? GAMES10.defs : [], en = /[?&]ui=en/.test(location.search);
   if(G10.length) w.querySelector(".gmPick").insertAdjacentHTML("beforeend", G10.map(function(d){ return '<button class="gmCard g10card" data-gm="'+d.id+'"><span>'+d.ikon+'</span><b>'+esc(en ? d.en : d.ms)+'</b><small>'+esc(en ? d.den : d.dms)+'</small><i class="g10new">3D</i></button>'; }).join(""));

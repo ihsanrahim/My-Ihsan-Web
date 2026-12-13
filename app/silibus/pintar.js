@@ -59,7 +59,5 @@ function addButton(){ if(MOD !== "kuiz" || laluan.skrin !== "subjek") return; va
   b.innerHTML = "🎯 " + (en ? "Smart practice: 10 questions from weak topics" : "Latihan pintar: 10 soalan dari topik lemah") + (any ? "" : "<small>" + (en ? "Answer a few quizzes first so it knows your weak topics" : "Jawab beberapa kuiz dahulu supaya ia tahu topik lemah") + "</small>");
   b.onclick = function(){ window.PINTAR = buildPintar(); if(!window.PINTAR) return; pergi({skrin: "topik", topik: "pintar", tab: "kuiz"}); };
   var anchor = app.querySelector(".topik"); if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(b, anchor); else app.appendChild(b); }
-var lukis0 = window.lukis;
-if(typeof lukis0 === "function") window.lukis = function(){ var r = lukis0.apply(this, arguments); try{ addButton(); }catch(e){} return r; };
-try{ addButton(); }catch(e){}
+// 0.8.94: the Smart practice button is gone (owner: "remove all ... smart practice"); addButton is kept but no longer called.
 })();

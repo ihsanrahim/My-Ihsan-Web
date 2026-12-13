@@ -299,12 +299,14 @@ var FEATS = [   // id, icon, BM, EN, reads photos, private (no free fallback), v
   ["shoe","👟","Kasut: cadangan & gambar","Footwear: picks & photos",1,0,"mencari kasut","finding shoes"],
   ["vehicle","🚘","Kenderaan: baca resit & rekod","Vehicle: read receipts & records",1,1,"membaca dokumen kenderaan","reading the vehicle document"],
   ["quiz","❓","Bantuan kuiz (tanpa jawapan)","Quiz help (never the answer)",0,0,"menerangkan soalan","explaining the question"],
+  ["form","📝","Isi borang dari gambar","Fill a form from a photo",1,1,"membaca dokumen","reading the document"],   // 0.8.98: ai/aiscan.js, private (never the free AI)
+  ["shop","🛒","Senarai beli: baca senarai","Shopping list: read a list",1,0,"membaca senarai","reading the list"],   // 0.9.02: halal/shoplist.js
   ["pasar","🏪","Bazar: gambar ke iklan","Bazaar: photo to listing",1,0,"membaca gambar barang","reading the item photo"]];   // 0.8.76   // 0.8.52   // 0.7.90   // 0.7.61: timetable, takwim and school posters   // 0.7.20: Time › Trip (reads booking screenshots)   // 0.6.60 (owner: free AI allowed; private types warn first)   // 0.6.29: WhatsApp order chat → document lines (private: customer data)
 var FEAT = {}; FEATS.forEach(function(f){ FEAT[f[0]] = {id:f[0], ic:f[1], ms:f[2], en:f[3], photo:!!f[4], priv:!!f[5], vms:f[6], ven:f[7]}; });
 // 0.8.57 (owner): Android tries OpenRouter, Gemini, Groq first; iPhone/iPad and the web app (no OpenRouter sign-in there)
 // try Gemini, Groq, Mistral first and hide OpenRouter
 var AND = !!(window.Native && window.Native.openAuth);
-var ORDER = AND ? ["openrouter","gemini","groq","mistral","qwen","deepseek","openai","anthropic","xai","custom"] : ["gemini","groq","mistral","qwen","deepseek","openai","anthropic","xai","custom"];
+var ORDER = AND ? ["gemini","openrouter","groq","mistral","qwen","deepseek","openai","anthropic","xai","custom"] : ["gemini","groq","mistral","qwen","deepseek","openai","anthropic","xai","custom"];
 var VISION_MODEL = {groq:"meta-llama/llama-4-scout-17b-16e-instruct", qwen:"qwen-vl-max", mistral:"mistral-small-latest", pollinations:"openai", openrouter:"google/gemini-2.5-flash"};
 var TEXT_MODEL = {groq:"llama-3.3-70b-versatile"};
 function usable(c, p){ if(p==="openrouter" && !AND) return false; return !!(PROV[p] && (PROV[p].nokey || c.keys[p]) && (p!=="custom" || c.customUrl)); }
@@ -369,5 +371,5 @@ function run(id, messages, opt, step){ opt=opt||{}; var kept=[]; try{ kept=keepI
   return next().then(function(r){ fin(true); return r; }, function(e){ fin(false, e); throw e; }); }
 // older entry points keep their shape
 function complete(messages, maxTok, L2, prov, feat){ return run(feat || "ask", messages, {max_tokens:maxTok||3000, only:prov||"", L2:L2}); }
-window.HalalAI = {ANDROID:AND, APPS:APPS, complete:complete, errMsg:errMsg, MODELS:MODELS, FALLBACK:FALLBACK, listModels:listModels, rememberLive:rememberLive, rankModels:rankModels, bestModel:bestModel, liveIds:liveIds, isBad:isBad, markBad:markBad, markOk:markOk, okModel:okModel, fallbacks:fallbacks, PREF:PREF, cleanModel:cleanModel, sharePrompt:sharePrompt, login:login, orModels:orModels, PROV:PROV, cfg:cfg, saveCfg:saveCfg, ready:ready, ask:ask, chat:chat, chatChain:chatChain, writeChain:writeChain, askChain:askChain, run:run, runChain:runChain, featCfg:featCfg, featLabel:featLabel, FEATS:FEATS, FEAT:FEAT, ORDER:ORDER, usable:usable, shortName:shortName, modelFor:modelFor, chatProvider:chatProvider, urlOf:urlOf, modelOf:modelOf, _on:null, _off:null};
+window.HalalAI = {ANDROID:AND, APPS:APPS, complete:complete, errMsg:errMsg, MODELS:MODELS, FALLBACK:FALLBACK, listModels:listModels, rememberLive:rememberLive, rankModels:rankModels, bestModel:bestModel, liveIds:liveIds, isBad:isBad, markBad:markBad, markOk:markOk, okModel:okModel, fallbacks:fallbacks, PREF:PREF, cleanModel:cleanModel, sharePrompt:sharePrompt, login:login, orModels:orModels, PROV:PROV, cfg:cfg, saveCfg:saveCfg, ready:ready, ask:ask, chat:chat, chatChain:chatChain, writeChain:writeChain, askChain:askChain, run:run, runChain:runChain, featCfg:featCfg, featLabel:featLabel, FEATS:FEATS, FEAT:FEAT, ORDER:ORDER, usable:usable, shortName:shortName, modelFor:modelFor, chatProvider:chatProvider, urlOf:urlOf, modelOf:modelOf, _on:window.ibOn||null, _off:window.ibOff||null};   /* 0.9.02: the app's own listeners from the start (the red AI button failed with "_on is not a function" until AI settings had been opened) */
 })();

@@ -26,7 +26,7 @@ function css(){ if(document.getElementById("ngCss")) return; var l = document.cr
 
 // ---------- images (app files) ----------
 var IMC = {};
-function imgPut(id, data){ IMC[id] = data; if(window.Native && H.N.qWrite) H.N.qWrite("biz/" + id + ".txt", data); else try{ localStorage.setItem("ihsan_bizimg_" + id, data); }catch(e){ H.toast(L("Storan penuh", "Storage is full")); }
+function imgPut(id, data){ IMC[id] = data; if(window.Att && /^data:image\//.test(String(data || ""))) Att.mirror(id, data, {src: "business"});   /* 0.8.96: also in the shared photo store */ if(window.Native && H.N.qWrite) H.N.qWrite("biz/" + id + ".txt", data); else try{ localStorage.setItem("ihsan_bizimg_" + id, data); }catch(e){ H.toast(L("Storan penuh", "Storage is full")); }
   if(window.Att && /^data:image\//.test(String(data || ""))) Att.put(data, {id: id, src: "biz"}); }   /* 0.8.14: also kept in the shared photo store, so it goes to Drive (the Google Sheet copy carries on) */
 function imgGet(id){ if(!id) return ""; if(IMC[id] != null) return IMC[id]; var v = ""; if(window.Native && H.N.qRead){ try{ v = H.N.qRead("biz/" + id + ".txt") || ""; }catch(e){} } else v = localStorage.getItem("ihsan_bizimg_" + id) || "";
   // 0.8.14: not on this device (the web app, a new phone): show the synced thumbnail now and the full picture from Drive when it arrives

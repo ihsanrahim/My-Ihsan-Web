@@ -72,8 +72,7 @@ function render(box, h, day){
   x += '<div class="insib">🕌 '+pr+'/'+(5*days.length)+' '+L("solat","prayers")+' · 🎧 '+Math.round(qm/60)+' min Al-Quran · 🎯 '+fm+' min '+L("fokus","focus")+'<br><span class="mut tiny">'+L("Masa skrin "+hm(o.scr)+". Setiap 15 minit dikurangkan cukup untuk membaca satu muka surat Al-Quran.","Screen time "+hm(o.scr)+". Every 15 minutes saved is enough to read a page of the Quran.")+'</span></div>';
   // mood check-in (today only)
   var S0 = st();
-  if(day===today) x += '<div class="mut tiny" style="margin-top:10px">'+L("Bagaimana perasaan anda tentang penggunaan telefon hari ini?","How do you feel about your phone use today?")+'</div><div class="insmd">'+["😣","🙁","😐","🙂","😊"].map(function(e, i){ return '<button class="'+(S0.mood[today]===i+1 ? 'on' : '')+'" data-insmd="'+(i+1)+'">'+e+'</button>'; }).join("")+'</div>';
-  if(mode==="w"){ var ms = days.map(function(k){ return S0.mood[k] ? ["😣","🙁","😐","🙂","😊"][S0.mood[k]-1] : "·"; }); x += '<div class="mut tiny" style="margin-top:4px">'+L("Perasaan minggu ini: ","Mood this week: ")+ms.join(" ")+'</div>'; }
+  // 0.8.94 (owner): "remove all mood & today felt": no phone-use mood row and no weekly mood line
   x += '<div class="btns" style="margin-top:10px"><button class="btn alt" id="insSh">📤 '+L("Kongsi ringkasan","Share summary")+'</button></div>'+
     '<label class="set" style="margin-top:6px"><span>🔔 '+L("Laporan mingguan (Ahad, 8 malam)","Weekly report (Sunday, 8 pm)")+'</span><input type="checkbox" id="insRep"'+(S0.rep ? ' checked' : '')+'></label></div>';
   box.innerHTML = x; bind(box, day, o, days);

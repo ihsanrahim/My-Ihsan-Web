@@ -212,3 +212,8 @@
 html .kp .card,html .kp .kpCard,html .kp .kpLi,html .kp .kpIt,html .kp .kpCount,html .kp .kpEmpty,html .kp .kpTabs{background:rgba(10,14,24,.55)!important;border-color:rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--fg)}
 html .kp .kpIt.k-pray{background:rgba(10,14,24,.4)!important}
 html .kp .chip{background:rgba(10,14,24,.55);color:var(--fg);border-color:rgba(255,255,255,.14)}html .kp .chip.on{background:var(--kp);color:#fff}
+/* 0.8.94 (owner): ＋ sits right above the Ask Ihsan star so it covers nothing; Learn shows the report without the day card; views stack */
+.kpFab{right:var(--kpFabR,calc(8px + env(safe-area-inset-right,0px)));bottom:var(--kpFabB,calc(var(--kpB,170px) + 70px));width:58px;height:58px}
+.kpRep .kpTop{display:none}
+.kpBody+.kpBody{margin-top:14px}
+.kpRepHost{margin-top:12px}

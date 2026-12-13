@@ -64,7 +64,7 @@ function crop(src){ var b = shell('<div class="dsCrop" id="dsC"><canvas id="dsI"
     var mv = function(ev){ Q[i] = [Math.max(0, Math.min(src.width, (ev.clientX - r.left) / k)), Math.max(0, Math.min(src.height, (ev.clientY - r.top) / k))]; paint(); };
     var up = function(){ h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); }; h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); }); });
   b.querySelector("#dsRe").onclick = capture; b.querySelector("#dsAll").onclick = function(){ Q = [[0, 0], [src.width, 0], [src.width, src.height], [0, src.height]]; paint(); };
-  b.querySelector("#dsOk").onclick = function(){ var sz = outSize(Q), out = warp(src, Q, sz[0], sz[1]); PAGES.push({raw: out, mode: "bw"}); review(); };
+  b.querySelector("#dsOk").onclick = function(){ var sz = outSize(Q), out = warp(src, Q, sz[0], sz[1]); PAGES.push({raw: out, mode: "bw"}); try{ if(window.Att) Att.keep(out.toDataURL ? out.toDataURL("image/jpeg", 0.85) : out, {src: "scanner"}); }catch(e){} review(); };   // 0.8.96: each scanned page also in the shared photo store
   paint(); DocScan._last = {Q: Q, w: src.width, h: src.height}; }
 function review(){ var MODES = [["orig", L("Asal", "Original")], ["gray", L("Kelabu", "Grey")], ["bw", L("Hitam putih", "B&W")], ["boost", L("Terang", "Boost")]], cur = PAGES.length - 1;
   var draw = function(){ var p = PAGES[cur], b = shell('<div class="dsPrev"><canvas id="dsP"></canvas></div><div class="chips dsModes">' + MODES.map(function(m){ return '<button class="chip' + (p.mode === m[0] ? " on" : "") + '" data-dm="' + m[0] + '">' + m[1] + '</button>'; }).join("") + '<button class="chip" id="dsRot">⟳</button><button class="chip" id="dsDel">🗑</button></div>' +

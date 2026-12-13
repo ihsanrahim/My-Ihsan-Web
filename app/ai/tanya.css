@@ -216,7 +216,7 @@ body.noAnim .ibs .ibsB,body.noAnim .ibs .ibsSh,body.noAnim .tyGlow,body.noAnim .
 .tyWord span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tyWord b{color:#fff}
 .tyWord button.rec{background:var(--ai-err)}
-.tyPh{display:block;max-width:150px;max-height:150px;border-radius:12px;margin-bottom:6px;object-fit:cover}
+img.tyPh{display:block;max-width:150px;max-height:150px;border-radius:12px;margin-bottom:6px;object-fit:cover}
 .tyBts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .tyBt{border:1px solid rgba(159,210,255,.4);background:rgba(74,168,255,.12);color:#fff;border-radius:12px;padding:8px 11px;font:700 12.5px var(--uiFont,system-ui);cursor:pointer;animation:tyUp .35s cubic-bezier(.3,1.4,.5,1) both;transition:transform .2s,background .2s}
 .tyBt.best{background:linear-gradient(135deg,var(--ai),var(--ai-deep));border-color:transparent;box-shadow:0 4px 14px rgba(74,168,255,.35)}
@@ -228,3 +228,19 @@ body.noAnim .ibs .ibsB,body.noAnim .ibs .ibsSh,body.noAnim .tyGlow,body.noAnim .
 .tyCh:active{background:rgba(74,168,255,.25);transform:scale(.95)}
 @media (prefers-reduced-motion: reduce){.tyQp.pick,.tyBt,.tyCh,.tyPhC.in,.tyWord.in,.tyCamM{animation:none}}
 .tyPhC[hidden],.tyWord[hidden]{display:none}
+/* 0.8.95: actions wait on a card until ✔ Save */
+.tyPend{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;margin-top:9px;border:1.5px solid var(--ac,#0a7);border-radius:12px;padding:8px 10px;background:rgba(0,160,120,.07)}
+.tyPend .tyPh2{font-weight:700;font-size:13px;margin-bottom:4px}
+.tyPend ul{margin:0;padding-left:18px;font-size:14px;line-height:1.45}
+.tyPend .tyPbt{display:flex;gap:8px;margin-top:8px}
+.tyPend .tyPbt button{flex:1;min-height:40px;border-radius:10px;border:0;font-weight:700;font-size:14px;cursor:pointer}
+.tyPend .tyPs{background:var(--ac,#0a7);color:#fff}
+.tyPend .tyPx{background:rgba(128,128,128,.18);color:inherit}
+.tyPend.saved{border-color:rgba(0,160,120,.45)}
+.tyPend.cancelled,.tyPend.failed{opacity:.65;border-style:dashed}
+.tyAiSet{margin:6px -4px 4px}.tyAiSet .aisetc{margin:0;box-shadow:none}
+/* 0.8.97: what the photo is + Open in the form */
+.tyForm{margin-top:9px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border-radius:12px;background:rgba(120,160,255,.10);border:1px solid rgba(120,160,255,.35)}
+.tyForm span{font-weight:700;font-size:13.5px;flex:1 1 auto}.tyForm small{flex-basis:100%;opacity:.75;font-size:12px}
+.tyFormB{border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13.5px;background:var(--ac,#3a7bd5);color:#fff;cursor:pointer;min-height:38px}
+.tyDeep{flex-wrap:wrap;row-gap:1px}.tyDeep b{flex:1 1 auto;min-width:0}.tyDeep small{flex:1 1 100%;font-size:11px;padding-left:22px}   /* 0.9.02 deep links: title, then the path under it */

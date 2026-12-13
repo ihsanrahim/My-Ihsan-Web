@@ -6,14 +6,15 @@
 var H = null, box = null, st = {mlist: {}, busy: {}, test: {}, other: {}, more: false};
 // 0.8.57 (owner): Android shows OpenRouter, Gemini, Groq on top; iPhone/iPad and the web app show Gemini, Groq, Mistral and hide OpenRouter
 var AND0 = !!(window.Native && window.Native.openAuth);
-var MAIN = AND0 ? ["openrouter", "gemini", "groq"] : ["gemini", "groq", "mistral"], MORE = (AND0 ? ["mistral"] : []).concat(["qwen", "deepseek", "openai", "anthropic", "xai", "custom"]);
+// 0.8.96 (owner): Gemini first everywhere; OpenRouter is Android only and marked recommended
+var MAIN = AND0 ? ["gemini", "openrouter", "groq"] : ["gemini", "groq", "mistral"], MORE = (AND0 ? ["mistral"] : []).concat(["qwen", "deepseek", "openai", "anthropic", "xai", "custom"]);
 var STT = [["auto", "Auto"], ["groq", "Groq"], ["gemini", "Gemini"], ["openai", "OpenAI"], ["free", null], ["off", null]];
 function L2(a, b){ return H.L2x(a, b); }
 function A(){ return window.HalalAI; }
 function esc(s){ return H.esc(s == null ? "" : String(s)); }
 function tyBtn(){ try{ return (JSON.parse(localStorage.getItem("ihsan_tanya_set") || "{}") || {}).btn !== false; }catch(e){ return true; } }
 function rerender(){ if(box && document.body.contains(box)) render(); }
-function render(){ var sc = box.closest(".setpb"), y = sc ? sc.scrollTop : 0; box.innerHTML = html(); bind(box); if(sc) sc.scrollTop = y; if(window.AIRun) AIRun.refresh(); }
+function render(){ var sc = box.closest(".setpb,.tyPb"), y = sc ? sc.scrollTop : 0; box.innerHTML = html(); bind(box); if(sc) sc.scrollTop = y; if(window.AIRun) AIRun.refresh(); }
 function url(u){ if(H.N.openUrl) H.N.openUrl(u); else window.open(u); }
 function dot(p){ var c = A().cfg(), t = st.test[p];
   if(A().PROV[p].nokey) return '<span class="aiDotS ok"></span>' + L2("sentiasa ada", "always available");
@@ -23,9 +24,9 @@ function dot(p){ var c = A().cfg(), t = st.test[p];
   if(st.busy[p]) return '<span class="aiDotS"></span>' + L2("menguji…", "testing…");
   return '<span class="aiDotS ok"></span>' + L2("ada kunci", "key saved"); }
 function keyRow(p){ var a = A(), c = a.cfg(), P = a.PROV[p], nm = a.shortName(p);
-  if(P.login) return '<div class="aiKey"><b>' + esc(nm) + '</b><button class="btn" data-login="' + p + '">' + (c.keys[p] ? "✅ " + L2("Log masuk · semula", "Signed in · again") : "🔑 " + L2("Log masuk", "Sign in")) + '</button><span></span><div class="st">' + dot(p) + '</div></div>';
-  return '<div class="aiKey"><b>' + esc(nm) + '</b><input type="password" autocomplete="off" data-key="' + p + '" value="' + esc(c.keys[p] || "") + '" placeholder="' + L2("Tampal kunci", "Paste key") + '">' +
-    (P.keyUrl ? '<a href="#" data-kurl="' + esc(P.keyUrl) + '">' + L2("dapatkan ›", "get ›") + '</a>' : '<span></span>') + '<div class="st">' + dot(p) + '</div></div>' +
+  if(P.login) return '<div class="aiKey"><b>' + esc(nm) + '<small class="aiAnd">' + L2("Android sahaja · disyorkan", "Android only · recommended") + '</small></b><button class="btn" data-login="' + p + '">' + (c.keys[p] ? "✅ " + L2("Log masuk · semula", "Signed in · again") : "🔑 " + L2("Log masuk", "Sign in")) + '</button><span></span><div class="st">' + dot(p) + '</div></div>';
+  return '<div class="aiKey"><b>' + esc(nm) + (p === "gemini" ? '<small class="aiAnd">' + L2("utama · percuma", "main · free") + '</small>' : '') + '</b><span class="aiKin"><input type="password" autocomplete="off" data-key="' + p + '" value="' + esc(c.keys[p] || "") + '" placeholder="' + L2("Tampal kunci", "Paste key") + '"><button type="button" class="aiPaste" data-kpaste="' + p + '" aria-label="' + L2("Tampal", "Paste") + '">📋 ' + L2("Tampal", "Paste") + '</button></span>' +
+    (P.keyUrl ? '<button type="button" class="aiGet" data-kurl="' + esc(P.keyUrl) + '">' + L2("Dapatkan", "Get") + ' ›</button>' : '<span></span>')   /* 0.9.00 (owner): "get" is a highlighted button */ + '<div class="st">' + dot(p) + '</div></div>' +
     (p === "custom" ? '<div class="aiKey"><b>URL</b><input type="url" id="aiUrl" value="' + esc(c.customUrl || "") + '" placeholder="https://…/v1/chat/completions"><span></span></div>' : ''); }
 function services(f){ var a = A(), c = a.cfg(), out = a.ORDER.filter(function(p){ return a.usable(c, p) && !(f.photo && a.PROV[p].vision === false); });
   out.push("pollinations"); return out; }
@@ -69,6 +70,12 @@ function bind(el){ var a = A();
   var wh = el.querySelector("#aiWhich"); if(wh) wh.addEventListener("toggle", function(){ st.which = wh.open; });
   var on = el.querySelector("#aiOn"); on.onchange = function(){ var c = a.cfg(); c.on = on.checked; a.saveCfg(c); rerender(); };
   var ty = el.querySelector("#aiTy"); if(ty) ty.onchange = function(){ var t = {}; try{ t = JSON.parse(localStorage.getItem("ihsan_tanya_set") || "{}") || {}; }catch(e){} t.btn = ty.checked; localStorage.setItem("ihsan_tanya_set", JSON.stringify(t)); if(window.AIStat) AIStat.place(); };
+  // 0.8.96 (owner): a Paste button on every key: fills the box from the clipboard, saves and tests it
+  el.querySelectorAll("[data-kpaste]").forEach(function(b){ b.onclick = function(){ var p = b.getAttribute("data-kpaste"), inp = el.querySelector('[data-key="' + p + '"]');
+    var put = function(t){ t = String(t || "").replace(/\s+/g, ""); if(!t){ H.toast(L2("Papan klip kosong. Salin kunci dahulu.", "The clipboard is empty. Copy the key first.")); if(inp) inp.focus(); return; }
+      var c = a.cfg(); c.keys[p] = t; c.on = true; a.saveCfg(c); st.test[p] = null; H.toast(L2("Kunci ditampal dan disimpan", "Key pasted and saved")); testKeys([p]); rerender(); };
+    try{ var nt = H.N && H.N.clipText ? H.N.clipText() : ""; if(nt){ put(nt); return; } navigator.clipboard.readText().then(put, function(){ H.toast(L2("Tekan lama dalam kotak dan pilih Tampal.", "Long-press in the box and choose Paste.")); if(inp) inp.focus(); }); }
+    catch(e){ if(inp) inp.focus(); } }; });
   el.querySelector("#aiKeys").onclick = function(){ var c = a.cfg(), ch = [];
     el.querySelectorAll("[data-key]").forEach(function(i){ var p = i.getAttribute("data-key"), v = i.value.trim(); if((c.keys[p] || "") !== v){ c.keys[p] = v; ch.push(p); } });
     var u = el.querySelector("#aiUrl"); if(u) c.customUrl = u.value.trim();

@@ -5,7 +5,7 @@
    3. Tick who had each item (one tap = everyone). A shared item is split evenly between the people ticked.
    4. Each person's total: their items + their part of the tax and charges (in proportion to what they had, or equally: a switch).
       Cents are shared with the largest-remainder rule so the totals add up exactly to the receipt. Share as text.
-   The photo goes only to the chosen AI and is not stored; the list is kept on this phone until "New receipt".
+   The photo goes only to the chosen AI; 0.8.96: a copy is kept in the shared photo store (Att); the list is kept on this phone until "New receipt".
    ReceiptSplit.open(H)  H = {esc, load, save, en, toast, share(text)} */
 (function(){ "use strict";
 var H = null, ov = null, R = null, KEY = "ihsan_receipt", busy = false, img = null, err = "";
@@ -54,7 +54,7 @@ function pickImg(mode, cb){ // 0.5.82: the phone app's own picker (a web file in
     if(mode === "camera" && N.hasPerm && !N.hasPerm("camera")){ var hp = function(p){ if(!p || p.which !== "camera") return; H.off("perm", hp); if(p.granted) go(); else H.toast(L("Kebenaran kamera diperlukan", "Camera permission is needed")); }; H.on("perm", hp); N.requestPerm("camera"); } else go(); return; }
   var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; if(mode === "camera") inp.setAttribute("capture", "environment");
   inp.onchange = function(){ var f = inp.files && inp.files[0]; if(!f) return; var rd = new FileReader(); rd.onload = function(){ cb(rd.result); }; rd.readAsDataURL(f); }; inp.click(); }
-function scan(dataUrl){ img = dataUrl; busy = true; err = ""; draw();
+function scan(dataUrl){ img = dataUrl; if(window.Att){ var aid = Att.keep(dataUrl, {src: "split", ai: true}); if(aid && R) R.att = aid; }   /* 0.8.96 (owner): kept in the shared photo store (thumbnail, phone, Drive) */ busy = true; err = ""; draw();
   needAI(function(){ shrink(dataUrl).then(function(u){ return window.HalalAI.complete([{role:"user", content:[{type:"text", text:prompt()}, {type:"image_url", image_url:{url:u}}]}], 2500, function(a, b){ return L(a, b); }, "", "receipt"); }).then(function(r){
     var j = parseJson(r.text); if(!j || !(j.items || []).length) throw new Error(L("Tiada item dijumpai. Cuba gambar yang lebih jelas, atau taip sendiri.", "No items found. Try a clearer photo, or type them in."));
     var all = R.ppl.map(function(_, i){ return i; });
@@ -124,7 +124,7 @@ function draw(){ if(!ov) return; var C = calc(), has = R.items.length > 0, diff 
         (C.ch[i] ? '<div class="rcChL"><span>' + L("Cukai & caj", "Tax & charges") + '</span><span>' + money(C.ch[i]) + '</span></div>' : '') + '</div></details>'; }).join("") + '</div>' +
     '<button class="btn gold full g3d" id="rcShare" style="margin-top:10px">📤 ' + L("Kongsi ke WhatsApp / chat", "Share to WhatsApp / chat") + '</button></div>';
   if(has) h += '<div class="rcSaved">✓ ' + L("Disimpan dalam galeri resit", "Saved in the receipt gallery") + ' · <button class="chip" id="rcDelR">🗑️ ' + L("Padam", "Delete") + '</button></div>';
-  h += '<div class="mut tiny" style="padding:8px 4px 30px">' + L("Gambar resit dihantar hanya kepada AI yang dipilih dalam Tetapan › AI dalam talian, dan tidak disimpan.", "The receipt photo goes only to the AI chosen in Settings › Online AI and is not stored.") + '</div></div>';
+  h += '<div class="mut tiny" style="padding:8px 4px 30px">' + L("Gambar resit dihantar hanya kepada AI yang dipilih dalam Tetapan › AI dalam talian. Satu salinan disimpan dalam Gambar (telefon ini dan Drive anda).", "The receipt photo goes only to the AI chosen in Settings › Online AI. A copy is kept in Photos (this phone and your Drive).") + '</div></div>';
   var y = ov.querySelector(".rcBody") ? ov.querySelector(".rcBody").scrollTop : 0; ov.innerHTML = h; var nb = ov.querySelector(".rcBody"); if(nb) nb.scrollTop = y; bind(); }
 function shareText(){ var C = calc(); return "🧾 " + (R.shop || L("Resit", "Receipt")) + " · " + L("Jumlah ", "Total ") + money(C.grand) + "\n" +
   R.ppl.map(function(p, i){ return "• " + p + ": " + money(C.tot[i]); }).join("\n") + "\n(" + L("Cukai & caj dibahagi ", "Tax & charges shared ") + (R.mode === "eq" ? L("sama rata", "equally") : L("ikut nilai item", "by what each had")) + ")\nMy Ihsan · " + L("Bahagi resit", "Split a receipt"); }

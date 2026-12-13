@@ -40,7 +40,10 @@ function sig(v){ v = String(v || ""); return v.length + ":" + v.slice(-24); }
 // put(data, {src, ai, id}) → Promise(id). id: keep a caller's own id (Business keeps its image ids).
 function put(data, o){ o = o || {}; if(!/^data:image\//.test(String(data || ""))) return Promise.resolve(""); var png = /^data:image\/png/.test(data), id = o.id || rid();
   return Promise.all([fit(data, 1600, 0.82, png), fit(data, 200, 0.72, png)]).then(function(r){ if(!r[0]) return "";
-    var a = idx().filter(function(x){ return x.id !== id; }); a.push({id: id, t: r[1] ? r[1].d : "", w: r[0].w, h: r[0].h, src: o.src || "", ai: !!o.ai, at: Date.now(), d: "", s: sig(data)}); saveIdx(a);
+    var sg = sig(data), dup = o.auto ? [] : idx().filter(function(x){ return x.auto && x.s === sg && x.id !== id; });   // 0.8.96: a feature saving its own copy replaces the picker's automatic one
+    dup.forEach(function(x){ del(x.id); });
+    if(o.auto && idx().some(function(x){ return !x.auto && x.s === sg; })) return id;   // the feature already keeps it
+    var a = idx().filter(function(x){ return x.id !== id; }), rw = {id: id, t: r[1] ? r[1].d : "", w: r[0].w, h: r[0].h, src: o.src || "", ai: !!o.ai, at: Date.now(), d: "", s: sg}; if(o.auto) rw.auto = 1; a.push(rw); saveIdx(a);
     return fullPut(id, r[0].d).then(function(){ return id; }); }); }
 // keep(data, o) → the id at once; the picture is saved in the background (callers that store the id before the AI answers)
 // 0.8.16: without an id of its own the picture's id comes from its content, so the same picture (an AI retry, a feature that also keeps it) is kept once

@@ -73,7 +73,7 @@ function rel(p){ var me=F.me&&P(F.me); if(!me) return ""; if(p.id===me.id) retur
 
 // ---------- person editor ----------
 function pickPhoto(done){
-  var fit=function(src){ var im=new Image(); im.onload=function(){ var S=200, c=document.createElement("canvas"); c.width=S; c.height=S; var k=Math.max(S/im.width, S/im.height), w=im.width*k, h=im.height*k;
+  var fit=function(src){ if(window.Att) Att.keep(src, {src:"family"}); var im=new Image();   /* 0.8.96 (owner): every photo also in the shared store (thumbnail, phone, Drive) */ im.onload=function(){ var S=200, c=document.createElement("canvas"); c.width=S; c.height=S; var k=Math.max(S/im.width, S/im.height), w=im.width*k, h=im.height*k;
       c.getContext("2d").drawImage(im, (S-w)/2, (S-h)/2, w, h); done(c.toDataURL("image/jpeg", 0.8)); }; im.onerror=function(){ H.toast(L2("Gambar tidak dapat dibuka","The image could not be opened")); }; im.src=src; };
   if(window.Native && H.N.pickImage){ var hh=function(d){ H.off("image", hh); if(d && d.data) fit(d.data); }; H.on("image", hh); H.N.pickImage("gallery"); return; }
   var inp=document.createElement("input"); inp.type="file"; inp.accept="image/*"; inp.onchange=function(){ var f=inp.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ fit(r.result); }; r.readAsDataURL(f); }; inp.click(); }

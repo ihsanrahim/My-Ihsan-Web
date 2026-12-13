@@ -20,7 +20,7 @@ function folders(){ var s = cfgS(), m = {}; (s.folders||[]).forEach(function(c){
 function cfgS(){ var s = H.load(CKEY, {}) || {}; s.lang = s.lang || "orig"; s.units = s.units || "orig"; s.stt = s.stt || "auto"; return s; }
 function saveS(s){ H.save(CKEY, s); }
 function all(){ var l = H.load(KEY, []); return Array.isArray(l) ? l : []; }
-function store(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ H.toast(L2("Storan telefon penuh. Padam beberapa resepi bergambar dahulu.","Phone storage for the app is full. Delete some recipes with photos first.")); return false; } }
+function store(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); if(k===SKEY && SL()) SL().changed(); return true; }catch(e){ H.toast(L2("Storan telefon penuh. Padam beberapa resepi bergambar dahulu.","Phone storage for the app is full. Delete some recipes with photos first.")); return false; } }
 function get(id){ var l = all(); for(var i=0;i<l.length;i++) if(l[i].id===id) return l[i]; return null; }
 function put(r){ var l = all(), i; for(i=0;i<l.length;i++) if(l[i].id===r.id){ l[i]=r; return store(KEY, l); } l.unshift(r); return store(KEY, l); }
 function del(id){ store(KEY, all().filter(function(r){ return r.id!==id; })); var p = H.load(PKEY, {}); for(var d in p) p[d] = p[d].filter(function(x){ return x!==id; }); store(PKEY, p); }
@@ -941,29 +941,56 @@ function shopAdd(r, f){
     var key = name.toLowerCase().trim()+"|"+(u||uw||""), ex = null;
     for(var i=0;i<l.length;i++) if(!l[i].d && l[i].k===key){ ex = l[i]; break; }
     if(ex){ if(ex.q!=null && q!=null) ex.q += q; else if(q!=null && ex.q==null) ex.q = q; if(ex.r.indexOf(r.title)<0) ex.r.push(r.title); }
-    else l.push({id:"s"+Date.now().toString(36)+n, k:key, n:name, q:q, u:u, uw:uw, a:aisleOf(name), d:false, r:[r.title], h:!!(g.tip || sw)});
+    else { l.push({id:"s"+Date.now().toString(36)+n, k:key, n:name, q:q, u:u, uw:uw, a:aisleOf(name), d:false, r:[r.title], h:!!(g.tip || sw), by:SL() ? SL().me() : "", t:Date.now()}); if(SL()) SL().hist(name); }
     n++;
   });
   store(SKEY, l); return n;
 }
+// 0.9.02 (owner): the list is a shopping companion: read a list from text or a photo (AI), usuals, shop/aisle/price/note per item,
+// share to WhatsApp or a group, and live with the family (halal/shoplist.js does those; this draws the page)
+function SL(){ return window.ShopList; }
+function shopInit(){ if(SL()) SL().init(H, {aisleOf:aisleOf, parseIng:parseIng, AISLE:AISLE, parseJson:parseJson, halalTip:function(p){ var o = offline(p); return o.st!=="H" || !!o.tip; }, qtyText:function(x){ return x.q!=null ? qtyText(x.q, null, x.u, x.uw, 1, "orig") : ""; }}); }
+function shopQt(x){ return x.qt || (x.q!=null ? qtyText(x.q, null, x.u, x.uw, 1, "orig") : ""); }
+function shopHm(t){ var d = new Date(t); return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2); }
 function shopHtml(){
-  var l = H.load(SKEY, []), h = '<div class="card"><div class="radd"><input id="sNew" class="rin" placeholder="'+L2("Tambah barang…","Add an item…")+'"><button class="btn gold" data-ra="sadd">＋</button></div></div>';
-  if(!l.length) return h + '<div class="card rempty"><div style="font-size:34px">🛒</div><b>'+L2("Senarai beli kosong","The shopping list is empty")+'</b><div class="mut small" style="margin-top:6px">'+L2("Buka resepi › Ke senarai beli, atau Rancang › masukkan bahan minggu ini.","Open a recipe › To shopping list, or Plan › add this week's ingredients.")+'</div></div>';
-  var done = l.filter(function(x){ return x.d; }).length;
+  var l = H.load(SKEY, []), S0 = SL(), mine = S0 ? S0.me() : "", lw = S0 ? S0.liveWith() : [], lg = S0 ? S0.langGet() : "orig";
+  if(S0 && l.length && S0.enrichAll(l)) try{ localStorage.setItem(SKEY, JSON.stringify(l)); }catch(e){}   /* both names for old and recipe items (not synced: the same on every phone) */
+  var h = '<div class="card"><div class="radd"><input id="sNew" class="rin" placeholder="'+L2("Tambah barang (atau beberapa, pisah dengan koma)…","Add an item (or several, split with commas)…")+'"><button class="btn gold" data-ra="sadd">＋</button></div>'+
+    '<div class="shAi"><button class="btn alt g3d" data-ra="sphoto">📷 '+L2("Gambar / kamera","Photo / camera")+'</button><button class="btn alt g3d" data-ra="stext">📝 '+L2("Tampal teks","Paste text")+'</button></div>'+
+    '<div class="mut tiny" style="margin-top:6px">✨ '+L2("AI membaca senarai tulisan tangan, mesej WhatsApp atau nota dan mengisinya di sini.","The AI reads a handwritten list, a WhatsApp message or a note and fills it in here.")+'</div></div>';
+  h += lw.length ? '<div class="card shLive"><span>🟢 '+L2("Dikongsi langsung dengan ","Shared live with ")+esc(lw.join(", "))+'</span><button class="chip" data-ra="snudge">🔔 '+L2("Saya di kedai","I'm at the shop")+'</button></div>'
+    : '<div class="card shLive off"><span class="small">👨‍👩‍👧 '+L2("Kongsi dengan pasangan: bila seorang tanda, ia muncul di kedua-dua telefon.","Share with your spouse: when one of you ticks, it shows on both phones.")+'</span><button class="chip" data-ra="sfam">'+L2("Kongsi","Share")+' ›</button></div>';
+  var us = S0 ? S0.usuals(14) : [];
+  if(us.length) h += '<div class="card"><div class="snl" style="margin:0 2px 6px">⭐ '+L2("Biasa dibeli","Bought before")+'</div><div class="rpd">'+us.map(function(o){ return '<button class="chip" data-su="'+esc(o.n)+'">＋ '+esc(o.n)+'</button>'; }).join("")+'</div></div>';
+  if(!l.length) return h + '<div class="card rempty"><div style="font-size:34px">🛒</div><b>'+L2("Senarai beli kosong","The shopping list is empty")+'</b><div class="mut small" style="margin-top:6px">'+L2("Taip di atas, ambil gambar senarai, buka resepi › Ke senarai beli, atau Rancang › masukkan bahan minggu ini.","Type above, take a photo of a list, open a recipe › To shopping list, or Plan › add this week's ingredients.")+'</div></div>';
+  var st = {}; l.forEach(function(x){ if(x.s) st[x.s] = 1; }); var sts = Object.keys(st).sort(); if(R.sf && !st[R.sf]) R.sf = "";
+  var vis = l.filter(function(x){ return !R.sf || x.s===R.sf; }), done = l.filter(function(x){ return x.d; }).length;
+  h += '<div class="shTop"><b>🛒 '+done+' / '+l.length+'</b> <span class="mut small">'+L2("dalam troli","in the trolley")+'</span><div class="shBar"><i style="width:'+Math.round(done*100/l.length)+'%"></i></div></div>';
+  var miss = S0 ? S0.missing(l).length : 0;   /* 0.9.02 (owner): the list in Malay or English, whoever wrote it */
+  h += '<div class="rpd shLg" style="margin:0 0 8px">🌐 '+[["ms","BM"],["en","EN"],["orig",L2("Asal","As written")]].map(function(o){ return '<button class="chip'+(lg===o[0] ? ' on' : '')+'" data-slg="'+o[0]+'">'+o[1]+'</button>'; }).join("")+
+    (miss && lg!=="orig" ? '<button class="chip" data-ra="strans">✨ '+L2("Terjemah "+miss+" lagi","Translate "+miss+" more")+'</button>' : '')+'</div>';
+  if(sts.length) h += '<div class="rpd" style="margin:0 0 8px"><button class="chip'+(!R.sf ? ' on' : '')+'" data-sf="">'+L2("Semua kedai","All shops")+'</button>'+sts.map(function(s){ return '<button class="chip'+(R.sf===s ? ' on' : '')+'" data-sf="'+esc(s)+'">🏪 '+esc(s)+'</button>'; }).join("")+'</div>';
   AISLE.forEach(function(a){
     if(a[0]==="sayur0") return;
-    var it = l.filter(function(x){ return (x.a==="sayur0" ? "sayur" : x.a)===a[0]; }); if(!it.length) return;
-    h += '<div class="card rshop"><h3>'+a[2]+' '+L2(a[3], a[4])+'</h3>'+it.map(function(x){
-      var qt = x.q!=null ? qtyText(x.q, null, x.u, x.uw, 1, "orig") : "";
-      return '<label class="rsi'+(x.d ? ' dn' : '')+'"><input type="checkbox" data-sck="'+x.id+'"'+(x.d ? ' checked' : '')+'><span><b>'+esc(x.n)+'</b>'+(qt ? ' <span class="mut">· '+esc(qt)+'</span>' : '')+
-        (x.h ? '<div class="rtip">🟢 '+L2("Cari logo halal JAKIM","Look for the JAKIM halal logo")+'</div>' : '')+(x.r && x.r.length ? '<div class="mut tiny">'+esc(x.r.join(", "))+'</div>' : '')+'</span></label>'; }).join("")+'</div>';
+    var it = vis.filter(function(x){ return (x.a==="sayur0" ? "sayur" : x.a)===a[0]; }); if(!it.length) return;
+    it.sort(function(x, y){ return (x.d ? 1 : 0) - (y.d ? 1 : 0); });
+    var left = it.filter(function(x){ return !x.d; }).length, c = S0 ? S0.claimOf(a[0]) : null, cm = c && c.w===(mine || L2("Saya","Me"));
+    h += '<div class="card rshop"><div class="shH"><h3>'+a[2]+' '+L2(a[3], a[4])+' <span class="mut small">'+(left ? left+L2(" lagi"," left") : "✓")+'</span></h3>'+
+      '<button class="chip shClaim'+(c ? ' on' : '')+'" data-scl="'+a[0]+'">🙋 '+(c ? (cm ? L2("Saya di sini","I'm here") : esc(c.w)+L2(" di sini"," is here")) : L2("Saya ambil","I'll do this"))+'</button></div>'+it.map(function(x){
+      var qt = shopQt(x), p = S0 ? S0.money(x.p) : null, nm = S0 ? S0.shown(x, lg) : x.n, ot = S0 ? S0.other(x, lg) : "";
+      return '<div class="rsi'+(x.d ? ' dn' : '')+'"><input type="checkbox" data-sck="'+x.id+'"'+(x.d ? ' checked' : '')+' aria-label="'+esc(nm)+'"><span class="shTx" data-sed="'+x.id+'"><b>'+esc(nm)+'</b>'+(qt ? ' <span class="mut">· '+esc(qt)+'</span>' : '')+(ot ? ' <span class="shOt">'+esc(ot)+'</span>' : '')+(p!=null ? ' <span class="shRm">RM'+p.toFixed(2)+'</span>' : '')+
+        (x.s && !R.sf ? ' <span class="shTag">🏪 '+esc(x.s)+'</span>' : '')+(x.note ? '<div class="mut tiny">📝 '+esc(x.note)+'</div>' : '')+
+        (x.h ? '<div class="rtip">🟢 '+L2("Cari logo halal JAKIM","Look for the JAKIM halal logo")+'</div>' : '')+(x.r && x.r.length ? '<div class="mut tiny">'+esc(x.r.join(", "))+'</div>' : '')+
+        (x.d && x.db ? '<div class="shWho">✓ '+esc(x.db)+(x.dt ? ' · '+shopHm(x.dt) : '')+'</div>' : (!x.d && x.by && x.by!==mine ? '<div class="mut tiny">＋ '+esc(x.by)+'</div>' : ''))+'</span><button class="shEd" data-sed="'+x.id+'" aria-label="'+L2("Ubah","Edit")+'">✎</button></div>'; }).join("")+'</div>';
   });
-  h += '<div class="btns"><button class="btn alt" data-ra="sshare">📤 '+L2("Kongsi","Share")+'</button>'+(done ? '<button class="btn alt" data-ra="sdone">🧹 '+L2("Buang yang ditanda","Remove ticked")+' ('+done+')</button>' : '')+'<button class="btn alt" data-ra="sclr">🗑️ '+L2("Kosongkan","Clear all")+'</button></div>';
+  var tt = S0 ? S0.total(l) : {all:0};
+  if(tt.all) h += '<div class="card small">💰 '+L2("Anggaran ","Estimate ")+'<b>RM'+tt.all.toFixed(2)+'</b> · '+L2("dalam troli ","in the trolley ")+'<b>RM'+tt.done.toFixed(2)+'</b></div>';
+  h += '<div class="btns"><button class="btn gold g3d" data-ra="sshare">📤 '+L2("Kongsi","Share")+'</button>'+(done ? '<button class="btn alt" data-ra="sdone">🧹 '+L2("Buang yang ditanda","Remove ticked")+' ('+done+')</button>' : '')+'<button class="btn alt" data-ra="sclr">🗑️ '+L2("Kosongkan","Clear all")+'</button></div>';
   return h;
 }
 function shopText(){
   var l = H.load(SKEY, []), out = ["🛒 "+L2("Senarai beli","Shopping list")+" · My Ihsan"];
-  AISLE.forEach(function(a){ var it = l.filter(function(x){ return !x.d && (x.a==="sayur0" ? "sayur" : x.a)===a[0]; }); if(!it.length) return; out.push("", a[2]+" "+L2(a[3], a[4])); it.forEach(function(x){ out.push("☐ "+x.n+(x.q!=null ? " — "+qtyText(x.q, null, x.u, x.uw, 1, "orig") : "")+(x.h ? " (halal ✓)" : "")); }); });
+  AISLE.forEach(function(a){ var it = l.filter(function(x){ return !x.d && (x.a==="sayur0" ? "sayur" : x.a)===a[0]; }); if(!it.length) return; out.push("", a[2]+" "+L2(a[3], a[4])); it.forEach(function(x){ var qt = shopQt(x); out.push("☐ "+(SL() ? SL().shown(x) : x.n)+(qt ? " — "+qt : "")+(x.s ? " @ "+x.s : "")+(x.note ? " ("+x.note+")" : "")+(x.h ? " (halal ✓)" : "")); }); });
   return out.join("\n");
 }
 // ---------- cook mode ----------
@@ -1159,7 +1186,12 @@ function bindAll(el){
   el.querySelectorAll("[data-rpw]").forEach(function(b){ b.onclick = function(){ R.pw += +b.getAttribute("data-rpw"); draw(); }; });
   el.querySelectorAll("[data-rpx]").forEach(function(b){ b.onclick = function(){ var a = b.getAttribute("data-rpx").split("|"), p = H.load(PKEY, {}); if(p[a[0]]){ p[a[0]].splice(+a[1], 1); if(!p[a[0]].length) delete p[a[0]]; store(PKEY, p); } draw(); }; });
   el.querySelectorAll("[data-rpadd]").forEach(function(b){ b.onclick = function(){ var k = b.getAttribute("data-rpadd"); pickRecipe(L2("Pilih resepi","Choose a recipe"), function(id){ var p = H.load(PKEY, {}); p[k] = p[k]||[]; p[k].push(id); store(PKEY, p); draw(); }); }; });
-  el.querySelectorAll("[data-sck]").forEach(function(b){ b.onchange = function(){ var l = H.load(SKEY, []), id = b.getAttribute("data-sck"); l.forEach(function(x){ if(x.id===id) x.d = b.checked; }); store(SKEY, l); var lab = b.closest(".rsi"); if(lab) lab.classList.toggle("dn", b.checked); }; });
+  el.querySelectorAll("[data-sck]").forEach(function(b){ b.onchange = function(){ var l = H.load(SKEY, []), id = b.getAttribute("data-sck"); l.forEach(function(x){ if(x.id===id){ x.d = b.checked; if(b.checked){ x.db = SL() ? SL().me() : ""; x.dt = Date.now(); } else { delete x.db; delete x.dt; } } }); store(SKEY, l); if(navigator.vibrate) try{ navigator.vibrate(15); }catch(e){} draw(); }; });
+  el.querySelectorAll("[data-sed]").forEach(function(b){ b.onclick = function(){ if(SL()) SL().editSheet(b.getAttribute("data-sed")); }; });
+  el.querySelectorAll("[data-scl]").forEach(function(b){ b.onclick = function(){ if(SL()){ SL().claim(b.getAttribute("data-scl")); draw(); } }; });
+  el.querySelectorAll("[data-su]").forEach(function(b){ b.onclick = function(){ if(SL()){ SL().addMany([{n:b.getAttribute("data-su")}]); draw(); } }; });
+  el.querySelectorAll("[data-slg]").forEach(function(b){ b.onclick = function(){ if(SL()){ SL().langSet(b.getAttribute("data-slg")); draw(); } }; });
+  el.querySelectorAll("[data-sf]").forEach(function(b){ b.onclick = function(){ R.sf = b.getAttribute("data-sf"); draw(); }; });
   el.querySelectorAll("[data-ri]").forEach(function(b){ b.onclick = function(){
     var a = b.getAttribute("data-ri"), m = R.imp || {};
     if(a==="close"){ R.imp = null; draw(); }
@@ -1202,8 +1234,16 @@ function act(a, el, rr){
     if(N.openFile){ window.IbOpenOnce = take; N.openFile(); } else { var fi = document.createElement("input"); fi.type = "file"; fi.accept = ".json,application/json"; fi.onchange = function(){ var f = fi.files[0]; if(f) f.text().then(take); }; fi.click(); } return; }
   if(a==="sttsave"){ var key = ((el.querySelector("#rSttKey")||{}).value||"").trim(), s = cfgS(), c = AI().cfg(), sk = (s.stt==="gemini"||s.stt==="openai") ? s.stt : "groq"; c.keys[sk] = key; AI().saveCfg(c);  H.toast(key ? L2("Kunci disimpan","Key saved") : L2("Kunci dipadam","Key removed")); R.setOpen = true; draw(); return; }
   if(a==="sttkey"){ var gu = cfgS().stt==="gemini" ? "https://aistudio.google.com/apikey" : "https://console.groq.com/keys"; if(N.openUrl) N.openUrl(gu); else window.open(gu); return; }
-  if(a==="sadd"){ var nv = ((el.querySelector("#sNew")||{}).value||"").trim(); if(!nv) return; var p0 = parseIng(nv), l0 = H.load(SKEY, []); l0.push({id:"s"+Date.now().toString(36), k:p0.name.toLowerCase()+"|"+(p0.u||p0.uw), n:p0.name, q:p0.q, u:p0.u, uw:p0.uw, a:aisleOf(p0.name), d:false, r:[], h:offline(p0).st!=="H" || !!offline(p0).tip}); store(SKEY, l0); draw(); setTimeout(function(){ var i = document.getElementById("sNew"); if(i) i.focus(); }, 50); return; }
-  if(a==="sshare"){ var st = shopText(); if(N.shareText) N.shareText(st); else { try{ navigator.clipboard.writeText(st); }catch(e){} H.toast(L2("Disalin","Copied")); } return; }
+  if(a==="sadd"){ var nv = ((el.querySelector("#sNew")||{}).value||"").trim(); if(!nv) return;
+    if(SL() && /[,;\n]/.test(nv)){ var nm = SL().addMany(SL().parseText(nv)); H.toast("✓ "+nm+L2(" barang dimasukkan"," items added")); }
+    else { var p0 = parseIng(nv), l0 = H.load(SKEY, []), sl0 = SL(), t0 = sl0 ? sl0.tr(p0.name) : {n:p0.name}; if(t0.fix) H.toast("✎ "+t0.fix+" → "+t0.n); p0.name = t0.n || p0.name; l0.push({id:"s"+Date.now().toString(36), k:p0.name.toLowerCase()+"|"+(p0.u||p0.uw), n:p0.name, ms:t0.ms||"", en:t0.en||"", trd:1, q:p0.q, u:p0.u, uw:p0.uw, a:aisleOf(p0.name), d:false, r:[], h:offline(p0).st!=="H" || !!offline(p0).tip, by:sl0 ? sl0.me() : "", t:Date.now()}); store(SKEY, l0); if(sl0) sl0.hist(p0.name); }
+    draw(); setTimeout(function(){ var i = document.getElementById("sNew"); if(i) i.focus(); }, 50); return; }
+  if(a==="strans"){ if(SL()) SL().aiTranslate(el.querySelector('[data-ra="strans"]')); return; }
+  if(a==="sphoto"){ if(SL()) SL().readPhoto(el.querySelector('[data-ra="sphoto"]')); return; }
+  if(a==="stext"){ if(SL()) SL().textSheet(); return; }
+  if(a==="sfam"){ if(SL()) SL().famOpen(); return; }
+  if(a==="snudge"){ if(SL()) SL().nudge(L2("Saya di kedai sekarang 🛒","I'm at the shop now 🛒")); return; }
+  if(a==="sshare"){ if(SL()){ SL().shareSheet(shopText); return; } var st = shopText(); if(N.shareText) N.shareText(st); else { try{ navigator.clipboard.writeText(st); }catch(e){} H.toast(L2("Disalin","Copied")); } return; }
   if(a==="sdone"){ store(SKEY, H.load(SKEY, []).filter(function(x){ return !x.d; })); draw(); return; }
   if(a==="sclr"){ if(confirm(L2("Kosongkan senarai beli?","Clear the shopping list?"))){ store(SKEY, []); draw(); } return; }
   if(a==="weekshop"){ var p = H.load(PKEY, {}), m = monday(R.pw), n = 0; for(var i=0;i<7;i++){ var d = new Date(m); d.setDate(m.getDate()+i); (p[ymd(d)]||[]).forEach(function(id){ var rr = get(id); if(rr){ shopAdd(rr, 1); n++; } }); }
@@ -1234,9 +1274,10 @@ function recipeTextPlain(r){ return r.title+(r.serves ? "\nServes "+r.serves : "
 
 // ---------------- entry points ----------------
 window.HalalRecipe = {
-  init:function(h){ H = h; },
+  init:function(h){ H = h; shopInit(); },
+  reloadShop:function(){ if(R.page==="shop") draw(); },
   page:function(){ return R.page; },
-  tabs:tabs, bindTabs:bindTabs, render:function(el, h){ if(h) H = h; render(el); },
+  tabs:tabs, bindTabs:bindTabs, render:function(el, h){ if(h) H = h; shopInit(); render(el); },
   open:function(p){ R.page = p || "list"; },
   // a share from another app (stored by app.js in window.__rcpShare)
   take:function(){

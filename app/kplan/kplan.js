@@ -90,32 +90,30 @@ function tickable(it){ return it.k !== "school"; }
 
 // ---------------- page ----------------
 function render(el, h, kid, tab){ H = h; root = el; K = kid; KD = load(kid.id); css();
-  ST.mode = "p"; ST.tab = tab;   // 0.7.62 (owner): no Parent / Child switch; Report is its own tab
-  if(tab === "rep") ST.v = "report"; else if(ST.v === "report") ST.v = "today";
+  if(!ST.keep){ ST.off = 0; ST.mo = 0; ST.sub = null; } ST.keep = 0;   // opening a tab starts on today (‹ › inside a view keep their place)
+  ST.mode = "p"; ST.tab = tab;   // 0.7.62 (owner): no Parent / Child switch
   draw(); }
+// 0.8.94 (owner): no Today · Week · Month · Year · More row. Each tab shows its views one under the other:
+// Schedule (plan) = Today, then Week · Planner (cal) = Month, then Year · Menu (menu) = More · rep = the report (at the bottom of Learn)
+var TABV = {plan: ["today", "week"], cal: ["month", "year"], menu: ["more"], rep: ["report"]};
+function tabGo(t){ var b = document.querySelector('[data-kpt="' + t + '"]'); if(b && ST.tab !== t){ ST.keep = 1; b.click(); } else draw(); }
 function css(){ if(!document.querySelector('link[href="kplan/kplan.css"]')){ var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "kplan/kplan.css"; document.head.appendChild(l); } }
 function cur(){ return addD(today0(), ST.off); }
 function draw(){ var gr = kidGrad(), col = gr[0], d = cur(), s = ymd(d), it = items(d), nm = new Date().getHours() * 60 + new Date().getMinutes(), nx = null, isT = s === ymd(today0());
   if(isT) it.forEach(function(x){ if(!nx && mins(x.t) > nm && mins(x.t) < 9999) nx = x; });
-  var VS = ST.tab === "rep" ? [] : [["today", L("Hari ini", "Today")], ["week", L("Minggu", "Week")], ["month", L("Bulan", "Month")], ["year", L("Tahun", "Year")], ["more", L("Lagi", "More")]];
-  var h = '<div class="kp" style="--kp:' + col + ';--kp2:' + gr[1] + '"><div class="kpTop"><div class="kpRow"><span class="kpAv">' + E(K.e || "🧒") + '</span><div class="kpWho"><b>' + (ST.mode === "c" ? L("Hai ", "Hi ") + E(K.n) + "! 👋" : E(K.n) + L(": hari ini", "'s day")) + '</b><small>' + dateLabel(d) + '</small></div>' +
+  var VW = TABV[ST.tab] || TABV.plan;
+  var h = '<div class="kp' + (ST.tab === "rep" ? ' kpRep' : '') + '" style="--kp:' + col + ';--kp2:' + gr[1] + '"><div class="kpTop"><div class="kpRow"><span class="kpAv">' + E(K.e || "🧒") + '</span><div class="kpWho"><b>' + (ST.mode === "c" ? L("Hai ", "Hi ") + E(K.n) + "! 👋" : E(K.n) + L(": hari ini", "'s day")) + '</b><small>' + dateLabel(d) + '</small></div>' +
     '<button class="kpCol" id="kpFam" aria-label="' + L("Pautan keluarga", "Family link") + '">👨‍👩‍👧</button><button class="kpCol" id="kpCol" aria-label="' + L("Warna", "Colour") + '">🎨</button></div>' +
     (nx ? '<div class="kpNext"><span>' + nx.ic + '</span><div><small>' + L("Seterusnya", "Next") + '</small><b>' + E(nx.n) + '</b></div><em>' + inMin(mins(nx.t) - nm) + '</em></div>' : '') + '</div>' +
-    (VS.length ? '<div class="kpViews">' + VS.map(function(v){ return '<button data-kv="' + v[0] + '"' + (ST.v === v[0] ? ' class="on"' : '') + '>' + v[1] + '</button>'; }).join("") + '</div>' : '') + '<div class="kpBody" id="kpBody"></div>' +
+    VW.map(function(v, i){ return '<div class="kpBody kpB-' + v + '"' + (i ? '' : ' id="kpBody"') + '></div>'; }).join("") +
     (KD.review.length && ST.mode === "p" ? '<button class="kpTray" id="kpTray">📥 ' + L("Untuk disemak", "To review") + ' · ' + KD.review.length + '</button>' : '') +
     (ST.mode === "p" && ST.tab !== "rep" ? '<button class="kpFab" id="kpFab" aria-label="' + L("Tambah", "Add") + '">＋</button>' : '') + '</div>';
-  root.innerHTML = h; var B = root.querySelector("#kpBody");
-  ({today: vToday, week: vWeek, month: vMonth, year: vYear, report: vReport, more: vMore}[ST.v] || vToday)(B);
-  root.querySelectorAll("[data-kv]").forEach(function(b){ b.onclick = function(){ var v = b.getAttribute("data-kv"); if(v === "today" || v === ST.v) ST.off = 0; ST.mo = 0; ST.sub = null; ST.v = v; draw(); }; });
+  root.innerHTML = h;
+  VW.forEach(function(v){ ({today: vToday, week: vWeek, month: vMonth, year: vYear, report: vReport, more: vMore})[v](root.querySelector(".kpB-" + v)); });
   root.querySelector("#kpFam").onclick = function(){ var go_ = function(){ FamLink.open(H, K.id); }; if(window.FamLink) go_(); else H.loadJs(["groups/nostrkit.js", "famlink/famlink.js"].filter(function(f){ return !(f === "groups/nostrkit.js" && window.NostrKit); }), go_, function(){ H.toast(L("Gagal dimuatkan", "Could not load")); }); };
   root.querySelector("#kpCol").onclick = function(){ var ov = H.showSheet("🎨 " + L("Warna untuk ", "Colour for ") + E(K.n), '<div class="kpGrads">' + GRADS.map(function(g, i){ return '<button data-gr="' + i + '" style="background:linear-gradient(135deg,' + g[0] + ',' + g[1] + ')"' + (g === kidGrad() ? ' class="on"' : '') + ' aria-label="' + (i + 1) + '"></button>'; }).join("") + '</div>');
     ov.querySelectorAll("[data-gr]").forEach(function(b){ b.onclick = function(){ KD.col = +b.getAttribute("data-gr"); save(); H.closeOverlay(); draw(); }; }); };
-  // 0.7.62 (owner): swipe left / right moves between Today › Week › Month › Year › More
-  if(ST.tab !== "rep"){ var sx = null, sy = 0, body = root.querySelector("#kpBody"), ids = VS.map(function(v){ return v[0]; });
-    ["touchstart","touchmove","touchend","pointerdown","pointermove","pointerup"].forEach(function(t){ body.addEventListener(t, function(e){ e.stopPropagation(); }, false); });   // the School page's own swipe (between children) stays out of the planner
-    body.addEventListener("touchstart", function(e){ if(e.touches.length !== 1 || e.target.closest("input,textarea,select,.kpWk,.kpTro")) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive: true});
-    body.addEventListener("touchend", function(e){ if(sx == null) return; var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null; if(Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
-      var i = ids.indexOf(ST.v), j = Math.max(0, Math.min(ids.length - 1, i + (dx < 0 ? 1 : -1))); if(j === i) return; ST.v = ids[j]; ST.off = 0; ST.mo = 0; ST.sub = null; draw(); }, {passive: true}); }
+  ["touchstart","touchmove","touchend","pointerdown","pointermove","pointerup"].forEach(function(t){ root.querySelectorAll(".kpBody").forEach(function(body){ body.addEventListener(t, function(e){ e.stopPropagation(); }, false); }); });   // the School page's own swipe (between children) stays out of the planner
   var fb = root.querySelector("#kpFab"); if(fb) fb.onclick = addSheet;
   var tr = root.querySelector("#kpTray"); if(tr) tr.onclick = function(){ var r = KD.review[0]; if(r) review(r.kind, r.data, r.img, 0); }; }
 function dateLabel(d){ var lc = H.en() ? "en-GB" : "ms-MY", s = d.toLocaleDateString(lc, {weekday: "short", day: "numeric", month: "short"}), hj = ""; try{ hj = H.hijri ? H.hijri(d) : ""; }catch(e){} return E(s) + (hj ? " · " + E(hj) : ""); }
@@ -139,10 +137,8 @@ function vToday(B){ var d = cur(), s = ymd(d), it = items(d), isT = s === ymd(to
     h += '<div class="kpSec"><span>' + L("Setakat ini", "So far") + '</span><span>' + dn + ' / ' + tk.length + '</span></div><div class="kpProg"><i style="width:' + (tk.length ? dn / tk.length * 100 : 0) + '%"></i></div>';
     var bag = bagFor(addD(d, 1)); if(bag.length) h += '<div class="kpSec"><span>🎒 ' + L("Bawa esok", "Bring tomorrow") + '</span></div><div class="kpChips">' + bag.map(function(b){ return '<span>' + b + '</span>'; }).join("") + '</div>';
   }
-  var md = KD.mood[s]; h += '<div class="kpSec"><span>' + L("Hari ini rasa…", "Today felt…") + '</span></div><div class="kpMood">' + ["😊","😐","😢","😴","🤒"].map(function(m){ return '<button data-mood="' + m + '"' + (md === m ? ' class="on"' : '') + '>' + m + '</button>'; }).join("") + '</div>';
   B.innerHTML = h;
   B.querySelectorAll("[data-kd]").forEach(function(b){ b.onclick = function(){ ST.off += +b.getAttribute("data-kd"); draw(); }; });
-  B.querySelectorAll("[data-mood]").forEach(function(b){ b.onclick = function(){ var m = b.getAttribute("data-mood"); KD.mood[s] = KD.mood[s] === m ? "" : m; save(); draw(); }; });
   B.querySelectorAll("[data-ki]").forEach(function(b){ var x = it.filter(function(y){ return y.id === b.getAttribute("data-ki"); })[0]; if(!x || !tickable(x)) return;
     b.onclick = function(e){ if(ST.mode === "p" && x.k !== "pray" && !(e.target.closest && e.target.closest(".ck"))){ itemSheet(x, s); return; } toggle(x, s); }; }); }   // the circle ticks; the rest of the row opens its options
 function toggle(x, s){ var was = isDone(x, s);
@@ -204,7 +200,7 @@ function vMonth(B){ var b0 = new Date(today0().getFullYear(), today0().getMonth(
   h += listHtml(ymd(b0), ymd(new Date(y, m, nd)), L("Bulan ini", "This month"));
   if(!KD.tk.hol.length && !KD.tk.exam.length) h += '<div class="kpEmpty sm">📄 ' + L("Belum ada takwim. ＋ › 📷 Takwim untuk membaca kalendar sekolah.", "No takwim yet. ＋ › 📷 Takwim reads the school calendar.") + '</div>';
   B.innerHTML = h; listBind(B); B.querySelectorAll("[data-km2]").forEach(function(b){ b.onclick = function(){ ST.mo += +b.getAttribute("data-km2"); draw(); }; });
-  B.querySelectorAll("[data-kday]").forEach(function(b){ b.onclick = function(){ ST.off = Math.round((pd(b.getAttribute("data-kday")) - today0()) / 864e5); ST.v = "today"; draw(); }; }); }
+  B.querySelectorAll("[data-kday]").forEach(function(b){ b.onclick = function(){ ST.off = Math.round((pd(b.getAttribute("data-kday")) - today0()) / 864e5); ST.v = "today"; tabGo("plan"); }; }); }
 
 // ---------------- Year ----------------
 function ring(p, col){ var r = 26, c = 2 * Math.PI * r; p = Math.max(0, Math.min(1, p || 0)); return '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (c * p).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="14" font-weight="800" fill="currentColor">' + Math.round(p * 100) + '%</text></svg>'; }
@@ -232,8 +228,6 @@ function vReport(B){ var m0 = monday(cur()), f = ymd(m0), t = ymd(addD(m0, 6)), 
   var bar = function(n, c, a, b, txt){ return '<div class="kpBar"><span>' + n + '</span><span class="tr"><i style="width:' + (b ? a / b * 100 : 0) + '%;background:' + c + '"></i></span><span>' + (txt || a + "/" + b) + '</span></div>'; };
   h += '<div class="kpDay"><button data-kw="-7">‹</button><b>' + E(m0.toLocaleDateString(lc, {day: "numeric", month: "short"})) + ' – ' + E(addD(m0, 6).toLocaleDateString(lc, {day: "numeric", month: "short"})) + '</b><button data-kw="7">›</button></div>';
   h += '<div class="kpCard"><h4>📊 ' + E(K.n) + L(": minggu ini", "'s week") + '</h4>' + bar(L("Kerja rumah", "Homework"), "var(--kp)", st.hwD, st.hwT) + bar(L("Aktiviti rumah", "Home activities"), "#8e6be8", st.hoD, st.hoT) + bar(L("Solat", "Prayers"), "#e8a91c", st.prD, st.prT) + bar(L("Membaca", "Reading"), "#22a06b", st.read, 7, st.read + " " + L("hari", "days")) + '</div>';
-  var moods = []; for(var i = 0; i < 7; i++){ var d = addD(m0, i); moods.push([KD.mood[ymd(d)] || "·", d.toLocaleDateString(lc, {weekday: "short"})]); }
-  h += '<div class="kpCard"><h4>' + L("Perasaan minggu ini", "Mood this week") + '</h4><div class="kpMoodR">' + moods.map(function(m){ return '<span>' + m[0] + '<small>' + E(m[1]) + '</small></span>'; }).join("") + '</div></div>';
   var help = [], late = {}; KD.hw.forEach(function(x){ if(!x.done && x.due < ymd(today0())) late[x.sub || "?"] = (late[x.sub || "?"] || 0) + 1; });
   Object.keys(late).forEach(function(k){ help.push(["⏰", (k === "?" ? L("Kerja rumah", "Homework") : subN(subCode(k))), late[k] + " " + L("kerja rumah lewat", "late homework")]); });
   var wk = H.weak ? H.weak(K.id) : null; if(wk) help.push(["🎯", wk.n, L("Kuiz Sekolah ", "School quiz ") + wk.pc + "% · " + L("ulang kaji 10 minit sehari", "revise 10 min a day")]);
@@ -242,7 +236,7 @@ function vReport(B){ var m0 = monday(cur()), f = ymd(m0), t = ymd(addD(m0, 6)), 
   h += '<div class="kpCard"><h4>' + L("Sorotan", "Highlights") + '</h4>' + (hi.length ? '<div class="kpChips">' + hi.map(function(x){ return '<span>' + E(x) + '</span>'; }).join("") + '</div>' : '<div class="kpEmpty sm">' + L("Tambah pencapaian atau buku dari Lagi.", "Add achievements or books from More.") + '</div>') + '</div>';
   h += '<button class="kpBtn" id="kpShare">📤 ' + L("Kongsi laporan", "Share the report") + '</button>';
   B.innerHTML = h; if(H.latestQ) H.latestQ(B.querySelector("#kpLatest"), K.id); B.querySelectorAll("[data-kw]").forEach(function(b){ b.onclick = function(){ ST.off += +b.getAttribute("data-kw"); draw(); }; });
-  B.querySelector("#kpShare").onclick = function(){ var txt = "📊 " + K.n + " · " + f + " → " + t + "\n" + L("Kerja rumah ", "Homework ") + st.hwD + "/" + st.hwT + "\n" + L("Aktiviti rumah ", "Home activities ") + st.hoD + "/" + st.hoT + "\n" + L("Solat ", "Prayers ") + st.prD + "/" + st.prT + "\n" + L("Membaca ", "Reading ") + st.read + L(" hari", " days") + "\n" + L("Perasaan ", "Mood ") + moods.map(function(m){ return m[0]; }).join(" ") + (help.length ? "\n" + L("Perlu bantuan: ", "Needs help: ") + help.map(function(x){ return x[1]; }).join(", ") : "") + (hi.length ? "\n" + L("Sorotan: ", "Highlights: ") + hi.join(", ") : "") + "\n— My Ihsan";
+  B.querySelector("#kpShare").onclick = function(){ var txt = "📊 " + K.n + " · " + f + " → " + t + "\n" + L("Kerja rumah ", "Homework ") + st.hwD + "/" + st.hwT + "\n" + L("Aktiviti rumah ", "Home activities ") + st.hoD + "/" + st.hoT + "\n" + L("Solat ", "Prayers ") + st.prD + "/" + st.prT + "\n" + L("Membaca ", "Reading ") + st.read + L(" hari", " days") + (help.length ? "\n" + L("Perlu bantuan: ", "Needs help: ") + help.map(function(x){ return x[1]; }).join(", ") : "") + (hi.length ? "\n" + L("Sorotan: ", "Highlights: ") + hi.join(", ") : "") + "\n— My Ihsan";
     if(H.share) H.share(txt); }; }
 
 // ---------------- More (the extras) ----------------
@@ -366,7 +360,7 @@ function addSheet(){ var ov = H.showSheet("＋ " + L("Tambah untuk ", "Add for "
   ov.querySelector("#kpTellGo").onclick = function(){ var t = ov.querySelector("#kpTellT").value.trim(); if(!t){ H.toast(L("Taip satu ayat dahulu", "Type a sentence first")); return; } H.closeOverlay(); tell(t); }; }
 
 // ---------------- photos ----------------
-function pick(cb){ var N = H.N; if(window.Native && N && N.pickImage){ var hh = function(r){ H.off("image", hh); if(!r || r.cancel) return; if(r.error || !r.data){ H.toast(L("Gambar tidak dapat dibuka", "The image could not be opened")); return; } cb(r.data); }; H.on("image", hh); N.pickImage("gallery"); return; }
+function pick(cb0){ var N = H.N, cb = function(d){ if(window.Att && d) Att.keep(d, {src: "school"}); cb0(d); };   /* 0.8.96: also in the shared photo store */ if(window.Native && N && N.pickImage){ var hh = function(r){ H.off("image", hh); if(!r || r.cancel) return; if(r.error || !r.data){ H.toast(L("Gambar tidak dapat dibuka", "The image could not be opened")); return; } cb(r.data); }; H.on("image", hh); N.pickImage("gallery"); return; }
   var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.onchange = function(){ var f = inp.files[0]; if(!f) return; var r = new FileReader(); r.onload = function(){ cb(r.result); }; r.readAsDataURL(f); }; inp.click(); }
 function thumb(u, max, cb){ var im = new Image(); im.onload = function(){ var k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL("image/jpeg", max > 1000 ? 0.85 : 0.6)); }; im.onerror = function(){ cb(u); }; im.src = u; }
 
@@ -407,17 +401,17 @@ function review(kind, j, img, fromTray){ var h = "", rows;
   var dropTray = function(){ if(fromTray != null) KD.review.splice(fromTray, 1); };
   ov.querySelector("#kpLater").onclick = function(){ if(fromTray == null){ KD.review.push({kind: kind, data: j, img: img}); } save(); H.closeOverlay(); draw(); H.toast("📥 " + L("Disimpan untuk disemak", "Kept to review")); };
   ov.querySelector("#kpIns").onclick = function(){ var q = function(s){ return ov.querySelector(s); }, keep = function(i){ var c = q('[data-rk="' + i + '"]'); return !c || c.checked; };
-    if(kind === "tt"){ var nr = []; rows.forEach(function(r, i){ if(!keep(i)) return; nr.push({d: +q('[data-rd="' + i + '"]').value, s: q('[data-rs="' + i + '"]').value.trim(), e: q('[data-re="' + i + '"]').value.trim(), c: subCode(q('[data-rc="' + i + '"]').value)}); }); KD.tt = nr; dropTray(); save(); H.closeOverlay(); ST.v = "week"; ST.off = 0; draw(); H.toast("✓ " + nr.length + " " + L("waktu kelas ditambah", "periods added")); }
+    if(kind === "tt"){ var nr = []; rows.forEach(function(r, i){ if(!keep(i)) return; nr.push({d: +q('[data-rd="' + i + '"]').value, s: q('[data-rs="' + i + '"]').value.trim(), e: q('[data-re="' + i + '"]').value.trim(), c: subCode(q('[data-rc="' + i + '"]').value)}); }); KD.tt = nr; dropTray(); save(); H.closeOverlay(); ST.v = "week"; ST.off = 0; tabGo("plan"); H.toast("✓ " + nr.length + " " + L("waktu kelas ditambah", "periods added")); }
     else if(kind === "tk"){ var add = {terms: [], hol: [], exam: [], ev: []}; rows.forEach(function(r, i){ if(!keep(i)) return; var n = q('[data-rn="' + i + '"]').value.trim(), f = q('[data-rf="' + i + '"]').value, t = q('[data-rt="' + i + '"]').value || f; if(!f) return; if(r.k === "ev") add.ev.push({n: n, d: f}); else add[r.k].push({n: n, f: f, t: t}); });
       var apply = function(d){ ["terms","hol","exam","ev"].forEach(function(k){ d.tk[k] = (d.tk[k] || []).concat(add[k]); }); };
       apply(KD); dropTray(); save();
       if(q("#kpAllK") && q("#kpAllK").checked && H.kids){ var A = all(); H.kids().forEach(function(k){ if(k.id === K.id) return; var d = A[k.id] || blank(); d.tk = d.tk || {terms: [], hol: [], exam: [], ev: []}; apply(d); A[k.id] = d; }); A[K.id] = KD; H.save(KEY, A); }
-      H.closeOverlay(); ST.v = "month"; draw(); H.toast("✓ " + L("Takwim ditambah", "Takwim added")); }
+      H.closeOverlay(); ST.v = "month"; tabGo("cal"); H.toast("✓ " + L("Takwim ditambah", "Takwim added")); }
     else { var g = function(id){ return q("#kpr_" + id).value.trim(); }, n = g("title") || L("Acara sekolah", "School event"), d = g("date"), rb = g("reply_by");
       if(d) KD.ev.push({id: uid(), n: n, e: j.emoji || "📌", d: d, tm: g("time"), place: g("place"), bring: g("bring"), img: img || ""});
       if(rb) KD.forms.push({id: uid(), n: L("Balas: ", "Reply: ") + n, due: rb, img: img || "", signed: false});
       if(!d && !rb){ H.toast(L("Isi tarikh dahulu", "Fill in a date first")); return; }
-      dropTray(); save(); H.closeOverlay(); ST.v = "week"; ST.off = d ? Math.round((pd(d) - today0()) / 864e5) : 0; draw(); H.toast("✓ " + n + (rb ? " · " + L("peringatan borang ditambah", "form reminder added") : "")); } }; }
+      dropTray(); save(); H.closeOverlay(); ST.v = "week"; ST.off = d ? Math.round((pd(d) - today0()) / 864e5) : 0; tabGo("plan"); H.toast("✓ " + n + (rb ? " · " + L("peringatan borang ditambah", "form reminder added") : "")); } }; }
 
 // home widget: the child's day in one line
 function summary(h, kid){ H = H || h; var save0 = K, kd0 = KD; K = kid; KD = load(kid.id); var d = today0(), s = ymd(d), it = items(d).filter(tickable), dn = it.filter(function(x){ return isDone(x, s); }).length, nm = new Date().getHours() * 60 + new Date().getMinutes(), nx = items(d).filter(function(x){ return mins(x.t) > nm && mins(x.t) < 9999; })[0];

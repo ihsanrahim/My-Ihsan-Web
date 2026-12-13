@@ -119,7 +119,7 @@ function toggleCol(b, c, on){ b.col = (b.col||[]).filter(function(x){ return x!=
 function prog(b){ return b.pages ? Math.round(Math.min(1, (b.page||1)/b.pages)*100) : 0; }
 function bindLib(el){
   var fi = el.querySelector("#bkFile"); fi.onchange = function(){ var fs = [].slice.call(fi.files||[]); fi.value = ""; importFiles(fs).then(function(){ view(el); }); };
-  var ii = el.querySelector("#bkImg"); ii.onchange = function(){ var fs = [].slice.call(ii.files||[]); ii.value = ""; Promise.all(fs.map(function(f){ return new Promise(function(r){ var fr = new FileReader(); fr.onload = function(){ r(fr.result); }; fr.readAsDataURL(f); }); })).then(function(l){ if(l.length) imagesToPdf(l, el); }); };
+  var ii = el.querySelector("#bkImg"); ii.onchange = function(){ var fs = [].slice.call(ii.files||[]); ii.value = ""; Promise.all(fs.map(function(f){ return new Promise(function(r){ var fr = new FileReader(); fr.onload = function(){ r(fr.result); }; fr.readAsDataURL(f); }); })).then(function(l){ if(window.Att) l.forEach(function(d){ Att.keep(d, {src:"books"}); }); if(l.length) imagesToPdf(l, el); }); };   // 0.8.96: also in the shared photo store
   var q = el.querySelector("#bkQ"); if(q) q.oninput = function(){ B.q = q.value; var p = q.selectionStart; view(el); var q2 = el.querySelector("#bkQ"); q2.focus(); try{ q2.setSelectionRange(p, p); }catch(e){} };
   el.querySelectorAll("[data-col]").forEach(function(b){ b.onclick = function(){ B.col = b.getAttribute("data-col"); view(el); }; });
   if(H.IbFold) H.IbFold.bind(el, {pick:function(k){ B.col = k; view(el); }, toggle:function(o){ var s = setOf(); s.fold = o; saveSet(s); view(el); },
@@ -171,7 +171,7 @@ function scanSession(el, first){
   if(first) scanAdd(first); else scanShow();
 }
 function scanAdd(mode){
-  var done = function(list){ list.forEach(function(d){ if(d) SC.pages.push(d); }); SC.sel = SC.pages.length-1; scanShow(); };
+  var done = function(list){ list.forEach(function(d){ if(d){ SC.pages.push(d); if(window.Att) Att.keep(d, {src:"books"}); } });   /* 0.8.96: each page also in the shared photo store */ SC.sel = SC.pages.length-1; scanShow(); };
   if(native() && N().pickImage){
     var go2 = function(){ var h = function(d){ H.off("image", h); if(d.cancel || !d.data){ scanShow(); return; } done([d.data]); }; H.on("image", h); N().pickImage(mode); };
     if(mode==="camera" && N().hasPerm && !N().hasPerm("camera")){ var hp = function(p){ if(p.which!=="camera") return; H.off("perm", hp); if(p.granted) go2(); else scanShow(); }; H.on("perm", hp); N().requestPerm("camera"); } else go2();

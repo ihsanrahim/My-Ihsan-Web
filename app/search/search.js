@@ -5,9 +5,9 @@
 (function(){ "use strict";
 var H = null, CACHE = {}, SEQ = 0;
 // Malay ↔ English ↔ spelling variants: a query word matches any word in its group
-var SYN = [["solat","salat","sembahyang","prayer","prayers","shalat","salah"],["wuduk","wudhu","wudu","wuduk","ablution"],["puasa","fasting","fast","saum","shaum"],["zakat","zakah"],["haji","hajj"],["umrah","umra"],
+var SYN = [["sabar","patience","patient","sabr"],["rezeki","rizq","provision","sustenance"],["sakit","sick","illness","ill","healing","penyakit"],["peperiksaan","exam","exams","examination"],["stress","distress","anxiety","anxious","resah","risau","worry","worried","sedih","sad","sadness"],["parent","parents","ibubapa","ayah","ibu","mother","father"],["solat","salat","sembahyang","prayer","prayers","shalat","salah","pray","praying"],["emas","gold"],["perak","silver"],["tidur","sleep","sleeping"],["makan","eat","eating","meal"],["langkah","steps","step","tatacara"],["pecahan","fraction","fractions"],["tasyrik","tashriq","tashreeq"],["korban","qurban","sacrifice"],["kahwin","wedding"],["musafir","travel","traveller","travelling","traveling","journey","perjalanan","safar","trip"],["mayat","deceased","dead"],["kubur","grave","burial"],["haiwan","pet","pets","animal"],["kereta","car"],["hutang","debt","loan"],["belanja","expense","expenses","spending"],["wuduk","wudhu","wudu","wuduk","ablution"],["puasa","fasting","fast","saum","shaum"],["zakat","zakah"],["haji","hajj"],["umrah","umra"],
   ["doa","dua","du'a","supplication"],["quran","koran","al-quran","alquran"],["ayat","ayah","verse","ayahs"],["nabi","prophet","rasul","rasulullah"],["masjid","mosque","surau"],["zikir","dhikr","zikr"],["sedekah","sadaqah","charity"],
-  ["tahajjud","tahajud","qiyam"],["jenazah","janazah","funeral"],["nikah","kahwin","marriage","munakahat"],["mandi","ghusl","bath"],["tayamum","tayammum"],["haid","period","menstruation"],["kiblat","qibla","qiblah"],
+  ["tahajjud","tahajud","qiyam"],["jenazah","janazah","funeral","kematian","mayat","death","deceased","the dead"],["nikah","kahwin","marriage","munakahat"],["mandi","ghusl","bath"],["tayamum","tayammum"],["haid","period","menstruation"],["kiblat","qibla","qiblah"],
   ["resepi","recipe","recipes"],["ayam","chicken"],["daging","beef","meat"],["ikan","fish"],["nasi","rice"],["buku","book","books"],["nota","note","notes"],["kalkulator","calculator"],["tetapan","settings","setting"],["tema","theme"]];
 function uniq(a){ var o = []; a.forEach(function(x){ if(o.indexOf(x) < 0) o.push(x); }); return o; }
 function norm(s){ s = String(s == null ? "" : s).toLowerCase(); try{ s = s.normalize("NFD").replace(/[̀-ͯ]/g, ""); }catch(e){}
@@ -87,5 +87,39 @@ function run(q, h, onGroup){ H = h; var my = ++SEQ, T = terms(q); if(!T.length |
         if(src.more) src.more(T, function(x){ if(my !== SEQ) return; onGroup(src, res.concat(x), true); }); }); }catch(e){ if(window.console) console.error(e); onGroup(src, [], true); } }, 0); });
   return my; }
 function stop(){ SEQ++; }
-window.AppSearch = {run: run, stop: stop, SRC: SRC, norm: norm, terms: terms, score: score, snip: snip, has: has, reset: function(k){ if(k) delete CACHE[k]; else CACHE = {}; }};
+/* 0.9.02 (owner: Ask answers should reach 4th-6th level deep, not just "Open › Iman"): Ask's question against the content inside
+   the app (fiqh topics, guides, doa, school notes, sirah, halal list, recipes, notes). Unlike the search box, not every word has to
+   match: small words are dropped and most of the rest must be there, title words count three times. Deeper places win a tie.
+   deep(q, h, cb(results), {max, only}) → [{t, p, src, s, go}] (plain text) */
+var STOP = ("a an the and or of to in on at for from with by is are was were be been am do does did can could should would will shall may might must i me my mine we our you your he she it its they them this that these those what which who whom whose how why when where there here " +
+  "please tell show open give get find about any some much many more most very just also then than so if not no yes into out up down over again need want like know let help " +
+  "apa apakah bagaimana macam mana cara di ke dari dan atau yang untuk dengan ini itu ada saya aku awak anda kita kami dia mereka nak mahu boleh tolong buka tunjuk beri bagi cari tentang berapa bila kenapa mengapa siapa adakah perlu ialah adalah juga lagi sahaja je ke la lah kah pun").split(" ");
+var DSRC = ["feat", "set", "fiqh", "doa", "school", "sirah", "halal", "rcp", "mine"];
+function keyTerms(q){ return terms(String(q || "").replace(/[?!.,:;()"“”]+/g, " ")).filter(function(g){ return g[0].length > 2 && STOP.indexOf(g[0]) < 0; }).slice(0, 6); }
+function ws(t, w){ var i = t.indexOf(w); while(i >= 0){ if(i === 0 || /[\s(\-'/›·]/.test(t.charAt(i - 1))) return true; i = t.indexOf(w, i + 1); } return false; }   /* a word, or the start of one ("rain" is not "grain") */
+function deepRank(rows, T, src, relax){ var G = T.length, need = relax ? 1 : G <= 2 ? G : Math.ceil(G * 0.6), out = [], key = 0;
+  T.forEach(function(g, i){ if(g[0].length > T[key][0].length) key = i; });   /* the loose pass needs the most specific word in the title */
+  for(var i = 0; i < rows.length; i++){ var r = rows[i]; if(r.nt == null){ r.nt = norm(r.t); r.nb = norm(r.b || ""); } if(r.np == null) r.np = norm(r.p || "");
+    if(relax && !T[key].some(function(w){ return ws(r.nt, w); })) continue;
+    var k = 0, s = 0; for(var g = 0; g < G; g++){ var inT = false, inB = false; for(var j = 0; j < T[g].length; j++){ var w = T[g][j]; if(ws(r.nt, w)){ inT = true; break; } if(!inB && ((r.nb && ws(r.nb, w)) || ws(r.np, w))) inB = true; }
+      if(inT){ k++; s += 3; } else if(inB){ k++; s += 1; } }
+    if(k < need || !s || (G > 1 && s < 3) || (relax && s < 3) || (s < 3 && (src === "school" || src === "fiqh" || src === "halal" || src === "sirah"))) continue;   /* long texts count only with a title match */ if(k === G && G > 1) s += 2; var d = String(r.p || "").split("›").length;
+    out.push({t: String(r.t), p: String(r.p || ""), src: src, s: s + d * 0.3 + (r.w ? 0.5 : 0), go: r.go}); }
+  return out; }
+var KIND = {feat: "feat", set: "set", fiqh: "fiqh", sirah: "sirah", school: "school", halal: "halal", rcp: "rcp", mine: "mine"};
+function kindOf(x){ if(x.src === "doa") return /^(hadis|hadith)/i.test(x.p) ? "hadith" : "doa"; if(x.src === "sirah" && /sejarah|history/i.test(x.p)) return "hist"; return KIND[x.src] || x.src; }
+function deep(q, h, cb, o){ H = h; o = o || {}; var T = keyTerms(q), out = [], ids = o.only ? [o.only] : DSRC, left = ids.length;
+  if(!T.length){ cb([]); return; }
+  var fin = function(){ if(--left > 0) return; out.sort(function(a, b){ return b.s - a.s; }); var seen = {}, res = [];
+    out.forEach(function(x){ var k = norm(x.t); if(seen[k]) return; seen[k] = 1; x.k = kindOf(x); res.push(x); });
+    if(o.only){ cb(res.slice(0, o.max || 4)); return; }
+    /* 0.9.02 (owner: "also recommend specific doa or prayer or hadith or ayat quran in app"): one of each kind first (the prayer or
+       feature, a doa, a hadith, the fiqh topic, sirah…), each with a title match; then the closest others */
+    var pick = [], kinds = {}, top = res.length ? res[0].s : 0;
+    res.forEach(function(x){ if(!kinds[x.k] && (x === res[0] || x.s >= 3)){ kinds[x.k] = 1; pick.push(x); } });
+    res.forEach(function(x){ if(pick.indexOf(x) < 0 && x.s >= top - 2.5) pick.push(x); });
+    cb(pick.slice(0, o.max || 4)); };
+  ids.forEach(function(id){ var src = SRC.filter(function(x){ return x.id === id; })[0]; if(!src){ fin(); return; }
+    try{ src.rows(function(rows){ try{ var r = deepRank(rows || [], T, id); if(!r.length && T.length > 1) r = deepRank(rows || [], T, id, true).map(function(x){ x.s -= 3; return x; }); out = out.concat(r); }catch(e){} fin(); }); }catch(e){ fin(); } }); }
+window.AppSearch = {deep: deep, keyTerms: keyTerms, deepRank: deepRank, run: run, stop: stop, SRC: SRC, norm: norm, terms: terms, score: score, snip: snip, has: has, reset: function(k){ if(k) delete CACHE[k]; else CACHE = {}; }};
 })();

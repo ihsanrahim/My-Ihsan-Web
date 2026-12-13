@@ -35,8 +35,27 @@ function make(){ if(btn || !window.IbStar) return; btn = document.createElement(
   var up = function(){ clearTimeout(hold); btn.classList.remove("press"); };
   btn.addEventListener("pointerdown", down); btn.addEventListener("pointerup", up); btn.addEventListener("pointercancel", up); btn.addEventListener("pointerleave", up);
   btn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
-  btn.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); if(held){ held = false; return; } openCard(""); });
+  btn.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); if(held){ held = false; return; } if(state() === "error" && !reviving){ revive(); return; } openCard(""); });
   document.body.classList.add("tyOn"); paint(); place(); }
+/* 0.8.99 (owner: "Make ai button if red, if press will automatically same function as save & test key, because thats whats needed to
+   reactivate ai"). A tap on the red button does what AI settings › Save & test keys does: AI on, every saved key tested.
+   A key that works clears the red; if none works, Ask opens on its AI settings so the key can be fixed. */
+var reviving = false;
+function revive(){ reviving = true; if(window.TYH && TYH.toast) TYH.toast("🔄 " + L("Menguji kunci AI…", "Testing the AI keys…"));
+  var done = function(ok, name){ reviving = false; paint();
+    if(ok){ if(window.TYH && TYH.toast) TYH.toast("✓ " + L("AI aktif semula", "The AI is back on") + (name ? " (" + name + ")" : "")); return; }
+    if(window.TYH && TYH.toast) TYH.toast("⚠️ " + L("Kunci AI masih tidak berfungsi. Semak dalam Tetapan AI.", "The AI keys still do not work. Check them in AI settings."));
+    openCard(""); };
+  var go_ = function(){ var A = window.HalalAI; if(!A || !A.cfg || !A.listModels){ done(false); return; }
+    if(!A._on && window.ibOn){ A._on = window.ibOn; A._off = window.ibOff; }
+    var c = A.cfg(), ps = Object.keys(c.keys || {}).filter(function(p){ return c.keys[p] && A.PROV[p] && !A.PROV[p].nokey && p !== "custom"; });
+    c.on = true; A.saveCfg(c); paint();
+    if(!ps.length){ done(false); return; }
+    var left = ps.length, good = "";
+    ps.forEach(function(p){ var fin = function(l){ if(l && l.length && !good){ good = p; if(A.rememberLive) A.rememberLive(p, l); }
+        if(--left) return; if(good){ report(true); done(true, A.shortName ? A.shortName(good) : good); } else done(false); };
+      try{ A.listModels(p, c.keys[p]).then(fin, function(){ fin(null); }); }catch(e){ fin(null); } }); };
+  if(window.HalalAI) go_(); else if(window.TYH && TYH.loadJs) TYH.loadJs(["halal/halal_ai.js"], go_, function(){ done(false); }); else done(false); }
 function openCard(mode){ btn && btn.classList.add("pop"); setTimeout(function(){ btn && btn.classList.remove("pop"); }, 420);
   var go_ = function(){ if(window.Tanya) Tanya.open(mode, btn); };
   if(window.Tanya) go_(); else if(window.TYH && TYH.loadJs){ TYH.loadJs(["ai/tanya.js"], go_, function(){ if(window.TYH) TYH.toast(L("Tanya Ihsan gagal dimuatkan", "Ask Ihsan could not load")); }); } }
@@ -75,7 +94,7 @@ window.ibFloatTop = floatTop;
 var moved = [];
 function unnudge(){ moved.forEach(function(m){ m.el.style.transform = m.tf; m.el.removeAttribute("data-tynudge"); }); moved = []; }
 function nudge(rect, dir){ if(!rect) return; var seen = [], pts = [[rect.left + rect.width / 2, rect.top + rect.height / 2], [rect.left + 4, rect.top + 4], [rect.right - 4, rect.top + 4], [rect.left + 4, rect.bottom - 4], [rect.right - 4, rect.bottom - 4]];
-  pts.forEach(function(pt){ (document.elementsFromPoint(pt[0], pt[1]) || []).forEach(function(el){ var f = floatOf(el); if(!f || f === "full" || f === btn || f.id === "exRing" || (f.classList && (f.classList.contains("ibarr") || f.classList.contains("edgeNav"))) || seen.indexOf(f) >= 0) return; var r = f.getBoundingClientRect();
+  pts.forEach(function(pt){ (document.elementsFromPoint(pt[0], pt[1]) || []).forEach(function(el){ var f = floatOf(el); if(!f || f === "full" || f === btn || f.id === "exRing" || f.id === "kpFab" || (f.classList && (f.classList.contains("ibarr") || f.classList.contains("edgeNav"))) || seen.indexOf(f) >= 0) return; var r = f.getBoundingClientRect();
     if(r.width > innerWidth * 0.45 || r.height > 140) return;   // bars and cards stay; only small floating buttons move
     seen.push(f);
     if(f.id === "edgeL" || f.id === "edgeR"){ var nv = document.getElementById(f.id === "edgeL" ? "edgeNvB" : "edgeNvF"), dy = -(r.bottom - rect.top + 8 + (nv && !nv.classList.contains("hidden") ? 52 : 0));   /* its ‹ / › button below moves up with it */ moved.push({el: f, tf: f.style.transform || ""}); f.setAttribute("data-tynudge", "u"); f.style.transform = (f.style.transform ? f.style.transform + " " : "") + "translateY(" + Math.round(dy) + "px)"; return; }   // side tabs step up, never sideways
@@ -95,6 +114,7 @@ function place(){ if(!btn) return; unnudge(); if(!shown() || typing() || documen
   btn.classList.remove("gone");
   var ring0 = document.getElementById("exRing"); if(ring0 && ring0.style.display !== "none") ring0.style.bottom = ringB + "px";
   if(window.ibArr) try{ window.ibArr(); }catch(e){}
+  if(window.kpFabSync) try{ window.kpFabSync(); }catch(e){}
   if(window.kwFitPad) window.kwFitPad();
    // 0.8.92: Keyboard & Pad grows to this line   // ◀ ▶ take their slots beside the ring and the star first
   nudge({left: vw - right - SZ, right: vw - right, top: vh - b - SZ, bottom: vh - b, width: SZ, height: SZ}, -1);
@@ -108,6 +128,6 @@ function boot(){ if(!document.body || !window.IbStar){ setTimeout(boot, 300); re
   document.addEventListener("click", function(e){ if(!btn || e.target === btn || btn.contains(e.target)) return; soon(); setTimeout(place, 450); }, true);
   document.addEventListener("visibilitychange", soon);
   addEventListener("storage", changed); }
-window.AIStat = {state: state, on: function(f){ fns.push(f); }, off: function(f){ var i = fns.indexOf(f); if(i >= 0) fns.splice(i, 1); }, why: why, report: report, check: changed, place: place, btn: function(){ return btn; }, classify: classify, open: openCard};
+window.AIStat = {revive: revive, state: state, on: function(f){ fns.push(f); }, off: function(f){ var i = fns.indexOf(f); if(i >= 0) fns.splice(i, 1); }, why: why, report: report, check: changed, place: place, btn: function(){ return btn; }, classify: classify, open: openCard};
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();

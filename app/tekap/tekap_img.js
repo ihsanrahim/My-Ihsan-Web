@@ -9,7 +9,7 @@ function L(a, b){ return A.L(a, b); }
 function loadImg(du){ return new Promise(function(ok){ var i = new Image(); i.onload = function(){ ok(i); }; i.onerror = function(){ ok(null); }; i.src = du; }); }
 function add(api, p){ A = api; var H = A.H;
   var ov = H.showSheet("🖼 " + L("Tambah gambar", "Add a picture"), '<div class="btns"><button class="btn gold" id="tiCam">📷 ' + L("Kamera", "Camera") + '</button><button class="btn alt" id="tiGal">🖼 ' + L("Galeri", "Gallery") + '</button></div><div class="mut tiny">' + L("Lukisan, logo atau khat. Latar belakang boleh dibuang dan dijadikan garis untuk ditekap.", "A drawing, a logo or calligraphy. The background can be removed and the picture turned into lines to trace.") + '</div>');
-  var pick = function(mode){ var h = function(r){ H.off("image", h); if(!r || !r.data) return; H.closeOverlay(); attach(p, r.data); }; H.on("image", h); H.N.pickImage(mode); };
+  var pick = function(mode){ var h = function(r){ H.off("image", h); if(!r || !r.data) return; H.closeOverlay(); if(window.Att) Att.keep(r.data, {src: "tracing"}); attach(p, r.data); }; H.on("image", h); H.N.pickImage(mode); };
   ov.querySelector("#tiCam").onclick = function(){ pick("camera"); }; ov.querySelector("#tiGal").onclick = function(){ pick("gallery"); }; }
 function attach(p, du){ loadImg(du).then(function(im){ if(!im) return; var sz = A.pageSize(p), w = sz[0] * 0.7, h = w * im.height / im.width; if(h > sz[1] * 0.7){ h = sz[1] * 0.7; w = h * im.width / im.height; }
   var l = {id:A.uid(), t:"img", orig:A.uid(), src:"", x:(sz[0] - w) / 2, y:(sz[1] - h) / 2, w:w, h:h, rot:0, fh:false, fv:false, op:1, vis:true, lock:false, fx:{q:null, br:0, ct:0, thr:0, f:"", bg:0, inv:false}};
