@@ -9,6 +9,7 @@
 #tourBub.busy{opacity:.0}
 #tourBub .trCh{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.03em;text-transform:uppercase;margin-bottom:4px}
 #tourBub .trTx{font-size:15px;line-height:1.45}
+#tourBub .trTx.trList{white-space:pre-line;font-size:17px;line-height:1.55}   /* 0.9.09 (owner): numbered steps one under another, bigger */
 #tourBub .trBar{height:3px;background:var(--line);border-radius:3px;margin:10px 0 8px;overflow:hidden}
 #tourBub .trBar i{display:block;height:100%;background:var(--gold);border-radius:3px}
 #tourBub .trBtns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}

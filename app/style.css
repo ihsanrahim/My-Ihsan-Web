@@ -2354,7 +2354,7 @@ html[dir=rtl] .exDaysL,html[dir=rtl] .exYr3{direction:ltr}
 @keyframes hsSpin{to{transform:rotate(360deg)}}
 .dsSt{padding:8px 10px;border-radius:10px;background:var(--card2);margin:8px 0;font-size:14px}.dsSt.good b{color:#1f9d63}.dsSt.amber{background:rgba(224,160,59,.14)}.dsSt.amber b{color:#e0a03b}.dsSt.bad{background:rgba(224,96,90,.14)}.dsSt.bad b{color:#e0605a}
 .dsTog{display:flex;gap:10px;align-items:flex-start;margin:9px 0;font-size:14px}.dsTog input{width:22px;height:22px;flex:none;accent-color:var(--gold)}.dsTog>span{display:flex;flex-direction:column}
-.dsAcc{display:flex;gap:10px;align-items:center}.dsAcc img,.dsAcc>i{width:40px;height:40px;border-radius:50%;object-fit:cover;font-style:normal;display:grid;place-items:center;background:var(--card2);font-size:20px}.dsAcc>div{flex:1;display:flex;flex-direction:column;min-width:0}
+.dsAcc{display:flex;gap:10px;align-items:center}.dsAccB{display:flex;flex-direction:column;gap:6px;align-items:stretch}.dsAccB .chip{white-space:nowrap}.dsAcc img,.dsAcc>i{width:40px;height:40px;border-radius:50%;object-fit:cover;font-style:normal;display:grid;place-items:center;background:var(--card2);font-size:20px}.dsAcc>div{flex:1;display:flex;flex-direction:column;min-width:0}
 .dsLink code{display:block;padding:9px 10px;border-radius:10px;background:var(--well);border:1px solid var(--line);font-size:13px;word-break:break-all;margin:4px 0 8px}
 .dsCf{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.dsCf span{display:flex;flex-direction:column}
 

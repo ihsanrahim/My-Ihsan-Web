@@ -37,6 +37,8 @@ function cfg(){ var c; try{ c=JSON.parse(localStorage.getItem(KEY)||"{}"); }catc
   if(!c.m571){ c.m571=1; if(c.prov==="pollinations" && c.keys.gemini) c.prov="gemini"; try{ localStorage.setItem(KEY, JSON.stringify(c)); }catch(e){} }
   // 0.6.68 (owner): the default is Gemini 2.5 Flash (⭐); the 0.5.71 default (gemini-4-hydrogen) is moved over
   if(!c.m668){ c.m668=1; if(!c.models.gemini || c.models.gemini==="gemini-4-hydrogen") c.models.gemini="gemini-2.5-flash"; Object.keys(c.feat||{}).forEach(function(k){ var x=c.feat[k]; if(x && x.prov==="gemini" && x.model==="gemini-4-hydrogen") x.model="gemini-2.5-flash"; }); try{ localStorage.setItem(KEY, JSON.stringify(c)); }catch(e){} }
+  // 0.9.09 (owner): "One setting for every feature" is on by default, unless features were already set one by one
+  if(!c.one && !Object.keys(c.feat||{}).length) c.one={on:true, prov:"", model:""};
   return c; }
 function saveCfg(c){ try{ localStorage.setItem(KEY, JSON.stringify(c)); }catch(e){} }
 function ready(){ var c=cfg(); return c.on!==false; }   // 0.6.24: on/off only; each feature finds its own AI (featCfg), the free one at worst. 0.8.56 (owner: "after new install all AI doesn't work"): on unless switched off
@@ -95,7 +97,7 @@ function prompt(lang){
   "Note any halal logo you can see and which body it is from (JAKIM or other) without claiming it is valid. "+
   "Reply with ONLY one JSON object, no markdown: {\"language\":\"language of the label\",\"product\":\"product name or empty\",\"verdict\":\"halal|haram|syubhah|unclear\","+
   "\"summary\":\"at most 2 short sentences explaining the verdict\",\"items\":[{\"name\":\"ingredient in "+out+"\",\"original\":\"as written on the label\",\"status\":\"halal|haram|syubhah\",\"reason\":\"at most 12 words\"}],"+
-  "\"logo\":\"halal logo seen, or empty\",\"advice\":\"one short practical sentence\"}. "+
+  "\"logo\":\"halal logo seen, or empty\",\"advice\":\"one short practical sentence\",\"per100\":{\"kcal\":n,\"sugar_g\":n,\"satfat_g\":n,\"sodium_mg\":n,\"fibre_g\":n,\"protein_g\":n} copied from the nutrition table per 100 g or 100 ml, or null if no table is visible (use null for any value you cannot read; never guess),\"drink\":true|false}. "+
   "List haram items first, then syubhah, then halal; group trivial halal items (e.g. 'sugar, salt, water') into one row. Write name, summary, reason and advice in "+out+". "+
   "This is a guide only, not a fatwa: do not call it a fatwa.";
 }
@@ -301,7 +303,9 @@ var FEATS = [   // id, icon, BM, EN, reads photos, private (no free fallback), v
   ["quiz","❓","Bantuan kuiz (tanpa jawapan)","Quiz help (never the answer)",0,0,"menerangkan soalan","explaining the question"],
   ["form","📝","Isi borang dari gambar","Fill a form from a photo",1,1,"membaca dokumen","reading the document"],   // 0.8.98: ai/aiscan.js, private (never the free AI)
   ["shop","🛒","Senarai beli: baca senarai","Shopping list: read a list",1,0,"membaca senarai","reading the list"],   // 0.9.02: halal/shoplist.js
-  ["pasar","🏪","Bazar: gambar ke iklan","Bazaar: photo to listing",1,0,"membaca gambar barang","reading the item photo"]];   // 0.8.76   // 0.8.52   // 0.7.90   // 0.7.61: timetable, takwim and school posters   // 0.7.20: Time › Trip (reads booking screenshots)   // 0.6.60 (owner: free AI allowed; private types warn first)   // 0.6.29: WhatsApp order chat → document lines (private: customer data)
+  ["pasar","🏪","Bazar: gambar ke iklan","Bazaar: photo to listing",1,0,"membaca gambar barang","reading the item photo"],
+  ["toyyib","🌿","Toyyib: baca ramuan & produk","Toyyib: read ingredients & products",1,0,"membaca ramuan","reading the ingredients"],   // 0.9.06: halal/toyyib.js
+  ["halapp","🏅","Mohon halal: kemaskan manual HAS","Apply for halal: polish the HAS manual",0,0,"mengemaskan manual","polishing the manual"]];   // 0.9.06: halal/mohon.js   // 0.8.76   // 0.8.52   // 0.7.90   // 0.7.61: timetable, takwim and school posters   // 0.7.20: Time › Trip (reads booking screenshots)   // 0.6.60 (owner: free AI allowed; private types warn first)   // 0.6.29: WhatsApp order chat → document lines (private: customer data)
 var FEAT = {}; FEATS.forEach(function(f){ FEAT[f[0]] = {id:f[0], ic:f[1], ms:f[2], en:f[3], photo:!!f[4], priv:!!f[5], vms:f[6], ven:f[7]}; });
 // 0.8.57 (owner): Android tries OpenRouter, Gemini, Groq first; iPhone/iPad and the web app (no OpenRouter sign-in there)
 // try Gemini, Groq, Mistral first and hide OpenRouter

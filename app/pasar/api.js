@@ -65,7 +65,11 @@ function errName(j, st){ var m=j && (j.message||j.msg||j.error_description||j.er
 // ---------- session ----------
 // 0.8.79: a sign-in kept from PREVIEW (no project then) is not a real session: once live it is dropped, so the app asks for Google sign-in
 // (it used to send "preview" as the token and the post failed with "Something went wrong")
-function sess(){ var s=ld(SESS_K, null); if(s && s.preview && live()){ try{ localStorage.removeItem(SESS_K); }catch(e){} return null; } return s; }
+// 0.9.10 (owner: "account B only shows A's listing in My listings"): the session follows the phone's Google account; when the app switches account, the old one is dropped
+function phoneAcct(){ try{ var H=window.PSH, N=H && H.native() ? H.N() : null; return N && N.driveAccountName ? String(N.driveAccountName()||"") : null; }catch(e){ return null; } }
+function sess(){ var s=ld(SESS_K, null); if(s && s.preview && live()){ try{ localStorage.removeItem(SESS_K); }catch(e){} return null; }
+  if(s && !s.preview && s.email){ var a=phoneAcct(); if(a !== null && a.toLowerCase() !== String(s.email).toLowerCase()){ try{ localStorage.removeItem(SESS_K); }catch(e){} return null; } }
+  return s; }
 function signedIn(){ var s=sess(); return !!(s && (s.preview || s.refresh_token)); }
 function token(cb){ var s=sess(); if(!s) return cb(null); if(s.preview) return cb("preview");
   if(s.expires_at*1000 > Date.now()+60000) return cb(s.access_token); refresh(function(ok){ cb(ok?sess().access_token:null); }); }

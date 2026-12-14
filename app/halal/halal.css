@@ -253,3 +253,5 @@ html[data-th=white],html[data-th=lightgy],html[data-th=teman],html[data-th=waktu
 .shPv{display:flex;gap:6px;align-items:center;margin:4px 0}.shPv input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--gold)}.shPv .rin{flex:1;min-width:0;margin:0}.shPv .shPvQ{flex:0 0 28%}
 .shWa{background:#25D366;color:#fff}
 .shOt{font-size:12px;color:var(--mut);font-style:italic}.shPvT{margin:-2px 0 6px 28px}.shLg{align-items:center}
+.shLbar{display:flex;gap:8px;margin:0 0 10px}.shLbar .shLcur{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shLs{padding:10px 12px;margin-top:8px}.shLs.on{outline:2px solid var(--gold,#c9a227)}.shLo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;background:none;border:0;padding:0 0 6px;color:inherit;font:inherit;text-align:left;cursor:pointer}

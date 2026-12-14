@@ -92,7 +92,7 @@ function scan(helpers, done){
 // Look a barcode up in Open Food Facts. cb({found, name, brand, ingr, halal, img, code}) or cb({error:"net"})
 function lookup(helpers, code, cb){
   H=helpers;
-  var url="https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=code,product_name,product_name_ms,product_name_en,brands,ingredients_text,ingredients_text_ms,ingredients_text_en,labels_tags,image_front_small_url,nutriments,serving_size,serving_quantity,product_quantity,quantity";   // 0.7.90: nutrition too, for Kalori
+  var url="https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=code,product_name,product_name_ms,product_name_en,brands,ingredients_text,ingredients_text_ms,ingredients_text_en,labels_tags,image_front_small_url,nutriments,serving_size,serving_quantity,product_quantity,quantity,nutriscore_grade,nova_group,additives_tags,allergens_tags,categories_tags,countries_tags";   // 0.7.90: nutrition too, for Kalori
   H.fetch(url, function(status, body){
     var j=null; try{ j=JSON.parse(body); }catch(e){}
     if(!j){ cb({error:"net", code:code}); return; }
@@ -101,7 +101,7 @@ function lookup(helpers, code, cb){
     var ingr=String(p.ingredients_text_en||p.ingredients_text_ms||p.ingredients_text||"").replace(/_/g,"").trim();
     var labels=(p.labels_tags||[]).join(" ");
     cb({found:true, code:code, name:String(p.product_name_ms||p.product_name_en||p.product_name||"").trim(), brand:String(p.brands||"").split(",")[0].trim(),
-      ingr:ingr, halal:/(^|\s)(en:halal|ms:halal)/.test(labels), img:/^https:\/\//.test(p.image_front_small_url||"")?p.image_front_small_url:"", nut:nutOf(p)});
+      ingr:ingr, halal:/(^|\s)(en:halal|ms:halal)/.test(labels), img:/^https:\/\//.test(p.image_front_small_url||"")?p.image_front_small_url:"", nut:nutOf(p), raw:p});
   });
 }
 

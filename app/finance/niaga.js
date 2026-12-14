@@ -90,25 +90,49 @@ function pill(st){ var s = N.ST_LAB[st] || N.ST_LAB.draft; return '<span class="
 function calcBind(box){ box.querySelectorAll("[data-calc]").forEach(function(i){ i.addEventListener("blur", function(){ var v = N.calc(i.value); if(v === null){ i.classList.add("bad"); return; } i.classList.remove("bad"); if(v !== "" && String(v) !== i.value){ i.value = v; i.dispatchEvent(new Event("input", {bubbles:true})); } }); }); }
 
 // ---------- view shell ----------
-var NAV = [["papan","💹","Papan","Summary"],["pos","🛍","Jual","Sell"],["book","🛎","Tempahan","Bookings"],["dok","🗃","Dokumen","Records"],["exp","💸","Belanja","Expenses"],["cust","🙋","Pelanggan","Customers"],["staff","👔","Staf","Staff"],["item","📦","Barang","Items"],["prof","🪪","Profil","Profile"]];   // 0.7.95 (owner #18): Staff
+var NAV = [["papan","💹","Papan","Summary"],["pos","🛍","Jual","Sell"],["book","🛎","Tempahan","Bookings"],["dok","🗃","Dokumen","Records"],["exp","💸","Belanja","Expenses"],["people","👥","Orang","People"],["item","📦","Barang","Items"]];   // 0.9.07 (owner): 7 tabs; Customers + Staff = People, Profile is in the business ▾ sheet
+// 0.9.07 (owner): quick mode. Niaga works before setup: a blank profile marked quick makes plain documents; setup adds letterhead,
+// stamp, bank, sheet, staff and bookings. Documents pick up the profile when printed, so older ones gain the letterhead later.
+function quickNew(){ var p = N.stamp(D, N.newProfile("")); p.quick = 1; D.profiles.push(p); D.cur = p.id; sv(); return p; }
+function isQuick(p){ return !!(p && p.quick); }
+function dropQuick(){ var used = function(id){ return ["customers","items","docs","expenses","bookings"].some(function(k){ return (D[k] || []).some(function(r){ return r.pid === id; }); }); };
+  var keep = D.profiles.filter(function(p){ return !(p.quick && !p.name && !used(p.id)); }); if(keep.length && keep.length < D.profiles.length){ D.profiles = keep; if(!N.byId(D.profiles, D.cur)) D.cur = keep[0].id; return true; } return false; }
+function setupSheet(){ var ov = H.showSheet("🚀 " + L("Sediakan perniagaan", "Set up the business"), '<div class="mut small" style="margin-bottom:10px">' + L("Tambah logo, cop, tandatangan dan butiran bank. Dokumen yang sudah dibuat akan dicetak dengan kepala surat juga.", "Add your logo, stamp, signature and bank details. Documents you already made print with the letterhead too.") + '</div>' +
+    '<button class="btn gold full g3d" id="suGo">🚀 ' + L("Sediakan perniagaan saya", "Set up my business") + '</button>' +
+    '<div class="mut small" style="margin:14px 0 6px">' + L("Ada data di telefon lama?", "Have data from an old phone?") + '</div><button class="btn alt full g3d" id="suImp">📥 ' + L("Import fail Niaga (.ihsanbiz)", "Import a Niaga file (.ihsanbiz)") + '</button>' +
+    '<button class="btn alt full g3d" id="suP2p" style="margin-top:8px">📲 ' + L("Terima dari telefon lama (tanpa internet)", "Receive from the old phone (no internet)") + '</button>' +
+    '<button class="btn alt full g3d" id="suJoin" style="margin-top:8px">📗 ' + L("Sambung ke Google Sheet sedia ada", "Join an existing Google Sheet") + '</button>' +
+    '<div class="mut tiny" style="margin-top:12px">🔒 ' + L("Semua data kekal di telefon ini dan dalam sandaran My Ihsan.", "All data stays on this phone and in your My Ihsan backup.") + '</div>');
+  ov.querySelector("#suGo").onclick = function(){ H.closeOverlay(); ST.wiz = 1; goTop(); draw(); };
+  ov.querySelector("#suImp").onclick = function(){ H.closeOverlay(); importBiz(); }; ov.querySelector("#suP2p").onclick = function(){ H.closeOverlay(); p2pRecv(); };
+  ov.querySelector("#suJoin").onclick = function(){ H.closeOverlay(); NS().join(); }; }
+function gateHtml(ms, en){ return '<div class="card ngHero ngGate"><div class="ngHi">🚀</div><p>' + L(ms, en) + '</p><button class="btn gold full g3d" data-ngsetup="1">🚀 ' + L("Sediakan perniagaan saya", "Set up my business") + '</button></div>'; }
+function vPeople(el){ var sub = ST.ppl === "staff" ? "staff" : "cust";
+  el.innerHTML = '<div class="rseg ngSeg"><button class="chip' + (sub === "cust" ? ' on' : '') + '" data-ppl="cust">🙋 ' + L("Pelanggan", "Customers") + '</button><button class="chip' + (sub === "staff" ? ' on' : '') + '" data-ppl="staff">👔 ' + L("Staf", "Staff") + '</button></div><div id="ngPpl"></div>';
+  el.querySelectorAll("[data-ppl]").forEach(function(b){ b.onclick = function(){ ST.ppl = b.getAttribute("data-ppl"); draw(); }; });
+  var box = el.querySelector("#ngPpl"); if(sub === "staff"){ if(isQuick(prof())){ box.innerHTML = gateHtml("Staf dan telefon berkongsi boleh digunakan selepas perniagaan disediakan.", "Staff and shared phones work once the business is set up."); bindGate(box); } else vStaff(box); } else vCusts(box); }
+function bindGate(el){ el.querySelectorAll("[data-ngsetup]").forEach(function(b){ b.onclick = setupSheet; }); }   // 0.7.95 (owner #18): Staff
 function draw(){ if(!root || !document.body.contains(root)) return; var v = document.getElementById("view"), y = v ? v.scrollTop : 0; render(); if(v && !draw.top) v.scrollTop = y; draw.top = false; }
 function goTop(){ draw.top = true; }
-function render(){ ld(); var p = prof(); if(window.__niagaPg){ ST.pg = window.__niagaPg; ST.vw = null; ST.cust = null; ST.ed = null; window.__niagaPg = null; } if(p && p.pos && p.pos.home && !render.ph){ render.ph = 1; ST.pg = "pos"; }
+function render(){ ld(); var p = prof(); if(window.__niagaPg){ ST.pg = window.__niagaPg; ST.vw = null; ST.cust = null; ST.ed = null; window.__niagaPg = null; }
+  if(ST.pg === "cust" || ST.pg === "staff"){ ST.ppl = ST.pg; ST.pg = "people"; }   // old links and saved tabs
+  if(D.profiles.length > 1 && dropQuick()){ sv(); p = prof(); }   // two phones each made a blank quick profile: keep the real one
+  if(!p && !ST.wiz){ p = quickNew(); } if(p && p.pos && p.pos.home && !render.ph){ render.ph = 1; ST.pg = "pos"; }
   if(p && !ST.ed && !render.rc){ render.rc = 1; var made = N.recurInv(D, p.id); if(made.length){ made.forEach(function(x){ var s0 = N.byId(D.docs, x.recurFrom); if(s0) recRemind(s0); }); H.save(N.KEY, D); setTimeout(function(){ H.toast("🔁 " + made.length + L(" invois berulang sedia (draf)", " recurring invoices ready (drafts)")); }, 400); } }
   if(!p){ welcome(root); return; }
   if(ST.wiz){ wizard(root); return; }
   if(ST.ed){ vEdit(root); return; }
   var h = '<div class="ngTop"><button class="ngPS" id="ngPS">' + logoChip(p) + '<b>' + E(ST.all ? L("Semua perniagaan", "All businesses") : p.name || L("Perniagaan", "Business")) + '</b> ▾</button><button class="btn gold g3d ngNew" id="ngNew">＋ ' + L("Baru", "New") + '</button></div>' +
-    (NS() ? NS().chip(p.id) : '') + (letterNote(p) ? '<div class="card ngNote">🔤 ' + L("Mulai sekarang nombor dokumen ada huruf telefon (A, B…). Dokumen lama tidak berubah.", "From now on document numbers carry the phone letter (A, B…). Old documents do not change.") + ' <button class="chip" id="ngLN">OK</button></div>' : '') + '<div id="ngBody"></div>';
+    (NS() ? NS().chip(p.id) : '') + (letterNote(p) ? '<div class="card ngNote">🔤 ' + L("Mulai sekarang nombor dokumen ada huruf telefon (A, B…). Dokumen lama tidak berubah.", "From now on document numbers carry the phone letter (A, B…). Old documents do not change.") + ' <button class="chip" id="ngLN">OK</button></div>' : '') + '' + (isQuick(p) ? '<button class="card ngQuick" id="ngSetup"><span>🚀</span><span><b>' + L("Lengkapkan persediaan", "Finish setup") + '</b><small>' + L("Tambah logo, cop, tandatangan dan butiran bank. Dokumen boleh dibuat sekarang.", "Add your logo, stamp, signature and bank details. You can make documents now.") + '</small></span><i>›</i></button>' : '') + '<div id="ngBody"></div>';
   // 0.6.50 (owner): the pages are tabs in a bottom bar, like Planner
   var NV = window.l3Keep ? l3Keep(NAV, "alat/niaga", ST.pg) : NAV;
   h += '<div class="dock ngDock"><div class="ngNav" style="grid-template-columns:repeat(' + NV.length + ',minmax(0,1fr))">' + NV.map(function(n){ return '<button class="' + (ST.pg === n[0] && !ST.vw && !ST.cust ? "on" : "") + '" data-ngp="' + n[0] + '"><span>' + n[1] + '</span>' + L(n[2], n[3]) + '</button>'; }).join("") + '</div></div>';
   root.innerHTML = h; var b = root.querySelector("#ngBody"); try{ if(H.dockFix) setTimeout(H.dockFix, 0); }catch(e){}
   root.querySelectorAll("[data-ngp]").forEach(function(x){ x.onclick = function(){ ST.pg = x.getAttribute("data-ngp"); ST.vw = null; ST.cust = null; goTop(); draw(); }; });
   root.querySelector("#ngNew").onclick = function(){ newDoc(); };
-  root.querySelector("#ngPS").onclick = switcher; if(NS()) NS().bind();
+  root.querySelector("#ngPS").onclick = switcher; if(NS()) NS().bind(); var su = root.querySelector("#ngSetup"); if(su) su.onclick = setupSheet;
   var ln = root.querySelector("#ngLN"); if(ln) ln.onclick = function(){ var l = NS().link(p.id); if(l) l.letterNote = 2; H.save(N.KEY, D); draw(); };
-  if(ST.vw) vDoc(b); else if(ST.cust) vCust(b); else ({papan:vDash, pos:vPos, book:vBook, dok:vDocs, exp:vExp, cust:vCusts, staff:vStaff, item:vItems, prof:vProf}[ST.pg] || vDash)(b); }
+  if(ST.vw) vDoc(b); else if(ST.cust) vCust(b); else if(ST.pg === "book" && isQuick(p)){ b.innerHTML = gateHtml("Tempahan (bilik, dewan, kereta, slot servis) boleh digunakan selepas perniagaan disediakan.", "Bookings (rooms, halls, cars, service slots) work once the business is set up."); bindGate(b); } else ({papan:vDash, pos:vPos, book:vBook, dok:vDocs, exp:vExp, people:vPeople, cust:vCusts, staff:vStaff, item:vItems, prof:vProf}[ST.pg] || vDash)(b); }
 function vStaff(el){ if(window.NiagaStaff) NiagaStaff.view(el, expX()); else el.innerHTML = '<div class="card mut">…</div>'; }
 // 0.6.35: 🛒 Jual (finance/niaga_pos.js): a quick till for stalls and small shops
 function vPos(el){ if(window.NiagaPos) NiagaPos.view(el, expX()); else el.innerHTML = '<div class="card mut">…</div>'; }
@@ -127,7 +151,11 @@ function letterNote(p){ var l = NS() && NS().link(p.id); return !!(l && l.letter
 function logoChip(p){ var s = imgGet(p.logo); return s ? '<img src="' + s + '" alt="">' : '<i>🏪</i>'; }
 function switcher(){ var a = profs(); var ov = H.showSheet("🏪 " + L("Perniagaan", "Business"), a.map(function(p){ return '<button class="ngRow" data-sp="' + p.id + '">' + logoChip(p) + '<span><b>' + E(p.name || "—") + '</b><small>' + E(p.trade || "") + '</small></span>' + (p.id === D.cur && !ST.all ? "✓" : "") + '</button>'; }).join("") +
     (a.length > 1 ? '<button class="ngRow" data-sp="*"><i>🗂</i><span><b>' + L("Semua perniagaan (papan sahaja)", "All businesses (dashboard only)") + '</b></span>' + (ST.all ? "✓" : "") + '</button>' : '') +
-    '<button class="btn alt full g3d" id="ngPAdd" style="margin-top:10px">＋ ' + L("Tambah perniagaan", "Add a business") + '</button>');
+    (isQuick(prof()) ? '<button class="btn gold full g3d" id="ngPSet" style="margin-top:10px">🚀 ' + L("Sediakan perniagaan saya", "Set up my business") + '</button>' : '') +
+    '<button class="btn alt full g3d" id="ngPProf" style="margin-top:10px">🪪 ' + L("Profil, Google Sheet & sandaran", "Profile, Google Sheet & backup") + '</button>' +
+    '<button class="btn alt full g3d" id="ngPAdd" style="margin-top:8px">＋ ' + L("Tambah perniagaan", "Add a business") + '</button>');
+  ov.querySelector("#ngPProf").onclick = function(){ H.closeOverlay(); ST.all = false; ST.pg = "prof"; ST.vw = null; ST.cust = null; goTop(); draw(); };
+  var ps = ov.querySelector("#ngPSet"); if(ps) ps.onclick = function(){ H.closeOverlay(); setupSheet(); };
   ov.querySelectorAll("[data-sp]").forEach(function(b){ b.onclick = function(){ var id = b.getAttribute("data-sp"); if(id === "*"){ ST.all = true; ST.pg = "papan"; } else { ST.all = false; D.cur = id; sv(); } H.closeOverlay(); ST.vw = null; ST.cust = null; draw(); }; });
   ov.querySelector("#ngPAdd").onclick = function(){ H.closeOverlay(); addProfile(); }; }
 function addProfile(){ var p = N.stamp(D, N.newProfile("")); D.profiles.push(p); D.cur = p.id; sv(); ST.wiz = 1; ST.all = false; goTop(); draw(); }
@@ -267,7 +295,7 @@ function wizard(el){ var p = prof(), k = WIZ[ST.wiz - 1], s = SECS.filter(functi
     '<div class="btns ngWizB">' + (ST.wiz > 1 ? '<button class="btn alt g3d" id="wzB">‹ ' + L("Kembali", "Back") + '</button>' : '') + '<button class="btn alt g3d" id="wzS">' + L("Langkau", "Skip") + '</button><button class="btn gold g3d" id="wzN">' + (ST.wiz === 5 ? "✓ " + L("Siap", "Finish") : L("Seterusnya", "Next") + " ›") + '</button></div></div>';
   var box = el.querySelector("#ngWB"); secBind(k, p, box, function(){ draw(); });
   var next = function(read){ if(read){ secRead(k, p, box); if(k === "biz" && !p.name){ H.toast(L("Isi nama perniagaan", "Enter the business name")); return; } N.stamp(D, p); sv(); }
-    if(ST.wiz >= 5){ ST.wiz = 0; ST.pg = "papan"; if(!p.name){ p.name = L("Perniagaan saya", "My business"); sv(); } H.toast("✅ " + L("Siap! Tekan ＋ Baru untuk dokumen pertama.", "Done! Tap ＋ New for your first document.")); } else ST.wiz++; goTop(); draw(); };
+    if(ST.wiz >= 5){ ST.wiz = 0; ST.pg = "papan"; if(p.quick){ delete p.quick; N.stamp(D, p); sv(); } if(!p.name){ p.name = L("Perniagaan saya", "My business"); sv(); } var had = N.live(D.docs).some(function(x){ return x.pid === p.id; }); H.toast("✅ " + (had ? L("Siap! Dokumen anda kini ada kepala surat.", "Done! Your documents now carry the letterhead.") : L("Siap! Tekan ＋ Baru untuk dokumen pertama.", "Done! Tap ＋ New for your first document."))); } else ST.wiz++; goTop(); draw(); };
   el.querySelector("#wzN").onclick = function(){ next(true); }; el.querySelector("#wzS").onclick = function(){ if(k === "biz"){ secRead(k, p, box); if(!p.name) p.name = L("Perniagaan saya", "My business"); sv(); } next(false); };
   var bb = el.querySelector("#wzB"); if(bb) bb.onclick = function(){ secRead(k, p, box); sv(); ST.wiz--; draw(); }; }
 function complete(p){ var c = [["name", 15], ["logo", 10], ["regNo", 15, "licence"], ["addr", 12], ["phone", 8], ["email", 5], ["bank", 15], ["qr", 5], ["sigs", 10], ["stamp", 5]], got = 0, miss = [];
@@ -500,6 +528,9 @@ function share(d){ var p = N.profOf(D, d), fname = (d.no || "draf") + ".pdf", te
 
 // ---------- new document ----------
 function newDoc(type, cust){ var p = prof(); if(ST.all){ ST.all = false; }
+  if(type && isQuick(p) && !p.name && !p.nmAsk){ var ovn = H.showSheet("🏪 " + L("Nama perniagaan (pilihan)", "Business name (optional)"), '<div class="mut small" style="margin-bottom:8px">' + L("Untuk kepala dokumen. Boleh langkau dan isi kemudian.", "For the document header. You can skip and fill it in later.") + '</div><input class="rin" id="nmQ" maxlength="80" placeholder="Sedap Bakery"><div class="btns" style="margin-top:10px"><button class="btn alt g3d" id="nmS">' + L("Langkau", "Skip") + '</button><button class="btn gold g3d" id="nmOk">✓ ' + L("Simpan", "Save") + '</button></div>');
+    var go2 = function(nm){ p.nmAsk = 1; if(nm) p.name = nm; N.stamp(D, p); sv(); H.closeOverlay(); newDoc(type, cust); };
+    ovn.querySelector("#nmS").onclick = function(){ go2(""); }; ovn.querySelector("#nmOk").onclick = function(){ go2(ovn.querySelector("#nmQ").value.trim()); }; return; }
   if(!type){ var ov = H.showSheet("＋ " + L("Dokumen baru", "New document"), '<div class="ngTypes">' + N.ORDER.map(function(t){ var x = N.TYPES[t]; return '<button data-nt="' + t + '"><span>' + x.ic + '</span><b>' + L(x.bm, x.en) + '</b><small>' + L(TDESC[t][0], TDESC[t][1]) + '</small></button>'; }).join("") + '</div>');
     ov.querySelectorAll("[data-nt]").forEach(function(b){ b.onclick = function(){ H.closeOverlay(); newDoc(b.getAttribute("data-nt"), cust); }; }); return; }
   var d = N.blankDoc(D, p, type); d.mk = D.dev.id; if(staff()){ d.sig = mySigs()[0] ? mySigs()[0].id : "none"; d.stamp = !!(p.perms && p.perms.staffStamp); } if(cust){ d.cust = snap(cust); d.custId = cust.id; }
@@ -562,7 +593,7 @@ function vEdit(el){ var d = N.byId(D.docs, ST.ed); if(!d || d.del || d.status !=
 // 0.6.26 (owner): the Total · Save draft · Done & share bar sits right on top of the middle notch, no gap under it
 var barT = null;
 function barPin(){ clearInterval(barT); var place = function(){ var b = root && root.querySelector(".ngBar"); if(!b || !document.body.contains(b)){ clearInterval(barT); return; }
-    var n = document.getElementById("notch"), bot = 6; if(n && !n.classList.contains("hidden") && !n.classList.contains("none") && n.getClientRects().length){ var r = n.getBoundingClientRect(); bot = Math.max(0, window.innerHeight - r.top); }
+    var n = document.getElementById("notch"), bot = 6; if(n && !n.classList.contains("hidden") && !n.classList.contains("none") && n.getClientRects().length){ var r = n.getBoundingClientRect(), z = b.offsetHeight ? b.getBoundingClientRect().height / b.offsetHeight : 1; bot = Math.max(0, (window.innerHeight - r.top) / (z || 1)); }   /* 0.9.08: the app's text-size zoom (e.g. 0.85) scales fixed offsets, so screen pixels are divided by it */
     if(b.style.bottom !== bot + "px") b.style.bottom = bot + "px"; var ed = root.querySelector(".ngEd"); if(ed) ed.style.paddingBottom = (b.offsetHeight + 14) + "px"; };
   place(); barT = setInterval(place, 300); }
 function lineHtml(d, l, i, sst){ var mv = '<span class="ngLnM"><button class="ib" data-lm="' + i + '|-1">↑</button><button class="ib" data-lm="' + i + '|1">↓</button><button class="ib" data-lx="' + i + '">✕</button></span>';
@@ -880,7 +911,7 @@ function importPreview(pack, man){ if(!pack || !pack.data){ H.toast(L("Fail rosa
     else if(m === "replace"){ var pids = d.profiles.map(function(p){ return p.id; }); ["profiles","customers","items","docs","expenses","bkcfg","bookings"].forEach(function(k){ D[k] = (D[k] || []).filter(function(r){ return pids.indexOf(k === "profiles" ? r.id : r.pid) < 0; }); }); Object.keys(D.ctr).forEach(function(k){ if(pids.indexOf(k.split("|")[0]) >= 0) delete D.ctr[k]; }); n = N.mergeInto(D, d); }
     else n = copyAsNew(d);
     if(d.profiles[0]) D.cur = m === "copy" ? D.cur : d.profiles[0].id; d.profiles.forEach(function(p){ N.log(D, p.id, "import"); });
-    sv(); H.closeOverlay(); ST.wiz = 0; ST.pg = "papan"; ST.vw = null; draw(); H.toast("✅ " + L("Diimport: ", "Imported: ") + n.add + L(" baru, ", " new, ") + n.upd + L(" dikemas kini", " updated")); }; }); }
+    dropQuick(); sv(); H.closeOverlay(); ST.wiz = 0; ST.pg = "papan"; ST.vw = null; draw(); H.toast("✅ " + L("Diimport: ", "Imported: ") + n.add + L(" baru, ", " new, ") + n.upd + L(" dikemas kini", " updated")); }; }); }
 // ---------- 0.6.29 phone to phone: the old phone shows a QR with a one-time key and sends the encrypted .ihsanbiz by Quick Share / Bluetooth ----------
 function p2pSend(){ if(!canCrypt()){ H.toast(L("Telefon ini tidak boleh menyulitkan", "This phone cannot encrypt")); return; } var key = N.rid(20), pack = packOf(profs().map(function(x){ return x.id; }));
   var man = {app:"My Ihsan", kind:"niaga", v:1, at:N.iso(), p2p:true, counts:{profiles:pack.data.profiles.length, docs:pack.data.docs.length}}, file = null;
@@ -960,7 +991,7 @@ window.FinMore.niaga = function(el, A){ H = A.H; root = el; css(); render.rc = 0
   if(window.NiagaOpen){ var o = window.NiagaOpen; window.NiagaOpen = null; if(o.doc){ ST.vw = o.doc; ST.ed = null; } if(o.pg) ST.pg = o.pg; }
   if(NS()){ NS().init({H:H, D:function(){ return D; }, save:function(){ H.save(N.KEY, D); }, redraw:function(){ draw(); }, editing:function(){ return !!ST.ed; }, imgGet:function(id){ return imgGet(id); }, imgPut:function(id, v){ imgPut(id, v); }, alive:function(){ return !!(root && document.body.contains(root)); }, ver:window.APP_VER || "",
     loadJs:function(list, ok, bad){ var i = 0, nx = function(){ if(i >= list.length){ ok(); return; } var sc = document.createElement("script"); sc.src = list[i++]; sc.onload = nx; sc.onerror = bad || ok; document.body.appendChild(sc); }; nx(); },
-    afterJoin:function(pid){ ld(); D.cur = pid; ST.wiz = 0; ST.pg = "papan"; ST.vw = null; ST.ed = null; H.save(N.KEY, D); draw(); }});
+    afterJoin:function(pid){ ld(); D.cur = pid; dropQuick(); ST.wiz = 0; ST.pg = "papan"; ST.vw = null; ST.ed = null; H.save(N.KEY, D); draw(); }});
     var p0 = prof(); if(p0 && NS().link(p0.id)) setTimeout(function(){ NS().sync(p0.id); }, 600); }
   render(); };
 window.NiagaView = {_t:{openTable:function(cb){ openTable(cb); }, xlsxRows:function(u){ return xlsxRows(u); }, giveLink:function(n, b, m){ giveLink(n, b, m); }}, state:ST, data:function(){ return D; }, imgGet:function(id){ return imgGet(id); }, reload:function(){ ld(); draw(); }};

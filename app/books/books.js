@@ -720,6 +720,7 @@ function reMark(wordOnly){
     L.innerHTML = L._s + (T.w ? rangeRects(d, T.w[0], T.w[1]).map(function(r){ return px(r, "bkwrd"); }).join("") : "");
     if(T.seen!==T.i+"/"+T.p){ var f = L.querySelector(".bksent"), st = document.getElementById("bkStage"); if(f && st){ var fr = f.getBoundingClientRect(), sr = st.getBoundingClientRect(); if(fr.top < sr.top+20 || fr.bottom > sr.bottom-20 || fr.left < sr.left || fr.right > sr.right){ T.seen = T.i+"/"+T.p; f.scrollIntoView({block:"center", inline:"nearest", behavior:"smooth"}); } else T.seen = T.i+"/"+T.p; } } });
 }
+window.addEventListener("ibttsstop", function(){ try{ stopTts(); }catch(e){} });   /* 0.9.05: ⏹ in Now playing also closes the reader's own read-aloud panel */
 function stopTts(){ if(RD && RD.tts){ RD.tts.play = false; RD.tts.off(); RD.tts = null; } clearMarks(); var p = document.getElementById("bkTts"); if(p) p.remove(); tbOn("tts", false);
   if(N().stopSpeak) try{ N().stopSpeak(); }catch(e){} if(window.speechSynthesis) try{ speechSynthesis.cancel(); }catch(e){} }
 // ---- autoscroll ----

@@ -110,28 +110,34 @@ function render(el){
   var RP = window.HalalRecipe;
   if(RP && RP.page()!=="check"){ RP.render(el, H); return; }   // 0.2.9: Resepi / Rancang / Beli pages
   var en = H.S.lang==="en", html = RP ? RP.tabs() : '';
-  html += '<div class="card hhero"><div class="hhTop"><div class="hhIc">🔍</div><div><b>'+L2("Penyemak Halal","Halal checker")+'</b><div class="mut">'+L2("Imbas kod bar, ambil gambar label, taip ramuan, atau cari satu ramuan dalam senarai di bawah. Senarai dan semakan teks berjalan tanpa internet; gambar dibaca oleh AI dalam talian.","Scan the barcode, photo the label, type the ingredients, or look up one ingredient in the list below. The list and text check work offline; photos are read by the online AI.")+'</div></div></div>'+
-    '<div class="hDrop open"><div class="hOpts">'+   // 0.8.62 (owner): no Check Halal button, the 4 ways show at once
-
+  var TQ = window.Toyyib, cos = TQ ? TQ.mode() : false;
+  // 0.9.07 (owner): Check and Toyyib are one page. Family / Report / Then vs now / Learn open here in place.
+  if(TQ && st.tq){ html += '<div class="card hhero tqBack"><button class="btn alt g3d" data-hact="tqback">‹ '+L2("Kembali ke Semak","Back to Check")+'</button></div>'+TQ.secBody(st.tq); el.innerHTML = html; TQ.bind(el, H, rerender); bindMore(el); if(RP) RP.bindTabs(el); return; }
+  if(TQ) syncTq();
+  html += '<div class="card hhero"><div class="hhTop"><div class="hhIc">🔍</div><div><b>'+L2("Semak Halal & Toyyib","Check halal & toyyib")+'</b><div class="mut">'+L2("Satu imbasan, dua keputusan: halal, dan toyyib (skor kesihatan /100).","One scan, two answers: halal, and toyyib (a health score /100).")+'</div></div></div>'+
+    (TQ ? '<div class="rseg hMode"><button class="chip'+(!cos?' on':'')+'" data-hmode="0">🍽️ '+L2("Makanan","Food")+'</button><button class="chip'+(cos?' on':'')+'" data-hmode="1">💄 '+L2("Kosmetik & rumah","Cosmetics & home")+'</button></div>' : '')+
+    '<div class="hDrop open"><div class="hOpts">'+
       '<button class="hOpt" id="hBc"><span class="bcIc">'+BC_IC+'</span>'+L2("Imbas kod bar","Scan barcode")+'</button>'+
-      '<button class="hOpt" id="hCam"><span>📷</span>'+L2("Kamera","Camera")+'</button>'+
-      '<button class="hOpt" id="hUp"><span>🖼️</span>'+L2("Muat naik gambar","Upload image")+'</button>'+
+      '<button class="hOpt" id="hCam"><span>📷</span>'+L2("Gambar label","Photo the label")+'</button>'+
       '<button class="hOpt" id="hType"><span>⌨️</span>'+L2("Taip ramuan","Type ingredients")+'</button>'+
-    '</div><div class="mut tiny hTip">'+L2("Gambar dibaca oleh AI dalam talian (apa-apa bahasa). Tanpa internet? Taip ramuan atau cari dalam senarai ramuan.","Photos are read by the online AI (any language). No internet? Type the ingredients or search the ingredient list.")+'</div></div>'+
+      (TQ && !cos ? '<button class="hOpt" id="hFast"><span>🍔</span>'+L2("Makanan segera","Fast food")+'</button>' : '<button class="hOpt" id="hUp"><span>🖼️</span>'+L2("Muat naik gambar","Upload image")+'</button>')+
+    '</div><div class="mut tiny hTip">'+(TQ && !cos ? '<button class="chip hUpL" id="hUp">🖼️ '+L2("Muat naik gambar","Upload image")+'</button> ' : '')+L2("Gambar dibaca oleh AI dalam talian (apa-apa bahasa). Tanpa internet? Taip ramuan atau cari dalam senarai ramuan.","Photos are read by the online AI (any language). No internet? Type the ingredients or search the ingredient list.")+'</div></div>'+
     '<input type="file" accept="image/*" id="hFile" style="display:none"><input type="file" accept="image/*" capture="environment" id="hFileCam" style="display:none"><div class="attUp" data-up="halal"></div></div>';
-  if(!st.busy && !st.img && !st.res && !st.typing && !st.prod) html += listHtml();
+  if(!st.busy && !st.img && !st.res && !st.typing && !st.prod && !(TQ && TQ.has())) html += listHtml();
   if(st.img && !st.busy && !st.ai && !AI().ready()) html += needAiHtml();
   if(st.img || st.busy) html += '<div class="card hprev">'+(st.img?'<img src="'+st.img+'" alt="">':'')+(st.busy?'<div class="hbusy"><div class="hspin"></div><div>'+H.esc(st.msg)+'</div><div class="bar"><div style="width:'+Math.round(st.prog*100)+'%"></div></div></div>':'')+'</div>';
   if(st.typing || (st.res && !st.busy)) html += '<div class="card"><h3>'+(st.typing&&!st.res?L2("Taip atau tampal senarai ramuan","Type or paste the ingredient list"):(st.img?L2("Ramuan yang dibaca AI (boleh dibetulkan)","Ingredients read by the AI (you can correct them)"):L2("Teks ramuan (boleh dibetulkan)","Ingredient text (you can correct it)")))+'</h3><textarea id="hTxt" class="htxt" rows="5" placeholder="'+L2("Contoh: Tepung gandum, gula, gelatin, E471, perisa…","e.g. Wheat flour, sugar, gelatine, E471, flavouring…")+'">'+H.esc(st.text)+'</textarea><button class="btn full" id="hRe" style="margin-top:8px">'+L2("Semak teks ini","Check this text")+'</button></div>';
+  if(TQ && TQ.has()) html += TQ.resultBlock(H);
   if(st.prod && !st.busy) html += prodHtml(st.prod);
   var photoAi = st.img && st.ai && !st.busy;
   if(photoAi) html += aiHtml();
   if(st.res && !st.busy){ if(photoAi) html += '<div class="hSec">📚 '+L2("Semakan silang dengan pangkalan data aplikasi","Cross-check with the app's ingredient database")+'</div>'; html += verdictHtml(st.res) + tableHtml(st.res); }
   if(!st.busy && (st.img || st.res)){ if(!photoAi && !(st.img && !AI().ready())) html += aiHtml(); html += appsHtml(); }
+  if(TQ && !st.busy) html += moreHtml();
   if(!st.busy && (st.img || st.res || st.typing || st.prod)) html += listHtml();
   if(!st.busy) html += jakimHtml();
   var hist = histLoad();
-  if(hist.length && !st.busy) html += '<div class="card"><h3>'+L2("Semakan lepas","Previous checks")+'</h3>'+hist.slice(0,6).map(function(h,i){ var d=new Date(h.t); return '<button class="hhist" data-h="'+i+'">'+(h.a && window.Att && Att.rec(h.a)?'<img class="hhTh" data-att="'+h.a+'" src="'+Att.thumb(h.a)+'" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:8px;flex:0 0 auto">':'')+'<span class="hp '+h.v.replace("?","Q")+'">'+stName(h.v)+'</span><span class="hhs">'+(h.p?'📦 '+H.esc(h.p):H.esc(h.text.slice(0,60))+'…')+'</span><span class="mut">'+d.getDate()+"/"+(d.getMonth()+1)+'</span></button>'; }).join("")+'<button class="chip" id="hClr" style="margin-top:6px">'+L2("Padam sejarah","Clear history")+'</button></div>';
+  if(hist.length && !st.busy) html += '<div class="card"><h3>'+L2("Semakan lepas","Previous checks")+'</h3>'+hist.slice(0,6).map(function(h,i){ var d=new Date(h.t); return '<button class="hhist" data-h="'+i+'">'+(h.a && window.Att && Att.rec(h.a)?'<img class="hhTh" data-att="'+h.a+'" src="'+Att.thumb(h.a)+'" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:8px;flex:0 0 auto">':'')+'<span class="hp '+h.v.replace("?","Q")+'">'+stName(h.v)+'</span>'+(h.ts!=null?'<span class="hTs">🌿 '+h.ts+'</span>':'')+'<span class="hhs">'+(h.p?'📦 '+H.esc(h.p):H.esc(h.text.slice(0,60))+'…')+'</span><span class="mut">'+d.getDate()+"/"+(d.getMonth()+1)+'</span></button>'; }).join("")+'<button class="chip" id="hClr" style="margin-top:6px">'+L2("Padam sejarah","Clear history")+'</button></div>';
   html += aiSettingsHtml();   // 0.7.28 (owner): the ✨ AI panel stays on every AI feature; it opens Settings › Online AI
   html += '<div class="card hdisc"><h3>⚖️ '+L2("Panduan sahaja, bukan fatwa","A guide only, not a fatwa")+'</h3><div class="small">'+
     L2("Keputusan dibuat oleh komputer daripada teks label dan pangkalan data ramuan di dalam aplikasi (mengikut amalan halal Malaysia dan mazhab Syafi'i). Ia boleh tersalah baca atau terlepas ramuan. Logo halal JAKIM yang sah lebih utama daripada keputusan ini; jika ragu, tinggalkan, atau semak di laman Halal Malaysia (myehalal.halal.gov.my) atau tanya pihak berautoriti agama.",
@@ -141,14 +147,28 @@ function render(el){
        "1. Label photos are read by the online AI you choose (default: free, no key). A photo is only sent when you take or upload one. Typed text and the ingredient list are checked on the phone, with no internet.<br>2. Checking: ")+Object.keys(DB.E).length+L2(" nombor E dan "," E-numbers and ")+DB.K.length+L2(" kumpulan ramuan dengan penjelasan. Status: Halal, Haram, atau Syubhah (bergantung pada sumber, perlu logo halal)."," ingredient groups with explanations. Status: Halal, Haram, or Syubhah (depends on the source, needs a halal logo).")+
     '</div></details></div>';
   el.innerHTML = html;
-  bind(el); if(RP) RP.bindTabs(el);
+  bind(el); if(TQ){ TQ.bind(el, H, rerender); bindMore(el); } if(RP) RP.bindTabs(el);
 }
+// 0.9.07: the Toyyib side of a halal check (barcode raw data, typed text, or the photo AI's ingredients + nutrition)
+function syncTq(){ var TQ = window.Toyyib, key = st.busy ? "" : st.prod && st.prod.found ? "p" + st.prod.code + ":" + (st.text || "") : st.res ? "t" + st.text : "";
+  if(!key || key === st.tqKey) return; st.tqKey = key;
+  var per = st.ai && st.ai.res && st.ai.res.per100, s = TQ.fromCheck({raw: st.prod && st.prod.raw, code: st.prod && st.prod.code, text: st.text, name: (st.prod && st.prod.name) || (st.ai && st.ai.res && st.ai.res.product) || "", per100: per, drink: st.ai && st.ai.res && st.ai.res.drink, src: st.img ? L2("Gambar label", "Label photo") : L2("Ditaip", "Typed")});
+  var h = histLoad(); if(s != null && h[0] && h[0].text === String(st.text || "").slice(0, 2000)){ h[0].ts = s; H.save(HIST_KEY, h); } }
+function moreHtml(){ return '<div class="card hMore"><div class="mut tiny">🌿 '+L2("Lagi","More")+'</div><div class="hMoreC">'+
+  [["fam","👨‍👩‍👧",L2("Keluarga","Family")],["rep","📊",L2("Laporan","Report")],["vs","⚖️",L2("Dulu vs kini","Then vs now")],["learn","📚",L2("Belajar","Learn")]].map(function(x){ return '<button class="chip" data-hmore="'+x[0]+'">'+x[1]+' '+x[2]+'</button>'; }).join("")+
+  '<button class="chip" data-hmore="list">🔎 '+L2("Senarai ramuan","Ingredient list")+'</button></div></div>'; }
+function bindMore(el){ var TQ = window.Toyyib; TQ.onSec = function(sec){ st.tq = sec; rerender(); var v = document.getElementById("view"); if(v) v.scrollTop = 0; };
+  el.querySelectorAll("[data-hmore]").forEach(function(b){ b.onclick = function(){ var k = b.getAttribute("data-hmore"); if(k === "list"){ var l = el.querySelector(".hlist") || el.querySelector("#hlQ"); if(l && l.scrollIntoView) l.scrollIntoView({behavior: "smooth", block: "start"}); else { resetAll(); rerender(); } return; } TQ.onSec(k); }; });
+  el.querySelectorAll("[data-hmode]").forEach(function(b){ b.onclick = function(){ TQ.mode(b.getAttribute("data-hmode") === "1"); resetAll(); rerender(); }; });
+  var tb = el.querySelector('[data-hact="tqback"]'); if(tb) tb.onclick = function(){ st.tq = null; rerender(); };
+  var fs = el.querySelector("#hFast"); if(fs) fs.onclick = function(){ resetAll(); TQ.start("fast"); }; }
+function resetAll(){ st.prod = null; st.img = null; st.res = null; st.text = ""; st.typing = false; st.ai = null; st.busy = false; st.tqKey = ""; if(window.Toyyib) Toyyib.clear(); }
 function rerender(){ var el=document.getElementById("view"); if(el && el.querySelector(".hhero")) render(el); }
 
 function check(text, conf){
   st.text = text; st.res = analyse(text); st.ai = null;
   st.typing=false; histAdd(st.res); rerender(); autoAI();
-  setTimeout(function(){ var v=document.querySelector(".hprod")||document.querySelector(".hv"); if(v) v.scrollIntoView({behavior:"smooth", block:"start"}); }, 80);
+  setTimeout(function(){ var v=document.querySelector(".tqRes")||document.querySelector(".hprod")||document.querySelector(".hv"); if(v) v.scrollIntoView({behavior:"smooth", block:"start"}); }, 80);
 }
 // ---------- optional online AI ----------
 var AI = function(){ return window.HalalAI; };
@@ -159,7 +179,7 @@ function askAI(){
   // 0.6.24: status, timer, backup and Cancel come from the shared AI engine (HalalAI.run → AIRun card)
   AI().ask(st.img, t0, H.S.lang, L2).then(function(r){ if(st.ai !== me) return; st.ai = {res:r};
     if(st.img && !t0.trim() && r.items.length){ st.text = aiText(r); st.res = analyse(st.text); histAdd(st.res); }
-    rerender(); setTimeout(function(){ var v=document.querySelector(".hai"); if(v) v.scrollIntoView({behavior:"smooth", block:"start"}); }, 80); },
+    rerender(); setTimeout(function(){ var v=document.querySelector(".tqRes")||document.querySelector(".hai"); if(v) v.scrollIntoView({behavior:"smooth", block:"start"}); }, 80); },
     function(e){ if(st.ai !== me) return; st.ai = e && e.cancel ? null : {err:String(e && e.message || e)}; rerender(); });
 }
 function aiBtn(){ return window.AIRun ? '<div class="aiBtnRow">'+AIRun.btn("halal")+'</div>' : ''; }
@@ -202,6 +222,7 @@ function bindAI(el){
 // 0.39.0: no offline OCR. A photo goes to the online AI; its ingredient names are then cross-checked with the database.
 function aiText(r){ return r.items.map(function(i){ var o=String(i.original||"").trim(), n=String(i.name||"").trim(); return n + (o && n.toLowerCase().indexOf(o.toLowerCase())<0 && /^[\x20-\x7e\u00c0-\u024f]+$/.test(o) ? " ("+o+")" : ""); }).filter(Boolean).join(", "); }
 function gotImage(dataUrl){
+  if(window.Toyyib) Toyyib.clear(); st.tqKey="";
   st.prod = null; st.img = dataUrl; st.res = null; st.text = ""; st.typing = false; st.ai = null;
   st.att = ""; if(window.Att) Promise.resolve(Att.keep(dataUrl, {src:"halal", ai:true})).then(function(id){ st.att = id; var h=histLoad(); if(h[0] && st.img && !h[0].a && Date.now()-h[0].t < 120000){ h[0].a = id; H.save(HIST_KEY, h); } });   // 0.8.14: the label photo is kept
   if(AI().ready()) askAI(); else rerender();
@@ -234,8 +255,9 @@ function bind(el){
   var am = el.querySelector("#hAiMore"); if(am) am.onclick = openAiSet;
   var t2 = el.querySelector("#hType2"); if(t2) t2.onclick = function(){ st.typing=true; st.img=null; st.res=null; st.text=""; rerender(); setTimeout(function(){ var t=document.getElementById("hTxt"); if(t){ t.focus(); t.scrollIntoView({behavior:"smooth", block:"center"}); } },50); };
   bindList(el);
-  el.querySelector("#hCam").onclick = function(){ pick("camera", el); };
-  el.querySelector("#hBc").onclick = function(){ startBarcode(); };
+  var cosM = window.Toyyib && Toyyib.mode();
+  el.querySelector("#hCam").onclick = function(){ if(cosM){ resetAll(); Toyyib.start("photo", "cos"); return; } pick("camera", el); };
+  el.querySelector("#hBc").onclick = function(){ if(cosM){ resetAll(); Toyyib.start("bar", "cos"); return; } startBarcode(); };
   el.querySelectorAll("[data-hact]").forEach(function(b){ b.onclick=function(){ var a=b.getAttribute("data-hact");
     if(a==="cam") pick("camera", el); else if(a==="scan") startBarcode();
     else if(a==="jk"){ st.jq=b.getAttribute("data-q")||""; jakimGo(st.jq); }
@@ -243,8 +265,8 @@ function bind(el){
   var jq=el.querySelector("#hjQ"); if(jq){ jq.oninput=function(){ st.jq=jq.value; }; jq.onkeydown=function(e){ if(e.key==="Enter") jakimGo(jq.value); }; }
   var jg=el.querySelector("#hjGo"); if(jg) jg.onclick=function(){ jakimGo(el.querySelector("#hjQ").value); };
   var ja=el.querySelector("#hjApp"); if(ja) ja.onclick=function(){ var u="market://search?q="+encodeURIComponent("Verify Halal JAKIM")+"&c=apps"; if(window.Native) H.N.openUrl(u); else window.open("https://play.google.com/store/search?q=Verify%20Halal%20JAKIM&c=apps"); };
-  el.querySelector("#hUp").onclick = function(){ pick("gallery", el); };
-  el.querySelector("#hType").onclick = function(){ st.open=false; st.prod=null; st.typing=true; st.res=null; st.img=null; st.text=""; rerender(); setTimeout(function(){ var t=document.getElementById("hTxt"); if(t) t.focus(); },50); };
+  el.querySelector("#hUp").onclick = function(){ if(cosM){ resetAll(); Toyyib.start("photo", "cos"); return; } pick("gallery", el); };
+  el.querySelector("#hType").onclick = function(){ if(cosM){ resetAll(); Toyyib.start("type", "cos"); return; } st.open=false; st.prod=null; st.typing=true; st.res=null; st.img=null; st.text=""; st.ai=null; st.tqKey=""; if(window.Toyyib) Toyyib.clear(); rerender(); setTimeout(function(){ var t=document.getElementById("hTxt"); if(t) t.focus(); },50); };
   var re = el.querySelector("#hRe"); if(re) re.onclick = function(){ var v=el.querySelector("#hTxt").value; if(!v.trim()){ H.toast(L2("Sila taip ramuan dahulu","Please type the ingredients first")); return; } check(v); };
   if(window.Att) Att.bind(el, {onDel:function(){ rerender(); }});
   el.querySelectorAll("[data-h]").forEach(function(b){ b.onclick=function(){ var h=histLoad()[+b.getAttribute("data-h")]; if(h){ st.img=null; st.prod=null; check(h.text); } }; });
@@ -259,6 +281,7 @@ function openWeb(u, title){ if(H.N.openWeb) H.N.openWeb(u, title); else H.N.open
 function startBarcode(){
   st.open=false; rerender();
   window.HalalBarcode.scan(H, function(code){
+    if(window.Toyyib) Toyyib.clear(); st.tqKey="";
     st.img=null; st.res=null; st.ai=null; st.typing=false; st.text=""; st.prod={code:code};
     st.busy=true; st.prog=0.5; st.msg=L2("Mencari produk ","Looking up product ")+code+"…"; rerender();
     window.HalalBarcode.lookup(H, code, function(r){
@@ -275,6 +298,7 @@ function prodHtml(p){
   var head='<div class="hpH">'+(p.img?'<img src="'+esc(p.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'<span class="hpI">📦</span>')+'<div><b>'+esc(p.name||L2("Produk tanpa nama","Unnamed product"))+'</b>'+(p.brand?'<div class="small">'+esc(p.brand)+'</div>':'')+'<div class="mut tiny">'+L2("Kod bar","Barcode")+' '+esc(p.code)+'</div></div></div>';
   if(!p.found) return h+'<b>'+L2("Produk belum ada dalam pangkalan data","Product not in the database yet")+'</b><div class="mut small">'+L2("Kod bar "+esc(p.code)+" tiada dalam Open Food Facts. Ambil gambar senarai ramuan pada bungkusan.","Barcode "+esc(p.code)+" is not in Open Food Facts. Take a photo of the ingredient list on the pack.")+'</div>'+acts+'</div>';
   if(!p.ingr) return h+head+'<div class="small" style="margin-top:8px">'+L2("Senarai ramuan belum dimasukkan untuk produk ini. Ambil gambar ramuan pada bungkusan.","No ingredient list has been entered for this product yet. Take a photo of the ingredients on the pack.")+'</div>'+acts+'</div>';
+  if(window.Toyyib && Toyyib.has()) head = '';
   return h+head+(p.halal?'<div class="hpL">🏷️ '+L2("Pengguna Open Food Facts melaporkan logo halal pada produk ini. Pastikan logo halal JAKIM ada pada bungkusan anda.","Open Food Facts users report a halal logo on this product. Make sure the JAKIM halal logo is on your pack.")+'</div>':'')+
     '<div class="mut tiny" style="margin-top:8px">'+L2("Ramuan di bawah diambil dari Open Food Facts (diisi oleh sukarelawan) dan mungkin berbeza dengan bungkusan anda. Bandingkan dengan label.","The ingredients below come from Open Food Facts (entered by volunteers) and may differ from your pack. Compare with the label.")+'</div>'+
     (window.Kalori ? '<button class="btn gold full" data-hact="kal" style="margin-top:8px">🍽️ '+L2("Tambah ke diari Kalori","Add to the Kalori diary")+(p.nut && (p.nut.serv||p.nut.per100) ? ' · '+(p.nut.serv||p.nut.per100).kcal+' kcal'+(p.nut.serv?'':' / 100 g') : '')+'</button>' : '')+   // 0.7.90: one scan, two answers
@@ -381,7 +405,7 @@ function bindList(el){
 
 window.HalalCheck = { analyse: analyse };
 window.HalalView = function(el, helpers){ H = helpers; window.HalalAI._on = helpers.on; window.HalalAI._off = helpers.off;
-  if(window.HalalRecipe){ HalalRecipe.init(helpers); if(helpers.auto==="recipe") HalalRecipe.take(); else if(helpers.auto==="recipes"||helpers.auto==="rplan") HalalRecipe.open(helpers.auto==="rplan"?"plan":"list"); else if(helpers.auto==="kal") HalalRecipe.open("kal"); else if(helpers.auto==="barcode"||helpers.auto==="check") HalalRecipe.open("check"); else if(/^r:/.test(helpers.auto||"")) HalalRecipe.open(helpers.auto); }
+  if(window.HalalRecipe){ HalalRecipe.init(helpers); if(helpers.auto==="recipe") HalalRecipe.take(); else if(helpers.auto==="recipes"||helpers.auto==="rplan") HalalRecipe.open(helpers.auto==="rplan"?"plan":"list"); else if(helpers.auto==="kal") HalalRecipe.open("kal"); else if(helpers.auto==="toy"||helpers.auto==="toyrep"){ HalalRecipe.open("check"); st.tq = helpers.auto==="toyrep" ? "rep" : null; } else if(helpers.auto==="mohon") HalalRecipe.open("mohon"); else if(helpers.auto==="barcode"||helpers.auto==="check") HalalRecipe.open("check"); else if(/^r:/.test(helpers.auto||"")) HalalRecipe.open(helpers.auto); }
   render(el);
-  if(helpers.auto==="barcode") setTimeout(startBarcode, 120); };
+  if(helpers.auto==="barcode"||helpers.auto==="toy"){ if(window.Toyyib) Toyyib.mode(false); setTimeout(startBarcode, 120); } };
 })();

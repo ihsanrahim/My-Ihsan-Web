@@ -63,6 +63,7 @@ var HOUSES = [
    {id:"g_pat",  i:24, t:"quiz", bank:"pattern", ic:"🧩", n:"Teka corak|Pattern puzzles"},
    {id:"g_mem",  i:25, t:"memory", ic:"🃏", n:"Kad ingatan|Memory cards"},
    {id:"g_rid",  i:78, t:"quiz", bank:"riddle", ic:"❓", n:"Teka-teki hari ini|Daily riddles"},
+   {id:"g_snack",i:91, t:"quiz", bank:"snack", ic:"🍎", n:"Setiap hari atau kadang-kadang?|Everyday or sometimes?"},
    {id:"g_maze", i:28, t:"soon", ic:"🌀", n:"Permainan labirin dan peta|Maze and map games"},
    {id:"g_code", i:29, t:"soon", ic:"🤖", n:"Blok pengaturcaraan mudah|Simple coding blocks"},
    {id:"g_clap", i:76, t:"soon", ic:"👏", n:"Permainan irama tepuk|Clapping rhythm game"},
@@ -197,6 +198,23 @@ BANK.road = [
  ["Dalam kereta, kita pakai...|In a car you wear...",["Tali pinggang keledar|A seatbelt","Topi|A hat","Kasut besar|Big boots"],0],
  ["Menunggang basikal, kita pakai...|When cycling you wear...",["Topi keledar|A helmet","Cermin mata hitam sahaja|Only sunglasses","Tiada apa|Nothing"],0],
  ["Lampu isyarat hijau bermakna...|A green light means...",["Kereta boleh jalan, tunggu isyarat anda|Cars may go, wait for your signal","Semua berhenti|Everyone stops","Berlari ke jalan|Run onto the road"],0]
+];
+// 0.9.06: Halal & Toyyib, sort the snack (answer 0 = everyday, 1 = sometimes)
+BANK.snack = [
+ ["Buah epal|An apple",["Setiap hari|Everyday","Kadang-kadang|Sometimes"],0],
+ ["Gula-gula kapas|Candy floss",["Setiap hari|Everyday","Kadang-kadang|Sometimes"],1],
+ ["Air kosong|Plain water",["Setiap hari|Everyday","Kadang-kadang|Sometimes"],0],
+ ["Air bergas manis|A sweet fizzy drink",["Setiap hari|Everyday","Kadang-kadang|Sometimes"],1],
+ ["Pisang|A banana",["Setiap hari|Everyday","Kadang-kadang|Sometimes"],0],
+ ["Kerepek bersalut perisa|Flavoured crisps",["Setiap hari|Everyday","Kadang-kadang|Sometimes"],1],
+ ["Kacang rebus|Boiled peanuts",["Setiap hari|Everyday","Kadang-kadang|Sometimes"],0],
+ ["Donat bergula|A sugary doughnut",["Setiap hari|Everyday","Kadang-kadang|Sometimes"],1],
+ ["Kurma|Dates",["Setiap hari|Everyday","Kadang-kadang|Sometimes"],0],
+ ["Gula-gula berwarna|Coloured sweets",["Setiap hari|Everyday","Kadang-kadang|Sometimes"],1],
+ ["Susu segar tanpa perisa|Plain fresh milk",["Setiap hari|Everyday","Kadang-kadang|Sometimes"],0],
+ ["Mi segera|Instant noodles",["Setiap hari|Everyday","Kadang-kadang|Sometimes"],1],
+ ["Ubi keledek rebus|Boiled sweet potato",["Setiap hari|Everyday","Kadang-kadang|Sometimes"],0],
+ ["Aiskrim|Ice cream",["Setiap hari|Everyday","Kadang-kadang|Sometimes"],1]
 ];
 BANK.riddle = [
  ["Apa yang naik tetapi tidak pernah turun?|What goes up but never comes down?",["Umur|Your age","Belon|A balloon","Asap|Smoke"],0],

@@ -690,10 +690,10 @@ function tabs(){
   // 0.5.4 (Ihsan): Resepi first (the default page), Semak at the far right
   // 0.5.69: the recipe row is the level-3 dock at the bottom, just above the level-2 bar
   // 0.7.96 (owner): label under the icon; pages unticked in the left bar (Suite › Halal) are left out
-  var T = [["list","🍲","Resepi","Recipes"],["plan","🍱","Rancang","Plan"],["shop","🛒","Beli","Shop"],["check","🔍","Semak","Check"],["kal","🥗","Kalori","Calories"]].filter(function(x){ return !window.l3On || window.l3On("alat/halal/"+x[0]) || on(x[0]); });
+  var T = [["list","🍲","Resepi","Recipes"],["plan","🍱","Rancang","Plan"],["shop","🛒","Beli","Shop"],["check","🔍","Semak","Check"],["kal","🥗","Kalori","Calories"],["mohon","🏅","Mohon","Apply"]].filter(function(x){ return !window.l3On || window.l3On("alat/halal/"+x[0]) || on(x[0]); });
   return '<div class="dock rtabs"><div class="lfNav" style="grid-template-columns:repeat('+T.length+',minmax(0,1fr))">'+T.map(function(x){ return '<button data-rtab="'+x[0]+'" class="'+on(x[0]).trim()+'"><span>'+x[1]+'</span>'+L2(x[2],x[3])+'</button>'; }).join("")+'</div></div>';
 }
-var PGS = ["list","plan","shop","check","kal"];   // 0.8.62 (owner): Kalori on the far right
+var PGS = ["list","plan","shop","check","kal","mohon"];   /* 0.9.06: Toyyib and Mohon / Apply */   // 0.8.62 (owner): Kalori on the far right
 function pgIdx(){ var p = R.page; if(p.indexOf("r:")===0 || p.indexOf("edit:")===0) return -1; var i = PGS.indexOf(p); return i<0 ? 0 : i; }
 function openPg(t){ if(t==="check"){ R.page = "check"; H.appRender(); var v = view(); if(v) v.scrollTop = 0; return; } go(t); }
 function bindTabs(el){ el.querySelectorAll("[data-rtab]").forEach(function(b){ b.onclick = function(){ openPg(b.getAttribute("data-rtab")); }; }); swipePg(el); if(window.IBH && IBH.dockFix) IBH.dockFix(); if(window.ibChips) setTimeout(window.ibChips, 30); }
@@ -719,9 +719,12 @@ function render(el){
   else if(p==="plan") body = planHtml();
   else if(p==="shop") body = shopHtml();
   else if(p==="kal") body = window.Kalori ? Kalori.html(H) : "";
+  else if(p==="mohon") body = window.Mohon ? Mohon.html(H) : "";
   else body = listHtml();
   el.innerHTML = tabs() + '<div class="rcp">'+body+'</div>'; if(window.Att) Att.bind(el);
-  bindTabs(el); if(p==="kal"){ if(window.Kalori) Kalori.bind(el, H, function(){ render(el); }); } else bindAll(el);
+  bindTabs(el); if(p==="kal"){ if(window.Kalori) Kalori.bind(el, H, function(){ render(el); }); }
+
+  else if(p==="mohon"){ if(window.Mohon) Mohon.bind(el, H, function(){ render(el); }); } else bindAll(el);
 }
 function impHtml(){
   var m = R.imp; if(!m) return "";
@@ -834,6 +837,7 @@ function detailHtml(r){
   }
   h += '<div class="rseg rvt"><button class="chip'+(mode==="H" ? ' on' : '')+'" data-rv="H">✔ '+L2("Versi halal","Halal version")+'</button><button class="chip'+(mode==="O" ? ' on' : '')+'" data-rv="O">'+L2("Asal","Original")+'</button></div>'+
     '<div class="mut tiny">'+L2("Panduan sahaja, bukan fatwa.","A guide only, not a fatwa.")+(r.ai ? ' '+L2("AI: ","AI: ")+esc(r.ai.p) : '')+'</div></div>';
+  if(window.Toyyib) h += Toyyib.recipeSwaps(r);   // 0.9.06: toyyib swaps next to the halal swaps
   // servings + units
   h += '<div class="card"><div class="rsv"><span>🍽️ '+L2("Hidangan","Servings")+'</span>'+(base ? '<button class="chip" data-rsv="-1">−</button><b>'+sv+'</b><button class="chip" data-rsv="1">+</button>' : '<span class="mut small">'+L2("tidak dinyatakan","not given")+'</span>')+'</div>'+
     '<div class="rseg">'+(base ? [[0.5,"½×"],[1,"1×"],[2,"2×"],[3,"3×"]].map(function(o){ return '<button class="chip'+(Math.abs(sv/base-o[0])<0.01 ? ' on' : '')+'" data-rmul="'+o[0]+'">'+o[1]+'</button>'; }).join("")
@@ -955,7 +959,9 @@ function shopHm(t){ var d = new Date(t); return ("0"+d.getHours()).slice(-2)+":"
 function shopHtml(){
   var l = H.load(SKEY, []), S0 = SL(), mine = S0 ? S0.me() : "", lw = S0 ? S0.liveWith() : [], lg = S0 ? S0.langGet() : "orig";
   if(S0 && l.length && S0.enrichAll(l)) try{ localStorage.setItem(SKEY, JSON.stringify(l)); }catch(e){}   /* both names for old and recipe items (not synced: the same on every phone) */
-  var h = '<div class="card"><div class="radd"><input id="sNew" class="rin" placeholder="'+L2("Tambah barang (atau beberapa, pisah dengan koma)…","Add an item (or several, split with commas)…")+'"><button class="btn gold" data-ra="sadd">＋</button></div>'+
+  var lc = S0 ? S0.lcur() : null, ln = S0 ? S0.lall().length : 1;
+  var h = (lc ? '<div class="shLbar"><button class="btn alt g3d shLcur" data-ra="slists">📋 <b>'+esc(lc.name)+'</b>'+(ln > 1 ? ' <span class="mut tiny">'+L2(ln+" senarai",ln+" lists")+'</span>' : '')+' ▾</button><button class="btn gold g3d" data-ra="snewl">＋ '+L2("Baru","New")+'</button></div>' : '')+
+    '<div class="card"><div class="radd"><input id="sNew" class="rin" placeholder="'+L2("Tambah barang (atau beberapa, pisah dengan koma)…","Add an item (or several, split with commas)…")+'"><button class="btn gold" data-ra="sadd">＋</button></div>'+
     '<div class="shAi"><button class="btn alt g3d" data-ra="sphoto">📷 '+L2("Gambar / kamera","Photo / camera")+'</button><button class="btn alt g3d" data-ra="stext">📝 '+L2("Tampal teks","Paste text")+'</button></div>'+
     '<div class="mut tiny" style="margin-top:6px">✨ '+L2("AI membaca senarai tulisan tangan, mesej WhatsApp atau nota dan mengisinya di sini.","The AI reads a handwritten list, a WhatsApp message or a note and fills it in here.")+'</div></div>';
   h += lw.length ? '<div class="card shLive"><span>🟢 '+L2("Dikongsi langsung dengan ","Shared live with ")+esc(lw.join(", "))+'</span><button class="chip" data-ra="snudge">🔔 '+L2("Saya di kedai","I'm at the shop")+'</button></div>'
@@ -989,7 +995,7 @@ function shopHtml(){
   return h;
 }
 function shopText(){
-  var l = H.load(SKEY, []), out = ["🛒 "+L2("Senarai beli","Shopping list")+" · My Ihsan"];
+  var l = H.load(SKEY, []), lc0 = SL() ? SL().lcur() : null, out = ["🛒 "+L2("Senarai beli","Shopping list")+(lc0 ? " "+lc0.name : "")+" · My Ihsan"];
   AISLE.forEach(function(a){ var it = l.filter(function(x){ return !x.d && (x.a==="sayur0" ? "sayur" : x.a)===a[0]; }); if(!it.length) return; out.push("", a[2]+" "+L2(a[3], a[4])); it.forEach(function(x){ var qt = shopQt(x); out.push("☐ "+(SL() ? SL().shown(x) : x.n)+(qt ? " — "+qt : "")+(x.s ? " @ "+x.s : "")+(x.note ? " ("+x.note+")" : "")+(x.h ? " (halal ✓)" : "")); }); });
   return out.join("\n");
 }
@@ -1238,6 +1244,8 @@ function act(a, el, rr){
     if(SL() && /[,;\n]/.test(nv)){ var nm = SL().addMany(SL().parseText(nv)); H.toast("✓ "+nm+L2(" barang dimasukkan"," items added")); }
     else { var p0 = parseIng(nv), l0 = H.load(SKEY, []), sl0 = SL(), t0 = sl0 ? sl0.tr(p0.name) : {n:p0.name}; if(t0.fix) H.toast("✎ "+t0.fix+" → "+t0.n); p0.name = t0.n || p0.name; l0.push({id:"s"+Date.now().toString(36), k:p0.name.toLowerCase()+"|"+(p0.u||p0.uw), n:p0.name, ms:t0.ms||"", en:t0.en||"", trd:1, q:p0.q, u:p0.u, uw:p0.uw, a:aisleOf(p0.name), d:false, r:[], h:offline(p0).st!=="H" || !!offline(p0).tip, by:sl0 ? sl0.me() : "", t:Date.now()}); store(SKEY, l0); if(sl0) sl0.hist(p0.name); }
     draw(); setTimeout(function(){ var i = document.getElementById("sNew"); if(i) i.focus(); }, 50); return; }
+  if(a==="slists"){ if(SL()) SL().listSheet(); return; }
+  if(a==="snewl"){ if(SL()){ SL().lnew(); draw(); H.toast("📋 "+L2("Senarai baru: ","New list: ")+SL().lcur().name); } return; }
   if(a==="strans"){ if(SL()) SL().aiTranslate(el.querySelector('[data-ra="strans"]')); return; }
   if(a==="sphoto"){ if(SL()) SL().readPhoto(el.querySelector('[data-ra="sphoto"]')); return; }
   if(a==="stext"){ if(SL()) SL().textSheet(); return; }
@@ -1276,9 +1284,9 @@ function recipeTextPlain(r){ return r.title+(r.serves ? "\nServes "+r.serves : "
 window.HalalRecipe = {
   init:function(h){ H = h; shopInit(); },
   reloadShop:function(){ if(R.page==="shop") draw(); },
-  page:function(){ return R.page; },
+  page:function(){ if(R.page === "toy") R.page = "check"; return R.page; },   /* 0.9.07: Toyyib is part of Check */
   tabs:tabs, bindTabs:bindTabs, render:function(el, h){ if(h) H = h; shopInit(); render(el); },
-  open:function(p){ R.page = p || "list"; },
+  open:function(p){ R.page = p === "toy" ? "check" : (p || "list"); },
   // a share from another app (stored by app.js in window.__rcpShare)
   take:function(){
     var d = window.__rcpShare; if(!d) return false;

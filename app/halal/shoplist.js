@@ -123,12 +123,69 @@ function tick(id, on){ var l = items(); l.forEach(function(x){ if(x.id === id){ 
 
 // ---------------- Family link channel "shop" ----------------
 function clean(o){ var c = {}; Object.keys(o).forEach(function(k){ if(k !== "_new") c[k] = o[k]; }); return c; }
+/* Many lists (0.9.04). The open list's items stay in SKEY, so every old caller still works; the other lists keep theirs in LKEY.
+   Names are the yymmdd-hhmm when made. Which list is open is per phone (cur); the lists themselves sync on the "shop" channel. */
+var LKEY = "ihsan_rcp_shoplists";
+function p2(n){ return (n < 10 ? "0" : "") + n; }
+function stamp(t){ var d = new Date(t || Date.now()); return String(d.getFullYear()).slice(2) + p2(d.getMonth() + 1) + p2(d.getDate()) + "-" + p2(d.getHours()) + p2(d.getMinutes()); }
+function byT(a, b){ return ((a.t || 0) - (b.t || 0)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); }
+function lists(){ var o = load(LKEY, null);
+  if(!o || !o.lists || !o.lists.length){ var l = items(), t0 = l.reduce(function(m, x){ return x.t && x.t < m ? x.t : m; }, Date.now()); o = {cur: "L0", s: (o && o.s) || "new", lists: [{id: "L0", name: stamp(t0), t: t0, u: Date.now()}]}; save(LKEY, o); }
+  if(!o.lists.filter(function(x){ return x.id === o.cur; }).length){ o.cur = o.lists.slice().sort(byT).pop().id; save(LKEY, o); }
+  return o; }
+function lfind(o, id){ return o.lists.filter(function(x){ return x.id === id; })[0]; }
+function lcur(){ var o = lists(); return lfind(o, o.cur); }
+function lall(){ var o = lists(), l = items(); return o.lists.map(function(x){ var y = JSON.parse(JSON.stringify(x)); y.items = x.id === o.cur ? l : (x.items || []); return y; }); }
+function lcount(x){ var l = x.items || [], d = l.filter(function(i){ return i.d; }).length; return {n: l.length, d: d}; }
+function lsave(o, cl){ if(cl) save(SKEY, cl); save(LKEY, o); changed(); }
+function uname(o, n){ var b = n, k = 2; while(o.lists.filter(function(x){ return x.name === n; }).length) n = b + " (" + (k++) + ")"; return n; }
+function lpark(o){ var c = lfind(o, o.cur); if(c) c.items = items(); }
+function lopen(o, id){ var x = lfind(o, id); if(!x) return; var l = x.items || []; delete x.items; o.cur = id; save(SKEY, l); save(LKEY, o); }
+function lswitch(id){ var o = lists(); if(id === o.cur) return; lpark(o); lopen(o, id); }
+function lnew(from){ var o = lists(), now = Date.now(), id = "L" + now.toString(36), src = from ? lall().filter(function(x){ return x.id === from; })[0] : null;
+  lpark(o); o.lists.push({id: id, name: uname(o, stamp(now)), t: now, u: now, items: src ? src.items.map(function(i){ var j = JSON.parse(JSON.stringify(i)); j.d = false; delete j.db; delete j.dt; return j; }) : []});
+  lopen(o, id); changed(); return id; }
+function lrename(id, n){ n = String(n || "").replace(/\s+/g, " ").trim().slice(0, 40); if(!n) return false; var o = lists(), x = lfind(o, id); if(!x) return false; x.name = n; x.u = Date.now(); lsave(o); return true; }
+function ldel(id){ var o = lists(); if(o.lists.length < 2){ o.lists[0].name = stamp(); o.lists[0].t = o.lists[0].u = Date.now(); lsave(o, []); return; }
+  var was = o.cur === id; o.lists = o.lists.filter(function(x){ return x.id !== id; });
+  if(was){ var nx = o.lists.slice().sort(function(a, b){ return (b.u || b.t || 0) - (a.u || a.t || 0); })[0]; lopen(o, nx.id); } else save(LKEY, o); changed(); }
+function lsort(s){ var o = lists(); if(s){ o.s = s; save(LKEY, o); } s = o.s || "new"; var a = lall();
+  a.sort(s === "old" ? byT : s === "az" ? function(x, y){ return String(x.name).toLowerCase() < String(y.name).toLowerCase() ? -1 : 1; } : s === "most" ? function(x, y){ return (y.items.length - x.items.length) || byT(y, x); } : function(x, y){ return byT(y, x); });
+  return a; }
+function listSheet(){ var h0 = hp(), o = lists(), s = o.s || "new", a = lsort();
+  var SO = [["new", L("Terbaru", "Newest")], ["old", L("Terlama", "Oldest")], ["az", "A–Z"], ["most", L("Paling banyak", "Most items")]];
+  var ov = h0.showSheet("📋 " + L("Senarai beli saya", "My shopping lists"), '<i data-noscan hidden></i><button class="btn gold full g3d" id="shLn">＋ ' + L("Senarai baru", "New list") + ' (' + stamp() + ')</button>' +
+    '<div class="rpd" style="margin:10px 0 4px">' + SO.map(function(x){ return '<button class="chip' + (x[0] === s ? ' on' : '') + '" data-lso="' + x[0] + '">' + E(x[1]) + '</button>'; }).join("") + '</div>' +
+    a.map(function(x){ var c = lcount(x), on = x.id === o.cur, left = x.items.filter(function(i){ return !i.d; }).slice(0, 4).map(function(i){ return shown(i); }).join(", ");
+      return '<div class="card shLs' + (on ? ' on' : '') + '" data-lid="' + E(x.id) + '"><div class="shLh"><button class="shLo" data-lop="' + E(x.id) + '"><b>' + (on ? '📂 ' : '📋 ') + E(x.name) + '</b><span class="mut tiny">' + c.d + '/' + c.n + ' ' + L("dibeli", "bought") + (left ? ' · ' + E(left) + (x.items.length > 4 ? '…' : '') : '') + '</span></button></div>' +
+        '<div class="rpd"><button class="chip" data-lrn="' + E(x.id) + '">✎ ' + L("Nama", "Rename") + '</button><button class="chip" data-ldp="' + E(x.id) + '">⧉ ' + L("Salin", "Duplicate") + '</button><button class="chip" data-ldl="' + E(x.id) + '">🗑️ ' + L("Padam", "Delete") + '</button></div></div>'; }).join(""));
+  function q(sel, f){ [].slice.call(ov.querySelectorAll(sel)).forEach(function(b){ b.onclick = function(){ f(b.getAttribute(sel.slice(1, -1))); }; }); }
+  function done(msg){ h0.closeOverlay(); if(msg) h0.toast(msg); DEF.reload(); }
+  ov.querySelector("#shLn").onclick = function(){ lnew(); done("✓ " + lcur().name); };
+  q("[data-lso]", function(v){ lsort(v); h0.closeOverlay(); listSheet(); });
+  q("[data-lop]", function(v){ lswitch(v); done(""); });
+  q("[data-lrn]", function(v){ var x = lfind(lists(), v), n = window.prompt(L("Nama senarai", "List name"), x ? x.name : ""); if(n != null && lrename(v, n)){ h0.closeOverlay(); listSheet(); DEF.reload(); } });
+  q("[data-ldp]", function(v){ lnew(v); done("⧉ " + L("Disalin, semua belum ditanda", "Copied, all unticked")); });
+  q("[data-ldl]", function(v){ var x = lfind(lists(), v); if(x && confirm(L("Padam senarai ", "Delete the list ") + x.name + "?")){ ldel(v); h0.closeOverlay(); listSheet(); DEF.reload(); } });
+  return ov; }
+function rk(lid, iid){ return lid === "L0" ? "i:" + iid : "i:" + lid + ":" + iid; }   /* L0 keeps the 0.9.03 ids, so an older phone still syncs the first list */
 var DEF = {label: "🛒 Shopping list", open: "side:alat/halal/shop",
-  get: function(){ var m = meta(); return {items: items(), c: m.c, _sync: m._sync}; },
-  put: function(d){ save(SKEY, d.items || []); var m = meta(); m.c = d.c || {}; m._sync = d._sync; save(MKEY, m); },
-  rec: function(d){ var r = {}; (d.items || []).forEach(function(x){ if(x && x.id) r["i:" + x.id] = clean(x); }); Object.keys(d.c || {}).forEach(function(k){ r["c:" + k] = d.c[k]; }); return r; },
-  from: function(r, d){ d.items = []; d.c = {}; Object.keys(r).forEach(function(id){ var v = JSON.parse(JSON.stringify(r[id])); if(id.indexOf("i:") === 0) d.items.push(v); else if(id.indexOf("c:") === 0) d.c[id.slice(2)] = v; });
-    d.items.sort(function(a, b){ return ((a.t || 0) - (b.t || 0)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); }); return d; },
+  get: function(){ var m = meta(); return {lists: lall(), c: m.c, _sync: m._sync}; },
+  put: function(d){ var o = lists(), m = meta();
+    if(d.lists){ o.lists = d.lists.map(function(x){ var y = JSON.parse(JSON.stringify(x)); y.items = y.items || []; return y; }); if(!o.lists.length) o.lists = [{id: "L0", name: stamp(), t: Date.now(), u: Date.now(), items: []}];
+      if(!lfind(o, o.cur)) o.cur = o.lists.slice().sort(byT).pop().id; var c = lfind(o, o.cur), cl = c.items; delete c.items; save(SKEY, cl); save(LKEY, o); }
+    else if(d.items) save(SKEY, d.items);
+    m.c = d.c || {}; m._sync = d._sync; save(MKEY, m); },
+  rec: function(d){ var r = {}, ls = d.lists || [{id: "L0", items: d.items || []}];
+    ls.forEach(function(L0){ if(L0.name) r["L:" + L0.id] = {name: L0.name, t: L0.t || 0, u: L0.u || 0}; (L0.items || []).forEach(function(x){ if(x && x.id) r[rk(L0.id, x.id)] = clean(x); }); });
+    Object.keys(d.c || {}).forEach(function(k){ r["c:" + k] = d.c[k]; }); return r; },
+  from: function(r, d){ var m = {}; d.c = {}; delete d.items;
+    function get(id){ return m[id] = m[id] || {id: id, items: []}; }
+    Object.keys(r).forEach(function(id){ var v = JSON.parse(JSON.stringify(r[id])), x, k;
+      if(id.indexOf("L:") === 0){ x = get(id.slice(2)); x.name = v.name; x.t = v.t; x.u = v.u; }
+      else if(id.indexOf("i:") === 0){ k = id.slice(2).indexOf(":"); get(k < 0 ? "L0" : id.slice(2, 2 + k)).items.push(v); }
+      else if(id.indexOf("c:") === 0) d.c[id.slice(2)] = v; });
+    d.lists = Object.keys(m).map(function(k){ var x = m[k]; x.items.sort(byT); if(!x.name){ x.t = x.t || (x.items[0] && x.items[0].t) || Date.now(); x.name = stamp(x.t); } return x; }).sort(byT); return d; },
   desc: function(id, v, added, removed){ if(id.indexOf("i:") !== 0 || !v || removed || !added) return ""; return "🛒 " + L("Ditambah: ", "Added: ") + v.n; },
   reload: function(){ if(window.HalalRecipe && HalalRecipe.reloadShop) HalalRecipe.reloadShop(); }};
 if(window.FamLink) FamLink.channel("shop", DEF);
@@ -209,5 +266,5 @@ function groupSheet(){ var h0 = hp(); if(!window.ibGroupPost){ h0.toast(L("Kumpu
 
 window.ShopList = {def: DEF, init: function(h, x){ H = h || H; X = x || X; }, parseText: parseText, fromAI: fromAI, dedupe: dedupe, same: same, norm: norm, prompt: prompt,
   addMany: addMany, tr: tr, shown: shown, other: other, langGet: langGet, langSet: langSet, enrichAll: enrichAll, missing: missing, aiTranslate: aiTranslate, usuals: usuals, hist: hist, stores: stores, total: total, money: money, claim: claim, claimOf: claimOf, tick: tick, changed: changed, live: live, liveWith: liveWith,
-  famOpen: famOpen, nudge: nudge, readText: readText, readPhoto: readPhoto, textSheet: textSheet, editSheet: editSheet, shareSheet: shareSheet, groupSheet: groupSheet, preview: preview, me: me};
+  famOpen: famOpen, nudge: nudge, stamp: stamp, lists: lists, lcur: lcur, lall: lall, lswitch: lswitch, lnew: lnew, lrename: lrename, ldel: ldel, lsort: lsort, listSheet: listSheet, readText: readText, readPhoto: readPhoto, textSheet: textSheet, editSheet: editSheet, shareSheet: shareSheet, groupSheet: groupSheet, preview: preview, me: me};
 })();

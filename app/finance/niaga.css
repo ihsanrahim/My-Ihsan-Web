@@ -195,3 +195,8 @@ input.bad{border-color:var(--red,#e0533b)!important}input.warn{border-color:#e0a
 .pyCard.locked{border-left:4px solid var(--gold,#0f7b5f)}
 .pyCard .snl{margin-top:8px}
 .pyRule{width:100%;background:none;border:0;padding:8px 2px;border-bottom:1px solid rgba(127,127,127,.15);cursor:pointer;color:inherit;font:inherit;text-align:left}
+/* 0.9.07 quick mode + People */
+.ngQuick{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px dashed var(--gold,#c9a646);padding:10px 12px;margin:8px 0;color:inherit;font:inherit;cursor:pointer}
+.ngQuick>span:first-child{font-size:22px}.ngQuick>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}.ngQuick small{opacity:.75;font-size:12px}.ngQuick i{font-style:normal;font-size:20px;opacity:.6}
+.ngSeg{display:flex;gap:6px;margin-bottom:8px}
+.ngGate p{margin:6px 0 12px}

@@ -1,0 +1,38 @@
+/* My Ihsan 0.9.06: Suite › Halal › Mohon / Apply */
+.mohon .maHead{padding:12px}
+.maHt{display:flex;gap:10px;align-items:center}.maHi{font-size:30px}
+.maStat{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}.maStat span{background:var(--card2,rgba(255,255,255,.06));border:1px solid var(--line);border-radius:10px;padding:4px 8px;font-size:12px}
+.maSecs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.maSecs::-webkit-scrollbar{display:none}.maSecs .chip{flex:none}
+.maPr{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin-bottom:4px}.maPr div{height:100%;background:var(--gold,#d4af37)}
+.maF{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:6px 0}
+.maF label{display:flex;flex-direction:column;gap:2px}
+.maStep .maSh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.maStep .maSh b{flex:1}
+.maSn{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--line);font-size:13px;font-weight:700;flex:none}
+.maStep.dn .maSn{background:var(--gold,#d4af37);color:#111}
+.maOpts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin:8px 0}
+.maOpt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card2,rgba(255,255,255,.05));color:inherit;font:inherit;cursor:pointer}
+.maOpt small{font-size:11px;opacity:.8}.maOpt.on{border-color:var(--gold,#d4af37);box-shadow:0 0 0 1px var(--gold,#d4af37) inset}
+.maTg{display:inline-flex;align-items:center;gap:6px;font-size:13px;margin:4px 10px 4px 0}
+.maTgs{display:flex;flex-wrap:wrap}
+.maN{width:90px;display:inline-block}
+.maIss{margin-top:6px;font-size:15px}
+.maChk{font-size:10px;padding:1px 5px;border-radius:6px;border:1px dashed currentColor;opacity:.75;margin-left:4px;white-space:nowrap}
+.maRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.maRow:last-child{border-bottom:0}
+.maRow>div:first-child,.maRow>label:first-child{flex:1;min-width:0}
+.maRow.bad b{color:#ff6b6b}
+.maRx{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.maCk{display:flex;gap:8px;align-items:flex-start;font-size:13px}.maCk input{margin-top:2px;flex:none}
+.maD{width:140px;padding:4px 6px}
+.maRw{flex-wrap:wrap}.maRw>label:first-child{flex:1 1 100%}.maRw .maRx{flex:1 1 100%}
+.maTh{width:34px;height:34px;object-fit:cover;border-radius:7px;cursor:pointer}
+.maExp{font-size:11px;padding:2px 6px;border-radius:8px;white-space:nowrap}.maExp.ok{background:rgba(60,180,110,.18)}.maExp.w{background:rgba(240,180,40,.25)}.maExp.x{background:rgba(230,70,70,.25)}
+.maTag{font-size:10px;padding:1px 6px;border-radius:6px;background:rgba(240,180,40,.25)}
+.maWarn{border-color:rgba(230,70,70,.7)!important;background:rgba(230,70,70,.12)}
+.maOk{border-color:rgba(60,180,110,.7)!important;background:rgba(60,180,110,.12)}
+.maScore{display:flex;gap:12px;align-items:center}.maScore>b{font-size:30px}
+.maQ{padding:8px 0;border-bottom:1px solid var(--line)}.maQ:last-child{border-bottom:0}
+.maYN{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.maYN .chip.on.y{background:rgba(60,180,110,.35)}.maYN .chip.on.n{background:rgba(230,70,70,.35)}
+.maTot{margin-top:10px;font-size:16px}
+.maHas{width:100%;margin-top:6px;box-sizing:border-box}
+.maUl{margin:4px 0 0 18px;padding:0;font-size:13px;line-height:1.5}
+.maLink{display:block;background:none;border:0;color:var(--gold,#d4af37);font:inherit;font-size:13px;text-align:left;padding:4px 0;cursor:pointer}

@@ -82,7 +82,7 @@ function bulletin(list, sec){ var c = curC(), lg = langOf(c), ms = lg === "ms" |
   fgBulletin(items, lg); }
 var FG = null;
 function fgBulletin(items, lg){ var i = 0; FG = {stop:false}; var me = FG, nxt = function(){ if(me.stop || i >= items.length) return; try{ N.speak(items[i++], lg === "ms" || lg === "id" ? "ms" : lg === "ar" ? "ar" : "en"); }catch(e){} };
-  var h = function(){ if(me.stop || i >= items.length){ H.off("ttsdone", h); return; } setTimeout(nxt, 400); }; H.on("ttsdone", h); nxt(); }
+  var h = function(d){ if(d && d.stopped) me.stop = true; if(me.stop || i >= items.length){ H.off("ttsdone", h); return; } setTimeout(nxt, 400); }; H.on("ttsdone", h); nxt(); }
 
 // ---------- prayer pause (adhan → pause, 15 minutes later → resume) ----------
 var PP = {paused:false, until:0};
