@@ -6,11 +6,12 @@ a.g{background:#c9a646;color:#07130d}a.o,button{background:#11241a;color:#eef5ef
 <body><div class="c"><div class="l">🎊</div><h1 id="n">Majlis dikongsi · Shared event</h1>
 <p>Anda dijemput menguruskan majlis ini bersama dalam aplikasi My Ihsan: tetamu, susun meja, makanan, vendor dan lain-lain.<br>You're invited to plan this event together in the My Ihsan app: guests, seating, food, vendors and more.</p>
 <a class="b g" id="open" href="#">📲 Buka dalam My Ihsan · Open in My Ihsan</a>
-<a class="b o" href="https://play.google.com/store/apps/details?id=com.myihsan.myapp">⬇ Dapatkan aplikasi · Get the app</a>
+<a class="b o" id="get" href="https://play.google.com/store/apps/details?id=com.myihsan.myapp">⬇ Dapatkan aplikasi · Get the app</a>
 <button id="cp">📋 Salin pautan · Copy the link</button>
 <small>Jika butang tidak berfungsi: buka My Ihsan › Alat › Majlis › 🔗 Sertai majlis dikongsi, dan tampal pautan.<br>If the button does nothing: open My Ihsan › Tools › Events › 🔗 Join a shared event, and paste the link.</small></div>
 <script>
 (function(){ "use strict";
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) document.getElementById("get").href = "https://apps.apple.com/app/id6844781789";
   var d = location.hash.slice(1); if(!/^[\w-]+$/.test(d)) d = "";
   try{ var o = JSON.parse(decodeURIComponent(escape(atob(d.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((d.length + 3) % 4))))); if(o && o.n) document.getElementById("n").textContent = "🎊 " + String(o.n).slice(0, 60); }catch(e){}
   var app = "intent://e/" + d + "#Intent;scheme=myihsan;package=com.myihsan.myapp;end";

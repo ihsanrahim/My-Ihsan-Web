@@ -191,3 +191,14 @@
 .psPk.on{background:var(--gold);color:#1a1a1a;border-color:var(--gold);font-weight:700}
 .psMineT{flex-direction:row!important;align-items:center;gap:12px!important}.psMineX{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}.psMineX b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .psMineI{flex:0 0 64px;width:64px;height:64px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}.psMineI img{width:100%;height:100%;object-fit:cover;display:block}
+/* 0.9.11 moderation */
+.psModBox{border-color:var(--gold)}
+.psModR{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}.psModR.hid{border-color:#c0504d}
+.psModTop{display:flex;gap:10px;align-items:flex-start}.psModTh{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:var(--card2)}
+.psModTh.none{display:flex;align-items:center;justify-content:center;color:var(--mut,#888)}
+.psModTx{min-width:0;flex:1}.psModTx b{display:block;font-size:15px;overflow-wrap:anywhere}.psModTx small{display:block;font-size:12px;opacity:.75;margin-top:2px}
+.psModTags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.psModTags span{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--card2)}
+.psModSt.st-hidden,.psModSt.st-removed{background:#c0504d;color:#fff}.psModSt.st-live{background:#3b8f5a;color:#fff}
+.psModBody{font-size:13px;margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.psModRs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.psModRs span{font-size:12px;padding:3px 9px;border-radius:99px;border:1px dashed var(--line)}
+.psModAct{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.psModAct .btn{flex:1;min-width:90px}

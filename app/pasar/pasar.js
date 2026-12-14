@@ -122,7 +122,7 @@ function errText(e){ var k=e && e.err; return ({signin:L("Sila log masuk dahulu.
   platform:L("Log masuk Pasar kini di Android sahaja; iPhone dan aplikasi web akan menyusul.","Pasar sign-in works on Android for now; iPhone and the web app come next."),
   title:L("Tajuk 3 hingga 60 aksara.","Title: 3 to 60 characters."), body:L("Teks paling banyak 200 aksara.","Text: 200 characters at most."), price:L("Harga tidak sah.","That price isn't valid."), section:L("Pilih bahagian.","Choose a section."), cat:L("Pilih kategori.","Choose a category."), sub:L("Pilih jenis.","Choose a type."),
   lic:L("Servis ini perlu lesen atau sijil. Tandakan pengakuan anda.","This service needs a licence or certificate. Tick your declaration."), rate:L("Semak kad kadar: tambang asas, km dan had jarak.","Check the rate card: base fare, km and distance limit."),
-  tolong_money:L("Tolong adalah bantuan percuma: jangan sebut harga, bayaran atau upah.","Tolong is free help: no prices, payment or fees."), phone:L("Nombor telefon tidak sah.","That phone number isn't valid."), zone:L("Pilih zon waktu solat dahulu.","Choose your prayer zone first.")}[k]) || (L("Ada masalah. Cuba lagi.","Something went wrong. Try again.")+(e && e.status?" ("+e.status+(e.where?" · "+e.where:"")+(e.msg?" · "+e.msg:"")+")":"")); }   // 0.8.79: unknown errors show the server's short reason, so a screenshot tells what failed
+  tolong_money:L("Tolong adalah bantuan percuma: jangan sebut harga, bayaran atau upah.","Tolong is free help: no prices, payment or fees."), phone:L("Nombor telefon tidak sah.","That phone number isn't valid."), zone:L("Pilih zon waktu solat dahulu.","Choose your prayer zone first."), not_admin:L("Akaun ini bukan moderator.","This account isn't a moderator."), gone:L("Iklan ini sudah tiada.","This listing is gone."), self:L("Anda tidak boleh menyekat diri sendiri.","You can't ban yourself.")}[k]) || (L("Ada masalah. Cuba lagi.","Something went wrong. Try again.")+(e && e.status?" ("+e.status+(e.where?" · "+e.where:"")+(e.msg?" · "+e.msg:"")+")":"")); }   // 0.8.79: unknown errors show the server's short reason, so a screenshot tells what failed
 
 // ---------- page ----------
 // 0.8.75: open(host, onExit) puts the page inside a host (the Donate · Gifts · Bazaar tabs page); Back at the first screen then calls onExit
@@ -140,7 +140,7 @@ function head(title, sub, right){ return '<header class="psHead">'+(ST.host && !
 function previewBar(){ return A.live()?'':'<div class="psPrev">'+ic("shield",14)+' <span><b>'+L("Pratonton","Preview")+':</b> '+L("Pasar belum disambungkan. Iklan contoh sahaja; iklan anda kekal dalam telefon ini.","Pasar isn't connected yet. Sample listings only; your posts stay on this phone.")+'</span></div>'; }
 
 function draw(){ var el=page(); if(!A.on()){ el.innerHTML=head('Pasar <span>· '+L("Bazaar","Bazaar")+'</span>')+'<div class="psBody">'+resting()+'</div>'; bind(el); return; }
-  var f={browse:vBrowse, listing:vListing, post:vPost, mine:vMine, saved:vSaved, account:vAccount}[ST.scr]||vBrowse; el.innerHTML=f(); bind(el); }
+  var f={browse:vBrowse, listing:vListing, post:vPost, mine:vMine, saved:vSaved, account:vAccount, mod:vMod}[ST.scr]||vBrowse; el.innerHTML=f(); bind(el); }
 function resting(){ return '<div class="psEmpty">'+ic("stall",64)+'<h3>'+L("Pasar sedang berehat","Pasar is resting")+'</h3><p>'+L("Kami sedang membuat penyelenggaraan. Cuba lagi sebentar nanti.","We're doing some maintenance. Try again soon.")+'</p></div>'; }
 
 // ---------- browse ----------
@@ -392,9 +392,38 @@ function vAccount(){ var se=A.sess();
   return head(L("Akaun Pasar","Pasar account"), L("PASAR","BAZAAR"))+previewBar()+'<div class="psBody psForm">'+
     '<div class="psBox"><b>'+(A.signedIn()?(se.preview?L("Log masuk (pratonton)","Signed in (preview)"):E(se.email||"")):L("Belum log masuk","Not signed in"))+'</b>'+
     (A.signedIn()?'<button class="btn alt" data-a="signout">'+L("Log keluar","Sign out")+'</button>':'<button class="btn gold" data-a="signin">'+L("Log masuk dengan Google","Sign in with Google")+'</button>')+'</div>'+
-    '<div class="psBox"><b>'+L("Uji log masuk Google","Test Google sign-in")+'</b><p class="psSm">'+L("Untuk pembangun: semak sama ada telefon ini memberi token ID Google (diperlukan oleh pelayan Pasar). Tiada apa yang dihantar.","For the developer: checks whether this phone gives a Google ID token (the Pasar server needs one). Nothing is sent.")+'</p><button class="btn alt" data-a="gtest">'+L("Uji sekarang","Test now")+'</button><pre id="psGout" class="psPre"></pre></div>'+
+    (ST.admin?'<div class="psBox psModBox"><b>'+L("Moderasi","Moderation")+'</b><p class="psSm">'+L("Semak iklan yang dilaporkan atau disembunyikan: kekalkan, buang atau sekat pengiklan.","Review reported or hidden listings: keep, remove or ban the poster.")+'</p><button class="btn gold" data-a="mod">'+L("Buka moderasi","Open moderation")+'</button></div>':'')+'<div class="psBox"><b>'+L("Uji log masuk Google","Test Google sign-in")+'</b><p class="psSm">'+L("Untuk pembangun: semak sama ada telefon ini memberi token ID Google (diperlukan oleh pelayan Pasar). Tiada apa yang dihantar.","For the developer: checks whether this phone gives a Google ID token (the Pasar server needs one). Nothing is sent.")+'</p><button class="btn alt" data-a="gtest">'+L("Uji sekarang","Test now")+'</button><pre id="psGout" class="psPre"></pre></div>'+
     '<div class="psBox"><b>'+L("Disekat","Blocked")+'</b><p class="psSm">'+blocked().length+' '+L("pengiklan","posters")+'</p>'+(blocked().length?'<button class="btn alt" data-a="unblock">'+L("Nyahsekat semua","Unblock all")+'</button>':'')+'</div>'+
     '<div class="psBox"><b>'+L("Padam data Pasar saya","Delete my Pasar data")+'</b><p class="psSm">'+L("Memadam semua iklan, nombor dan laporan anda daripada pelayan Pasar.","Deletes all your listings, numbers and reports from the Pasar server.")+'</p><button class="btn alt del" data-a="delme">'+L("Padam","Delete")+'</button></div></div>'; }
+// ---------- 0.9.11 moderation (only accounts in public.admins; the server refuses everyone else) ----------
+var REASON={scam:["Penipuan","Scam"], haram:["Haram / dilarang","Haram / banned"], wrong:["Kategori / harga salah","Wrong category / price"], spam:["Spam","Spam"], rude:["Kasar","Rude"], other:["Lain-lain","Other"]};
+function checkAdmin(){ A.isAdmin(function(e, ok){ ok=!e && ok; if(ok!==!!ST.admin){ ST.admin=ok; if(isOpen() && ST.scr==="account") draw(); } }); }
+function modLoad(){ ST.modBusy=1; ST.modErr=null; A.modList(function(e, j){ ST.modBusy=0; ST.modErr=e||null; ST.modItems=e?[]:j; if(isOpen() && ST.scr==="mod") draw(); }); }
+function modStatus(it){ return it.status==="hidden"?L("DISEMBUNYIKAN","HIDDEN"):it.status==="removed"?L("DIBUANG","REMOVED"):it.status==="sold"?L("TERJUAL","SOLD"):L("AKTIF","LIVE"); }
+function modRow(it){ var th=it.photos&&it.photos[0]?A.photoUrl(it.photos[0], true):"", cnt={}, rs=[];
+  (it.reasons||[]).forEach(function(r){ if(!cnt[r]){ cnt[r]=0; rs.push(r); } cnt[r]++; });
+  var done=it.status==="removed";
+  return '<div class="psModR'+(it.status==="hidden"?' hid':'')+'" data-mid="'+E(it.id)+'"><div class="psModTop">'+(th?'<img class="psModTh" src="'+E(th)+'" alt="" loading="lazy">':'<span class="psModTh none">'+ic(it.cat||"others", 28)+'</span>')+
+    '<div class="psModTx"><b>'+E(it.title)+'</b><small>'+E(it.town||"")+' · '+age(it.created_at)+(it.price!=null?' · RM '+E(fmtP(it.price)):'')+'</small>'+
+    '<div class="psModTags"><span class="psModSt st-'+E(it.status)+'">'+modStatus(it)+'</span><span class="psModN">'+(+it.reports||0)+' '+L("laporan",(+it.reports===1)?"report":"reports")+'</span>'+(it.banned?'<span class="psModSt st-removed">'+L("DISEKAT","BANNED")+'</span>':'')+'</div></div></div>'+
+    (it.body?'<p class="psModBody">'+E(it.body)+'</p>':'')+
+    (rs.length?'<div class="psModRs">'+rs.map(function(r){ var n=REASON[r]; return '<span>'+E(n?L(n[0], n[1]):r)+(cnt[r]>1?' ×'+cnt[r]:'')+'</span>'; }).join("")+'</div>':'')+
+    (done?'':'<div class="psModAct"><button class="btn alt" data-a="mod1" data-m="keep" data-id="'+E(it.id)+'">'+L("Kekalkan","Keep")+'</button><button class="btn alt del" data-a="mod1" data-m="remove" data-id="'+E(it.id)+'">'+L("Buang","Remove")+'</button>'+(it.banned?'':'<button class="btn alt del" data-a="mod1" data-m="ban" data-id="'+E(it.id)+'">'+L("Sekat pengiklan","Ban poster")+'</button>')+'</div>')+'</div>'; }
+function vMod(){ var I=ST.modItems||[], open_=I.filter(function(x){ return x.status!=="removed"; });
+  return head(L("Moderasi","Moderation"), L("PASAR","BAZAAR"), '<button class="psRB" data-a="modre" aria-label="'+L("Muat semula","Reload")+'">'+ic("refresh",18)+'</button>')+'<div class="psBody psForm">'+
+    '<p class="psSm">'+L("Kekalkan: laporan dipadam, iklan dipaparkan semula. Buang: iklan ditarik. Sekat: pengiklan tidak boleh mengiklan lagi dan semua iklannya dibuang.","Keep: reports are cleared and the listing shows again. Remove: the listing is taken down. Ban: the poster can't post again and all their listings are removed.")+'</p>'+
+    (ST.modBusy&&!ST.modItems?'<p class="psSm">'+L("Memuatkan…","Loading…")+'</p>':ST.modErr?'<p class="psSm">'+errText(ST.modErr)+'</p>':!open_.length?'<div class="psEmpty">'+ic("shield",48)+'<h3>'+L("Tiada laporan","No reports")+'</h3><p>'+L("Semua iklan bersih.","All listings are clear.")+'</p></div>':'')+
+    I.map(modRow).join("")+'</div>'; }
+function modDo(id, m){ var it=(ST.modItems||[]).filter(function(x){ return x.id===id; })[0]; if(!it) return;
+  var run=function(){ A.modAct(id, m, function(e){ closeSheet(); if(e) return toast(errText(e));
+    toast(m==="keep"?L("Dikekalkan","Kept"):m==="remove"?L("Dibuang","Removed"):L("Pengiklan disekat","Poster banned"));
+    if(m==="keep") ST.modItems=ST.modItems.filter(function(x){ return x!==it; });
+    else if(m==="remove") it.status="removed";
+    else ST.modItems.forEach(function(x){ if(x.owner===it.owner){ x.status="removed"; x.banned=true; } });
+    draw(); }); };
+  if(m==="keep") return run();
+  sheet(m==="ban"?L("Sekat pengiklan ini?","Ban this poster?"):L("Buang iklan ini?","Remove this listing?"), '<p class="psSm"><b>'+E(it.title)+'</b><br>'+(m==="ban"?L("Mereka tidak boleh mengiklan lagi, dan semua iklan mereka dibuang.","They can't post again, and all their listings are removed."):L("Iklan ditarik daripada Pasar.","The listing is taken down from Pasar."))+'</p><button class="btn alt del full" id="psModOk">'+(m==="ban"?L("Sekat","Ban"):L("Buang","Remove"))+'</button>', function(sh){ sh.querySelector("#psModOk").onclick=run; }); }
+
 function gtest(){ var o=page().querySelector("#psGout"); if(o) o.textContent=L("Menguji…","Testing…");
   A.googleId(true, function(e, g){ var o2=page().querySelector("#psGout"); if(!o2) return;
     if(e){ o2.textContent="✗ "+e.err+(e.err==="signin"?"\n"+L("Pilih akaun Google dahulu: ⟳ di bar atas.","Choose a Google account first: ⟳ in the top bar."):e.err==="platform"?"\n"+L("Ujian ini untuk aplikasi Android.","This test is for the Android app."):""); return; }
@@ -458,12 +487,15 @@ function bind(el){
   var tt=el.querySelector("#psT"); if(tt) tt.oninput=function(){ var s=el.querySelector("#psTl"), n=A.clen(tt.value); if(s){ s.textContent=n+"/60"; s.style.color=n>60?"#e0605a":""; } };
   var cs=el.querySelector("#psC"); if(cs) cs.onchange=function(){ readForm(); draw(); };
 }
-function act(a){
+function act(a, b){
   if(a==="back") return back();
   if(a==="post") return startPost();
   if(a==="mine") return nav("mine");
   if(a==="saved") return nav("saved");
-  if(a==="account") return nav("account");
+  if(a==="account"){ checkAdmin(); return nav("account"); }
+  if(a==="mod"){ ST.modItems=null; modLoad(); return nav("mod"); }
+  if(a==="modre"){ modLoad(); return draw(); }
+  if(a==="mod1") return modDo(b.getAttribute("data-id"), b.getAttribute("data-m"));
   if(a==="scope") return scopeSheet();
   if(a==="refresh"){ A.refreshCfg(function(){}); return load0(); }
   if(a==="wa") return contact("wa");

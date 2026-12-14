@@ -59,7 +59,7 @@ function req(method, path, body, opt, cb){ opt=opt||{}; var c=cfg(), x=new XMLHt
   if(opt.auth){ token(function(t){ if(!t) cb({err:"signin"}); else go(t); }); } else go(null);
 }
 function errName(j, st){ var m=j && (j.message||j.msg||j.error_description||j.error)||""; m=String(m);
-  var k=["tolong_money","rate","photos","price","limit_day","limit_live","duplicate","banned_words","renew_limit","limit_reveal","signin"].filter(function(n){ return m.indexOf(n)>=0; })[0];
+  var k=["tolong_money","rate","photos","price","limit_day","limit_live","duplicate","banned_words","renew_limit","limit_reveal","not_admin","signin"].filter(function(n){ return m.indexOf(n)>=0; })[0];
   return k || (st===413?"too_big":st===409?"duplicate":"server"); }
 
 // ---------- session ----------
@@ -120,6 +120,10 @@ function list(f, page, cb){ f=f||{}; page=page||0;
 function get(id, cb){ if(!live()) return cb(null, Local.get(id)); req("GET", "/rest/v1/listings?select="+SEL+"&id=eq."+q(id), null, {}, function(e, j){ cb(e, j && j[0]); }); }
 function mine(cb){ if(!live()) return cb(null, Local.mine()); var u=uid(); if(!u) return cb({err:"signin"}); req("GET", "/rest/v1/listings?select="+SEL+"&owner=eq."+q(u)+"&order=created_at.desc&limit=100", null, {auth:true}, cb); }
 function reveal(id, cb){ if(!signedIn()) return cb({err:"signin"}); if(!live()) return cb(null, Local.phone(id)); req("POST", "/rest/v1/rpc/reveal", {lid:id}, {auth:true}, cb); }
+// 0.9.11 moderation: only uids in public.admins pass these (the server checks; the app only hides the screen)
+function isAdmin(cb){ if(!live() || !signedIn() || (sess()||{}).preview) return cb(null, false); req("POST", "/rest/v1/rpc/pasar_is_admin", {}, {auth:true}, function(e, j){ cb(e, j===true); }); }
+function modList(cb){ req("POST", "/rest/v1/rpc/pasar_mod_list", {}, {auth:true}, function(e, j){ cb(e, j||[]); }); }
+function modAct(id, act, cb){ req("POST", "/rest/v1/rpc/pasar_mod_act", {lid:id, act:act}, {auth:true}, function(e){ if(e && e.msg){ if(/\bgone\b/.test(e.msg)) e.err="gone"; else if(/\bself\b/.test(e.msg)) e.err="self"; } cb(e, !e); }); }
 function report(id, reason, cb){ if(!signedIn()) return cb({err:"signin"}); if(!live()) return cb(null, true); req("POST", "/rest/v1/reports", {listing:id, reason:reason}, {auth:true, prefer:"return=minimal"}, function(e){ cb(e && e.status!==409?e:null, true); }); }
 function update(id, patch, cb){ if(!live()) return cb(null, Local.update(id, patch)); req("PATCH", "/rest/v1/listings?id=eq."+q(id), patch, {auth:true, prefer:"return=representation"}, function(e, j){ cb(e, j && j[0]); }); }
 function renew(it, cb){ if(!live()) return cb(null, Local.renew(it.id)); update(it.id, {expires_at:new Date(Date.now()+30*864e5).toISOString()}, cb); }
@@ -201,5 +205,5 @@ var Local=(function(){
 
 window.PasarApi={LIM:LIM, CATS:CATS, TREE:TREE, SECS:SECS, LICSUB:LICSUB, MONEY:MONEY, secOf:secOf, subsOf:subsOf, kindOf:kindOf, priceOf:priceOf, live:live, on:isOn, cfg:cfg, refreshCfg:refreshCfg, clen:clen, signedIn:signedIn, signIn:signIn, signOut:signOut, uid:uid, sess:sess,
   googleId:googleId, claims:claims, both:both, compress:compress, bytes:bytes, photoUrl:photoUrl,
-  list:list, get:get, mine:mine, reveal:reveal, report:report, update:update, renew:renew, remove:remove, post:post, check:check, deleteMe:deleteMe, WEB_CID:WEB_CID};
+  list:list, get:get, mine:mine, reveal:reveal, report:report, isAdmin:isAdmin, modList:modList, modAct:modAct, update:update, renew:renew, remove:remove, post:post, check:check, deleteMe:deleteMe, WEB_CID:WEB_CID};
 })();
