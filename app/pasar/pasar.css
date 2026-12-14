@@ -202,3 +202,5 @@
 .psModBody{font-size:13px;margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .psModRs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.psModRs span{font-size:12px;padding:3px 9px;border-radius:99px;border:1px dashed var(--line)}
 .psModAct{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.psModAct .btn{flex:1;min-width:90px}
+/* 0.9.12 Sign in with Apple: black button, white logo (Apple's style) */
+.psApple{display:flex;align-items:center;justify-content:center;gap:8px;background:#000;color:#fff;border:1px solid #444;margin-bottom:10px}

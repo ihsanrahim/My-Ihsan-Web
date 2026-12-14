@@ -40,6 +40,33 @@ function token(interactive){
     if(waiting.length > 1) return;
     try{ tc.requestAccessToken({prompt:interactive ? "select_account" : "", hint:EMAIL || undefined}); }catch(e){ var w = waiting; waiting = []; w.forEach(function(f){ f({err:"signin"}); }); } }); }); }
 
+// ---------- 0.9.12 Bazaar sign-in: a Google ID token from Google's own button (Identity Services, same web client ID) ----------
+// N.googleIdToken(id, clientId, interactive) answers with the "gid" event, like the Android app. Nothing is kept here: the
+// Bazaar session (Supabase) is kept by pasar/api.js. Only on a tap (interactive): a browser can't get an ID token silently.
+var gidBox = null;
+function gidClose(){ if(gidBox){ gidBox.remove(); gidBox = null; } }
+function googleIdToken(id, cid, interactive, en){
+  var done = false, end = function(r){ if(done) return; done = true; gidClose(); r.id = id; emit("gid", r); };
+  if(!interactive){ end({ok:false, err:"signin"}); return; }
+  loadGis().then(function(ok){ if(!ok || !(window.google && google.accounts && google.accounts.id)){ end({ok:false, err:"offline"}); return; }
+    gidClose();
+    google.accounts.id.initialize({client_id:cid || CFG.webClientId, auto_select:false, cancel_on_tap_outside:true,
+      callback:function(r){ var t = r && r.credential; if(!t){ end({ok:false, err:"signin"}); return; }
+        var em = ""; try{ var q = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); while(q.length % 4) q += "="; em = JSON.parse(decodeURIComponent(escape(atob(q)))).email || ""; }catch(e){}
+        end({ok:true, token:t, email:em}); }});
+    var b = gidBox = document.createElement("div"); b.id = "gidBox";
+    b.setAttribute("style", "position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px");
+    b.innerHTML = '<div role="dialog" aria-modal="true" style="background:#fff;color:#111;border-radius:18px;padding:20px 18px 14px;max-width:340px;width:100%;text-align:center;font:15px/1.45 system-ui,sans-serif">' +
+      '<b style="display:block;font-size:17px;margin-bottom:6px">' + (en ? "Sign in to Bazaar" : "Log masuk ke Pasar") + '</b>' +
+      '<p style="margin:0 0 14px;color:#555;font-size:13px">' + (en ? "Choose your Google account." : "Pilih akaun Google anda.") + '</p>' +
+      '<div id="gidBtn" style="display:flex;justify-content:center;min-height:44px"></div>' +
+      '<button id="gidNo" style="margin-top:12px;background:none;border:0;color:#555;font-size:14px;padding:8px 14px;cursor:pointer">' + (en ? "Cancel" : "Batal") + '</button></div>';
+    document.body.appendChild(b);
+    b.querySelector("#gidNo").onclick = function(){ end({ok:false, err:"cancel"}); };
+    b.onclick = function(e){ if(e.target === b) end({ok:false, err:"cancel"}); };
+    try{ google.accounts.id.renderButton(b.querySelector("#gidBtn"), {theme:"filled_black", size:"large", shape:"pill", text:"signin_with", locale:en ? "en" : "ms"}); }catch(e){ end({ok:false, err:"offline"}); }
+  }); }
+
 // ---------- notifications while the page is open ----------
 var NT = [];
 function schedule(timesJson, setJson){ NT.forEach(clearTimeout); NT = []; if(!("Notification" in window) || Notification.permission !== "granted") return;
@@ -65,6 +92,7 @@ function patch(N, A){ A = A || {};
   N.driveInvalidate = function(){ TOK = null; };
   N.driveSignOut = function(t){ try{ if(gis() && (t || TOK)) google.accounts.oauth2.revoke(t || TOK.t, function(){}); }catch(e){} TOK = null; };
   N.driveAccountName = function(){ return EMAIL; };
+  N.googleIdToken = function(id, cid, interactive){ googleIdToken(id, cid, interactive, !!(A.en && A.en())); };
   // location, GPS watch, compass
   N.getLocation = function(){ if(!navigator.geolocation){ emit("location", {error:"none"}); return; }
     navigator.geolocation.getCurrentPosition(function(p){ emit("location", {lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy}); }, function(e){ emit("location", {error:String(e && e.message || "denied")}); }, {enableHighAccuracy:false, timeout:15000, maximumAge:600000}); };

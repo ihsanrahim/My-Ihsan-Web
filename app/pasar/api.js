@@ -1,7 +1,8 @@
 /* My Ihsan · Pasar / Bazaar data layer (0.8.73). ES5, no supabase-js: plain REST over XHR. docs/plans/bazaar-pasar.md §A6.
    Settings come from remote config (version.json → pasar:{url,key,on,photos,approve}); until a project is set there, Pasar runs in
    PREVIEW: invented sample listings, and your own posts stay on this phone only (nothing is published).
-   Sign-in (Android): the Drive account's Google ID token (native googleIdToken, event "gid") → Supabase /auth/v1/token?grant_type=id_token. */
+   Sign-in: a Google ID token (N.googleIdToken, event "gid": Android = the Drive account, web = Google's button, iPhone = Google's page) or,
+   on iPhone, Sign in with Apple (N.appleIdToken, event "aid") → Supabase /auth/v1/token?grant_type=id_token. */
 (function(){
 "use strict";
 var CFG_K="ihsan_pasar_cfg", SESS_K="ihsan_pasar_sess", LOC_K="ihsan_pasar_local", WEB_CID="410824624710-f13segitsaabb16q3b88m53cmr1tk5kh.apps.googleusercontent.com";
@@ -68,28 +69,41 @@ function errName(j, st){ var m=j && (j.message||j.msg||j.error_description||j.er
 // 0.9.10 (owner: "account B only shows A's listing in My listings"): the session follows the phone's Google account; when the app switches account, the old one is dropped
 function phoneAcct(){ try{ var H=window.PSH, N=H && H.native() ? H.N() : null; return N && N.driveAccountName ? String(N.driveAccountName()||"") : null; }catch(e){ return null; } }
 function sess(){ var s=ld(SESS_K, null); if(s && s.preview && live()){ try{ localStorage.removeItem(SESS_K); }catch(e){} return null; }
-  if(s && !s.preview && s.email){ var a=phoneAcct(); if(a !== null && a.toLowerCase() !== String(s.email).toLowerCase()){ try{ localStorage.removeItem(SESS_K); }catch(e){} return null; } }
+  if(s && !s.preview && s.email && s.prov!=="apple"){ var a=phoneAcct(); if(a !== null && a.toLowerCase() !== String(s.email).toLowerCase()){ try{ localStorage.removeItem(SESS_K); }catch(e){} return null; } }
   return s; }
 function signedIn(){ var s=sess(); return !!(s && (s.preview || s.refresh_token)); }
 function token(cb){ var s=sess(); if(!s) return cb(null); if(s.preview) return cb("preview");
   if(s.expires_at*1000 > Date.now()+60000) return cb(s.access_token); refresh(function(ok){ cb(ok?sess().access_token:null); }); }
 function refresh(cb){ var s=sess(); if(!s || !s.refresh_token) return cb(false);
   req("POST", "/auth/v1/token?grant_type=refresh_token", {refresh_token:s.refresh_token}, {}, function(e, j){ if(e || !j || !j.access_token){ if(e && e.err!=="offline") sv(SESS_K, null); return cb(false); } keep(j); cb(true); }); }
-function keep(j){ sv(SESS_K, {access_token:j.access_token, refresh_token:j.refresh_token, expires_at:j.expires_at || Math.floor(Date.now()/1000)+(j.expires_in||3600), uid:j.user&&j.user.id, email:j.user&&j.user.email}); }
-// the Google ID token from the phone (Android only for now); cb(err, {token, email, claims})
+function keep(j, prov){ var o=ld(SESS_K, null)||{}; sv(SESS_K, {access_token:j.access_token, refresh_token:j.refresh_token, expires_at:j.expires_at || Math.floor(Date.now()/1000)+(j.expires_in||3600), uid:j.user&&j.user.id, email:j.user&&j.user.email, prov:prov||o.prov||"google"}); }
+// the Google ID token: Android (native, the Drive account), the web app (Google's own button, webbridge.js) and iPhone (ios-app/bridge.js)
+// all answer N.googleIdToken with the "gid" event; cb(err, {token, email, claims})
+function nat(){ var H=window.PSH; return H && H.N ? H.N() : null; }
 function googleId(interactive, cb){
-  var H=window.PSH, N=H && H.native() ? H.N() : null; if(!(N && N.googleIdToken)) return cb({err:"platform"});
+  var H=window.PSH, N=nat(); if(!(N && N.googleIdToken)) return cb({err:"platform"});
   var id="g"+Date.now(), h=function(r){ if(!r || r.id!==id) return; H.off("gid", h);
     if(!r.ok) return cb({err:r.err||"failed"}); cb(null, {token:r.token, email:r.email, claims:claims(r.token)}); };
   H.on("gid", h); N.googleIdToken(id, WEB_CID, !!interactive);
 }
+// 0.9.12 Sign in with Apple (iPhone / iPad only; App Store 4.8 asks for it next to Google). Apple puts sha256(nonce) in the token,
+// Supabase gets the raw nonce and checks it.
+function canApple(){ var N=nat(); return !!(N && N.appleIdToken); }
+function sha256hex(t, cb){ try{ crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function(b){ var a=new Uint8Array(b), o=""; for(var i=0;i<a.length;i++) o+=("0"+a[i].toString(16)).slice(-2); cb(o); }, function(){ cb(null); }); }catch(e){ cb(null); } }
+function appleId(cb){ var H=window.PSH, N=nat(); if(!(N && N.appleIdToken)) return cb({err:"platform"});
+  var raw="", a=new Uint8Array(24); try{ crypto.getRandomValues(a); }catch(e){} for(var i=0;i<a.length;i++) raw+=("0"+a[i].toString(16)).slice(-2);
+  sha256hex(raw, function(hash){ if(!hash) return cb({err:"platform"});
+    var id="a"+Date.now(), h=function(r){ if(!r || r.id!==id) return; H.off("aid", h); if(!r.ok) return cb({err:r.err||"failed"}); cb(null, {token:r.token, nonce:raw, email:r.email||""}); };
+    H.on("aid", h); N.appleIdToken(id, hash); }); }
 function claims(t){ try{ var p=String(t).split(".")[1].replace(/-/g,"+").replace(/_/g,"/"); while(p.length%4) p+="="; return JSON.parse(decodeURIComponent(escape(atob(p)))); }catch(e){ return null; } }
-function signIn(cb){
+function signIn(cb, prov){
   if(!live()){ sv(SESS_K, {preview:true, uid:"me", email:""}); return cb(null); }
+  if(prov==="apple") return appleId(function(e, g){ if(e) return cb(e);
+    req("POST", "/auth/v1/token?grant_type=id_token", {provider:"apple", id_token:g.token, nonce:g.nonce}, {}, function(e2, j){ if(e2 || !j || !j.access_token) return cb(e2||{err:"server"}); keep(j, "apple"); cb(null); }); });
   googleId(true, function(e, g){ if(e) return cb(e);
     var go=function(tok, again){ req("POST", "/auth/v1/token?grant_type=id_token", {provider:"google", id_token:tok}, {}, function(e2, j){
-      if(e2 || !j || !j.access_token){ var N2=window.PSH.N(); if(!again && N2 && N2.driveInvalidate){ N2.driveInvalidate(tok); googleId(true, function(e3, g2){ if(e3) cb(e3); else go(g2.token, true); }); return; } return cb(e2||{err:"server"}); }
-      keep(j); cb(null); }); };
+      if(e2 || !j || !j.access_token){ var N2=window.Native; if(!again && N2 && N2.driveInvalidate){ N2.driveInvalidate(tok); googleId(true, function(e3, g2){ if(e3) cb(e3); else go(g2.token, true); }); return; } return cb(e2||{err:"server"}); }
+      keep(j, "google"); cb(null); }); };
     go(g.token, false); });
 }
 function signOut(){ sv(SESS_K, null); }
@@ -204,6 +218,6 @@ var Local=(function(){
 })();
 
 window.PasarApi={LIM:LIM, CATS:CATS, TREE:TREE, SECS:SECS, LICSUB:LICSUB, MONEY:MONEY, secOf:secOf, subsOf:subsOf, kindOf:kindOf, priceOf:priceOf, live:live, on:isOn, cfg:cfg, refreshCfg:refreshCfg, clen:clen, signedIn:signedIn, signIn:signIn, signOut:signOut, uid:uid, sess:sess,
-  googleId:googleId, claims:claims, both:both, compress:compress, bytes:bytes, photoUrl:photoUrl,
+  googleId:googleId, canApple:canApple, claims:claims, both:both, compress:compress, bytes:bytes, photoUrl:photoUrl,
   list:list, get:get, mine:mine, reveal:reveal, report:report, isAdmin:isAdmin, modList:modList, modAct:modAct, update:update, renew:renew, remove:remove, post:post, check:check, deleteMe:deleteMe, WEB_CID:WEB_CID};
 })();
