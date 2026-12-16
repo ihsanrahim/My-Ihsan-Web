@@ -40,6 +40,18 @@ function token(interactive){
     if(waiting.length > 1) return;
     try{ tc.requestAccessToken({prompt:interactive ? "select_account" : "", hint:EMAIL || undefined}); }catch(e){ var w = waiting; waiting = []; w.forEach(function(f){ f({err:"signin"}); }); } }); }); }
 
+// ---------- 0.9.21 drive.file (the "My Ihsan" folder of receipts): its own token client, asked only when that setting is on ----------
+var TOKF = null, tcf = null, waitF = [];
+function tokenF(interactive){
+  if(TOKF && TOKF.exp > Date.now() + 60000) return Promise.resolve(TOKF);
+  if(!CFG.webClientId) return Promise.resolve({err:"config"});
+  return loadGis().then(function(ok){ if(!ok) return {err:"offline"}; return new Promise(function(done){ waitF.push(done);
+    if(!tcf) tcf = google.accounts.oauth2.initTokenClient({client_id:CFG.webClientId, scope:"https://www.googleapis.com/auth/drive.file", include_granted_scopes:true,
+      callback:function(r){ var w = waitF; waitF = []; if(r && r.access_token){ TOKF = {t:r.access_token, exp:Date.now() + (r.expires_in || 3600) * 1000}; w.forEach(function(f){ f(TOKF); }); } else w.forEach(function(f){ f({err:(r && r.error) || "consent"}); }); },
+      error_callback:function(e){ var w = waitF; waitF = []; w.forEach(function(f){ f({err:e && e.type === "popup_closed" ? "cancel" : "consent"}); }); }});
+    if(waitF.length > 1) return;
+    try{ tcf.requestAccessToken({prompt:interactive ? "consent" : "", hint:EMAIL || undefined}); }catch(e){ var w = waitF; waitF = []; w.forEach(function(f){ f({err:"consent"}); }); } }); }); }
+
 // ---------- 0.9.12 Bazaar sign-in: a Google ID token from Google's own button (Identity Services, same web client ID) ----------
 // N.googleIdToken(id, clientId, interactive) answers with the "gid" event, like the Android app. Nothing is kept here: the
 // Bazaar session (Supabase) is kept by pasar/api.js. Only on a tap (interactive): a browser can't get an ID token silently.
@@ -90,6 +102,7 @@ function patch(N, A){ A = A || {};
       function(){ emit("drive", {id:"signin", ok:true, token:t.t, exp:t.exp, email:""}); }); }); };
   N.driveToken = function(id, interactive){ token(!!interactive).then(function(t){ if(t.err) emit("drive", {id:id, ok:false, err:t.err === "config" ? "signin" : t.err}); else emit("drive", {id:id, ok:true, token:t.t, exp:t.exp, email:EMAIL}); }); };
   N.driveInvalidate = function(){ TOK = null; };
+  N.driveFileToken = function(id, interactive){ tokenF(!!interactive).then(function(t){ if(t.err) emit("drivef", {id:id, ok:false, err:t.err === "config" ? "signin" : t.err}); else emit("drivef", {id:id, ok:true, token:t.t, exp:t.exp, email:EMAIL}); }); };
   N.driveSignOut = function(t){ try{ if(gis() && (t || TOK)) google.accounts.oauth2.revoke(t || TOK.t, function(){}); }catch(e){} TOK = null; };
   N.driveAccountName = function(){ return EMAIL; };
   N.googleIdToken = function(id, cid, interactive){ googleIdToken(id, cid, interactive, !!(A.en && A.en())); };

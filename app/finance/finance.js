@@ -228,7 +228,7 @@ function zCalcBind(el){ var box=el.querySelector(".zcalc"); if(!box) return; var
 function zt(k){ for(var i=0;i<ZT.length;i++) if(ZT[i][0]===k) return ZT[i]; return ZT[ZT.length-1]; }
 function zYear(z){ return +String(z.d||"").slice(0,4)||new Date().getFullYear(); }
 function hYear(z){ try{ var h=H.hijri(pd(z.d)); return h?h.y:""; }catch(e){ return ""; } }
-function vZakat(el){
+function vZakat(el, sys){   /* 0.9.18: sys = shown inside the zakat system (finance/zakat.js), which has its own calculator, nisab and note */
   var yrs={}, cy=new Date().getFullYear(); yrs[cy]=0; D.zakat.forEach(function(z){ yrs[zYear(z)]=(yrs[zYear(z)]||0)+z.amt; });
   var ys=Object.keys(yrs).map(Number).sort(function(a,b){ return b-a; }); if(st.zy===null||ys.indexOf(st.zy)<0) st.zy=cy;
   var all=D.zakat.reduce(function(a,z){ return a+z.amt; },0), li=D.zakat.filter(function(z){ return zYear(z)===st.zy; }).sort(function(a,b){ return String(b.d).localeCompare(String(a.d)); });
@@ -236,15 +236,15 @@ function vZakat(el){
   var h='<div class="card fsum"><div><small>'+L2("Tahun ","Year ")+st.zy+'</small><b class="fpos">'+rm(yrs[st.zy]||0)+'</b></div><div><small>'+L2("Sepanjang masa","All time")+'</small><b>'+rm(all)+'</b></div></div>';
   h+='<div class="chips fseg">'+ys.map(function(y){ return '<button class="chip g3d'+(y===st.zy?" on":"")+'" data-zy="'+y+'">'+y+' <small>'+(yrs[y]?rm(yrs[y]).replace(CUR+" ",""):"–")+'</small></button>'; }).join("")+'</div>';
   h+='<button class="btn gold full g3d" id="fzAdd">＋ '+L2("Rekod bayaran zakat","Record a zakat payment")+'</button>';
-  if(zGen()) h+=zCalcHtml();
+  if(zGen() && !sys) h+=zCalcHtml();
   // 0.8.21 (Malaysia, phone only: Bank Negara's server does not allow browser calls): today's gold price and the nisab
-  if(!zGen() && window.Native && window.oaRun) h+='<div class="card zcBnm"><button class="btn alt full g3d" id="zcBnm">🏦 '+L2("Harga emas hari ini & nisab (Bank Negara)","Today's gold price & the nisab (Bank Negara)")+'</button><div class="small" id="zcBnmT"></div></div>';
+  if(!sys && !zGen() && window.Native && window.oaRun) h+='<div class="card zcBnm"><button class="btn alt full g3d" id="zcBnm">🏦 '+L2("Harga emas hari ini & nisab (Bank Negara)","Today's gold price & the nisab (Bank Negara)")+'</button><div class="small" id="zcBnmT"></div></div>';
   if(Object.keys(byT).length) h+='<div class="card"><h3>'+L2("Mengikut jenis","By type")+'</h3>'+Object.keys(byT).sort(function(a,b){ return byT[b]-byT[a]; }).map(function(k){ var t=zt(k); return '<div class="fzb"><span>'+t[1]+' '+L2(t[2],t[3])+'</span><b>'+rm(byT[k])+'</b><i style="width:'+Math.round(byT[k]*100/mx)+'%"></i></div>'; }).join("")+'</div>';
   h+=li.length?'<div class="card flist">'+li.map(function(z){ var t=zt(z.t); return '<button class="frow fbtn" data-zop="'+z.id+'">'+(z.th&&z.th[0]?'<img class="fth" src="'+z.th[0]+'" alt="">':'<span class="fic">'+t[1]+'</span>')+'<span class="fmain"><b>'+L2(t[2],t[3])+'</b><small>'+dstr(z.d)+(z.to?' · '+E(z.to):'')+(z.ref?' · #'+E(z.ref):'')+((z.ph||[]).length?' · 🧾 '+z.ph.length:'')+'</small></span><span class="famt fpos">'+rm(z.amt)+'</span></button>'; }).join("")+
       '<div class="ftot"><span>'+L2("Jumlah ","Total ")+st.zy+' ('+li.length+')</span><b>'+rm(yrs[st.zy]||0)+'</b></div></div><button class="btn alt full g3d" id="fzShare">📤 '+L2("Kongsi ringkasan tahun ini","Share this year's summary")+'</button>'
     :'<div class="card mut small">'+L2("Tiada rekod zakat untuk ","No zakat records for ")+st.zy+'. '+(zGen()?L2("Simpan resit sebagai bukti.","Keep the receipts as proof."):L2("Simpan resit untuk tuntutan rebat cukai pendapatan (LHDN).","Keep receipts to claim the income tax rebate (LHDN)."))+'</div>';
-  h+='<div class="card mut tiny">'+(zGen()?L2("Rekod bayaran dan kiraan umum. Untuk kes anda, rujuk pihak berkuasa zakat di negara anda.","Payment records and a general calculation. For your own case, ask the zakat authority in your country."):L2("Ini rekod bayaran sahaja, bukan kalkulator zakat. Untuk kiraan, rujuk pusat zakat negeri anda.","This is a payment record only, not a zakat calculator. For the amount due, ask your state zakat centre."))+'</div>';
-  h+=ayat(["9:103","2:43"]);
+  if(!sys) h+='<div class="card mut tiny">'+(zGen()?L2("Rekod bayaran dan kiraan umum. Untuk kes anda, rujuk pihak berkuasa zakat di negara anda.","Payment records and a general calculation. For your own case, ask the zakat authority in your country."):L2("Ini rekod bayaran sahaja, bukan kalkulator zakat. Untuk kiraan, rujuk pusat zakat negeri anda.","This is a payment record only, not a zakat calculator. For the amount due, ask your state zakat centre."))+'</div>';
+  if(!sys) h+=ayat(["9:103","2:43"]);
   el.innerHTML=h;
   el.querySelectorAll("[data-zy]").forEach(function(b){ b.onclick=function(){ st.zy=+b.getAttribute("data-zy"); draw(); }; }); zCalcBind(el);
   el.querySelector("#fzAdd").onclick=function(){ zEdit(null); };
@@ -296,11 +296,14 @@ function zOpen(id){
   var ov=H.showSheet(t[1]+" "+L2(t[2],t[3]), '<div class="card fsum"><div><small>'+dstr(z.d)+(hy?' · '+hy+'H':'')+'</small><b class="fpos">'+rm(z.amt)+'</b></div></div>'+
     '<div class="small">'+(z.to?L2("Dibayar kepada: ","Paid to: ")+E(z.to)+'<br>':'')+(z.ref?L2("No. resit: ","Receipt no.: ")+E(z.ref)+'<br>':'')+(z.note?E(z.note):'')+'</div>'+
     '<div class="fphv">'+(z.ph||[]).map(function(pid,i){ return '<img data-zpi="'+i+'" src="'+((z.th||[])[i]||"")+'" alt="">'; }).join("")+'</div>'+
+    /* 0.9.21: a small link to each receipt's copy in Google Drive › My Ihsan (Settings › Photos) */
+    (function(){ var g=(z.ph||[]).filter(function(pid){ var r=window.Att && Att.rec(pid); return r && r.gl; }); return g.length?'<div class="small">'+g.map(function(pid,i){ return '<a href="#" class="fzG" data-zg="'+E(pid)+'">↗ '+L2("Buka di Google Drive","Open in Google Drive")+(g.length>1?' '+(i+1):'')+'</a>'; }).join(" · ")+'</div>':''; })()+
     '<div class="btns" style="margin-top:10px"><button class="btn alt g3d" id="fzE">✎ '+L2("Ubah","Edit")+'</button><button class="btn alt g3d" id="fzX">🗑 '+L2("Padam","Delete")+'</button></div>');
   // load the full receipt images
   setTimeout(function(){ ov.querySelectorAll("[data-zpi]").forEach(function(im){ var pid=z.ph[+im.getAttribute("data-zpi")], d=imgGet(pid); if(d) im.src=d; im.onclick=function(){ if(!d && window.Att && Att.rec(pid)){ Att.view(pid, {del:false}); return; } zFull(im.src); }; }); }, 30);
+  ov.querySelectorAll("[data-zg]").forEach(function(b){ b.onclick=function(e){ e.preventDefault(); var r=Att.rec(b.getAttribute("data-zg")); if(r && r.gl) Att.open(r.gl); }; });
   ov.querySelector("#fzE").onclick=function(){ zEdit(id); };
-  ov.querySelector("#fzX").onclick=function(){ if(!confirm(L2("Padam rekod zakat ini dan resitnya?","Delete this zakat record and its receipts?"))) return; (z.ph||[]).forEach(imgDel); D.zakat=D.zakat.filter(function(y){ return y.id!==id; }); sv(); H.closeOverlay(); draw(); };
+  ov.querySelector("#fzX").onclick=function(){ if(!confirm(L2("Padam rekod zakat ini dan resitnya?","Delete this zakat record and its receipts?")+((z.ph||[]).some(function(pid){ return window.Att && Att.rec(pid) && Att.rec(pid).g; })?" "+L2("Salinan dalam Google Drive juga dipadam.","Their Google Drive copies are deleted too."):""))) return; (z.ph||[]).forEach(imgDel); D.zakat=D.zakat.filter(function(y){ return y.id!==id; }); sv(); H.closeOverlay(); draw(); };
 }
 function zFull(src){ if(window.IbView){ IbView(src); return; } var d=document.createElement("div"); d.className="fzfull"; d.innerHTML='<img src="'+src+'" alt=""><button>✕</button>'; d.onclick=function(){ d.remove(); }; document.body.appendChild(d); }
 
@@ -308,7 +311,7 @@ function zFull(src){ if(window.IbView){ IbView(src); return; } var d=document.cr
 var host=null;
 function draw(){ if(!host || !document.body.contains(host)) return; var y=document.getElementById("view").scrollTop; render(host); document.getElementById("view").scrollTop=y; }
 function render(el){ ld(); try{ attMig(); }catch(e){} var f={hutang:vHutang, komitmen:vKomitmen, zakat:vZakat}[pg]; if(window.FinMore && FinMore[pg]) f=function(e){ FinMore[pg](e, api()); }; (f||vHutang)(el); }
-function api(){ return {H:H, D:D, sv:sv, draw:draw, rm:rm, num:num, uid:uid, ymd:ymd, pd:pd, dstr:dstr, fld:fld, seg:seg, share:share, byId:byId, today:today, days:days, ayat:ayat, AY:AY, st:st}; }
+function api(){ return {H:H, D:D, sv:sv, draw:draw, rm:rm, num:num, uid:uid, ymd:ymd, pd:pd, dstr:dstr, fld:fld, seg:seg, share:share, byId:byId, today:today, days:days, ayat:ayat, AY:AY, st:st, zLog:function(e){ vZakat(e, 1); }, zEdit:zEdit, zOpen:zOpen}; }
 window.FinView=function(el, page, h){ H=h; L2=h.L2x; E=h.esc; if(h.cur) CUR=h.cur(); /* 0.6.3: RM in Malaysia, the local currency abroad or in Arabic */ pg=page||"hutang"; host=el; el.classList.add("finv"); render(el); };
 window.FinUI={fld:function(){ return fld.apply(null,arguments); }, seg:function(){ return seg.apply(null,arguments); }, ayat:function(r,x){ return ayat(r,x); }, AY:AY, setH:function(h){ if(!H){ H=h; L2=h.L2x; E=h.esc; } }};
 window.FinView.data=function(h){ H=H||h; L2=L2||h.L2x; E=E||h.esc; ld(); return D; };

@@ -4,7 +4,7 @@
 (function(){
 "use strict";
 var H=window.PSH, A=window.PasarApi, ST={scr:"browse", stack:[], f:{sec:"goods", scope:"zone", cat:"all", sub:"", q:""}, items:[], page:0, more:true, busy:false, cur:null, draft:null, mineTab:"active"};
-var COLS_K="ihsan_pasar_cols", HRULES_K="ihsan_pasar_hrules", SAVED_K="ihsan_pasar_saved", BLOCK_K="ihsan_pasar_block", TERMS_K="ihsan_pasar_terms", PHONE_K="ihsan_pasar_phone", DRAFT_K="ihsan_pasar_draft";
+var COLS_K="ihsan_pasar_cols", HRULES_K="ihsan_pasar_hrules2", SAVED_K="ihsan_pasar_saved", BLOCK_K="ihsan_pasar_block", TERMS_K="ihsan_pasar_terms2", PHONE_K="ihsan_pasar_phone", NAME_K="ihsan_pasar_name", DRAFT_K="ihsan_pasar_draft";
 function L(ms, en){ return L2x(ms, en); }
 function E(s){ return H.esc(s); }
 function ld(k, d){ return H.load(k, d); }
@@ -99,10 +99,15 @@ function nm(c){ if(c==="bike" && arguments[1]==="hantar") c="moto_r"; var r=NM[c
 function catName(c, sec){ return nm(c, sec||A.secOf(c)); }
 function secOf(it){ return it && it.section || "goods"; }
 function cols(){ var n=+ld(COLS_K, 3); return n>=2 && n<=5 ? n : 3; }
-// a starting rate card per vehicle (the rider changes it; My Ihsan never sets fares)
-var RDEF={cycle:{base:3,inc:2,perkm:1,helper:0,max:10}, bike:{base:5,inc:3,perkm:1,helper:0,max:40}, car:{base:10,inc:5,perkm:1.5,helper:0,max:60}, suv:{base:15,inc:5,perkm:1.8,helper:15,max:80}, pickup:{base:30,inc:5,perkm:2,helper:20,max:80}, van:{base:40,inc:5,perkm:2,helper:20,max:80}, lorry:{base:150,inc:10,perkm:4,helper:30,max:150}};
+// 0.9.23 (safe launch): no starting rate card and no trip estimate. The rider types their own rates; My Ihsan never prices a trip.
 var LICS=[["B2","B2 (motosikal ≤ 250 cc)","B2 (motorcycle ≤ 250 cc)"],["B","B (motosikal)","B (motorcycle)"],["D","D (kereta / van)","D (car / van)"],["E","E (lori)","E (lorry)"],["GDL","GDL (barang)","GDL (goods)"]];
-function est(r, km, hp){ km=+km||0; hp=+hp||0; if(!r || km>+r.max) return null; var v=(+r.base||0)+Math.max(0, km-(+r.inc||0))*(+r.perkm||0)+hp*(+r.helper||0); return [Math.max(0, Math.floor(v*0.9)), Math.ceil(v*1.15)]; }
+var BANNER=["My Ihsan ialah papan notis percuma. Kami tidak mengatur, menetapkan harga atau membayar penghantaran. Berurusan terus dengan penghantar, yang bertanggungjawab ke atas lesen dan insurans mereka sendiri.","My Ihsan is a free noticeboard. We do not arrange, price or pay for deliveries. Deal directly with the rider, who is responsible for their own licences and insurance."];
+var DECLT={reg:["Kenderaan saya didaftarkan untuk kegunaan komersial / barang","My vehicle is registered for commercial / goods use"],apad:["Saya ada permit pengangkutan barang APAD yang sah","I hold a valid APAD goods carrier permit"],ins:["Insurans saya meliputi penghantaran komersial","My insurance covers commercial deliveries"],goods:["Barang sahaja. Saya tidak membawa penumpang","Goods only. I don't carry passengers"]};
+var BANLIST=["Ubat (preskripsi, ubat kuat, insulin)","Medicines (prescription, sex pills, insulin)","Vape, rokok, tembakau, shisha","Vapes, cigarettes, tobacco, shisha","Senjata, peluru, airsoft, semburan lada","Weapons, bullets, airsoft, pepper spray","Arak, babi, judi, dadah","Alcohol, pork, gambling, drugs","Haiwan peliharaan yang perlu permit dan hidupan liar","Pets that need a permit, and wildlife","Barang tiruan, IC atau lesen palsu","Counterfeits, fake IC or licences"];
+function banList(){ var o=[]; for(var i=0;i<BANLIST.length;i+=2) o.push('<li>'+L(BANLIST[i],BANLIST[i+1])+'</li>'); return '<ul class="psBanL">'+o.join("")+'</ul>'; }
+var US="myihsan.app@gmail.com";
+var STN={JHR:"Johor",KDH:"Kedah",KTN:"Kelantan",MLK:"Melaka",NGS:"Negeri Sembilan",NSN:"Negeri Sembilan",PHG:"Pahang",PRK:"Perak",PLS:"Perlis",PNG:"Pulau Pinang",SBH:"Sabah",SWK:"Sarawak",SGR:"Selangor",TRG:"Terengganu",WLY:"W.P.",KUL:"Kuala Lumpur",PJY:"Putrajaya",LBN:"Labuan"};
+function stName(c){ return STN[String(c||"").toUpperCase()]||String(c||""); }
 
 // ---------- where am I (prayer data only, never GPS) ----------
 function here(){ return H.here(); }
@@ -121,6 +126,7 @@ function errText(e){ var k=e && e.err; return ({signin:L("Sila log masuk dahulu.
   renew_limit:L("Iklan ini sudah diperbaharui 3 kali.","This listing was renewed 3 times already."), limit_reveal:L("Had 30 nombor sehari dicapai.","You've reached 30 numbers today."),
   platform:L("Log masuk tidak tersedia di sini. Kemas kini aplikasi dan cuba lagi.","Sign-in isn't available here. Update the app and try again."), noapple:L("Log masuk dengan Apple belum sedia dalam versi ini. Guna Google.","Sign in with Apple isn't ready in this version. Use Google."),
   title:L("Tajuk 3 hingga 60 aksara.","Title: 3 to 60 characters."), body:L("Teks paling banyak 200 aksara.","Text: 200 characters at most."), price:L("Harga tidak sah.","That price isn't valid."), section:L("Pilih bahagian.","Choose a section."), cat:L("Pilih kategori.","Choose a category."), sub:L("Pilih jenis.","Choose a type."),
+  passenger:L("Hantar untuk barang sahaja. Tawaran tumpang atau penumpang tidak dibenarkan.","Hantar is for goods only. Rides and passenger offers aren't allowed."), decl:L("Kereta dan SUV: tandakan keempat-empat pengakuan dahulu.","Car and SUV: tick all four declarations first."), halal:L("Jangan tulis \"halal\" kecuali makanan ini ada sijil halal JAKIM. Tandakan kotak sijil, atau buang perkataan itu.","Don't write \"halal\" unless this food has a JAKIM halal certificate. Tick the certificate box, or remove the word."), seller:L("Nama penjual: 2 hingga 40 aksara.","Seller name: 2 to 40 characters."),
   lic:L("Servis ini perlu lesen atau sijil. Tandakan pengakuan anda.","This service needs a licence or certificate. Tick your declaration."), rate:L("Semak kad kadar: tambang asas, km dan had jarak.","Check the rate card: base fare, km and distance limit."),
   tolong_money:L("Tolong adalah bantuan percuma: jangan sebut harga, bayaran atau upah.","Tolong is free help: no prices, payment or fees."), phone:L("Nombor telefon tidak sah.","That phone number isn't valid."), zone:L("Pilih zon waktu solat dahulu.","Choose your prayer zone first."), not_admin:L("Akaun ini bukan moderator.","This account isn't a moderator."), gone:L("Iklan ini sudah tiada.","This listing is gone."), self:L("Anda tidak boleh menyekat diri sendiri.","You can't ban yourself.")}[k]) || (L("Ada masalah. Cuba lagi.","Something went wrong. Try again.")+(e && e.status?" ("+e.status+(e.where?" · "+e.where:"")+(e.msg?" · "+e.msg:"")+")":"")); }   // 0.8.79: unknown errors show the server's short reason, so a screenshot tells what failed
 
@@ -154,7 +160,7 @@ function vBrowse(){ var h=here(), s=ST.f, hn=s.sec==="hantar", subs=s.cat && s.c
     '<div class="psSearch"><label>'+ic("search",17)+'<input id="psQ" type="search" enterkeyhint="search" maxlength="40" placeholder="'+(hn?L("Cari penghantar","Search riders"):s.sec==="services"?L("Cari servis","Search services"):L("Cari barang","Search items"))+'" value="'+E(s.q)+'"></label><button class="psScope" data-a="scope">'+ic("pin",15)+'<span>'+scopeTxt+'</span> ▾</button></div>'+
     '<div class="psCats">'+chips(s.sec).map(function(c){ return '<button class="psCat'+(s.cat===c[0]?' on':'')+'" data-cat="'+c[0]+'">'+ic(c[1]||c[0],15)+'<span>'+nm(c[0], s.sec)+'</span></button>'; }).join("")+'</div>'+
     (subs.length?'<div class="psSubs">'+[""].concat(subs).map(function(k){ return '<button class="psSub'+(s.sub===k?' on':'')+'" data-sub="'+k+'">'+(k?nm(k):L("Semua","All"))+'</button>'; }).join("")+'</div>':'')+
-    '<div class="psBody" id="psScroll">'+(hn?'<button class="psRule" data-a="hrules">'+ic("info",15)+'<span>'+L("Cara Hantar berfungsi: direktori sahaja, harga dipersetujui sendiri","How Hantar works: a directory only, you agree the price yourselves")+'</span> ›</button>':'')+
+    '<div class="psBody" id="psScroll">'+(hn?'<div class="psBan">'+ic("info",15)+'<span>'+L(BANNER[0],BANNER[1])+'</span></div><button class="psRule" data-a="hrules">'+ic("info",15)+'<span>'+L("Cara Hantar berfungsi: direktori sahaja, harga dipersetujui sendiri","How Hantar works: a directory only, you agree the price yourselves")+'</span> ›</button>':'')+
     '<div class="psRow"><b>'+(hn?L("Penghantar & Tolong berdekatan","Riders & Tolong near you"):L("Terkini berdekatan","Fresh near you"))+'</b> <span class="mut">· '+ST.items.length+(ST.more?'+':'')+'</span><button class="psMini" data-a="refresh" aria-label="'+L("Muat semula","Refresh")+'">'+ic("refresh",14)+'</button></div>';
   var bl=blocked(), its=ST.items.filter(function(it){ return bl.indexOf(it.owner)<0; });
   if(!its.length && !ST.busy) x+='<div class="psEmpty">'+ic(hn?"hantar":"gift",64)+'<h3>'+L("Belum ada iklan di sini","Nothing here yet")+'</h3><p>'+(hn?L("Daftar sebagai penghantar dengan kad kadar anda sendiri, atau tawarkan Tolong percuma kepada jiran.","List yourself as a rider with your own rate card, or offer free Tolong to neighbours."):L("Jadilah yang pertama: beri sesuatu percuma, jual barang terpakai atau iklankan servis anda.","Be the first: give something away, sell something you don't use or list your service."))+'</p><button class="btn gold" data-a="post">⊕ '+L("Iklan","Post")+'</button></div>';
@@ -188,15 +194,17 @@ function vListing(){ var it=ST.cur; if(!it) return head(L("Iklan","Listing"))+'<
     '<div class="psLB">'+priceChip(it)+(it.status==="sold"?' <span class="psPc sold">'+(it.kind==="free"?L("SUDAH DIBERI","GIVEN"):it.kind==="service"?L("DITUTUP","CLOSED"):L("SUDAH DIJUAL","SOLD"))+'</span>':'')+
     (it.sub?' <span class="psPc sub">'+E(nm(it.sub))+'</span>':'')+
     '<h2>'+E(it.title)+'</h2><div class="psMeta">'+ic("pin",12)+'<span>'+E(it.town)+' · '+E(it.zone||"")+' · '+age(it.created_at)+'</span></div>'+
+    '<div class="psSeller">'+(hn?L("Penghantar","Rider"):L("Penjual","Seller"))+': <b>'+E(it.seller||L("(tiada nama)","(no name)"))+'</b>'+(it.state?' · '+E(stName(it.state)):'')+'</div>'+
     (it.body?'<p class="psTxt">'+E(it.body)+'</p>':'')+
     (sec==="services"?svcInfo(it):'')+(hn && !tol?rateCard(it):'')+
     (tol?'<div class="psNote">'+ic("tolong",14)+' '+L("Tolong ialah bantuan percuma antara jiran. Tiada bayaran, tiada upah.","Tolong is free help between neighbours. No payment, no fee.")+'</div>':'')+
-    (it.cat==="food"?'<div class="psNote">'+(it.halal_own?'✓ '+L("Bahan halal (kenyataan penjual sendiri).","Halal ingredients (the seller's own statement).")+' ':'')+L("Tidak disahkan oleh My Ihsan.","Not certified by My Ihsan.")+'</div>':'')+
+    (it.cat==="food"?'<div class="psNote">'+(it.halal_own?'✓ '+L("Penjual menyatakan makanan ini ada sijil halal JAKIM.","The seller says this food has a JAKIM halal certificate.")+' ':L("Tiada sijil halal dinyatakan.","No halal certificate stated.")+' ')+L("Tidak disemak oleh My Ihsan. Tanya penjual untuk melihat sijil.","Not checked by My Ihsan. Ask the seller to show the certificate.")+'</div>':'')+
     (it.cat==="books"?'<div class="psNote">'+L("Mushaf: kendalikan dengan hormat semasa serah terima.","Mushaf: please handle it with respect when handing over.")+'</div>':'')+
     (mine?'<div class="btns"><button class="btn alt" data-a="mine">'+ic("list",16)+' '+L("Urus dalam Iklan saya","Manage in My listings")+'</button></div>':
     '<div class="psCta"><button class="psWa" data-a="wa">'+ic("wa",20)+'WhatsApp</button><button class="psCall" data-a="call">'+ic("call",18)+L("Telefon","Call")+'</button></div>'+
-    '<div class="psSafe">'+ic("shield",15)+'<span>'+(hn?L("My Ihsan tidak memadankan kerja, menetapkan tambang, menerima bayaran atau menjejak. Setuju harga terus dengan penghantar sebelum bergerak.","My Ihsan doesn't match jobs, set fares, take payment or track anyone. Agree the price with the rider before the trip."):L("Berjumpa di tempat awam. Jangan bayar deposit kepada orang yang tidak dikenali.","Meet in a public place. Never pay a deposit to a stranger."))+'</span></div>'+
+    '<div class="psSafe">'+ic("shield",15)+'<span>'+(hn?L(BANNER[0],BANNER[1]):L("Berjumpa di tempat awam. Jangan bayar deposit kepada orang yang tidak dikenali.","Meet in a public place. Never pay a deposit to a stranger."))+'</span></div>'+
     '<div class="psActs"><button data-a="report">'+ic("flag",15)+L("Lapor","Report")+'</button><button data-a="block">'+ic("block",15)+L("Sekat pengiklan","Block poster")+'</button><button data-a="share">'+ic("share",15)+L("Kongsi","Share")+'</button></div>')+
+    '<div class="psUs"><a href="mailto:'+US+'" data-a="mailus">'+L("Hubungi My Ihsan","Contact My Ihsan")+'</a> · '+US+'</div>'+
     '</div></div>';
   return x; }
 function svcInfo(it){ var xt=it.extra||{}, ar={zone:L("Zon saya","My zone"), state:L("Seluruh negeri","Whole state"), online:L("Dalam talian","Online")}[xt.area]||"";
@@ -209,16 +217,11 @@ function rateCard(it){ var xt=it.extra||{}, r=xt.rate||{};
     '<div><span>'+L("Tambang asas","Base fare")+'</span><b>RM '+fmtP(r.base||0)+' · '+E(String(r.inc||0))+' km '+L("pertama","included")+'</b></div>'+
     '<div><span>'+L("Seterusnya","Then")+'</span><b>RM '+fmtP(r.perkm||0)+' / km</b></div>'+(+r.helper?'<div><span>'+L("Pembantu","Helper")+'</span><b>RM '+fmtP(r.helper)+' '+L("seorang","each")+'</b></div>':'')+
     '<div><span>'+L("Jarak maksimum","Max distance")+'</span><b>'+E(String(r.max||0))+' km</b></div></div>'+
-    '<div class="psEstB"><b>'+L("Anggar perjalanan anda","Estimate your trip")+'</b><div class="psF2"><label class="psF">'+L("Jarak (km)","Distance (km)")+'<input id="psKm" inputmode="decimal" maxlength="5" placeholder="8"></label>'+
-    (+r.helper?'<label class="psF">'+L("Pembantu","Helpers")+'<input id="psHp" inputmode="numeric" maxlength="1" placeholder="0"></label>':'')+'</div>'+
-    '<div id="psEst" class="psEst">'+L("Masukkan jarak untuk anggaran.","Enter the distance for an estimate.")+'</div>'+
-    '<button class="psRule" data-a="maps">'+ic("map",15)+'<span>'+L("Semak jarak di Maps","Check the distance in Maps")+'</span> ›</button>'+
-    '<small class="mut">'+L("Anggaran daripada kad kadar penghantar sahaja (−10% hingga +15%). Harga sebenar dipersetujui antara anda dan penghantar.","Only an estimate from the rider's own rate card (−10% to +15%). The real price is agreed between you and the rider.")+'</small></div>'; }
-function estShow(){ var el=page(), o=el.querySelector("#psEst"), it=ST.cur; if(!o || !it) return; var km=(el.querySelector("#psKm")||{}).value, hp=(el.querySelector("#psHp")||{}).value||0;
-  if(!km || !(+km>0)){ o.textContent=L("Masukkan jarak untuk anggaran.","Enter the distance for an estimate."); o.className="psEst"; return; }
-  var e=est((it.extra||{}).rate, km, hp); if(!e){ o.textContent=L("Terlalu jauh untuk penghantar ini.","Too far for this rider."); o.className="psEst far"; return; }
-  o.innerHTML=L("Anggaran","Estimate")+' <b>RM '+e[0]+' – '+e[1]+'</b>'; o.className="psEst ok"; }
-function contact(how){ var it=ST.cur; if(!it) return; var sec=secOf(it), km=(page().querySelector("#psKm")||{}).value;
+    (DECLV_().indexOf(it.cat)>=0?'<div class="psInfo psDecl"><div><span>'+L("Pengakuan penghantar","Rider's declarations")+'</span><b>'+DECLK().map(function(k){ return ((xt.decl||{})[k]?'✓ ':'✕ ')+E(L(DECLT[k][0],DECLT[k][1])); }).join("<br>")+'</b></div></div>':'')+
+    '<small class="mut">'+L("Kadar ditulis oleh penghantar sendiri. My Ihsan tidak mengira atau menyemak harga.","Rates are written by the rider. My Ihsan doesn't calculate or check prices.")+'</small>'; }
+function DECLK(){ return A.DECL||["reg","apad","ins","goods"]; }
+function DECLV_(){ return A.DECLV||["car","suv"]; }
+function contact(how){ var it=ST.cur; if(!it) return; var sec=secOf(it), km="";
   needSign(function(){ A.reveal(it.id, function(e, ph){ if(e) return toast(errText(e)); if(!ph) return toast(L("Pengiklan tidak meletakkan nombor.","The poster didn't leave a number."));
     if(how==="call"){ N_().openUrl("tel:+"+waNum(ph)); return; }
     var msg=sec==="services"?L("Assalamualaikum, saya ingin bertanya tentang servis anda '"+it.title+"' di My Ihsan Pasar…","Assalamualaikum, I'd like to ask about your service '"+it.title+"' on My Ihsan Bazaar…"):
@@ -227,11 +230,15 @@ function contact(how){ var it=ST.cur; if(!it) return; var sec=secOf(it), km=(pag
       L("Assalamualaikum, tentang iklan anda '"+it.title+"' di My Ihsan Pasar…","Assalamualaikum, about your listing '"+it.title+"' on My Ihsan Bazaar…");
     sheet(L("Hantar di WhatsApp","Send on WhatsApp"), '<div class="psWaMsg"><textarea id="psWaT" rows="5" maxlength="400">'+E(msg)+'</textarea></div><div class="mut tiny">'+L("Nombor: ","Number: ")+'+'+E(waNum(ph))+'</div><button class="btn gold full" id="psWaGo" style="margin-top:10px">'+ic("wa",18)+' '+L("Buka WhatsApp","Open WhatsApp")+'</button>', function(sh){
       sh.querySelector("#psWaGo").onclick=function(){ var t=sh.querySelector("#psWaT").value; N_().openUrl("https://wa.me/"+waNum(ph)+"?text="+encodeURIComponent(t)); closeSheet(); }; }); }); }); }
-function hRules(cb){ var T=[["My Ihsan hanya direktori. Kami tidak memadankan kerja, menetapkan tambang, menerima bayaran atau menjejak sesiapa.","My Ihsan is only a directory. We don't match jobs, set fares, take payment or track anyone."],
-    ["Penghantar menetapkan kad kadar sendiri. Harga sebenar dipersetujui terus antara pelanggan dan penghantar.","Riders set their own rate cards. The real price is agreed directly between customer and rider."],
-    ["Penghantar: basikal, motosikal, kereta, SUV, van, pikap atau lori. Anda sendiri bertanggungjawab ke atas lesen, insurans dan permit yang sah (cth. GDL untuk kenderaan barang).","Riders: bicycle, motorcycle, car, SUV, van, pickup or lorry. You are responsible for your own valid licence, insurance and permits (e.g. GDL for goods vehicles)."],
+// 0.9.23 (safe launch): goods only, no passengers; cars and SUVs only with 4 declarations; the noticeboard banner first
+function hRules(cb){ var T=[BANNER,
+    ["My Ihsan hanya direktori. Kami tidak memadankan kerja, menetapkan tambang, menerima bayaran atau menjejak sesiapa.","My Ihsan is only a directory. We don't match jobs, set fares, take payment or track anyone."],
+    ["Penghantar menulis kad kadar sendiri. Harga sebenar dipersetujui terus antara pelanggan dan penghantar.","Riders write their own rate cards. The real price is agreed directly between customer and rider."],
+    ["BARANG SAHAJA. Tiada penumpang, tiada tumpang, tiada e-hailing. Iklan yang menawarkan tumpang ditolak.","GOODS ONLY. No passengers, no lifts, no e-hailing. Posts offering rides are refused."],
+    ["Kereta dan SUV hanya dengan 4 pengakuan: pendaftaran komersial, permit barang APAD, insurans penghantaran komersial dan barang sahaja.","Cars and SUVs only with 4 declarations: commercial registration, APAD goods permit, commercial delivery insurance and goods only."],
+    ["Anda sendiri bertanggungjawab ke atas lesen, insurans dan permit yang sah (cth. GDL untuk kenderaan barang).","You are responsible for your own valid licence, insurance and permits (e.g. GDL for goods vehicles)."],
     ["Tolong ialah bantuan percuma tanpa bayaran atau upah.","Tolong is free help with no payment or fee."],
-    ["Tiada barang larangan, tiada penumpang. Laporkan penipuan dengan butang Lapor.","No banned goods, no passengers. Report scams with the Report button."]];
+    ["Tiada barang larangan. Laporkan penipuan dengan butang Lapor.","No banned goods. Report scams with the Report button."]];
   sheet(L("Cara Hantar berfungsi","How Hantar works"), '<ol class="psTerms">'+T.map(function(t){ return '<li>'+L(t[0],t[1])+'</li>'; }).join("")+'</ol><button class="btn gold full" id="psHok">'+(cb?L("Saya faham","I understand"):"OK")+'</button>', function(sh){ sh.querySelector("#psHok").onclick=function(){ save(HRULES_K, Date.now()); closeSheet(); if(cb) cb(); }; }); }
 
 // ---------- report / block ----------
@@ -260,20 +267,33 @@ function needSign(cb){ if(A.signedIn()) return cb();
         closeSheet(); cb(); }, prov); };
     sh.querySelector("#psSi").onclick=function(){ go(this, GL, "google"); };
     var sa=sh.querySelector("#psSa"); if(sa) sa.onclick=function(){ go(this, AL, "apple"); }; }); }
+// 0.9.23 (safe launch): short Terms of use, the prohibited list and an 18+ confirmation, accepted once before the first post
 function needTerms(cb){ if(ld(TERMS_K, 0)) return cb();
-  var T=[["Hanya barang dan servis yang halal dan sah di Malaysia.","Only halal items and services that are legal in Malaysia."],["Tiada arak, babi, judi, dadah, senjata, barang tiruan, ubat preskripsi atau hidupan liar.","No alcohol, pork, gambling, drugs, weapons, counterfeits, prescription medicine or wildlife."],["My Ihsan hanya menyenaraikan. Urusan jual beli antara anda dan pembeli.","My Ihsan only lists. Deals are between you and the buyer."],["Iklan anda awam: sesiapa boleh melihatnya. Jangan tulis alamat rumah.","Your listing is public: anyone can see it. Don't write your home address."],["Iklan yang dilaporkan boleh dibuang dan akaun boleh disekat.","Reported listings can be removed and accounts can be banned."]];
-  sheet(L("Peraturan Pasar","Pasar rules"), '<ol class="psTerms">'+T.map(function(t){ return '<li>'+L(t[0],t[1])+'</li>'; }).join("")+'</ol><button class="btn gold full" id="psTok">'+L("Saya setuju","I agree")+'</button>', function(sh){ sh.querySelector("#psTok").onclick=function(){ save(TERMS_K, Date.now()); closeSheet(); cb(); }; }); }
+  var T=[["My Ihsan ialah papan notis percuma. Kami hanya memaparkan iklan; kami bukan penjual, pembeli, penghantar atau ejen, dan tidak menerima bayaran.","My Ihsan is a free noticeboard. We only show listings; we are not the seller, buyer, rider or agent, and we take no payment."],
+    ["Urusan jual beli, harga, penghantaran dan bayaran adalah antara anda dan pihak lain sahaja. Anda bertanggungjawab ke atas iklan anda, lesen, permit dan insurans anda.","Deals, prices, delivery and payment are only between you and the other person. You are responsible for your listing, licences, permits and insurance."],
+    ["Hanya barang dan servis yang halal dan sah di Malaysia. Jangan tulis \"halal\" untuk makanan kecuali ada sijil halal JAKIM.","Only halal items and services that are legal in Malaysia. Don't write \"halal\" for food unless it has a JAKIM halal certificate."],
+    ["Iklan anda awam. Nama penjual dan negeri dipaparkan; nombor anda hanya untuk pengguna log masuk. Jangan tulis alamat rumah.","Your listing is public. Your seller name and state are shown; your number only to signed-in users. Don't write your home address."],
+    ["Kami menyimpan rekod teks setiap iklan (tajuk, penjual, tarikh, harga, tanpa gambar) selama 3 tahun seperti dikehendaki undang-undang perdagangan elektronik, kemudian memadamnya.","We keep a text record of every listing (title, seller, date, price, no photos) for 3 years as e-commerce law requires, then delete it."],
+    ["Iklan yang dilaporkan boleh dibuang dan akaun boleh disekat. Aduan: "+US,"Reported listings can be removed and accounts can be banned. Complaints: "+US]];
+  sheet(L("Terma penggunaan Pasar","Pasar terms of use"), '<ol class="psTerms">'+T.map(function(t){ return '<li>'+L(t[0],t[1])+'</li>'; }).join("")+'</ol>'+
+    '<div class="psBanH">'+L("Tidak dibenarkan","Not allowed")+'</div>'+banList()+
+    '<label class="psChk"><input type="checkbox" id="psT18"><span>'+L("Saya berumur 18 tahun atau lebih","I am 18 or older")+'</span></label>'+
+    '<label class="psChk"><input type="checkbox" id="psTag"><span>'+L("Saya bersetuju dengan terma ini","I agree to these terms")+'</span></label>'+
+    '<button class="btn gold full" id="psTok" disabled>'+L("Saya setuju","I agree")+'</button>', function(sh){
+      var a=sh.querySelector("#psT18"), b=sh.querySelector("#psTag"), ok=sh.querySelector("#psTok"), up=function(){ ok.disabled=!(a.checked && b.checked); };
+      a.onchange=up; b.onchange=up;
+      ok.onclick=function(){ if(!(a.checked && b.checked)) return; save(TERMS_K, {at:Date.now(), adult:true, v:2}); closeSheet(); cb(); }; }); }
 
 // ---------- post: one compact screen (0.8.78 owner: 3 photos in a row, details under them, Preview + Post) ----------
-function fresh(sec){ return {section:sec||"goods", cat:"", sub:"", title:"", body:"", price:"", phone:ld(PHONE_K, ""), halal_own:false, extra:{}, pics:[]}; }
+function fresh(sec){ return {section:sec||"goods", cat:"", sub:"", title:"", body:"", price:"", phone:ld(PHONE_K, ""), seller:ld(NAME_K, ""), halal_own:false, extra:{}, pics:[]}; }
 function startPost(edit){ var h=here(); if(h.abroad && !edit) return toast(L("Pasar untuk Malaysia buat masa ini.","Pasar is for Malaysia for now."));
   needTerms(function(){ needSign(function(){ var d;
-    if(edit) d={id:edit.id, section:secOf(edit), cat:edit.cat, sub:edit.sub||"", title:edit.title, body:edit.body||"", price:edit.price==null?"":(+edit.price).toFixed(2), phone:"", halal_own:!!edit.halal_own, extra:JSON.parse(JSON.stringify(edit.extra||{})), pics:[], edit:true};
+    if(edit) d={id:edit.id, section:secOf(edit), cat:edit.cat, sub:edit.sub||"", title:edit.title, body:edit.body||"", price:edit.price==null?"":(+edit.price).toFixed(2), phone:"", halal_own:!!edit.halal_own, extra:JSON.parse(JSON.stringify(edit.extra||{})), seller:edit.seller||ld(NAME_K, ""), pics:[], edit:true};
     else { d=ld(DRAFT_K, null); if(!d || !d.section || A.SECS.indexOf(d.section)<0 || (d.cat && A.secOf(d.cat)!==d.section)){ d=fresh(ST.f.sec); } d.extra=d.extra||{}; d.pics=(d.pics||[]).slice(0, A.LIM.photos);
       if(!d.title && !d.pics.length && d.section!==ST.f.sec){ d.section=ST.f.sec; d.cat=""; d.sub=""; } }
     if(d.section==="hantar" && !d.cat) setVeh(d, "bike");
     if(d.ai && d.ai.busy) d.ai=null; ST.draft=d; nav("post"); }); }); }
-function setVeh(d, v){ d.cat=v; d.sub=""; if(v!=="tolong"){ var r=d.extra.rate||{}; if(!d.extra.rate || d.extra.veh!==v){ d.extra.rate=JSON.parse(JSON.stringify(RDEF[v])); } d.extra.veh=v; d.extra.lic=d.extra.lic||[]; d.price=""; } else { d.extra={}; d.price=""; } }
+function setVeh(d, v){ d.cat=v; d.sub=""; if(v!=="tolong"){ var r=d.extra.rate||{}; if(!d.extra.rate){ d.extra.rate={base:"", inc:"", perkm:"", helper:"", max:""}; } d.extra.veh=v; d.extra.lic=d.extra.lic||[]; d.extra.decl=d.extra.decl||{}; d.price=""; } else { d.extra={}; d.price=""; } }
 function keepDraft(){ if(ST.draft && !ST.draft.edit){ var d={}; for(var k in ST.draft) if(ST.draft.hasOwnProperty(k)) d[k]=ST.draft[k]; save(DRAFT_K, d); } }
 function fmtIn(p){ return p===""||p==null||!(+p>0)?"":"RM "+(+p).toFixed(2); }
 function vPost(){ var d=ST.draft, h=here(), sec=d.section, hn=sec==="hantar", tol=hn && d.cat==="tolong", rid=hn && !tol, xt=d.extra||{}, tl=A.clen(d.title), bl=A.clen(d.body), pct=Math.min(1, bl/200), col=bl>200?"#e0605a":bl>=170?"#c9a646":"#3ec27f";
@@ -293,15 +313,18 @@ function vPost(){ var d=ST.draft, h=here(), sec=d.section, hn=sec==="hantar", to
       '<div class="psF2"><label class="psF">'+(sec==="services"?L("Harga dari","Price from"):L("Harga","Price"))+'<input id="psP" class="psPrice" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="14" value="'+fmtIn(d.price)+'" placeholder="'+(sec==="services"?L("Tanya / Ask","Ask"):L("Percuma / Free","Free"))+'"></label>'+
       (d.edit?'':'<label class="psF">'+L("WhatsApp / telefon","WhatsApp / phone")+'<input id="psN" inputmode="tel" maxlength="16" value="'+E(d.phone)+'" placeholder="0123456789"></label>')+'</div>'; }
   x+='<label class="psF">'+L("Keterangan","Description")+'<div class="psTA"><textarea id="psB" rows="3" maxlength="240" placeholder="'+(rid?L("Kawasan yang anda liputi, saiz barang, masa bekerja.","Areas you cover, item sizes, working hours."):L("Keadaan, cara ambil, masa sesuai. Jangan tulis alamat rumah.","Condition, pick-up, good times. Don't write your home address."))+'">'+E(d.body)+'</textarea><svg class="psRing" width="30" height="30" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="3"/><circle id="psRingC" cx="18" cy="18" r="15" fill="none" stroke="'+col+'" stroke-width="3" stroke-linecap="round" stroke-dasharray="'+(94.2*pct).toFixed(1)+' 94.2" transform="rotate(-90 18 18)"/></svg><small id="psBl">'+(200-bl)+'</small></div></label>';
-  if(d.cat==="food") x+='<label class="psChk"><input type="checkbox" id="psH"'+(d.halal_own?' checked':'')+'><span>'+L("Bahan halal (kenyataan saya sendiri)","Halal ingredients (my own statement)")+'</span></label>';
+  if(d.cat==="food") x+='<div class="psNote warn">'+L("Jangan tulis \"halal\" kecuali makanan ini ada sijil halal JAKIM (atau JAIN negeri).","Don't write \"halal\" unless this food has a JAKIM (or state JAIN) halal certificate.")+'</div><label class="psChk"><input type="checkbox" id="psH"'+(d.halal_own?' checked':'')+'><span>'+L("Makanan ini ada sijil halal JAKIM yang sah","This food has a valid JAKIM halal certificate")+'</span></label>';
   if(sec==="services"){ x+='<div class="psF2"><label class="psF">'+L("Kawasan","Area")+'<select id="psAr">'+[["zone","Zon saya","My zone"],["state","Seluruh negeri","Whole state"],["online","Dalam talian","Online"]].map(function(o){ return '<option value="'+o[0]+'"'+((xt.area||"zone")===o[0]?' selected':'')+'>'+L(o[1],o[2])+'</option>'; }).join("")+'</select></label>'+
       '<label class="psF">'+L("Masa","Times")+'<input id="psTm" maxlength="40" value="'+E(xt.times||"")+'" placeholder="'+L("cth. Isnin–Jumaat","e.g. Mon–Fri")+'"></label></div>';
     if(A.LICSUB.indexOf(d.sub)>=0) x+='<label class="psChk"><input type="checkbox" id="psLic"'+(xt.lic?' checked':'')+'><span>'+L("Saya ada lesen / sijil yang diperlukan untuk servis ini","I hold the licence / certificate this service needs")+(d.sub==="urut"?'. '+L("Sama jantina sahaja.","Same gender only."):'')+'</span></label>'; }
   if(rid){ var r=xt.rate||{};
     x+='<div class="psF">'+L("Lesen anda","Your licences")+'<div class="psLics">'+LICS.map(function(l){ return '<button data-lic="'+l[0]+'" class="'+((xt.lic||[]).indexOf(l[0])>=0?'on':'')+'" title="'+E(L(l[1],l[2]))+'">'+l[0]+'</button>'; }).join("")+'</div></div>'+
-      '<div class="psF">'+L("Kad kadar anda","Your rate card")+'<div class="psRate">'+[["base","Asas (RM)","Base (RM)"],["inc","km termasuk","km included"],["perkm","RM / km","RM / km"],["helper","Pembantu (RM)","Helper (RM)"],["max","Maks km","Max km"]].map(function(f){ return '<label><span>'+L(f[1],f[2])+'</span><input id="psR_'+f[0]+'" inputmode="decimal" maxlength="6" value="'+E(r[f[0]]==null?"":String(r[f[0]]))+'"></label>'; }).join("")+'</div></div>'; }
+      '<div class="psF">'+L("Kad kadar anda","Your rate card")+'<div class="psRate">'+[["base","Asas (RM)","Base (RM)"],["inc","km termasuk","km included"],["perkm","RM / km","RM / km"],["helper","Pembantu (RM)","Helper (RM)"],["max","Maks km","Max km"]].map(function(f){ return '<label><span>'+L(f[1],f[2])+'</span><input id="psR_'+f[0]+'" inputmode="decimal" maxlength="6" value="'+E(r[f[0]]==null?"":String(r[f[0]]))+'"></label>'; }).join("")+'</div></div>';
+    if(DECLV_().indexOf(d.cat)>=0){ var dc=xt.decl||{}; x+='<div class="psF psDeclF">'+L("Kereta / SUV: pengakuan wajib","Car / SUV: required declarations")+DECLK().map(function(k){ return '<label class="psChk"><input type="checkbox" id="psD_'+k+'"'+(dc[k]?' checked':'')+'><span>'+L(DECLT[k][0],DECLT[k][1])+'</span></label>'; }).join("")+'</div>'; } }
   if(tol) x+='<div class="psNote">'+ic("tolong",14)+' '+L("Tolong ialah bantuan percuma. Jangan sebut harga, bayaran atau upah.","Tolong is free help. Don't mention prices, payment or fees.")+'</div>';
   if(hn && !d.edit) x+='<label class="psF">'+L("WhatsApp / telefon","WhatsApp / phone")+'<input id="psN" inputmode="tel" maxlength="16" value="'+E(d.phone)+'" placeholder="0123456789"></label>';
+  x+='<label class="psF">'+(rid||tol?L("Nama anda (dipaparkan)","Your name (shown)"):L("Nama penjual (dipaparkan)","Seller name (shown)"))+'<input id="psName" maxlength="40" autocomplete="name" value="'+E(d.seller||"")+'" placeholder="'+L("cth. Kak Ina","e.g. Kak Ina")+'"></label>'+
+    '<details class="psBanD"><summary>'+L("Apa yang tidak dibenarkan","What's not allowed")+'</summary>'+banList()+'</details>';
   x+='<div class="psPlace">'+ic("pin",15)+'<span>'+(h.abroad?L("Luar negara","Overseas"):E(h.town)+' · '+E(h.zone))+'</span><small>'+L("dari zon waktu solat · nombor hanya untuk pengguna log masuk","from your prayer zone · number shown only to signed-in users")+'</small></div>'+
     '<div class="psBtns2">'+(d.edit?'<button class="btn gold" data-a="saveedit">'+L("Simpan","Save")+'</button>':'<button class="btn alt" data-a="preview">'+ic("eye",16)+' '+L("Pratonton","Preview")+'</button><button class="btn gold" data-a="publish">⊕ '+L("Iklankan","Post")+'</button>')+'</div>';
   return x+'</div>'; }
@@ -310,13 +333,15 @@ function readForm(){ var d=ST.draft, el=page(), g=function(id){ var n=el.querySe
   if(g("psP")!==null){ var dg=g("psP").replace(/\D/g,"").replace(/^0+/,""); d.price=dg?(+dg/100).toFixed(2):""; }
   if(g("psN")!==null) d.phone=g("psN").replace(/[^0-9+]/g,""); var hh=el.querySelector("#psH"); if(hh) d.halal_own=hh.checked;
   if(g("psAr")!==null) d.extra.area=g("psAr"); if(g("psTm")!==null) d.extra.times=g("psTm").trim().slice(0,40); var lc=el.querySelector("#psLic"); if(lc) d.extra.lic=lc.checked;
+  if(g("psName")!==null) d.seller=g("psName").replace(/\s+/g," ").trim().slice(0,40);
+  if(el.querySelector("#psD_reg")){ var dc={}; DECLK().forEach(function(k){ var n=el.querySelector("#psD_"+k); dc[k]=!!(n && n.checked); }); d.extra.decl=dc; }
   if(el.querySelector("#psR_base")){ var r={}; ["base","inc","perkm","helper","max"].forEach(function(k){ var v=String(g("psR_"+k)||"").replace(/[^0-9.]/g,""); r[k]=v===""?"":+v; }); d.extra.rate=r; }
   keepDraft(); }
 // the payload that goes to the server: extra only holds what belongs to the section
 function payload(){ var d=ST.draft, h=here(), xt=d.extra||{}, ex={};
   if(d.section==="services"){ ex={area:xt.area||"zone", times:xt.times||""}; if(A.LICSUB.indexOf(d.sub)>=0) ex.lic=!!xt.lic; }
-  if(d.section==="hantar" && d.cat!=="tolong") ex={veh:d.cat, lic:(xt.lic||[]).slice(0,5), rate:xt.rate||{}};
-  return {section:d.section, cat:d.cat, sub:d.section==="hantar"?"":d.sub, title:d.title, body:d.body, price:d.section==="hantar"?"":d.price, extra:ex, phone:d.phone, halal_own:d.cat==="food" && !!d.halal_own, zone:h.zone||"x", state:h.state, town:h.town||"x"}; }
+  if(d.section==="hantar" && d.cat!=="tolong"){ ex={veh:d.cat, lic:(xt.lic||[]).slice(0,5), rate:xt.rate||{}}; if(DECLV_().indexOf(d.cat)>=0){ var dc=xt.decl||{}; ex.decl={}; DECLK().forEach(function(k){ ex.decl[k]=dc[k]===true; }); } }
+  return {section:d.section, cat:d.cat, sub:d.section==="hantar"?"":d.sub, title:d.title, body:d.body, price:d.section==="hantar"?"":d.price, extra:ex, phone:d.phone, seller:d.seller||"", halal_own:d.cat==="food" && !!d.halal_own, zone:h.zone||"x", state:h.state, town:h.town||"x"}; }
 function validate(){ readForm(); var d=ST.draft, pl=payload(); if(!d.cat){ toast(errText({err:"cat"})); return null; }
   var e=A.check(pl); if(e){ toast(errText({err:e})); return null; } return pl; }
 function preview(){ var pl=validate(); if(!pl) return; var d=ST.draft, h=here(), it={id:"draft", owner:"me", kind:A.kindOf(pl), section:pl.section, cat:pl.cat, sub:pl.sub, extra:pl.extra, title:pl.title, price:A.priceOf(pl), town:h.town, created_at:new Date().toISOString(), photos:d.pics.length?[d.pics[0].thumb]:[], status:"live"};
@@ -327,10 +352,10 @@ function publish(){ var pl=validate(); if(!pl) return; var d=ST.draft;
   var b=page().querySelector('[data-a="publish"]'); if(b){ b.disabled=true; b.textContent=L("Menghantar…","Posting…"); }
   A.post(pl, d.pics, function(e, it){
     if(e){ if(b){ b.disabled=false; b.textContent="⊕ "+L("Iklankan","Post"); } return toast(errText(e)); }
-    if(d.phone) save(PHONE_K, d.phone); save(DRAFT_K, null); ST.draft=null; remind(it); confetti();
+    if(d.phone) save(PHONE_K, d.phone); if(d.seller) save(NAME_K, d.seller); save(DRAFT_K, null); ST.draft=null; remind(it); confetti();
     ST.stack=[]; ST.scr="mine"; ST.mineTab="active"; draw(); load0(); toast(L("Iklan anda kini dipaparkan","Your listing is live")); }); }
 function saveEdit(){ var pl=validate(); if(!pl) return; var d=ST.draft;
-  A.update(d.id, {cat:pl.cat, sub:pl.sub||null, title:pl.title, body:pl.body, price:A.priceOf(pl), kind:A.kindOf(pl), extra:pl.extra, halal_own:pl.halal_own}, function(err){ if(err) return toast(errText(err)); toast(L("Disimpan","Saved")); ST.draft=null; back(); }); }
+  A.update(d.id, {cat:pl.cat, sub:pl.sub||null, title:pl.title, body:pl.body, price:A.priceOf(pl), kind:A.kindOf(pl), extra:pl.extra, halal_own:pl.halal_own, seller:pl.seller}, function(err){ if(err) return toast(errText(err)); toast(L("Disimpan","Saved")); ST.draft=null; back(); }); }
 function addPic(){ if(ST.draft.pics.length>=A.LIM.photos) return; readForm(); ibPickImage("ask", 1600, function(url){ A.both(url, function(p){ if(!p) return toast(L("Gambar tidak dapat dikecilkan.","The photo couldn't be made smaller.")); if(!ST.draft || ST.draft.pics.length>=A.LIM.photos) return; ST.draft.pics.push(p); keepDraft(); draw(); if(ST.draft.pics.length===1 && !ST.draft.title && !ST.draft.edit && ST.draft.section!=="hantar") aiFill(false); }); }); }
 // ---------- ✨ AI: photo → listing (0.8.76, owner: "Use Ai for photos in bazaar") ----------
 // The first photo is read by the user's AI (Settings › AI, feature "Bazaar: photo to listing"): it suggests a title, text, section, category,
@@ -476,7 +501,6 @@ function bind(el){
   var pp=el.querySelector("#psP"); if(pp){ var tail=function(){ try{ var n=pp.value.length; pp.setSelectionRange(n, n); }catch(e){} };
     pp.oninput=function(){ var dg=pp.value.replace(/\D/g,"").replace(/^0+/,"").slice(0,8); pp.value=dg?"RM "+(+dg/100).toFixed(2):""; tail(); };
     pp.onfocus=function(){ setTimeout(tail, 0); }; pp.onclick=tail; }
-  var km=el.querySelector("#psKm"), hp=el.querySelector("#psHp"); if(km) km.oninput=estShow; if(hp) hp.oninput=estShow;
   var ss=el.querySelector("#psS"); if(ss) ss.onchange=function(){ readForm(); draw(); };
   [].forEach.call(el.querySelectorAll("[data-open]"), function(b){ b.onclick=function(){ openItem(b.getAttribute("data-open")); }; });
   [].forEach.call(el.querySelectorAll("[data-save]"), function(b){ b.onclick=function(e){ e.stopPropagation(); var id=b.getAttribute("data-save"); toggleSave(id); var on_=!!saved()[id]; b.classList.toggle("on", on_); b.setAttribute("aria-pressed", on_); b.innerHTML=ic("heart", ST.scr==="listing"?18:17, on_?' fill="currentColor"':''); if(on_) b.classList.add("pop"); if(ST.scr==="saved") draw(); }; });
@@ -519,6 +543,7 @@ function act(a, b){
   if(a==="saveedit") return saveEdit();
   if(a==="aiprice"){ readForm(); if(ST.draft.ai && ST.draft.ai.price) ST.draft.price=(+ST.draft.ai.price).toFixed(2); keepDraft(); return draw(); }
   if(a==="hrules") return hRules();
+  if(a==="mailus"){ var ci=ST.cur, mu="mailto:"+US+"?subject="+encodeURIComponent("Pasar: "+(ci?String(ci.title||"").slice(0,60)+" ["+ci.id+"]":"")); if(H.native() && N_().openUrl) N_().openUrl(mu); else window.location.href=mu; return; }
   if(a==="maps"){ var mu="https://www.google.com/maps/dir/"; if(H.native() && N_().openUrl) N_().openUrl(mu); else window.open(mu, "_blank"); return; }
   if(a==="signin") return needSign(function(){ draw(); });
   if(a==="signout"){ A.signOut(); toast(L("Log keluar","Signed out")); return draw(); }

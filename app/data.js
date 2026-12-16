@@ -121,19 +121,29 @@ var HOLIDAYS = [
 ["2026-12-25","Hari Krismas","Christmas Day","ALL"],
 // 2027 (non-Islamic, national). Lunar-based dates marked (anggaran) until gazetted. Islamic holidays for 2027 are computed from the Hijri calendar in app.js.
 ["2027-01-01","Tahun Baru","New Year's Day",{except:["JHR","KDH","KTN","PLS","TRG"]}],
+["2027-01-06","Israk dan Mikraj","Isra' and Mi'raj",["KDH","NSN","PLS","TRG"]],
 ["2027-01-22","Thaipusam (anggaran)","Thaipusam (estimate)",["JHR","KDH","NSN","PRK","PNG","SGR","KUL","PJY"]],
 ["2027-02-01","Hari Wilayah Persekutuan","Federal Territory Day",["KUL","PJY","LBN"]],
 ["2027-02-06","Tahun Baru Cina","Chinese New Year","ALL"],
 ["2027-02-07","Tahun Baru Cina (Hari Kedua)","Chinese New Year (2nd day)","ALL"],
+["2027-02-24","Nuzul Al-Quran","Nuzul Al-Quran",["KTN","KUL","LBN","PHG","PJY","PLS","PNG","PRK","SGR","TRG"]],
+["2027-03-10","Hari Raya Aidilfitri","Hari Raya Aidilfitri","ALL"],
+["2027-03-11","Hari Raya Aidilfitri (Hari Kedua)","Hari Raya Aidilfitri (2nd day)","ALL"],
 ["2027-05-01","Hari Pekerja","Labour Day","ALL"],
-["2027-05-20","Hari Wesak (anggaran)","Wesak Day (estimate)","ALL"],
+["2027-05-16","Hari Arafah","Arafat Day",["KTN","TRG"]],
+["2027-05-17","Hari Raya Aidiladha","Hari Raya Haji","ALL"],
+["2027-05-18","Hari Raya Aidiladha (Hari Kedua)","Hari Raya Haji (2nd day)",["KTN","TRG"]],
+["2027-05-20","Hari Wesak","Wesak Day","ALL"],
+["2027-06-06","Awal Muharram","Awal Muharram","ALL"],
 ["2027-06-07","Hari Keputeraan Yang di-Pertuan Agong","Agong's Birthday","ALL"],
+["2027-08-15","Maulidur Rasul","Prophet Muhammad's Birthday","ALL"],
 ["2027-08-31","Hari Kebangsaan","National Day","ALL"],
 ["2027-09-16","Hari Malaysia","Malaysia Day","ALL"],
-["2027-10-29","Deepavali (anggaran)","Deepavali (estimate)",{except:["SWK"]}],
-["2027-12-25","Hari Krismas","Christmas Day","ALL"]
+["2027-10-28","Deepavali","Deepavali",{except:["SWK"]}],
+["2027-12-25","Hari Krismas","Christmas Day","ALL"],
+["2027-12-26","Israk dan Mikraj (anggaran)","Isra' and Mi'raj (estimate)",["KDH","NSN","PLS","TRG"]]
 ];
-// School calendar 2026 (KPM Surat Siaran Bil. 3/2025 and later KPM announcements). [start,end,ms,en,group]
+// School calendar 2026 (KPM Surat Siaran Bil. 3/2025 and later KPM announcements) and 2027 (KPM Kalendar Akademik 2027). [start,end,ms,en,group]
 var SCHOOL = [
 ["2026-02-16","2026-02-16","Cuti tambahan Tahun Baru Cina","Extra CNY school holiday","A"],
 ["2026-02-19","2026-02-19","Cuti tambahan Tahun Baru Cina","Extra CNY school holiday","A"],
@@ -150,9 +160,32 @@ var SCHOOL = [
 ["2026-11-09","2026-11-10","Cuti tambahan Deepavali","Extra Deepavali school holiday","B-SWK"],
 ["2026-11-09","2026-11-09","Cuti tambahan Deepavali","Extra Deepavali school holiday","SWK"],
 ["2026-12-04","2026-12-31","Cuti Akhir Persekolahan","Year-end school holiday","A"],
-["2026-12-05","2026-12-31","Cuti Akhir Persekolahan","Year-end school holiday","B"]
+["2026-12-05","2026-12-31","Cuti Akhir Persekolahan","Year-end school holiday","B"],
+// 2027: KPM Kalendar Akademik Tahun 2027, Lampiran A, B, C (school starts 4 Jan 2027 for both groups). "A-KT" = Kelantan & Terengganu only, "A-KDH" = Kedah only
+["2027-02-05","2027-02-05","Cuti tambahan Tahun Baru Cina","Extra CNY school holiday","B"],
+["2027-02-08","2027-02-08","Cuti tambahan Tahun Baru Cina","Extra CNY school holiday","A-KT"],
+["2027-02-09","2027-02-11","Cuti tambahan Tahun Baru Cina","Extra CNY school holiday","A"],
+["2027-02-09","2027-02-12","Cuti tambahan Tahun Baru Cina","Extra CNY school holiday","B"],
+["2027-03-05","2027-03-13","Cuti Penggal 1","Term 1 break","A"],
+["2027-03-06","2027-03-14","Cuti Penggal 1","Term 1 break","B"],
+["2027-03-14","2027-03-14","Cuti tambahan Aidilfitri","Extra Aidilfitri school holiday","A"],
+["2027-05-16","2027-05-16","Cuti tambahan Aidiladha","Extra Aidiladha school holiday","A"],
+["2027-05-18","2027-05-18","Cuti tambahan Aidiladha","Extra Aidiladha school holiday","A-KDH"],
+["2027-05-19","2027-05-19","Cuti tambahan Aidiladha","Extra Aidiladha school holiday","A"],
+["2027-05-18","2027-05-19","Cuti tambahan Aidiladha","Extra Aidiladha school holiday","B"],
+["2027-05-21","2027-05-21","Cuti tambahan Wesak","Extra Wesak school holiday","B"],
+["2027-05-21","2027-06-05","Cuti Pertengahan Tahun","Mid-year holiday","A"],
+["2027-05-22","2027-06-06","Cuti Pertengahan Tahun","Mid-year holiday","B"],
+["2027-08-27","2027-09-04","Cuti Penggal 2","Term 2 break","A"],
+["2027-08-28","2027-09-05","Cuti Penggal 2","Term 2 break","B"],
+["2027-10-27","2027-10-27","Cuti tambahan Deepavali","Extra Deepavali school holiday","A"],
+["2027-10-27","2027-10-27","Cuti tambahan Deepavali","Extra Deepavali school holiday","B-SWK"],
+["2027-10-29","2027-10-29","Cuti tambahan Deepavali","Extra Deepavali school holiday","B-SWK"],
+["2027-10-28","2027-10-28","Cuti tambahan Deepavali","Extra Deepavali school holiday","SWK"],
+["2027-12-03","2027-12-31","Cuti Akhir Persekolahan","Year-end school holiday","A"],
+["2027-12-04","2027-12-31","Cuti Akhir Persekolahan","Year-end school holiday","B"]
 ];
-var SCHOOL_START = {A:"2026-01-11",B:"2026-01-12"};
+var SCHOOL_START = {A:"2026-01-11",B:"2026-01-12", A2027:"2027-01-04", B2027:"2027-01-04"};
 
 var HIJRI_MONTHS = ["Muharram","Safar","Rabiulawal","Rabiulakhir","Jamadilawal","Jamadilakhir","Rejab","Syaaban","Ramadan","Syawal","Zulkaedah","Zulhijjah"];
 // Islamic days by Hijri month/day

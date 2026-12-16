@@ -1,0 +1,251 @@
+/* My Ihsan 0.9.15 · Ihsan Glass (owner's redesign doc "My-Ihsan-Glass-Redesign.md"): soft gradient background, frosted cards,
+   clear glass for what floats (bars, header buttons, sheets), line-icon calm. Two themes share this file:
+   glass (light, Sage mood) and glassnight (dark, Night mood).
+   The bottom bars become a card stack (app.js stkApply): the deepest level is the front card, the levels above it peek out
+   underneath; swipe up on the front card to lift it away, swipe down to bring it back, tap a peeking edge to jump to that level.
+   html.lowfx, no backdrop-filter, reduced transparency → opaque fills; reduced motion → no movement. */
+
+/* 0.9.18 (owner: "make the light minimal glass theme follow kaca theme for background & theme colour only"): the Kaca sky (follows the
+   prayer, #kacaSky drawn by app.js kacaSky) and Kaca's colours (dark glass, white text, gold); the Minimal Glass layout stays. */
+html[data-th=glass]{
+  --bg:#1A2238; --card:rgba(14,18,30,.42); --card2:rgba(0,0,0,.3); --well:rgba(14,18,30,.26); --nav:transparent; --hdr:transparent;
+  --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.26);
+  --fg:#FFFFFF; --mut:rgba(255,255,255,.80); --mut2:rgba(255,255,255,.72);
+  --gold:#F1D58A; --green:#F1D58A; --deep:#F1D58A; --red:#F5A897; --blue:#B9C6FF; --ok:#B2E6C0; --warn:#F5CB94;
+  --gx-acc:#F1D58A; --gx-grad:linear-gradient(135deg,#F6DE9C,#D9A94E); --gx-on:#1A1405;
+  --gx-gl:linear-gradient(180deg,rgba(14,18,30,.58),rgba(14,18,30,.46));
+  --gx-glsh:inset 0 1px 0 rgba(255,255,255,.16),0 12px 32px rgba(0,0,0,.3),0 2px 6px rgba(0,0,0,.2);
+  --gx-cdsh:0 8px 24px -12px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14);
+  --gx-lens:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.1));
+  --gx-lensh:0 4px 12px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.3);
+  --gx-back:rgba(10,14,26,.82); --gx-edge:rgba(255,255,255,.26); --gx-solid:rgba(20,26,42,.96);
+  --gx-blur:blur(28px) saturate(1.5); --gx-cblur:blur(28px) saturate(1.5);
+  color-scheme:dark; background:var(--bg)}
+html[data-th=glass][data-wk=subuh]{--card:rgba(14,18,30,.62);--well:rgba(14,18,30,.3)}
+html[data-th=glass][data-wk=zohor]{--card:rgba(14,18,30,.66);--well:rgba(14,18,30,.32)}
+html[data-th=glass][data-wk=asar]{--card:rgba(14,18,30,.61);--well:rgba(14,18,30,.3)}
+html[data-th=glass][data-wk=maghrib]{--card:rgba(14,18,30,.55);--well:rgba(14,18,30,.28)}
+html.applewk:not(.lowfx)[data-th=glass]{--card:rgba(14,18,30,.80);--card2:rgba(0,0,0,.36);--well:rgba(14,18,30,.42)}
+html[data-th=glass] #kacaSky{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--ks1,#1A2238)}
+html[data-th=glass] #kacaSky svg{width:100%;height:100%;display:block}
+html[data-th=glassnight]{
+  --bg:#04070A; --card:rgba(30,32,36,.58); --card2:rgba(44,46,52,.55); --well:rgba(60,64,72,.42); --nav:transparent; --hdr:transparent;
+  --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.16);
+  --fg:#F5F5F7; --mut:#A9A9B0; --mut2:#A9A9B0;
+  --gold:#3DD29A; --green:#3DD29A; --deep:#F5F5F7; --red:#FF6B61; --blue:#7EB3FF; --ok:#3DD29A; --warn:#F2C66B;
+  --gx-acc:#3DD29A; --gx-grad:linear-gradient(135deg,#0F6B52,#1E3F7A); --gx-on:#fff;
+  --gx-gl:linear-gradient(180deg,rgba(60,64,72,.5),rgba(24,26,30,.46));
+  --gx-glsh:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.05),0 12px 32px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.35);
+  --gx-cdsh:0 10px 30px rgba(0,0,0,.35),inset 0 .5px 0 rgba(255,255,255,.12);
+  --gx-lens:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.09));
+  --gx-lensh:0 4px 12px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25);
+  --gx-back:#2A323B; --gx-edge:rgba(255,255,255,.22); --gx-solid:rgba(28,28,30,.96);
+  --gx-blur:blur(16px) saturate(1.6); --gx-cblur:blur(22px) saturate(1.5);
+  color-scheme:dark; background:var(--bg)}
+html[data-th=glass] body,html[data-th=glassnight] body{background:transparent;color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
+html[data-th=glass] body::before,html[data-th=glassnight] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+html[data-th=glass] body::before{background:none}
+html[data-th=glassnight] body::before{background:radial-gradient(80% 45% at 10% 0%,rgba(22,140,104,.5),transparent 70%),radial-gradient(70% 40% at 100% 22%,rgba(48,70,170,.42),transparent 70%),radial-gradient(90% 45% at 40% 100%,rgba(150,100,40,.28),transparent 70%),#04070A}
+html[data-th^=glass] #app,html[data-th^=glass] #view{background:transparent}
+html[data-th^=glass] header,html[data-th^=glass] header#top{background:transparent;border-color:transparent;box-shadow:none}
+html[data-th^=glass] #topTitle{font-weight:700;font-size:30px;letter-spacing:-.02em;color:var(--fg)}
+html[data-th^=glass] h1,html[data-th^=glass] h2,html[data-th^=glass] h3{color:var(--fg);font-weight:700;letter-spacing:-.01em}
+html[data-th^=glass] .mut,html[data-th^=glass] small.mut,html[data-th^=glass] .small.mut,html[data-th^=glass] .tiny.mut{color:var(--mut)}
+html[data-th^=glass] a{color:var(--gx-acc)}
+html[data-th^=glass] #hBar{background:var(--gx-grad)}
+
+/* ---- frosted cards ---- */
+html[data-th^=glass] .card,html[data-th^=glass] .mSec,html[data-th^=glass] .wg{background:var(--card);border:0;border-radius:22px;-webkit-backdrop-filter:var(--gx-cblur);backdrop-filter:var(--gx-cblur);box-shadow:var(--gx-cdsh)}
+html[data-th^=glass] .card .card,html[data-th^=glass] .mSec .card,html[data-th^=glass] .card .wg,html[data-th^=glass] #overlay .card,html[data-th^=glass] .dock .card{background:var(--card2);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+html[data-th^=glass] #overlay{background:rgba(10,14,12,.28)}
+html[data-th^=glass] #overlay>div{background:var(--gx-gl);-webkit-backdrop-filter:var(--gx-blur);backdrop-filter:var(--gx-blur);box-shadow:var(--gx-glsh);border:0;border-radius:30px}
+
+/* ---- clear glass bars; the chosen tab is a white glass bubble ---- */
+html[data-th^=glass] nav#nav,html[data-th^=glass] #subnav,html[data-th^=glass] .dock{background:var(--gx-gl);-webkit-backdrop-filter:var(--gx-blur);backdrop-filter:var(--gx-blur);box-shadow:var(--gx-glsh);border:0}
+html[data-th^=glass] nav#nav button,html[data-th^=glass] #subnav button,html[data-th^=glass] .dock button:not(.btn){background:transparent;background-image:none;border:0;box-shadow:none;color:var(--fg);text-shadow:none}
+html[data-th^=glass] nav#nav button.on,html[data-th^=glass] #subnav button.on,html[data-th^=glass] #subnav button.cur,html[data-th^=glass] .dock button.on:not(.btn),html[data-th^=glass] .dock .chip.on.on{background:var(--gx-lens);background-image:var(--gx-lens);color:var(--gx-acc);box-shadow:var(--gx-lensh);border:0;font-weight:600}
+html[data-th^=glass] .dock .chip.chip{min-height:0;border:0;background-color:transparent;box-shadow:none}
+html[data-th^=glass] #app.stk .stkL button.on,html[data-th^=glass] #app.stk .stkL .chip.on.on{border-radius:23px}
+
+/* ---- buttons, chips, tiles ---- */
+html[data-th^=glass] .g3d,html[data-th^=glass] .btn.btn,html[data-th^=glass] .chip.chip,html[data-th^=glass] .qt.qt{text-shadow:none}
+html[data-th^=glass] .btn.btn,html[data-th^=glass] .chip.chip,html[data-th^=glass] .qt.qt{background-color:var(--well);background-image:none;color:var(--fg);border:0;box-shadow:inset 0 .5px 0 var(--line2),0 1px 3px rgba(0,0,0,.06);transition:transform .22s cubic-bezier(.32,.72,0,1)}
+html[data-th^=glass] .btn.btn{border-radius:16px;font-weight:600}
+html[data-th^=glass] .chip.chip{border-radius:999px}
+html[data-th^=glass] .qt.qt{border-radius:20px}
+html[data-th^=glass] .btn.gold.gold,html[data-th^=glass] .chip.on.on{background:var(--gx-grad);color:var(--gx-on);box-shadow:0 8px 20px -8px var(--gx-acc)}
+html[data-th^=glass] .btn.delb{background-color:rgba(255,90,80,.16);color:var(--red)}
+html[data-th^=glass] #hBtns button,html[data-th^=glass] #hMenu{width:40px;height:40px;border-radius:50%;background:var(--gx-gl);background-image:var(--gx-gl);border:0;box-shadow:var(--gx-glsh);color:var(--fg);-webkit-backdrop-filter:var(--gx-blur);backdrop-filter:var(--gx-blur)}
+html[data-th^=glass] .btn:active,html[data-th^=glass] .chip:active,html[data-th^=glass] .g3d:active,html[data-th^=glass] .qt:active{transform:scale(.94)}
+html[data-th^=glass] input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-th^=glass] select,html[data-th^=glass] textarea,html[data-th^=glass] .ibsel,html[data-th^=glass] .ibdtT{background:var(--well);color:var(--fg);border:1px solid var(--line);border-radius:14px}
+html[data-th^=glass] ::placeholder{color:var(--mut)}
+html[data-th^=glass] input[type=range],html[data-th^=glass] input[type=checkbox],html[data-th^=glass] input[type=radio]{accent-color:var(--gx-acc)}
+html[data-th^=glass] .ths.on{outline:3px solid var(--gx-acc);outline-offset:3px}
+html[data-th^=glass] hr,html[data-th^=glass] .sep{border-color:var(--line)}
+html[data-th^=glass] .qpage{background:#FBF7EC;color:#1d1a12;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-th^=glass] .wbar{background:var(--gx-gl);-webkit-backdrop-filter:var(--gx-blur);backdrop-filter:var(--gx-blur);border-bottom-color:var(--line)}
+
+/* ---- the bottom card stack (#app.stk, set by app.js only in these two themes, not in the side rail or senior mode) ---- */
+html[data-th^=glass] #app.stk nav#nav,html[data-th^=glass] #app.stk #subnav,html[data-th^=glass] #app.stk #view .dock.stkL{left:12px;right:12px;top:auto;border-radius:28px;padding:5px;margin:0;
+  bottom:calc(env(safe-area-inset-bottom,0px) + var(--stkB,10px));transform-origin:50% 100%;touch-action:pan-x;
+  transition:transform .56s cubic-bezier(.32,.72,0,1),opacity .3s ease,bottom .56s cubic-bezier(.32,.72,0,1),left .5s cubic-bezier(.32,.72,0,1),right .5s cubic-bezier(.32,.72,0,1),height .3s ease}
+/* 0.9.17: labels shrink away when a level becomes the icons-only pill under the front card, and grow back when it comes to the front */
+html[data-th^=glass] #app.stk .stkL button>.lb,html[data-th^=glass] #app.stk .stkL button>b,html[data-th^=glass] #app.stk .stkL button>.stkT,html[data-th^=glass] #app.stk .stkL button>.dkW{transition:font-size .4s cubic-bezier(.32,.72,0,1),opacity .3s ease}
+html[data-th^=glass] #app.stk .stkI{padding:4px;border-radius:26px;z-index:8;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;box-shadow:var(--gx-glsh),0 0 0 .5px var(--line2)}
+html[data-th^=glass] #app.stk .stkI::-webkit-scrollbar{display:none}
+html[data-th^=glass] #app.stk .stkI button>.lb,html[data-th^=glass] #app.stk .stkI button>b,html[data-th^=glass] #app.stk .stkI button>.stkT,html[data-th^=glass] #app.stk .stkI button>.dkW{font-size:0!important;opacity:0;line-height:0;margin:0;padding:0}
+html[data-th^=glass] #app.stk .stkI button>.exTB{display:none}
+html[data-th^=glass] #app.stk .stkI button{min-height:42px;min-width:44px;padding:4px 0;gap:0}
+html[data-th^=glass] #app.stk .stkI button.on{border-radius:20px}
+html[data-th^=glass] #app.stk .stkF{z-index:9;transform:none;opacity:1}
+html[data-th^=glass] #app.stk .stkB{z-index:calc(7 - var(--stkD,1));transform:scale(calc(1 - var(--stkD,1)*.07));overflow:hidden;cursor:pointer;
+  background:var(--gx-back);background-image:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:.5px solid var(--gx-edge);box-shadow:0 6px 14px rgba(0,0,0,.14)}
+html[data-th^=glass] #app.stk .stkB>*{visibility:hidden}
+html[data-th^=glass] #app.stk .stkU{z-index:10;transform:translateY(-34px) scale(.92);opacity:0;pointer-events:none}
+html[data-th^=glass] #app.stk #view .dock.stkX{bottom:var(--stkX,120px);left:12px;right:12px;border-radius:22px;transition:opacity .3s}
+html[data-th^=glass] #app.stk #view .dock.stkX.stkU{transform:none}
+html[data-th^=glass] #app.stk #notch,html[data-th^=glass] #app.stk #barGrip,html[data-th^=glass] #app.stk #barReset{display:none!important}
+html[data-th^=glass] #app.stk .stkHint{position:fixed;left:50%;transform:translateX(-50%);z-index:11;font-size:12px;color:var(--mut);pointer-events:none;opacity:0;transition:opacity .3s}
+
+/* ---- fallbacks ---- */
+html.lowfx[data-th^=glass]{--card:var(--gx-solid);--card2:var(--gx-solid);--gx-gl:var(--gx-solid)}
+html.lowfx[data-th^=glass] *,html.lowfx[data-th^=glass] body::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html[data-th^=glass]{--card:var(--gx-solid);--card2:var(--gx-solid);--gx-gl:var(--gx-solid)}}
+@media (prefers-reduced-transparency:reduce){html[data-th^=glass]{--card:var(--gx-solid);--card2:var(--gx-solid);--gx-gl:var(--gx-solid)}html[data-th^=glass] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (prefers-reduced-motion:reduce){html[data-th^=glass] #app.stk nav#nav,html[data-th^=glass] #app.stk #subnav,html[data-th^=glass] #app.stk .dock{transition:opacity .2s!important}html[data-th^=glass] #app.stk .stkU{transform:none}}
+/* 0.9.16: ▲ / ▼ arrows centred on the top and bottom edge of the front card (44 px wide touch area, small glass pill inside) */
+html[data-th^=glass] #app.stk .stkArw{position:fixed;left:50%;transform:translateX(-50%);z-index:12;width:56px;height:26px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+html[data-th^=glass] #app.stk .stkArw i{display:block;width:34px;height:16px;border-radius:9px;background:var(--gx-lens);box-shadow:var(--gx-lensh);position:relative}
+html[data-th^=glass] #app.stk .stkArw i::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;border:solid var(--gx-acc);border-width:2px 0 0 2px;transform:translate(-50%,-25%) rotate(45deg)}
+html[data-th^=glass] #app.stk #stkDn i::after{transform:translate(-50%,-75%) rotate(225deg)}
+html[data-th^=glass] #app.stk .stkArw.hidden,html[data-th^=glass] #app:not(.stk) .stkArw{display:none}
+html:not([data-th^=glass]) .stkArw{display:none}
+/* 0.9.16: avatar header (html.gxHd, set by app.js gxHead in the Glass themes only): small caps line, large title, one avatar */
+html.gxHd[data-th^=glass] #hMenu,html.gxHd[data-th^=glass] #hBtns,html.gxHd[data-th^=glass] header#top .hrow+.hrow,html.gxHd[data-th^=glass] header#top .hbar{display:none!important}
+html.gxHd[data-th^=glass] header#top{padding:8px 16px 6px}
+html.gxHd[data-th^=glass] header#top .hrow{display:flex;align-items:center;gap:12px}
+html.gxHd[data-th^=glass] #gxCap{font-size:13px;line-height:18px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.gxHd[data-th^=glass] #topTitle{flex:1;min-width:0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif}
+html:not(.gxHd) #gxCap,html:not(.gxHd) #gxAv{display:none}
+#gxAv{position:relative;flex:none;width:44px;height:44px;border-radius:50%;border:0;padding:0;background:var(--gx-grad);color:#fff;font-size:18px;font-weight:700;box-shadow:var(--gx-glsh);cursor:pointer}
+#gxAv i{position:absolute;right:-3px;top:-3px;min-width:18px;height:18px;border-radius:9px;background:#E5483E;color:#fff;font-size:11px;font-style:normal;line-height:18px;padding:0 4px;box-sizing:border-box}
+.gxSheet .gxWho{display:flex;align-items:center;gap:14px;margin:4px 0 14px}
+.gxSheet .gxWho b{display:block;font-size:19px}.gxSheet .gxWho small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.gxSheet .gxBig{width:56px;height:56px;border-radius:50%;background:var(--gx-grad);color:#fff;font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.gxSheet .gxList{background:var(--card2);border-radius:18px;overflow:hidden;margin-bottom:14px}
+.gxSheet .gxRow{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 14px;background:none;border:0;border-bottom:.5px solid var(--line);color:var(--fg);text-align:left;font:inherit;cursor:pointer}
+.gxSheet .gxRow:last-child{border-bottom:0}
+.gxSheet .gxRI{width:32px;height:32px;border-radius:9px;background:var(--gx-grad);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.gxSheet .gxRT{flex:1;min-width:0}.gxSheet .gxRT b{display:block;font-size:16px;font-weight:600}.gxSheet .gxRT small{display:block;color:var(--mut);font-size:13px}
+.gxI{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gxSheet .gxRow>.gxI{color:var(--mut);width:16px;height:16px}
+html.gxHd[data-th^=glass] header#top{display:block}
+html.gxHd[data-th^=glass] #gxCap{display:block}
+/* 0.9.16: Today page (Glass Home) */
+.gxToday{padding:4px 0 20px}
+.gxToday .gxHi{font-size:15px;color:var(--mut);margin:0 4px 8px}
+.gxNext{border-radius:26px;padding:18px 20px;background:var(--gx-grad);color:var(--gx-on);box-shadow:0 14px 34px -10px var(--gx-acc),0 3px 8px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.35)}
+.gxNext .gxPl{font-size:14px;opacity:.88}
+.gxNext .gxPn{font-size:22px;font-weight:600;margin-top:6px}
+.gxNext .gxPt{font-size:52px;font-weight:200;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.gxNext .gxPt small{font-size:18px;font-weight:500;margin-left:6px}
+.gxSix{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:14px}
+.gxSix div{text-align:center;padding:6px 0;border-radius:12px;opacity:.72;min-width:0}
+.gxSix div.on{opacity:1;background:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.gxSix span{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gxSix b{display:block;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.gxSec{font-size:20px;font-weight:700;margin:24px 4px 10px}
+.gxTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.gxTile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;border:0;border-radius:20px;background:var(--card);-webkit-backdrop-filter:var(--gx-cblur);backdrop-filter:var(--gx-cblur);box-shadow:var(--gx-cdsh);color:var(--fg);font:inherit;font-size:12px;line-height:1.2;min-width:0;cursor:pointer}
+.gxTile>span{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--well)}
+.gxTile .gxDots{display:grid;grid-template-columns:repeat(3,6px);gap:4px;justify-content:center;align-content:center}
+.gxTile .gxDots i{width:6px;height:6px;border-radius:50%;background:var(--gx-acc)}
+.gxTip{margin:8px 4px 0}
+.gxLink{display:block;margin:22px auto 0;background:none;border:0;color:var(--gx-acc);font:inherit;font-weight:600;font-size:15px;padding:12px;cursor:pointer}
+.gxBackT{margin:0 0 10px}
+/* 0.9.17: icons a little larger in the icons-only pill */
+html[data-th^=glass] #app.stk .stkI button .ico{transform:scale(1.2);transition:transform .4s cubic-bezier(.32,.72,0,1)}
+/* 0.9.18 (owner): both icons-only pills the same small size, no empty line under the icon */
+html[data-th^=glass] #app.stk .stkI{padding:3px}
+html[data-th^=glass] #app.stk .stkI button{min-height:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center}
+html[data-th^=glass] #app.stk .stkI button>.lb,html[data-th^=glass] #app.stk .stkI button>b,html[data-th^=glass] #app.stk .stkI button>.stkT,html[data-th^=glass] #app.stk .stkI button>.dkW{height:0!important;min-height:0!important;max-height:0;overflow:hidden;position:absolute}
+html[data-th^=glass] #app.stk .stkI button>span:first-child,html[data-th^=glass] #app.stk .stkI button>.ic{margin:0;line-height:0}
+/* 0.9.18 (owner): the chosen item in the bottom rows stands out in the theme's contrast colour */
+html[data-th=glassnight]{--gx-onacc:#04130D}html[data-th=glass]{--gx-onacc:#1A1405}
+html[data-th^=glass] #app.stk .stkL button.on,html[data-th^=glass] #app.stk .stkL button.cur,html[data-th^=glass] #app.stk .stkL .chip.on.on{background:var(--gx-acc);background-image:none;color:var(--gx-onacc);box-shadow:0 4px 14px -4px var(--gx-acc)}
+html[data-th^=glass] #app.stk .stkL button.on *,html[data-th^=glass] #app.stk .stkL button.cur *{color:inherit}
+/* 0.9.18 (owner: "for minimals remove all motion of slide in and settling in, except the shrink bottom row motion") */
+html[data-th^=glass] #view.pgin>*,html[data-th^=glass] #view.pgin>.dock,html[data-th^=glass] #view.pgin>#finHost>*,html[data-th^=glass] .barin,html[data-th^=glass] .stIn-l,html[data-th^=glass] .stIn-r,html[data-th^=glass] #overlay>div,html[data-th^=glass] #overlay .sheet,html[data-th^=glass] .wbar{animation:none!important}
+html[data-th^=glass] #app.stk nav#nav,html[data-th^=glass] #app.stk #subnav,html[data-th^=glass] #app.stk #view .dock.stkL,html[data-th^=glass] #app.stk #view .dock.stkX{transition:left .5s cubic-bezier(.32,.72,0,1),right .5s cubic-bezier(.32,.72,0,1)!important}
+html[data-th^=glass] .stkArw{transition:none}
+
+/* 0.9.19 (owner, Hari & Malam): ▲ ▼ half height */
+html[data-th^=glass] #app.stk .stkArw{height:10px;width:48px}
+html[data-th^=glass] #app.stk .stkArw i{width:30px;height:8px;border-radius:5px}
+html[data-th^=glass] #app.stk .stkArw i::after{width:5px;height:5px;border-width:1.5px 0 0 1.5px;transform:translate(-50%,-20%) rotate(45deg)}
+/* 0.9.19 thin prayer countdown at the top: a hairline bar to the next prayer, the current prayer and its time with hh:mm left on the right */
+html.gxHd[data-th^=glass] #gxPb{display:flex;align-items:center;gap:10px;height:18px;margin:0 0 2px;font-size:12px;line-height:18px;color:var(--mut);font-variant-numeric:tabular-nums}
+html.gxHd[data-th^=glass] #gxPb>i{flex:1;height:2px;border-radius:2px;background:color-mix(in srgb,var(--fg,#fff) 14%,transparent);overflow:hidden}
+html.gxHd[data-th^=glass] #gxPb>i>b{display:block;height:100%;background:var(--gx-acc);border-radius:2px;transition:width 1s linear}
+html.gxHd[data-th^=glass] #gxPb>span{white-space:nowrap}
+html.gxHd[data-th^=glass] #gxPb>span>b{color:var(--fg);font-weight:600}
+html.gxHd[data-th^=glass] #gxPb .gxPbL{margin-left:6px;padding:0 6px;border-radius:8px;background:color-mix(in srgb,var(--gx-acc) 22%,transparent);color:var(--fg);font-weight:600}
+html:not(.gxHd) #gxPb{display:none}
+/* 0.9.19 Today prayer dashboard */
+.gxPd .gxSecT{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:16px 4px 6px}
+.gxPd .gxCard{border-radius:22px;padding:12px 16px;background:var(--card);border:1px solid var(--line2,rgba(127,127,127,.18))}
+.gxPd .gxRw{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gxPd .gxDl .gxRw:first-child{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line2,rgba(127,127,127,.18));font-size:15px}
+.gxPd .ar{font-family:"Amiri","Scheherazade New",serif;font-size:1.1em}
+.gxPd .gxPlc span{display:flex;flex-direction:column;font-size:16px;font-weight:600}
+.gxPd .gxPlc small{font-size:12px;font-weight:400;color:var(--mut)}
+.gxPd .gxPi{width:28px;height:28px;flex:0 0 28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.gxPd .gxCur{display:flex;align-items:center;gap:14px}
+.gxPd .gxCur .gxPi{width:36px;height:36px;flex-basis:36px}
+.gxPd .gxCur div{display:flex;flex-direction:column}
+.gxPd .gxCur b{font-size:24px;font-weight:600}
+.gxPd .gxCur span{font-size:15px;color:var(--mut)}
+.gxPd .gxCur small{font-size:13px;font-weight:600;margin-top:2px}
+.gxPd .gxNext .gxPn{display:flex;align-items:center;gap:8px}
+.gxPd .gxNext .gxPn .gxPi{width:24px;height:24px;flex-basis:24px}
+.gxPd .gxNext .gxPn .ar{font-size:18px;opacity:.8;margin-left:auto}
+.gxPd .gxRk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px}
+.gxPd .gxRk b{font-weight:700}
+.gxPd .gxNbar{height:4px;border-radius:3px;background:rgba(0,0,0,.16);margin:12px 0 6px;overflow:hidden}
+.gxPd .gxNbar i{display:block;height:100%;background:currentColor;border-radius:3px;transition:width 1s linear}
+.gxPd .gxNl{font-size:13px;font-variant-numeric:tabular-nums}
+.gxPd .gxFn{font-size:11px;opacity:.75;margin-top:6px}
+.gxPd .gxList{padding:4px 14px}
+.gxPd .gxLr{display:flex;align-items:center;gap:12px;padding:9px 4px;border-bottom:1px solid var(--line2,rgba(127,127,127,.14))}
+.gxPd .gxLr:last-child{border-bottom:0}
+.gxPd .gxLn{flex:1;min-width:0;display:flex;flex-direction:column}
+.gxPd .gxLn b{font-size:16px;font-weight:600}
+.gxPd .gxLn small{font-size:12px;color:var(--mut)}
+.gxPd .gxLr .ar{color:var(--mut);font-size:16px}
+.gxPd .gxLt{min-width:74px;text-align:right;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.gxPd .gxLt small{font-size:11px;margin-left:3px;font-weight:500;opacity:.75}
+.gxPd .gxLr.cur{margin:0 -10px;padding:9px 14px;border-radius:14px;background:color-mix(in srgb,var(--gx-acc) 18%,transparent);border-bottom-color:transparent}
+.gxPd .gxLr.nx .gxLt{color:var(--gx-acc)}
+/* 0.9.20 everything in the gold card */
+.gxPd .gxAll{padding:14px 16px}
+.gxPd .gxAll .gxTop{font-size:12.5px;align-items:flex-start;opacity:.9}
+.gxPd .gxAll .gxTop .gxPl{font-size:12.5px;opacity:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gxPd .gxAll .gxHj{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
+.gxPd .gxAll .gxHj .ar{font-size:13px}
+.gxPd .gxAll .gxNow{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:8px;padding:5px 10px;border-radius:12px;background:rgba(0,0,0,.08)}
+.gxPd .gxAll .gxNow .gxPi{width:18px;height:18px;flex-basis:18px}
+.gxPd .gxAll .gxPn{font-size:20px;margin-top:10px}
+.gxPd .gxAll .gxPn .gxPi{width:22px;height:22px;flex-basis:22px}
+.gxPd .gxAll .gxBig{align-items:flex-end}
+.gxPd .gxAll .gxPt{font-size:46px}
+.gxPd .gxAll .gxLeftC{display:flex;flex-direction:column;align-items:flex-end;font-size:12.5px;padding-bottom:6px}
+.gxPd .gxAll .gxLeftC b{font-size:17px;font-variant-numeric:tabular-nums}
+.gxPd .gxAll .gxNbar{margin:8px 0}
+.gxPd .gxAll .gxRk{margin-top:0;font-size:12.5px}
+.gxPd .gxGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(0,0,0,.14)}
+.gxPd .gxGrid>div{display:flex;flex-direction:column;align-items:center;padding:5px 2px;border-radius:12px;min-width:0}
+.gxPd .gxGrid span{font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gxPd .gxGrid b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.gxPd .gxGrid b small{font-size:10px;margin-left:2px;font-weight:500;opacity:.75}
+.gxPd .gxGrid .cur{background:rgba(0,0,0,.12)}
+.gxPd .gxGrid .nx{background:rgba(255,255,255,.4);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}

@@ -23,6 +23,10 @@ var CATS=[]; SECS.forEach(function(k){ TREE[k].forEach(function(c){ CATS.push(c[
 function secOf(cat){ var r=null; SECS.forEach(function(k){ TREE[k].forEach(function(c){ if(c[0]===cat) r=k; }); }); return r; }
 function subsOf(cat){ var r=[]; SECS.forEach(function(k){ TREE[k].forEach(function(c){ if(c[0]===cat) r=c[1]; }); }); return r; }
 var MONEY=/(^|[^a-z])(rm|ringgit|bayar|bayaran|upah|harga|caj|tambang|duit|sen|fee|fees|pay|paid|price|charge|cost|fare|tip)([^a-z]|$)|\$/i;
+// 0.9.23 (safe launch): goods-only Hantar, no passenger offers; prohibited items (mirrors pasar_bad_words in tools/pasar/schema.sql; the server decides)
+var PASS=/(^|[^a-z])(tumpang|tumpangan|penumpang|passenger|passengers|ride|rides|e-hailing|ehailing|teksi|taxi|carpool|kongsi kereta|hantar orang|ambil orang|drop orang)([^a-z]|$)/i;
+var BANW=/(^|[^a-z0-9])(arak|alkohol|alcohol|beer|bir|wine|wain|vodka|whisky|todi|tuak|samsu|babi|pork|bacon|ham|lard|judi|gamble|gambling|betting|casino|kasino|4d|toto|magnum|dadah|drug|drugs|ganja|weed|syabu|meth|heroin|ketum|pistol|senapang|peluru|bullet|replica|replika|counterfeit|tiruan|ic palsu|fake ic|lesen palsu|antibiotic|antibiotik|viagra|sialis|cialis|tramadol|steroid|trenggiling|pangolin|gading|ivory|penyu|turtle egg|telur penyu|vape|vapes|vaping|e-cig|ecig|rokok elektronik|rokok|cigarette|cigarettes|tembakau|tobacco|shisha|preskripsi|prescription|ubat kuat|insulin|senjata|weapon|weapons|airsoft|airgun|air gun|crossbow|taser|stun gun|pepper spray|semburan lada|hidupan liar|wildlife|monyet|kongkang|slow loris|sugar glider|burung hantu|helang|kakak tua|parrot|kura-kura|tortoise|ular sawa|permit cites)([^a-z0-9]|$)/i;
+var HALW=/(^|[^a-z])halal([^a-z]|$)/i, DECL=["reg","apad","ins","goods"], DECLV=["car","suv"];
 var LIM={title:60, body:200, full:80*1024, thumb:20*1024, fullPx:800, thumbPx:320, perDay:5, live:30, reveal:30, photos:3};
 
 function ld(k, d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
@@ -60,7 +64,7 @@ function req(method, path, body, opt, cb){ opt=opt||{}; var c=cfg(), x=new XMLHt
   if(opt.auth){ token(function(t){ if(!t) cb({err:"signin"}); else go(t); }); } else go(null);
 }
 function errName(j, st){ var m=j && (j.message||j.msg||j.error_description||j.error)||""; m=String(m);
-  var k=["tolong_money","rate","photos","price","limit_day","limit_live","duplicate","banned_words","renew_limit","limit_reveal","not_admin","signin"].filter(function(n){ return m.indexOf(n)>=0; })[0];
+  var k=["tolong_money","passenger","decl","halal","seller","rate","photos","price","limit_day","limit_live","duplicate","banned_words","renew_limit","limit_reveal","not_admin","signin"].filter(function(n){ return m.indexOf(n)>=0; })[0];
   return k || (st===413?"too_big":st===409?"duplicate":"server"); }
 
 // ---------- session ----------
@@ -120,7 +124,7 @@ function blob(d){ var i=d.indexOf(","), b=atob(d.slice(i+1)), a=new Uint8Array(b
 function photoUrl(p, thumb){ if(!p) return ""; if(/^data:/.test(p)) return p; if(/^sample:/.test(p)) return ""; var c=cfg(); return c.url+"/storage/v1/object/public/pasar/"+(thumb?p.replace(/\.jpg$/,"_t.jpg"):p); }
 
 // ---------- the calls ----------
-var SEL="id,owner,kind,section,cat,sub,extra,title,body,price,currency,zone,state,town,country,photos,halal_own,status,renews,created_at,expires_at";
+var SEL="id,owner,seller,kind,section,cat,sub,extra,title,body,price,currency,zone,state,town,country,photos,halal_own,status,renews,created_at,expires_at";
 function q(v){ return encodeURIComponent(v); }
 function list(f, page, cb){ f=f||{}; page=page||0;
   if(!live()) return cb(null, Local.list(f, page));
@@ -153,7 +157,7 @@ function post(d, pics, cb){ d.kind=kindOf(d); var err=check(d); if(err) return c
   var up=function(){ if(i>=pics.length) return ins(); var nm=u+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)+".jpg", pc=pics[i];
     req("POST", "/storage/v1/object/pasar/"+nm, blob(pc.full), {auth:true, ctype:"image/jpeg", cache:"max-age=31536000"}, function(e){ if(e) return cb(e);
       req("POST", "/storage/v1/object/pasar/"+nm.replace(/\.jpg$/,"_t.jpg"), blob(pc.thumb), {auth:true, ctype:"image/jpeg", cache:"max-age=31536000"}, function(e2){ if(e2) return cb(e2); paths.push(nm); i++; up(); }); }); };
-  var ins=function(){ var row={kind:d.kind, section:d.section, cat:d.cat, sub:d.sub||null, extra:d.extra||{}, title:d.title, body:d.body||"", price:priceOf(d), zone:d.zone, state:d.state||null, town:d.town, photos:paths, halal_own:!!d.halal_own};
+  var ins=function(){ var row={kind:d.kind, section:d.section, cat:d.cat, sub:d.sub||null, extra:d.extra||{}, title:d.title, body:d.body||"", price:priceOf(d), zone:d.zone, state:d.state||null, town:d.town, photos:paths, halal_own:!!d.halal_own}; if(d.seller) row.seller=d.seller;
     req("POST", "/rest/v1/listings", row, {auth:true, prefer:"return=representation"}, function(e, j){ if(e) return cb(e); var it=j && j[0]; if(!it) return cb({err:"server"});
       if(!d.phone) return cb(null, it); req("POST", "/rest/v1/contacts", {listing:it.id, phone:d.phone}, {auth:true, prefer:"return=minimal"}, function(){ cb(null, it); }); }); };
   up(); }
@@ -162,6 +166,11 @@ function check(d){ if(SECS.indexOf(d.section)<0) return "section"; if(secOf(d.ca
   var t=clen(d.title); if(t<3 || t>LIM.title) return "title"; if(clen(d.body)>LIM.body) return "body";
   if(d.price!=="" && d.price!=null && !(+d.price>=0 && +d.price<=1000000)) return "price";
   var x=d.extra||{};
+  if(BANW.test(d.title) || BANW.test(d.body||"")) return "banned_words";
+  if(d.seller!=null && (clen(d.seller)<2 || clen(d.seller)>40 || BANW.test(d.seller))) return "seller";
+  if(d.cat==="food" && (HALW.test(d.title) || HALW.test(d.body||"")) && !d.halal_own) return "halal";
+  if(d.section==="hantar" && (PASS.test(d.title) || PASS.test(d.body||""))) return "passenger";
+  if(d.section==="hantar" && DECLV.indexOf(d.cat)>=0){ var dc=x.decl||{}; if(DECL.some(function(k){ return dc[k]!==true; })) return "decl"; }
   if(d.section==="services" && LICSUB.indexOf(d.sub)>=0 && !x.lic) return "lic";
   if(d.section==="hantar" && d.cat==="tolong" && (MONEY.test(d.title) || MONEY.test(d.body||""))) return "tolong_money";
   if(d.section==="hantar" && d.cat!=="tolong"){ var r=x.rate||{}, rg=function(v, a, b){ return v!=="" && v!=null && +v>=a && +v<=b; };
@@ -191,8 +200,8 @@ var Local=(function(){
     ["s14","hantar","van",null,"Van barang, pindah rumah kecil","Van 1 tan. Boleh bawa pembantu angkat barang.",null,"Shah Alam",16,0,{veh:"van",lic:["D","GDL"],rate:{base:40,inc:5,perkm:2,helper:20,max:80}}],
     ["s15","hantar","lorry",null,"Lori 3 tan, pindah rumah & pejabat","Termasuk tali dan selimut barang.",null,"Klang",60,0,{veh:"lorry",lic:["E","GDL"],rate:{base:150,inc:10,perkm:4,helper:30,max:150}}],
     ["s16","hantar","tolong",null,"Boleh tolong angkat barang, hujung minggu","Ada kereta, boleh tolong jiran bawa barang kecil. Ikhlas.",null,"USJ 2",12]
-  ].map(function(r){ var sec=r[1], k=sec==="services"?"service":sec==="hantar"?(r[2]==="tolong"?"free":"service"):(r[6]?"priced":"free");
-    return {id:r[0], owner:"sample", kind:k, section:sec, cat:r[2], sub:r[3], title:r[4], body:r[5], price:r[6], currency:"MYR", town:r[7], zone:"SGR01", state:"SGR", country:"MY", photos:[], status:r[9]||"live", extra:r[10]||{}, halal_own:!!r[11], renews:0, created_at:new Date(now-r[8]*H).toISOString(), expires_at:new Date(now+(720-r[8])*H).toISOString(), sample:true}; });
+  ].map(function(r, i){ var sec=r[1], k=sec==="services"?"service":sec==="hantar"?(r[2]==="tolong"?"free":"service"):(r[6]?"priced":"free");
+    return {id:r[0], owner:"sample", seller:["Kak Ina","Hafiz","Puan Rohani","Cikgu Amin","Mak Teh","Faizal"][i%6], kind:k, section:sec, cat:r[2], sub:r[3], title:r[4], body:r[5], price:r[6], currency:"MYR", town:r[7], zone:"SGR01", state:"SGR", country:"MY", photos:[], status:r[9]||"live", extra:r[10]||{}, halal_own:!!r[11], renews:0, created_at:new Date(now-r[8]*H).toISOString(), expires_at:new Date(now+(720-r[8])*H).toISOString(), sample:true}; });
   function mineAll(){ return ld(LOC_K, []); }
   function put(a){ sv(LOC_K, a); }
   // samples take your own zone and town, so the preview looks local wherever you are
@@ -208,7 +217,7 @@ var Local=(function(){
     get:function(id){ return all().filter(function(x){ return x.id===id; })[0]||null; },
     mine:function(){ return mineAll(); },
     phone:function(id){ var x=mineAll().filter(function(y){ return y.id===id; })[0]; return x ? (x.phone||null) : "60123456789"; },
-    add:function(d, pics){ var a=mineAll(), it={id:"m"+Date.now().toString(36), owner:"me", kind:d.kind, section:d.section, cat:d.cat, sub:d.sub||null, extra:d.extra||{}, title:d.title, body:d.body||"", price:priceOf(d), currency:"MYR", town:d.town, zone:d.zone, state:d.state, country:"MY", photos:pics.map(function(p){ return p.thumb; }), phone:d.phone||"", halal_own:!!d.halal_own, status:"live", renews:0, created_at:new Date().toISOString(), expires_at:new Date(Date.now()+30*864e5).toISOString()};
+    add:function(d, pics){ var a=mineAll(), it={id:"m"+Date.now().toString(36), owner:"me", kind:d.kind, section:d.section, cat:d.cat, sub:d.sub||null, extra:d.extra||{}, title:d.title, body:d.body||"", price:priceOf(d), currency:"MYR", town:d.town, zone:d.zone, state:d.state, country:"MY", photos:pics.map(function(p){ return p.thumb; }), phone:d.phone||"", seller:d.seller||null, halal_own:!!d.halal_own, status:"live", renews:0, created_at:new Date().toISOString(), expires_at:new Date(Date.now()+30*864e5).toISOString()};
       a.unshift(it); put(a); return it; },
     update:function(id, p){ var a=mineAll(), it=null; a.forEach(function(x){ if(x.id===id){ for(var k in p) if(p.hasOwnProperty(k)) x[k]=p[k]; it=x; } }); put(a); return it; },
     renew:function(id){ var a=mineAll(), it=null; a.forEach(function(x){ if(x.id===id && (x.renews||0)<3){ x.renews=(x.renews||0)+1; x.expires_at=new Date(Math.max(Date.now(), new Date(x.expires_at).getTime())+30*864e5).toISOString(); it=x; } }); put(a); return it; },
@@ -217,7 +226,7 @@ var Local=(function(){
   };
 })();
 
-window.PasarApi={LIM:LIM, CATS:CATS, TREE:TREE, SECS:SECS, LICSUB:LICSUB, MONEY:MONEY, secOf:secOf, subsOf:subsOf, kindOf:kindOf, priceOf:priceOf, live:live, on:isOn, cfg:cfg, refreshCfg:refreshCfg, clen:clen, signedIn:signedIn, signIn:signIn, signOut:signOut, uid:uid, sess:sess,
+window.PasarApi={LIM:LIM, CATS:CATS, TREE:TREE, SECS:SECS, LICSUB:LICSUB, MONEY:MONEY, PASS:PASS, BANW:BANW, DECL:DECL, DECLV:DECLV, secOf:secOf, subsOf:subsOf, kindOf:kindOf, priceOf:priceOf, live:live, on:isOn, cfg:cfg, refreshCfg:refreshCfg, clen:clen, signedIn:signedIn, signIn:signIn, signOut:signOut, uid:uid, sess:sess,
   googleId:googleId, canApple:canApple, claims:claims, both:both, compress:compress, bytes:bytes, photoUrl:photoUrl,
   list:list, get:get, mine:mine, reveal:reveal, report:report, isAdmin:isAdmin, modList:modList, modAct:modAct, update:update, renew:renew, remove:remove, post:post, check:check, deleteMe:deleteMe, WEB_CID:WEB_CID};
 })();

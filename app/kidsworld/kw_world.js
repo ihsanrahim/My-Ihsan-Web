@@ -46,14 +46,14 @@ K.render = function(host, H){
   // ----- stage DOM
   host.textContent = ""; var stage = el("div", "kwStage"); host.appendChild(stage);
   stage.innerHTML = '<div class="kwHud"><div class="kwR1"><span class="kwHudChip" id="kwLv">Lv 1</span><div class="kwXp"><i id="kwXp"></i></div><span class="kwHudChip" id="kwSt">⭐ 0</span></div><div class="kwBiomes" id="kwBm"></div></div>' +
-    '<div class="kwNear" id="kwNear" hidden></div><div class="kwPad" id="kwPad" role="application" aria-label="' + L("Pad berjalan", "Walking pad") + '"><i id="kwKnob"></i></div>' +
+    '<div class="kwNear" id="kwNear" hidden></div><div class="kzPad" id="kzPad" role="application" aria-label="' + L("Pad berjalan", "Walking pad") + '"><i id="kwKnob"></i></div>' +
     '<div class="kwSb"><div class="kwTpL" id="kwTpL" hidden></div><button class="kwBtn alt kwRound" id="kwTp" type="button" title="' + L("Teleport", "Teleport") + '" aria-label="' + L("Teleport ke rumah", "Teleport to a house") + '">✨</button>' + (PV ? '' : '<div class="kwTpL" id="kwAvL" hidden></div><button class="kwBtn alt kwRound" id="kwAv" type="button" title="' + L("Siapa berjalan", "Who walks") + '" aria-label="' + L("Pilih pet yang berjalan", "Choose who walks") + '">🐾</button>') + '<button class="kwBtn alt kwRound" id="kwOver" type="button" title="' + L("Seluruh planet", "Whole planet") + '" aria-label="' + L("Seluruh planet", "Whole planet") + '">🌍</button><button class="kwBtn" id="kwVisit" type="button" hidden>' + L("Lawat", "Visit") + '</button></div>' +
     '<div class="kwOrbH" id="kwOrbH" hidden>' + L("Seret untuk pusing · cubit untuk zum · dua jari untuk alih", "Drag to turn · pinch to zoom · two fingers to move") + '</div><div id="kwPop"></div><div id="kwOv" class="kwOv" hidden></div>';
   if(PV) stage.classList.add("kwPv");
   function $(id){ return stage.querySelector("#" + id); }
   var hh = host.getBoundingClientRect(), nav = document.getElementById("nav"), navH = nav ? nav.offsetHeight : 60; var baseH = Math.max(380, window.innerHeight - Math.max(0, hh.top) - navH - 8), hf = Math.max(0.45, Math.min(1.15, +H.load("ihsan_kwh", 0.9) || 0.9));
   stage.style.height = PV ? "100%" : Math.round(baseH * hf) + "px";   // 0.7.60 (owner): 10% lower by default, and the notch below resizes it
-  if(!PV){ var grip = el("div", "kwGrip"); grip.setAttribute("role", "slider"); grip.setAttribute("aria-label", L("Saiz planet", "Planet size")); grip.innerHTML = "<i></i>"; host.appendChild(grip); var gy = null, gh = 0;
+  if(!PV){ var grip = el("div", "kzGrip"); grip.setAttribute("role", "slider"); grip.setAttribute("aria-label", L("Saiz planet", "Planet size")); grip.innerHTML = "<i></i>"; host.appendChild(grip); var gy = null, gh = 0;
     grip.addEventListener("pointerdown", function(e){ e.preventDefault(); gy = e.clientY; gh = stage.offsetHeight; try{ grip.setPointerCapture(e.pointerId); }catch(x){} grip.classList.add("on"); });
     grip.addEventListener("pointermove", function(e){ if(gy == null) return; var h2 = Math.max(baseH * 0.45, Math.min(baseH * 1.15, gh + e.clientY - gy)); stage.style.height = Math.round(h2) + "px"; });
     var gEnd = function(){ if(gy == null) return; gy = null; grip.classList.remove("on"); H.save("ihsan_kwh", Math.round(stage.offsetHeight / baseH * 100) / 100); }; grip.addEventListener("pointerup", gEnd); grip.addEventListener("pointercancel", gEnd); }
@@ -221,7 +221,7 @@ K.render = function(host, H){
   var pos = around("city", 0.0, -0.08), fwd = V(0, 0, 1), up = V(0, 0, 0), right = V(0, 0, 0), basis = new T.Matrix4(), q1 = new T.Quaternion(), ax = V(0, 0, 0), tmp = V(0, 0, 0), tmp2 = V(0, 0, 0), camP = V(0, 0, 0), camL = V(0, 0, 0), sunDir = V(0, 0, 0);
   var overview = false, near = null, roll = 0, input = {x:0, y:0}, keys = {}, raf = 0, last = 0, bursts = [], stopped = false, paused = false, modal = false;
   fwd.sub(tmp.copy(pos).multiplyScalar(fwd.dot(pos))).normalize();
-  var pad = $("kwPad"), knob = $("kwKnob"), act2 = false;
+  var pad = $("kzPad"), knob = $("kwKnob"), act2 = false;
   function padMove(e){ var r = pad.getBoundingClientRect(), x = (e.clientX - (r.left + r.width / 2)) / (r.width / 2), y = (e.clientY - (r.top + r.height / 2)) / (r.height / 2), l = Math.hypot(x, y); if(l > 1){ x /= l; y /= l; } input.x = x; input.y = y; knob.style.transform = "translate(" + (x * 38) + "px," + (y * 38) + "px)"; }
   function padEnd(){ act2 = false; input.x = 0; input.y = 0; knob.style.transform = ""; }
   pad.addEventListener("pointerdown", function(e){ act2 = true; try{ pad.setPointerCapture(e.pointerId); }catch(x){} padMove(e); }); pad.addEventListener("pointermove", function(e){ if(act2) padMove(e); }); pad.addEventListener("pointerup", padEnd); pad.addEventListener("pointercancel", padEnd);
@@ -275,17 +275,17 @@ K.render = function(host, H){
     mark:function(a){ var g = award(a); if(g) H.toast("+" + g + " ⭐"); var h = HOUSES.filter(function(x){ return x.id === a.house; })[0]; if(h){ refreshHouse(h); h.pop = 1; } },
     finish:function(a, ok){ if(!ok){ closeOv(); return; } var g = award(a); var h = HOUSES.filter(function(x){ return x.id === a.house; })[0]; if(h){ refreshHouse(h); h.pop = 1; burst(h); } hud(); H.vib(80); setTimeout(function(){ if(g) H.toast(g ? "+" + g + " ⭐ " + L("MasyaAllah!", "MashaAllah!") : ""); closeOv(); }, 350); },
     reset:function(){ st.done = {}; st.stars = 0; st.v = {}; st.log = []; save(); BUILDINGS.forEach(refreshHouse); hud(); }};
-  function playAct(a){ modal = true; ov.hidden = false; ov.textContent = ""; pctx.box = ov; var inner = el("div", "kwSheet"); ov.appendChild(inner); pctx.box = inner; closePop(); K.play(a, pctx); }
+  function playAct(a){ modal = true; ov.hidden = false; ov.textContent = ""; pctx.box = ov; var inner = el("div", "kzSheet"); ov.appendChild(inner); pctx.box = inner; closePop(); K.play(a, pctx); }
   function showPop(h){ openB = h; popEl.textContent = ""; var c = el("div", "kwPop3"); var x = el("button", "kwX", "✕"); x.type = "button"; x.setAttribute("aria-label", L("Tutup", "Close")); x.onclick = closePop; c.appendChild(x);
     c.appendChild(el("h4", null, E(h.ic + " " + TT(h.n1)))); var live = liveActs(h), dn = doneCount(h), lv = lvOf(h); c.appendChild(el("div", "kwSub2", TT(K.BIOMES[h.biome][0]) + " · " + L("Tahap ", "Level ") + lv + " / 3 · " + dn + "/" + live.length));
     var pr = el("div", "kwBar"); pr.innerHTML = '<i style="width:' + (live.length ? dn * 100 / live.length : 0) + '%"></i>'; c.appendChild(pr); var ring = el("div", "kwRing2"); live.forEach(function(a){ var b = el("span", "kwGb" + (st.done[a.id] ? "" : " off")); b.style.setProperty("--c", colorOf(h)); b.style.setProperty("--s", "18px"); ring.appendChild(b); }); c.appendChild(ring);
     var closed = (st.p.off || {})[h.id]; if(closed){ c.appendChild(el("p", "kwP", "🔒 " + L("Rumah ini ditutup oleh ibu bapa.", "This house is closed by a parent."))); popEl.appendChild(c); return; }
     var all = h.acts.filter(visible); all.forEach(function(a){ var r = el("div", "kwAct"); r.appendChild(el("span", "kwAi", a.ic || "•")); var nm = el("b", null, E(TT(a.n))); r.appendChild(nm);
       if(a.t === "soon"){ r.appendChild(el("span", "kwSoon", L("Tidak lama lagi", "Coming soon"))); r.classList.add("soon"); }
-      else { var d = st.done[a.id]; if(d) r.appendChild(el("span", "kwOk", "✓")); var b = el("button", "kwBtn kwSm", d ? L("Main lagi", "Again") : L("Main", "Play")); b.type = "button"; b.onclick = function(){ playAct(a); }; r.appendChild(b); }
+      else { var d = st.done[a.id]; if(d) r.appendChild(el("span", "kzOk", "✓")); var b = el("button", "kwBtn kwSm", d ? L("Main lagi", "Again") : L("Main", "Play")); b.type = "button"; b.onclick = function(){ playAct(a); }; r.appendChild(b); }
       c.appendChild(r); }); popEl.appendChild(c); }
-  function showTower(){ closePop(); modal = true; ov.hidden = false; ov.textContent = ""; var inner = el("div", "kwSheet"); ov.appendChild(inner); pctx.box = inner; K.playTower(pctx); }
-  function showParent(){ H.pinAsk(L("Menara ibu bapa", "Parent Tower"), function(){ closePop(); modal = true; ov.hidden = false; ov.textContent = ""; var inner = el("div", "kwSheet kwParent"); ov.appendChild(inner); K.parent(inner, pctx); }); }
+  function showTower(){ closePop(); modal = true; ov.hidden = false; ov.textContent = ""; var inner = el("div", "kzSheet"); ov.appendChild(inner); pctx.box = inner; K.playTower(pctx); }
+  function showParent(){ H.pinAsk(L("Menara ibu bapa", "Parent Tower"), function(){ closePop(); modal = true; ov.hidden = false; ov.textContent = ""; var inner = el("div", "kzSheet kwParent"); ov.appendChild(inner); K.parent(inner, pctx); }); }
   $("kwVisit").onclick = function(){ if(!near) return; if(near.id === "tower") showTower(); else if(near.id === "parent") showParent(); else showPop(near); };
 
   // ----- time limit and bedtime (parent settings)
