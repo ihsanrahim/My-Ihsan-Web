@@ -3395,3 +3395,4 @@ html[dir=rtl] body.edgeRest #edgeL::after,html[dir=rtl] body.edgeRest #edgeNvB::
 #dwPan.dwPick .dwG .waT{outline:2px dashed color-mix(in srgb,var(--gold) 80%,transparent);outline-offset:-3px;animation:dwPk 1.2s ease-in-out infinite}
 #dwPan.dwPick .dwG .waT.dwFv{outline-style:solid;animation:none}
 @keyframes dwPk{50%{outline-color:transparent}}
+.thF{font-style:normal;font-size:.85em;opacity:.8;margin-left:3px}
