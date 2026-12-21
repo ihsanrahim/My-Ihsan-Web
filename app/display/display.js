@@ -777,6 +777,10 @@ function drawClockStill(cx, W, Hh, cfg){ var th = theme(cfg.theme), now = new Da
   cx.fillStyle = th[5]; cx.fillText(H.hijri ? H.hijri(now) : "", W/2, Hh*0.52);
   cx.font = Math.round(Hh*0.045)+"px sans-serif"; cx.fillStyle = th[4]; PKEYS.forEach(function(k, i){ var x = W*(0.14+i*0.18); cx.fillText(pName(k, now.getDay()===5), x, Hh*0.7); cx.font = "700 "+Math.round(Hh*0.06)+"px sans-serif"; cx.fillStyle = np.k===k ? th[5] : th[4]; cx.fillText(t[k] ? hm(atTime(now, t[k])).replace(/ (AM|PM)/, "") : "--", x, Hh*0.8); cx.font = Math.round(Hh*0.045)+"px sans-serif"; cx.fillStyle = th[4]; });
   cx.fillStyle = th[5]; cx.font = Math.round(Hh*0.035)+"px sans-serif"; cx.fillText("My Ihsan · Paparan", W/2, Hh*0.94); }
+// 0.9.25: recorded MP4s come in ~3 s fragments with no length in the header, so WhatsApp showed only the first 3 s;
+// video/mp4fix.js rebuilds one whole MP4 first (falls back to the file as recorded)
+function vidUrl(blob, mime, cb){ var plain = function(){ var fr = new FileReader(); fr.onload = function(){ cb(fr.result); }; fr.readAsDataURL(blob); }, fix = function(){ if(window.Mp4Fix) Mp4Fix.dataUrl(blob, mime, cb); else plain(); };
+  if(!/mp4/.test(mime)) plain(); else if(window.Mp4Fix) fix(); else if(H && H.loadJs) H.loadJs(["video/mp4fix.js"], fix, plain); else plain(); }
 function exportVideo(cfg){ var sz = exportSize(cfg), cv = document.createElement("canvas"); cv.width = sz[0]; cv.height = sz[1]; var cx = cv.getContext("2d");
   if(!cv.captureStream || !window.MediaRecorder){ H.toast(L("Telefon ini tidak boleh merakam video. Simpan gambar sebagai ganti.","This phone cannot record video. Save a picture instead.")); return; }
   var mime = ["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"].filter(function(m){ try{ return MediaRecorder.isTypeSupported(m); }catch(e){ return false; } })[0];
@@ -784,8 +788,8 @@ function exportVideo(cfg){ var sz = exportSize(cfg), cv = document.createElement
   var ov = H.showSheet("🎬 "+L("Merakam video","Recording video"), '<div class="small" id="dsVidS">⏺ 0 / 6 s</div>');
   loadFont(); prepAssets(cfg, function(){ var stream = cv.captureStream(30), rec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 2500000}), chunks = [], t0 = performance.now(), raf = 0;
     rec.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
-    rec.onstop = function(){ cancelAnimationFrame(raf); var blob = new Blob(chunks, {type: mime.split(";")[0]}), fr = new FileReader();
-      fr.onload = function(){ H.closeOverlay(); shareData("papan."+(/mp4/.test(mime) ? "mp4" : "webm"), fr.result, mime.split(";")[0], cfg.name); }; fr.readAsDataURL(blob); };
+    rec.onstop = function(){ cancelAnimationFrame(raf); var blob = new Blob(chunks, {type: mime.split(";")[0]});
+      vidUrl(blob, mime.split(";")[0], function(u){ H.closeOverlay(); shareData("papan."+(/mp4/.test(mime) ? "mp4" : "webm"), u, mime.split(";")[0], cfg.name); }); };
     var frame = function(){ var t = (performance.now()-t0)/1000; drawBB(cx, sz[0], sz[1], cfg, t); var s2 = document.getElementById("dsVidS"); if(s2) s2.textContent = "⏺ "+Math.min(6, Math.floor(t))+" / 6 s"; if(t < 6) raf = requestAnimationFrame(frame); else rec.stop(); };
     rec.start(250); frame(); }); }
 

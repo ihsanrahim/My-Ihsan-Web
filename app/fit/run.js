@@ -334,6 +334,10 @@ function shareImage(id){ var r = runs().filter(function(x){ return x.id === id; 
     cx.fillStyle = "#fff"; cx.font = "700 54px system-ui"; cx.textAlign = "left"; cx.fillText(TY[tyOf(r)].ic+" "+title(r), 60, 110); cx.fillStyle = "rgba(255,255,255,.8)"; cx.font = "30px system-ui"; cx.fillText(new Date(r.t0).toLocaleDateString(), 60, 158);
     statsCard(cx, r, w, h, h-320); cx.fillStyle = "rgba(255,255,255,.75)"; cx.font = "26px system-ui"; cx.textAlign = "center"; cx.fillText(L2("Dibuat oleh My Ihsan","Made by My Ihsan"), w/2, h-70);
     try{ share("perjalanan.png", cv.toDataURL("image/png"), "image/png", title(r)+" · "+km(r.dist)+" km"); }catch(e){ H.toast(L2("Gambar gagal dibuat","Could not make the picture")); } }); }
+// 0.9.25: recorded MP4s come in ~3 s fragments with no length in the header, so WhatsApp showed only the first 3 s;
+// video/mp4fix.js rebuilds one whole MP4 first (falls back to the file as recorded)
+function vidUrl(blob, mime, cb){ var plain = function(){ var fr = new FileReader(); fr.onload = function(){ cb(fr.result); }; fr.readAsDataURL(blob); }, fix = function(){ if(window.Mp4Fix) Mp4Fix.dataUrl(blob, mime, cb); else plain(); };
+  if(!/mp4/.test(mime)) plain(); else if(window.Mp4Fix) fix(); else if(H && H.loadJs) H.loadJs(["video/mp4fix.js"], fix, plain); else plain(); }
 // The video: intro, the route drawing itself over the satellite map with a moving dot and a km counter, each photo pops up where it
 // was taken, each rest stop shows a short "⏸" badge, then the stats and an ending card "Made by My Ihsan". About 12-25 s.
 function makeVideo(id){ var r = runs().filter(function(x){ return x.id === id; })[0]; if(!r || r.pts.length < 2) return;
@@ -352,7 +356,7 @@ function makeVideo(id){ var r = runs().filter(function(x){ return x.id === id; }
     var pv = ov.querySelector("#rnVp").getContext("2d");
     var stream = cv.captureStream(30), rec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 3500000}), chunks = [], t0 = performance.now(), raf = 0;
     rec.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
-    rec.onstop = function(){ cancelAnimationFrame(raf); var blob = new Blob(chunks, {type: mime.split(";")[0]}), fr = new FileReader(); fr.onload = function(){ H.closeOverlay(); share("perjalanan."+(/mp4/.test(mime) ? "mp4" : "webm"), fr.result, mime.split(";")[0], title(r)+" · "+km(r.dist)+" km · My Ihsan"); }; fr.readAsDataURL(blob); };
+    rec.onstop = function(){ cancelAnimationFrame(raf); var blob = new Blob(chunks, {type: mime.split(";")[0]}); vidUrl(blob, mime.split(";")[0], function(u){ H.closeOverlay(); share("perjalanan."+(/mp4/.test(mime) ? "mp4" : "webm"), u, mime.split(";")[0], title(r)+" · "+km(r.dist)+" km · My Ihsan"); }); };
     var cum = [0]; for(var i = 1; i < r.pts.length; i++) cum.push(cum[i-1]+hav(r.pts[i-1], r.pts[i]));
     var frame = function(){ var t = (performance.now()-t0)/1000, ease = function(x){ return 1-Math.pow(1-Math.min(1, Math.max(0, x)), 3); };
       cx.clearRect(0, 0, w, h);

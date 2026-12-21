@@ -435,3 +435,6 @@ html #qBody.qflowv .qa.play,html #qBody.qflowv .qa.hl{background:rgba(201,166,70
 /* 0.8.92: pinch-to-resize readout */
 .qpzt{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--gold);color:#1a1405;font-weight:700;padding:8px 16px;border-radius:20px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .qpzt.on{opacity:1}
+/* 0.9.26: last-read history under the starred row */
+.qhist{margin-top:8px}.qhist .qhl{display:block;font-size:12px;color:var(--mut);margin:0 2px 2px}
+.qhist .qhrow{margin-top:2px}.qhist .qhc{border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));text-transform:uppercase;letter-spacing:.4px;font-size:12px}

@@ -35,6 +35,8 @@ function loadD(){
   if(D.seen.d!==ymd()) D.seen={d:ymd(), ks:{}};
 }
 function saveD(){ H.save(KEY,D); }
+// 0.9.26 (owner: "show history of last read like example under starred"): the last 10 places read, newest first, one per surah
+function setLast(k){ D.last={k:k}; var s=fromIdx(k)[0]; D.hist=(D.hist||[]).filter(function(x){ return x && fromIdx(x.k)[0]!==s; }); D.hist.unshift({k:k, t:Date.now()}); if(D.hist.length>10) D.hist.length=10; }
 
 // ---------- index helpers ----------
 function sMeta(s){ return M.s[s-1]; }
@@ -128,7 +130,7 @@ function home(){
   h+='</div>';
   // 0.26.0: browse chips sit under the progress bar; the bottom dock keeps the tools in Farah's order
   var chipB=function(x){ return '<button class="chip g3d'+(st.tab===x[0]?" on":"")+'" data-tab="'+x[0]+'"><span>'+x[1]+'</span>'+L2(x[2],x[3])+'</button>'; };
-  h+='<div class="chips qbrowse">'+[["kamus","🌱","Kamus","Dictionary"],["juz","🧩","Juz","Juz"],["page","📄","Halaman","Page"],["tema","🏷","Tema","Topic"],["khatam","🏁","Khatam","Khatam"]].map(chipB).join("")+'</div>'+favRow()+'</div>';
+  h+='<div class="chips qbrowse">'+[["kamus","🌱","Kamus","Dictionary"],["juz","🧩","Juz","Juz"],["page","📄","Halaman","Page"],["tema","🏷","Tema","Topic"],["khatam","🏁","Khatam","Khatam"]].map(chipB).join("")+'</div>'+favRow()+histRow()+'</div>';
   var tab=st.tab;
   if(tab==="surah"){
     h+='<input type="search" class="ilq qfind" id="qFind" placeholder="'+L2("Cari surah: nama, nombor atau maksud","Find a surah: name, number or meaning")+'" value="'+E(st.find)+'">';
@@ -171,6 +173,8 @@ function home(){
 function sRow(s){ var m=sMeta(s);
   var fv=(D.fav||[]).indexOf(s)>=0;
   return '<div class="qsrw"><button class="qsr" data-open="'+M.sa[s-1]+'"><span class="qno">'+s+'</span><span class="qsn"><b>'+E(m[1])+'</b><small>'+smP(s)+(m[3]==="m"?L2("Makkiyah","Makki"):L2("Madaniyah","Madani"))+' · '+m[4]+' '+L2("ayat","ayat")+'</small></span><span class="qsa">'+E(m[0])+'</span></button><button class="qstar'+(fv?' on':'')+'" data-qfav="'+s+'" aria-label="'+L2("Kegemaran","Favourite")+'">'+(fv?'★':'☆')+'</button></div>'; }
+function histRow(){ var l=(D.hist||[]).filter(function(x){ return x && x.k>=0; }); if(!l.length && D.last) l=[D.last]; if(!l.length) return '';
+  return '<div class="qhist"><span class="qhl">🕘 '+L2("Bacaan terakhir","Last read")+'</span><div class="qfavs qhrow">'+l.map(function(x){ var r=fromIdx(x.k); return '<button class="chip qhc" data-open="'+x.k+'">'+E(sName(r[0]))+' '+r[0]+':'+r[1]+'</button>'; }).join("")+'</div></div>'; }
 // 0.6.31 (owner): starred surahs sit in a row under the browse tabs
 function favRow(){ var f=(D.fav||[]).filter(function(x){ return x>=1 && x<=114; });
   return '<div class="qfavs">'+(f.length?f.map(function(x){ return '<button class="chip" data-open="'+M.sa[x-1]+'">⭐ '+E(sMeta(x)[1])+'</button>'; }).join(""):'<span class="mut tiny">⭐ '+L2("Tekan ☆ pada surah untuk tambah ke kegemaran","Tap ☆ on a surah to add it to favourites")+'</span>')+'</div>'; }
@@ -276,7 +280,7 @@ function doSearch(){
 function openRead(k, mode){
   stopAuto(); k=Math.max(0,Math.min(6235,k|0));
   st.from=st.v==="list"?st.list:null; st.fromV=(st.v==="map"||st.v==="grp"||st.v==="home")?st.v:null; var r=fromIdx(k); st.v="read"; st.s=r[0]; st.go=k; st.page=pageOf(k); if(mode) { D.set.mode=mode; saveD(); }
-  D.last={k:k}; saveD(); render(); view().scrollTop=0;
+  setLast(k); saveD(); render(); view().scrollTop=0;
 }
 function mushHdr(){ var k0=M.pa[st.page-1], r0=fromIdx(k0); return '<b>'+E(sName(r0[0]))+' <span class="qarS">'+E(sMeta(r0[0])[0])+'</span></b><small>'+L2("Muka surat ","Page ")+st.page+' · Juz '+juzOf(k0)+'</small>'; }
 // 0.26.0: page turns slide the new page in and keep the scroll position (no jump back to the top)
@@ -472,7 +476,7 @@ function drawPage(){
   // 0.34.0: the next page rides in beside it while you drag, so there is no blank gap
   window.IbSwipe(q("#qPage"), {can:function(s){ var p=st.page+s; return p>=1 && p<=604; }, go:function(s){ turn(s); },
     peek:function(s){ var x=st.page+s; return x>=1&&x<=604?pageInner(x):null; }, fit:function(g){ fitPage(g); }, find:function(){ return q("#qPage"); }});
-  D.last={k:M.pa[p-1]}; saveD();
+  setLast(M.pa[p-1]); saveD();
   clearTimeout(pageTimer); pageTimer=setTimeout(function(){ if(st.v==="read" && D.set.mode==="mushaf" && st.page===p){ for(var k=M.pa[p-1]; k<=pageEndIdx(p); k++) markSeen(k); markPage(p); flush(); } }, 12000);
   [p-1,p+1].forEach(function(x){ if(x>=1&&x<=604) needPage(x,function(){}); });
 }
@@ -508,7 +512,7 @@ function track(){
   if(st.v!=="read" || !box || !document.body.contains(box)) return;
   if(document.visibilityState==="visible"){ logToday().t++; dirty=true; }
   var now=Date.now(); Object.keys(seenAt).forEach(function(k){ if(now-seenAt[k]>2500) markSeen(+k); });
-  if(D.set.mode!=="mushaf" && now-lastSave>3000){ lastSave=now; var k=curIdx(); if(k!=null) D.last={k:k}; dirty=true; }
+  if(D.set.mode!=="mushaf" && now-lastSave>3000){ lastSave=now; var k=curIdx(); if(k!=null) setLast(k); dirty=true; }
   if(now-(track._f||0)>10000){ track._f=now; flush(); }
 }
 function startTrack(){ clearInterval(track._i); track._i=setInterval(track, 1000); }
@@ -566,7 +570,7 @@ function ayahSheet(k, onClose){
     else if(x==="tf") tafsirSheet(k);
     else if(x==="info") infoSheet(s);
     else if(x==="rec") reciteSheet(k);
-    else if(x==="last"){ D.last={k:k}; saveD(); H.closeOverlay(); H.toast(L2("Ditanda","Marked")); }
+    else if(x==="last"){ setLast(k); saveD(); H.closeOverlay(); H.toast(L2("Ditanda","Marked")); }
   }; });
 }
 function ensureText(k, cb){ var r=fromIdx(k); needSurah(r[0], function(){ needEn(function(){ var segs=SUR[r[0]].t[r[1]-1], ar=segs.map(function(x){ return typeof x==="string"?x:x[0]; }).join("").trim(); var l=trList(), tr=trText(l[0]||"en",k)||trText("en",k)||""; cb(ar, tr); }); }); }

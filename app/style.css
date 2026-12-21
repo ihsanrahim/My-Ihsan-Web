@@ -3368,6 +3368,7 @@ html[data-dz=l] body.ntTop.hdStrip #hLeft{font-size:13px!important}
 html[data-dz=l] .hn4 .h4c .tc,html[data-dz=m] .hn4 .h4c .tc{overflow:hidden}
 html[data-dz=l] .hn4 .h4c b{font-size:clamp(11px,3.2vw,13px)!important;white-space:nowrap}
 html[data-dz=l] .hn4 .h4c b small{display:block;margin:0;line-height:1}
+html[data-dz=l] .hn4 .h4c b{font-size:clamp(10px,2.9vw,12px)!important;letter-spacing:-.3px}   /* 0.9.26: Dhuha afdal "10:10" fits at A+++ */
 /* 0.9.22: tucked side handles (app.js edgeRest): a 7 px sliver; an invisible 16 px strip beside it still catches the tap */
 body.edgeRest #edgeL,body.edgeRest #edgeNvB{transform:translateX(calc(-100% + 7px));opacity:.6}
 body.edgeRest #edgeR,body.edgeRest #edgeNvF{transform:translateX(calc(100% - 7px));opacity:.6}
@@ -3384,3 +3385,13 @@ html[dir=rtl] body.edgeRest #edgeL::after,html[dir=rtl] body.edgeRest #edgeNvB::
 .pr3cd b{color:var(--fg);font-weight:600}.pr3cd .cd9{color:var(--gold)}
 .hn4 .pr3{padding:6px 0 0;font-size:11.5px}
 .rkBig .pr3{padding:4px 0 2px}
+/* 0.9.27 (owner): drawer categories on top, shortcut row fixed at the bottom, ＋ pick mode */
+#dwPan .dwCat{order:0;border-top:0!important;border-bottom:1px solid var(--line)}
+.dwQt{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:5px 0 3px;border-top:1px solid var(--line)}.dwQt::-webkit-scrollbar{display:none}
+.dwQb{position:relative;flex:0 0 auto;width:54px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 1px;border-radius:10px;border:1px solid var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--card2));color:var(--fg)}
+.dwQb .ic{font-size:18px;line-height:1.1}.dwQb .lb{font-size:9.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dwQb.dwQadd{border-style:dashed;background:var(--card2)}.dwQb.dwQadd.on{border-style:solid;background:var(--gold);color:#222}
+.dwQx{position:absolute;top:-3px;right:-2px;font-style:normal;font-size:9px;background:#c0392b;color:#fff;border-radius:50%;width:14px;height:14px;line-height:14px;text-align:center}
+#dwPan.dwPick .dwG .waT{outline:2px dashed color-mix(in srgb,var(--gold) 80%,transparent);outline-offset:-3px;animation:dwPk 1.2s ease-in-out infinite}
+#dwPan.dwPick .dwG .waT.dwFv{outline-style:solid;animation:none}
+@keyframes dwPk{50%{outline-color:transparent}}
