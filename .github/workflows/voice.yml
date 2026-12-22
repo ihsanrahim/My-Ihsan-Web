@@ -1,0 +1,40 @@
+# My Ihsan reading voices (0.9.32): makes the clips once with the owner's Azure key; the app then downloads each one the first time it is read.
+# Source of truth: My-Ihsan tools/voice/ and tools/web/voice.yml (copied here by tools/web/build-webapp.sh).
+# Needs the repository secret AZURE_TTS_KEY (KEY 1 of a Free F0 Speech resource). Run again to make only what is missing.
+name: Reading voices
+on:
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: Which voice
+        type: choice
+        options: [all, yasmin, zariyah, osman, hamed]
+        default: all
+permissions:
+  contents: write
+  pages: write
+concurrency: voices
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Make the missing clips
+        env:
+          AZURE_TTS_KEY: ${{ secrets.AZURE_TTS_KEY }}
+          VOICE: ${{ inputs.voice }}
+        run: node voice-src/make.js "$VOICE"
+      - name: Save them to the website
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -d voice ] || exit 0
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add voice; git diff --cached --quiet && { echo "Nothing new"; exit 0; }
+          git commit -qm "Reading voices"; git pull -q --rebase; git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true

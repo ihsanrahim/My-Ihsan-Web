@@ -206,20 +206,22 @@ function iqraPage(){
 }
 
 // =============== mount ===============
+// 0.9.31 (owner): the children's course "Rimba Iqra" (ilmu/baca/) is the first page; these practice pages stay behind its 📄 tile
+function hub(){ if(!window.Baca){ iq.old=true; iqraHome(); return; } H.oldPages=function(){ iq.old=true; iqraHome(); top(); }; Baca.open(box,H); }
 function back(){
   if(kind==="tajwid"){ if(st.q){ st.q=null; tajwidLesson(); return true; } if(st.l!=null){ st.l=null; tajwidHome(); top(); return true; } return false; }
-  if(kind==="iqra"){ if(box && box.querySelector(".bcIq")){ iqraHome(); top(); return true; } return false; }
+  if(kind==="iqra"){ if(window.Baca && Baca.back()) return true; if(box && box.querySelector(".bcIq")){ iq.old=true; iqraHome(); top(); return true; } if(iq.old && box){ iq.old=false; hub(); top(); return true; } return false; }
   return false;
 }
 function BacaanView(el, k, helpers){
   H=helpers; box=el; kind=k;
-  el.onclick=function(e){ var b=e.target.closest("[data-bsay]"); if(b && H.speakAr){ H.speakAr(b.getAttribute("data-bsay")); b.classList.add("said"); } };
+  el.onclick=function(e){ var b=e.target.closest("[data-bsay]"); if(b && H.speakAr){ (H.sayRaw||H.speakAr)(b.getAttribute("data-bsay"),"ar"); b.classList.add("said"); } };
   if(k==="tajwid"){ if(st.q) quizDraw(); else if(st.l!=null) tajwidLesson(); else tajwidHome(); }
-  else { if(box && iq.open){ iq.open=false; iqraPage(); } else iqraHome(); }
+  else { if(iq.open){ iq.open=false; iq.old=true; iqraPage(); } else if(iq.old) iqraHome(); else hub(); }
 }
 BacaanView.back=back;
-BacaanView.navGet=function(){ var io=!!(box && document.body.contains(box) && box.querySelector(".bcIq")); return {l:st.l, lv:iq.lv, pg:iq.pg, io:io, k:st.l+"/"+(io?iq.lv+"."+iq.pg:"")}; };
-BacaanView.navSet=function(o){ st.l=o.l; st.q=null; iq.lv=o.lv; iq.pg=o.pg; iq.open=o.io; };
-BacaanView.stop=function(){ box=null; };
+BacaanView.navGet=function(){ var io=!!(box && document.body.contains(box) && box.querySelector(".bcIq")); return {l:st.l, lv:iq.lv, pg:iq.pg, io:io, old:!!iq.old, k:st.l+"/"+(io?iq.lv+"."+iq.pg:iq.old?"old":"")}; };
+BacaanView.navSet=function(o){ st.l=o.l; st.q=null; iq.lv=o.lv; iq.pg=o.pg; iq.open=o.io; iq.old=!!o.old; };
+BacaanView.stop=function(){ if(window.Baca) Baca.leave(); box=null; };
 window.BacaanView=BacaanView;
 })();

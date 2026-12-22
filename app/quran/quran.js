@@ -1479,6 +1479,8 @@ QuranView.navSet=function(o){ try{ closePop(); sayStop(); stopAuto(); }catch(e){
 QuranView.ensure=function(helpers){ if(!H) H=helpers; if(!D) loadD(); };
 QuranView.surah=function(n, cb){ needSurah(n, function(){ cb(SUR[n]); }); };
 QuranView.meta=function(){ return M; };
+// 0.9.31: one ayah as written in the mushaf pages (KFGQPC text, waqf signs and ayah number included), for the reading lessons
+QuranView.mushText=function(k, cb){ QuranView.ensure(H); var p=pageOf(k), out=[], step=function(pg){ needPage(pg, function(){ var g=Math.floor((pg-1)/20), lines=(MUSH[g]||[])[(pg-1)%20]||[], more=false; lines.forEach(function(ln){ if(ln.h) return; ln.forEach(function(sg){ if(sg[0]===k) out.push(sg[1]); }); }); more=pg<604 && !/\u06DD/.test(out.join(" ")); if(more) step(pg+1); else cb(out.join(" ")); }); }; step(p); };
 QuranView.idx=gIdx; QuranView.ref=fromIdx; QuranView.sname=sName;
 QuranView.tj=function(segs, only){ return ayahWords(segs).map(function(w){ return w.h; }).join(" "); };
 QuranView.segHtml=function(segs, rules){ var lg=M.tj; return segs.map(function(sg){ var t=typeof sg==="string"?sg:sg[0], b=typeof sg==="string"?0:sg[1], hit="";

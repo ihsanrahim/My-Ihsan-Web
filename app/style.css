@@ -3396,3 +3396,7 @@ html[dir=rtl] body.edgeRest #edgeL::after,html[dir=rtl] body.edgeRest #edgeNvB::
 #dwPan.dwPick .dwG .waT.dwFv{outline-style:solid;animation:none}
 @keyframes dwPk{50%{outline-color:transparent}}
 .thF{font-style:normal;font-size:.85em;opacity:.8;margin-left:3px}
+/* 0.9.31 Learn › Kids: the big shortcut at the top */
+.bqKid{position:relative;display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:24px;padding:14px;margin:6px 0 10px;text-align:left;font:inherit;color:#fff;cursor:pointer;overflow:hidden;background:radial-gradient(circle at 92% 0,#ffe066 0 15%,transparent 16%),radial-gradient(circle at 80% 120%,#5fae4e 0 34%,transparent 35%),linear-gradient(120deg,#0f7a4a,#27a35f 60%,#8fce4a);box-shadow:0 6px 0 #0b5a37}.bqKid .i{font-size:54px;line-height:1}.bqKid b{display:block;font-size:21px}.bqKid small{display:block;font-size:13px;line-height:1.35}.bqKid em{position:absolute;right:12px;bottom:10px;font-style:normal;font-size:30px}
+/* 0.9.32 Azure voices: free steps and the key test */
+.msvSt{display:flex;gap:10px;margin:9px 0;font-size:13.5px;line-height:1.45}.msvSt>b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--gold,#d4af37);color:#1a1405;font-size:13px}.msvSt .chip{margin-top:6px}.msvRes{margin:8px 0;font-size:13.5px;line-height:1.45}.msvRes:empty{display:none}.msvRes.ok{font-weight:700}

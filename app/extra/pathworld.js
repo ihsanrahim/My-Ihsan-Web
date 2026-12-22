@@ -3,6 +3,7 @@
    arcades, carved wood, candles and chandeliers). The path starts at the bottom of the screen and climbs; drag or scroll to travel.
    Nodes are real HTML buttons laid over the 3D scene (projected every frame), so they stay tappable and readable. Without WebGL the
    same buttons sit on a painted background. three.js r159 = hajj/three.min.js (loaded on demand).
+   0.9.31: theme "rainforest" (Rimba Iqra): jungle, river, candy land, toy land, waterfall and rainbow.
    PathWorld.mount(el, {theme, nodes:[{ic, label, st:"done"|"cur"|"open"|"ahead", sec, stars}], secs:[{t, sub, ic}], onTap(i), at})
    → {destroy(), go(i), pos()}. ES5. */
 window.PathWorld = (function(){
@@ -73,6 +74,36 @@ function candle(T, g, x, z, flames){ var gold = M(T, 0xc99a3c, {shine: 70}); add
 function lantern(T, g, x, y, z, flames){ var br = M(T, 0xb07a2a, {shine: 80}); add(g, new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 4, 4), br), x, y + 2.3, z);
   add(g, new T.Mesh(new T.CylinderGeometry(0.35, 0.25, 0.7, 6, 1, true), M(T, 0xffcf7a, {em: 0xff9a30, emi: 0.9})), x, y, z); add(g, new T.Mesh(new T.ConeGeometry(0.4, 0.4, 6), br), x, y + 0.55, z); flames.push({scale: {y: 1}, position: {y: 0}}); }
 
+// ---------- 0.9.31 rainforest: green jungle floor, a river, and one little land per section ----------
+var CANDY = [0xff5c8a, 0xffb703, 0x3ec1d3, 0x8ac926, 0xa06cd5, 0xff8a3d];
+function jtree(T, g, x, z, s, R){ var tr = M(T, 0x8a5a2b), h = (3 + R() * 2.2) * s; add(g, new T.Mesh(new T.CylinderGeometry(0.22 * s, 0.4 * s, h, 6), tr), x, h / 2, z);
+  for(var k = 0; k < 4; k++){ var b = new T.Mesh(new T.IcosahedronGeometry((1.1 + R() * 0.7) * s, 0), M(T, [0x2f8f3f, 0x3fa34a, 0x58b84f, 0x278046][k])); add(g, b, x + (R() - 0.5) * 1.8 * s, h + (R() - 0.2) * 1.1 * s, z + (R() - 0.5) * 1.8 * s); b.scale.y = 0.72; }
+  if(R() < 0.5) add(g, new T.Mesh(new T.TorusGeometry(0.8 * s, 0.05, 5, 12, Math.PI), M(T, 0x4d9b45)), x + s, h * 0.82, z).rotation.z = Math.PI; }
+function fern(T, g, x, z, s, R){ for(var k = 0; k < 6; k++){ var a = k / 6 * 6.28 + R(), l = add(g, new T.Mesh(new T.ConeGeometry(0.16 * s, 1.3 * s, 4), M(T, k % 2 ? 0x46a84c : 0x6cc45a)), x + Math.cos(a) * 0.42 * s, 0.42 * s, z + Math.sin(a) * 0.42 * s); l.rotation.set(Math.sin(a) * 0.95, 0, -Math.cos(a) * 0.95); } }
+function mushroom(T, g, x, z, s, col){ add(g, new T.Mesh(new T.CylinderGeometry(0.16 * s, 0.24 * s, 0.7 * s, 8), M(T, 0xfff4e0)), x, 0.35 * s, z); add(g, new T.Mesh(new T.SphereGeometry(0.55 * s, 12, 6, 0, 6.29, 0, 1.6), M(T, col)), x, 0.66 * s, z); }
+function lolly(T, g, x, z, h, col){ add(g, new T.Mesh(new T.CylinderGeometry(0.09, 0.09, h, 6), M(T, 0xffffff)), x, h / 2, z); var d = add(g, new T.Mesh(new T.CylinderGeometry(0.95, 0.95, 0.3, 22), M(T, col, {shine: 80, flat: false})), x, h + 0.7, z); d.rotation.x = Math.PI / 2; add(g, new T.Mesh(new T.TorusGeometry(0.55, 0.1, 6, 22), M(T, 0xffffff)), x, h + 0.7, z + 0.14); }
+function cane(T, g, x, z){ for(var k = 0; k < 7; k++) add(g, new T.Mesh(new T.CylinderGeometry(0.17, 0.17, 0.36, 8), M(T, k % 2 ? 0xffffff : 0xe0353f)), x, 0.18 + k * 0.36, z); var c = add(g, new T.Mesh(new T.TorusGeometry(0.42, 0.17, 8, 12, Math.PI), M(T, 0xe0353f)), x + 0.42, 2.5, z); return c; }
+function block(T, g, x, y, z, s, col, ry){ add(g, new T.Mesh(new T.BoxGeometry(s, s, s), M(T, col)), x, y + s / 2, z, ry); add(g, new T.Mesh(new T.BoxGeometry(s * 0.62, s * 0.62, s * 1.04), M(T, 0xfff8e6)), x, y + s / 2, z, ry); }
+function balloon(T, g, x, z, col, anim, k){ var b = new T.Group(), e = new T.Mesh(new T.SphereGeometry(0.62, 12, 9), M(T, col, {shine: 100, flat: false})); e.scale.y = 1.2; b.add(e); add(b, new T.Mesh(new T.CylinderGeometry(0.015, 0.015, 2.2, 3), M(T, 0xffffff)), 0, -1.7, 0); b.position.set(x, 4, z); g.add(b); anim.boats.push({fn: function(t){ b.position.y = 4 + Math.sin(t * 0.9 + k) * 0.5; b.rotation.z = Math.sin(t + k) * 0.08; }}); }
+function parrot(T, g, x, y, z, col, anim, k){ var b = new T.Group(); add(b, new T.Mesh(new T.SphereGeometry(0.34, 8, 6), M(T, col)), 0, 0, 0).scale.z = 1.4; add(b, new T.Mesh(new T.SphereGeometry(0.24, 8, 6), M(T, col)), 0, 0.3, 0.38); add(b, new T.Mesh(new T.ConeGeometry(0.1, 0.24, 5), M(T, 0xffb703)), 0, 0.28, 0.66).rotation.x = Math.PI / 2; add(b, new T.Mesh(new T.BoxGeometry(0.2, 0.07, 0.8), M(T, 0x2b6fd6)), 0, -0.05, -0.7);
+  var w = [-1, 1].map(function(s){ var q = new T.Group(); add(q, new T.Mesh(new T.BoxGeometry(0.85, 0.05, 0.42), M(T, 0x2fa84f)), s * 0.45, 0, 0); q.position.x = s * 0.2; b.add(q); return q; }); g.add(b); anim.boats.push({fn: function(t){ var a = t * 0.45 + k * 2; b.position.set(x + Math.cos(a) * 5, y + Math.sin(t * 1.3 + k) * 0.6, z + Math.sin(a) * 4); b.rotation.y = -a; w[0].rotation.z = Math.sin(t * 9) * 0.6; w[1].rotation.z = -Math.sin(t * 9) * 0.6; }}); }
+function train(T, g, x, z, anim, k){ var tr = new T.Group(); [0xe5383b, 0xffb703, 0x26a0c4, 0x5aa52f].forEach(function(c, i){ var w = new T.Group(); add(w, new T.Mesh(new T.BoxGeometry(1.2, 0.8, 0.9), M(T, c)), 0, 0.75, 0); [[-0.4, 0.45], [0.4, 0.45], [-0.4, -0.45], [0.4, -0.45]].forEach(function(p){ add(w, new T.Mesh(new T.CylinderGeometry(0.24, 0.24, 0.12, 10), M(T, 0x3a3150)), p[0], 0.25, p[1]).rotation.x = Math.PI / 2; });
+    if(!i){ add(w, new T.Mesh(new T.CylinderGeometry(0.16, 0.24, 0.6, 8), M(T, 0x3a3150)), 0.35, 1.4, 0); add(w, new T.Mesh(new T.BoxGeometry(0.5, 0.6, 0.8), M(T, 0xfff4e0)), -0.3, 1.4, 0); } w.userData = i; tr.add(w); }); g.add(tr); add(g, new T.Mesh(new T.TorusGeometry(3.2, 0.09, 4, 36), M(T, 0x8a6239)), x, 0.1, z).rotation.x = Math.PI / 2;
+  anim.boats.push({fn: function(t){ tr.children.forEach(function(w){ var a = -(t * 0.35 + k) + w.userData * 0.44; w.position.set(x + Math.cos(a) * 3.2, 0, z + Math.sin(a) * 3.2); w.rotation.y = -a + Math.PI / 2; }); }}); }
+function rainforest(T, g, P, secRange, zA, zB, anim, R){ var W = 90, Lz = zA - zB, geo = new T.PlaneGeometry(W, Lz, 46, Math.max(20, Math.round(Lz / 2.4))); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, (zA + zB) / 2); var pos = geo.attributes.position, cols = [], riv = function(z){ return pathX(P, z) - 9.5 + Math.sin(z * 0.12) * 1.6; };
+  for(var v = 0; v < pos.count; v++){ var x = pos.getX(v), z = pos.getZ(v), dx = Math.abs(x - pathX(P, z)), dr = Math.abs(x - riv(z)), h = (noise(x, z) + 1.6) * 0.8 * Math.min(1, Math.max(0, (dx - 3) / 6)); if(dx > 15) h += (dx - 15) * 0.4; if(dr < 3.2) h = -1.1 + dr * 0.24; pos.setY(v, h); var sh = R() * 0.06; cols.push(0.40 + sh, 0.74 + sh, 0.34 + sh * 0.5); }
+  geo.setAttribute("color", new T.Float32BufferAttribute(cols, 3)); geo.computeVertexNormals(); g.add(new T.Mesh(geo, new T.MeshLambertMaterial({vertexColors: true, flatShading: true})));
+  var wat = new T.Mesh(new T.PlaneGeometry(26, Lz), new T.MeshPhongMaterial({color: 0x36b9d6, shininess: 120, specular: 0xffffff, transparent: true, opacity: 0.88})); wat.rotation.x = -Math.PI / 2; add(g, wat, -9.5, -0.45, (zA + zB) / 2); anim.water2 = wat;
+  for(z = 6; z > zB + 34; z -= 1.3){ x = pathX(P, z); add(g, new T.Mesh(new T.CylinderGeometry(0.78, 0.82, 0.16, 8), M(T, CANDY[Math.abs(Math.round(z / 1.3)) % 6])), x, 0.08, z); }
+  secRange.forEach(function(s, si){ var len = s.a - s.b, at = function(off, sp){ var z = s.a - R() * len, sd = R() < 0.32 ? -1 : 1, o = off + R() * (sp || 9); if(sd < 0) o += 9.5; return {x: pathX(P, z) + sd * o, z: z}; }, mid = (s.a + s.b) / 2, k, p, kind = si % 6;
+    for(k = 0; k < 13; k++){ p = at(6.5); jtree(T, g, p.x, p.z, 0.8 + R() * 0.5, R); } for(k = 0; k < 4; k++){ p = at(4.2); palm(T, g, p.x, p.z, 0.9, R); } for(k = 0; k < 12; k++){ p = at(2.8, 6); fern(T, g, p.x, p.z, 0.8 + R() * 0.6, R); }
+    for(k = 0; k < 5; k++){ p = at(2.7, 4); mushroom(T, g, p.x, p.z, 0.8 + R() * 0.7, CANDY[k]); } parrot(T, g, pathX(P, mid) + 1, 5.4, mid - 4, [0xe5383b, 0x2a9d4a, 0xffb703, 0x26a0c4][si % 4], anim, si);
+    if(kind !== 3) for(k = 0; k < 4; k++){ p = at(3, 3); lolly(T, g, p.x, p.z, 1.6 + R(), CANDY[(k + si) % 6]); }
+    if(kind === 1 || kind === 3){ train(T, g, pathX(P, mid) + 7.4, mid, anim, si); for(k = 0; k < 7; k++){ p = at(3.2, 3); block(T, g, p.x, 0, p.z, 0.9, CANDY[k % 6], R() * 3); if(k % 2) block(T, g, p.x, 0.9, p.z, 0.7, CANDY[(k + 2) % 6], R() * 3); } for(k = 0; k < 4; k++) balloon(T, g, pathX(P, mid) + (k % 2 ? 4.5 : -4) + R(), mid - k * 4 + 6, CANDY[k], anim, k); }
+    if(kind === 2 || kind === 5) for(k = 0; k < 7; k++){ p = at(2.9, 3); cane(T, g, p.x, p.z); var gd = add(g, new T.Mesh(new T.SphereGeometry(0.6, 12, 6, 0, 6.29, 0, 1.6), M(T, CANDY[k % 6], {shine: 100, flat: false})), p.x + 1.4, 0, p.z + 1); gd.scale.y = 1.3; }
+    if(kind === 4 || kind === 0){ var wx = pathX(P, mid) + 14, cl = add(g, new T.Mesh(new T.BoxGeometry(6, 8, 5), M(T, 0x7a8a6a)), wx, 4, mid); add(g, new T.Mesh(new T.BoxGeometry(2.4, 8.2, 0.3), M(T, 0xbdefff, {shine: 100})), wx - 1, 4, mid + 2.6); add(g, new T.Mesh(new T.CylinderGeometry(3, 3, 0.2, 18), M(T, 0x36b9d6, {shine: 100})), wx - 1, 0.5, mid + 4.4); }
+    if(kind === 5 || kind === 2){ var cx = pathX(P, s.b), cz = s.b - 5; [0xe5383b, 0xff8a3d, 0xffd23f, 0x5fbf4a, 0x2f9fe0, 0x8a5cd6].forEach(function(c, i){ add(g, new T.Mesh(new T.TorusGeometry(9 - i * 0.55, 0.28, 6, 36, Math.PI), M(T, c)), cx, 0, cz); }); } }); }
+
 // ---------- the scene ----------
 function build(T, theme, P, nodes, secs, R){ var g = new T.Group(), anim = {flames: [], water: null, boats: [], peds: []}, zMin = P.length ? P[P.length - 1].z : 0, L0 = 40, zA = 18, zB = zMin - L0;
   var kindOf = function(i){ return (secs[i] && secs[i].kind) || DESERT[i % DESERT.length]; }, secRange = secs.map(function(s, i){ var idx = []; nodes.forEach(function(n, k){ if(n.sec === i) idx.push(k); }); return idx.length ? {i: i, a: P[idx[0]].z + D / 2 + GAP / 2, b: P[idx[idx.length - 1]].z - D / 2, idx: idx} : null; }).filter(Boolean);
@@ -108,7 +139,8 @@ function build(T, theme, P, nodes, secs, R){ var g = new T.Group(), anim = {flam
       if(kind === "citadel"){ var cx = pathX(P, s.b) , cz = s.b - 8; add(g, new T.Mesh(new T.BoxGeometry(18, 4, 8), M(T, 0xe0c08a)), cx, 2, cz); tower(T, g, cx - 9, cz + 4, 7); tower(T, g, cx + 9, cz + 4, 7);
         dome(T, g, cx, 4, cz, 3.4, 0xd9a441); dome(T, g, cx - 5, 4, cz, 1.6); dome(T, g, cx + 5, 4, cz, 1.6); add(g, new T.Mesh(new T.CylinderGeometry(0.6, 0.8, 9, 8), M(T, 0xf1e3c6)), cx + 12, 4.5, cz - 1); add(g, new T.Mesh(new T.ConeGeometry(0.8, 1.6, 8), M(T, 0xd9a441)), cx + 12, 9.8, cz - 1); }
     });
-  } else {
+  } else if(theme === "rainforest") rainforest(T, g, P, secRange, zA, zB, anim, R);
+  else {
     // palace: one hall per section; glossy zellige floor, carved wood walls, arcades, candles, chandeliers, a fountain, lanterns
     var wood = woodTex(T), rug = rugTex(T), lat = latticeTex(T), marble = M(T, 0xf3ece0, {shine: 120, spec: 0xffffff, flat: false}), gold = M(T, 0xd9a441, {shine: 100, spec: 0xffe7a8});
     var halls = secRange.length ? secRange : [{i: 0, a: 10, b: zMin - 10, idx: []}];
@@ -134,19 +166,22 @@ function build(T, theme, P, nodes, secs, R){ var g = new T.Group(), anim = {flam
       for(z = a - 9; z > b + 4; z -= 13){ lantern(T, g, -7.5, 8.5, z, anim.flames); lantern(T, g, 7.5, 8.5, z - 6, anim.flames); } });
   }
   // nodes: stone pedestals (desert) or marble medallions with a gold rim (palace)
-  nodes.forEach(function(n, i){ var p = P[i], top = theme === "desert" ? M(T, n.st === "done" ? 0xd9a441 : n.st === "cur" ? 0x2bb3c0 : 0xb79b77, {em: n.st === "cur" ? 0x1a6f78 : 0x000000, emi: 0.6}) : M(T, n.st === "done" ? 0xd9a441 : n.st === "cur" ? 0x2bb3c0 : 0xe8e0d0, {shine: 120, spec: 0xffffff, em: n.st === "cur" ? 0x1a6f78 : 0, emi: 0.5});
-    var base = new T.Mesh(new T.CylinderGeometry(1.25, 1.45, 0.55, theme === "desert" ? 6 : 24), theme === "desert" ? M(T, 0x9c7a55) : gold || M(T, 0xd9a441)); add(g, base, p.x, 0.28, p.z);
+  nodes.forEach(function(n, i){ var p = P[i], top = theme === "rainforest" ? M(T, n.st === "done" ? 0xffcf40 : n.st === "cur" ? 0xff4f86 : [0xffa7c0, 0x9fe0c0, 0xa9d8f5, 0xd3b8f2][i % 4], {shine: 90, spec: 0xffffff, flat: false}) : theme === "desert" ? M(T, n.st === "done" ? 0xd9a441 : n.st === "cur" ? 0x2bb3c0 : 0xb79b77, {em: n.st === "cur" ? 0x1a6f78 : 0x000000, emi: 0.6}) : M(T, n.st === "done" ? 0xd9a441 : n.st === "cur" ? 0x2bb3c0 : 0xe8e0d0, {shine: 120, spec: 0xffffff, em: n.st === "cur" ? 0x1a6f78 : 0, emi: 0.5});
+    var base = new T.Mesh(new T.CylinderGeometry(1.25, 1.45, 0.55, theme === "desert" ? 6 : 24), theme === "rainforest" ? M(T, 0xfff4e0) : theme === "desert" ? M(T, 0x9c7a55) : gold || M(T, 0xd9a441)); add(g, base, p.x, 0.28, p.z);
     var cap = new T.Mesh(new T.CylinderGeometry(1.05, 1.05, 0.22, theme === "desert" ? 6 : 24), top); add(g, cap, p.x, 0.62, p.z); anim.peds.push({m: cap, cur: n.st === "cur"}); });
   return {g: g, anim: anim}; }
 
 // ---------- mount ----------
 var CSS = ".pwWrap{position:relative;overflow:hidden;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none}.pwWrap .pwC{position:absolute;inset:0;width:100%;height:100%;display:block}" +
-  ".pwWrap.pwFlat.pw-desert{background:linear-gradient(#f6dcae,#e3b77a)}.pwWrap.pwFlat.pw-palace{background:repeating-linear-gradient(45deg,#1f4e8c 0 18px,#f4efe2 18px 22px,#0f2f5c 22px 40px)}" +
+  ".pwWrap.pwFlat.pw-desert{background:linear-gradient(#f6dcae,#e3b77a)}.pwWrap.pwFlat.pw-rainforest{background:radial-gradient(circle at 10% 20%,#4d9b45 0 14%,transparent 15%),radial-gradient(circle at 92% 60%,#3f8f3f 0 16%,transparent 17%),linear-gradient(#bfe9f0,#a5dc8c)}.pwWrap.pwFlat.pw-palace{background:repeating-linear-gradient(45deg,#1f4e8c 0 18px,#f4efe2 18px 22px,#0f2f5c 22px 40px)}" +
   ".pwL{position:absolute;inset:0;pointer-events:none}.pwN{position:absolute;left:0;top:0;width:66px;height:66px;margin:-58px 0 0 -33px;transform-origin:50% 100%;border-radius:50%;pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font:inherit;transition:filter .15s}" +
   ".pwN .pwI{font-size:28px;line-height:1}.pwN.far small{display:none}.pwN small{position:absolute;top:70px;left:50%;transform:translateX(-50%);width:120px;text-align:center;font:700 11px/1.25 sans-serif;padding:2px 6px;border-radius:8px;pointer-events:none}" +
   ".pw-desert .pwN{background:radial-gradient(circle at 35% 30%,#fff3d6,#d8b27a 55%,#9c7a55);border:3px solid #6b4a2b;box-shadow:0 5px 0 #4a3018,0 8px 16px rgba(60,30,0,.35);color:#3a230e}" +
   ".pw-desert .pwN small{background:rgba(255,246,226,.92);color:#4a2c10;border:1px solid #c79a62}" +
   ".pw-desert .pwN.done{background:radial-gradient(circle at 35% 30%,#fff4c8,#e2b44a 55%,#a77a1f);border-color:#7a5512}.pw-desert .pwN.ahead{filter:saturate(.35) brightness(.92)}" +
+  ".pw-rainforest .pwN{background:radial-gradient(circle at 32% 26%,#fff 0 10%,transparent 11%),radial-gradient(circle at 40% 35%,#ffe3ee,#ff9ebb 60%,#e06a90);border:4px solid #fff;box-shadow:0 5px 0 #b24a6e,0 8px 16px rgba(0,60,20,.35);color:#2b2440}" +
+  ".pw-rainforest .pwN small{background:rgba(255,255,255,.95);color:#1d3324;border:2px solid #7fbf78}.pw-rainforest .pwN.done{background:radial-gradient(circle at 32% 26%,#fff 0 10%,transparent 11%),radial-gradient(circle at 40% 35%,#fff3c4,#ffcf40 60%,#d99b00);box-shadow:0 5px 0 #a87400}.pw-rainforest .pwN.ahead{filter:saturate(.6)}" +
+  ".pw-rainforest .pwN.cur{background:radial-gradient(circle at 32% 26%,#fff 0 10%,transparent 11%),radial-gradient(circle at 40% 35%,#ff9ebb,#e0457b 60%,#a82256)}.pw-rainforest .pwGo{color:#a82256;border-color:#e0457b}.pw-rainforest .pwSec{background:#fffdf4;color:#1d3324;border:4px solid #e0457b;border-radius:18px;box-shadow:0 4px 0 #a82256}" +
   ".pw-palace .pwN{background:radial-gradient(circle at 35% 30%,#5a8fd6,#1f4e8c 55%,#0d2448);border:3px solid #d9a441;box-shadow:0 0 0 3px rgba(217,164,65,.35),0 6px 18px rgba(0,0,0,.55);color:#fff}" +
   ".pw-palace .pwN small{background:rgba(28,16,8,.85);color:#f6e2b4;border:1px solid #d9a441}" +
   ".pw-palace .pwN.done{background:radial-gradient(circle at 35% 30%,#ffe9a8,#d9a441 55%,#8a6216);color:#3a230e}.pw-palace .pwN.ahead{filter:saturate(.4) brightness(.8)}" +
@@ -160,7 +195,7 @@ var CSS = ".pwWrap{position:relative;overflow:hidden;isolation:isolate;touch-act
   ".pw-palace .pwSec{background:linear-gradient(#2a1a0e,#120b05);color:#f6e2b4;border:2px solid #d9a441;box-shadow:0 0 16px rgba(217,164,65,.35)}" +
   ".pwHint{position:absolute;right:10px;bottom:10px;font:700 11px sans-serif;padding:4px 9px;border-radius:10px;background:rgba(0,0,0,.4);color:#fff;pointer-events:none}.pwHint:empty{display:none}";
 function css(){ if(document.getElementById("pwCss")) return; var st = document.createElement("style"); st.id = "pwCss"; st.textContent = CSS; document.head.appendChild(st); }
-function mount(el, o){ css(); var T = window.THREE, theme = o.theme || "desert", nodes = o.nodes || [], secs = o.secs || [], P = layout(nodes), R = rnd(o.seed || 7), alive = true, raf = 0, three = null;
+function mount(el, o){ css(); var T = window.THREE, theme = o.theme || "desert", out = theme !== "palace", nodes = o.nodes || [], secs = o.secs || [], P = layout(nodes), R = rnd(o.seed || 7), alive = true, raf = 0, three = null;
   el.classList.add("pwWrap", "pw-" + theme); el.innerHTML = '<canvas class="pwC" data-ib3d="off"></canvas><div class="pwL"></div><div class="pwHint">' + (o.hint || "") + '</div>';
   var lay = el.querySelector(".pwL"), cv = el.querySelector(".pwC");
   lay.innerHTML = nodes.map(function(n, i){ return '<button class="pwN ' + n.st + '" data-pn="' + i + '"><span class="pwI">' + n.ic + '</span>' + (n.st === "cur" ? '<em class="pwGo">' + (o.goLabel || "▶") + '</em>' : '') + (n.stars ? '<i class="pwS">' + "★".repeat(n.stars) + '</i>' : '') + '<small>' + n.label + '</small></button>'; }).join("") +
@@ -170,9 +205,10 @@ function mount(el, o){ css(); var T = window.THREE, theme = o.theme || "desert",
   var clamp = function(z){ return Math.max(zEnd, Math.min(zStart, z)); }; cam = clamp(cam);
   var W = 0, Hh = 0, camera = null, scene = null, renderer = null, A = null;
   try{ if(!T) throw 0; renderer = new T.WebGLRenderer({canvas: cv, antialias: true, powerPreference: "low-power"}); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
-    scene = new T.Scene(); var bg = theme === "desert" ? 0xf2cf98 : 0x1d120a; scene.background = new T.Color(bg); scene.fog = new T.Fog(bg, theme === "desert" ? 30 : 18, theme === "desert" ? 85 : 62);
-    camera = new T.PerspectiveCamera(theme === "desert" ? 50 : 58, 1, 0.5, 200);
-    if(theme === "desert"){ scene.add(new T.HemisphereLight(0xcfe8ff, 0xd9a46a, 0.85)); var sun = new T.DirectionalLight(0xfff0d0, 1.25); sun.position.set(-20, 30, 10); scene.add(sun); }
+    scene = new T.Scene(); var bg = theme === "rainforest" ? 0xbfe9f0 : theme === "desert" ? 0xf2cf98 : 0x1d120a; scene.background = new T.Color(bg); scene.fog = new T.Fog(bg, out ? 30 : 18, out ? 85 : 62);
+    camera = new T.PerspectiveCamera(out ? 50 : 58, 1, 0.5, 200);
+    if(theme === "rainforest"){ scene.add(new T.HemisphereLight(0xffffff, 0x9fd68a, 1.15)); var sn = new T.DirectionalLight(0xfff6dc, 1.3); sn.position.set(-14, 30, 12); scene.add(sn); }
+    else if(theme === "desert"){ scene.add(new T.HemisphereLight(0xcfe8ff, 0xd9a46a, 0.85)); var sun = new T.DirectionalLight(0xfff0d0, 1.25); sun.position.set(-20, 30, 10); scene.add(sun); }
     else { scene.add(new T.AmbientLight(0x6b4a2c, 0.85)); scene.add(new T.HemisphereLight(0xffd9a0, 0x3a2010, 0.55)); var key = new T.DirectionalLight(0xffd7a0, 0.75); key.position.set(6, 14, 8); scene.add(key);
       var pl1 = new T.PointLight(0xffb15c, 1.4, 26, 1.6), pl2 = new T.PointLight(0xffc57a, 1.1, 22, 1.6); scene.add(pl1); scene.add(pl2); }
     var B = build(T, theme, P, nodes, secs, R); scene.add(B.g); A = B.anim; three = {pl1: pl1, pl2: pl2};
@@ -181,10 +217,10 @@ function mount(el, o){ css(); var T = window.THREE, theme = o.theme || "desert",
   var v3 = T ? new T.Vector3() : null;
   var proj = function(x, y, z){ if(!renderer){ var sy = Hh * 0.8 - (cam - z) * (Hh / 26), sx = W / 2 + x * W / 16; return [sx, sy, true]; } v3.set(x, y, z); v3.project(camera); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * Hh, v3.z < 1 && v3.z > -1]; };
   var place = function(){ var cx = pathX(P, cam - 6);
-    if(renderer){ if(theme === "desert"){ camera.position.set(cx * 0.55, 13.5, cam + 10); camera.lookAt(cx * 0.55, 0, cam - 11); } else { camera.position.set(cx * 0.45, 8.2, cam + 8.5); camera.lookAt(cx * 0.45, 1.6, cam - 9); if(three.pl1){ three.pl1.position.set(cx, 4.5, cam - 6); three.pl2.position.set(-cx, 5, cam - 18); } } camera.updateMatrixWorld(); }
-    var far = theme === "desert" ? 48 : 25;
+    if(renderer){ if(out){ camera.position.set(cx * 0.55, 13.5, cam + 10); camera.lookAt(cx * 0.55, 0, cam - 11); } else { camera.position.set(cx * 0.45, 8.2, cam + 8.5); camera.lookAt(cx * 0.45, 1.6, cam - 9); if(three.pl1){ three.pl1.position.set(cx, 4.5, cam - 6); three.pl2.position.set(-cx, 5, cam - 18); } } camera.updateMatrixWorld(); }
+    var far = out ? 48 : 25;
     btn.forEach(function(b, i){ var p = P[i], s = proj(p.x, 1.4, p.z), d = cam - p.z, vis = s[2] && d > -12 && d < far && s[1] > 30 && s[1] < Hh + 60; b.style.display = vis ? "" : "none";
-      if(vis){ b.style.transform = "translate(" + Math.round(s[0]) + "px," + Math.round(s[1]) + "px) scale(" + Math.max(0.62, Math.min(1.12, 1.12 - d / 80)).toFixed(2) + ")"; b.style.zIndex = 100 - Math.round(d); b.classList.toggle("far", d > (theme === "desert" ? 26 : 13)); } });
+      if(vis){ b.style.transform = "translate(" + Math.round(s[0]) + "px," + Math.round(s[1]) + "px) scale(" + Math.max(0.62, Math.min(1.12, 1.12 - d / 80)).toFixed(2) + ")"; b.style.zIndex = 100 - Math.round(d); b.classList.toggle("far", d > (out ? 26 : 13)); } });
     secEl.forEach(function(e, i){ var k = secFirst[i]; if(k < 0){ e.style.display = "none"; return; } var p = P[k], zz = p.z + D * 0.55 + GAP / 2, s = proj(pathX(P, zz), 2.2, zz), dd = cam - zz, vis = s[2] && dd > -10 && dd < far - 8 && s[1] > 40 && s[1] < Hh - 20; e.style.display = vis ? "" : "none"; if(vis) e.style.transform = "translate(-50%,0) translate(" + Math.round(W / 2) + "px," + Math.round(s[1]) + "px)"; }); };
   var t0 = performance.now(), last = 0;
   var frame = function(now){ if(!alive) return; raf = requestAnimationFrame(frame); if(!document.body.contains(el)){ destroy(); return; } if(document.hidden) return;
@@ -192,7 +228,7 @@ function mount(el, o){ css(); var T = window.THREE, theme = o.theme || "desert",
     if(now - last < 30) return; last = now; var t = (now - t0) / 1000;
     if(A){ A.flames.forEach(function(f, k){ if(f.scale) f.scale.y = 0.85 + Math.sin(t * 11 + k * 1.7) * 0.18; });
       A.peds.forEach(function(p){ if(p.cur){ p.m.position.y = 0.62 + Math.sin(t * 3) * 0.12; p.m.rotation.y = t * 0.8; } });
-      A.boats.forEach(function(b){ if(b.flag){ b.m.rotation.y = Math.sin(t * 4 + b.k) * 0.4; } else { b.m.rotation.z = Math.sin(t * 1.3 + b.k) * 0.06; b.m.position.y = 0.25 + Math.sin(t * 1.1 + b.k) * 0.12; } });
+      A.boats.forEach(function(b){ if(b.fn){ b.fn(t); return; } if(b.flag){ b.m.rotation.y = Math.sin(t * 4 + b.k) * 0.4; } else { b.m.rotation.z = Math.sin(t * 1.3 + b.k) * 0.06; b.m.position.y = 0.25 + Math.sin(t * 1.1 + b.k) * 0.12; } });
       if(A.water){ var ar = A.water.geometry.attributes.position, a0 = A.water0; for(var v = 0; v < ar.count; v++){ ar.setY(v, a0[v * 3 + 1] + Math.sin(a0[v * 3] * 0.5 + t * 1.6) * 0.12 + Math.cos(a0[v * 3 + 2] * 0.45 + t) * 0.1); } ar.needsUpdate = true; }
       if(A.water2) A.water2.material.color.setHSL(0.52, 0.6, 0.47 + Math.sin(t * 2) * 0.03); }
     place(); if(renderer) renderer.render(scene, camera); };
