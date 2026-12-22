@@ -42,7 +42,7 @@ var S0=[
   ["q.save","side>iman","[data-sfv=\"sunat/quran\"]","Sekarang jom simpan kegemaran. Tekan ☆ di sebelah Al-Quran.","Now let's save a favourite. Tap the ☆ next to Al-Quran.","tap"],
   ["q.school","side>learn","[data-sfv=\"learn/sekolah\"]","Satu lagi: tekan ☆ di sebelah Sekolah.","And one more: tap the ☆ next to School.","tap"],
   ["q.strip","side","#sdFav","Kedua-duanya ada di sini sekarang, di bawah bar kiri, sekali tekan sahaja.","Both are here now, at the bottom of the left bar, one tap away."],
-  ["q.row","home","#qtBar","Ia juga ada dalam baris ini di atas tab bawah. Letak ☆ pada apa-apa yang anda selalu guna.","They also sit in this row above the bottom tabs. Put ☆ on anything you use often."],
+  ["q.row","home","#qtBar","Ia juga ada dalam baris ini di atas tab bawah. Letak ☆ pada apa-apa yang anda selalu guna. Tekan ＋ dan semua aplikasi bercahaya: ketik mana-mana untuk tambah atau buang pintasan.","They also sit in this row above the bottom tabs. Put ☆ on anything you use often. Tap ＋ and every app lights up: tap any to add or remove a shortcut."],
   ["q.date", "tab:cal/bulan", ".ibdtT", "Tarikh dan masa: tekan kotak tarikh dan roda akan muncul. Tekan kotak sekali lagi untuk menaip, cth. 25/12. Hari ini hanya sekali tekan.", "Dates and times: tap a date box and the wheel drops down. Tap the box again to type, e.g. 25/12. Today is one tap away.", "tap"],
   ["q.about","set:tutorial","#tourCard","10 pelajaran ada di sini, setiap satu dengan kemajuannya sendiri. Pilih mana-mana, bila-bila anda ada 3 minit.","The 10 lessons live here, each with its own progress. Pick any one, whenever you have 3 minutes."],
   ["q.web", "close", "", "Di komputer, ciri khas telefon kelihatan kelabu dengan 📱, seperti masa skrin atau pembesar suara. Yang lain semua berfungsi di sana juga.", "On a computer, phone-only things show grey with 📱, like screen time or the speaker. Everything else works there too."],
@@ -67,6 +67,7 @@ var S0=[
  ]],
  ["l2",[
   ["s.times","tab:solat/waktu","#view","Waktu solat hari ini untuk zon anda. Leret untuk hari lain.","Today's prayer times for your zone. Swipe for other days."],
+  ["s.today","home","","Di Hari Ini (tema Langit), kad emas menunjukkan 10 waktu termasuk Isyrak dan Dhuha (kiraan JAKIM), serta waktu tahrim seterusnya. Senarai tahrim hari ini muncul semasa waktunya.","On Today (Langit theme), the gold card shows 10 times including Isyrak and Dhuha (the JAKIM figure), and the next tahrim (forbidden) time. Today's tahrim list shows during one."],
   ["s.zone","tab:solat/waktu","~📍","Kawasan salah? Tekan di sini untuk menukar zon.","Wrong area? Tap here to change your zone."],
   ["s.alert","set:makluman","card~🔔","Pilih azan atau makluman bagi setiap solat, serta peringatan imsak, tahajud dan puasa sunat.","Choose the azan or alert for each prayer, and reminders for imsak, tahajjud and sunnah fasts."],
   ["s.rakaat","tab:solat/rakaat","#view","Terlupa bilangan rakaat? Letak telefon dan ia mengira setiap rakaat untuk anda.","Lose count in solat? Set the phone down and it counts each rakaat for you."],
@@ -199,7 +200,8 @@ var S0=[
   ["x.cal","tab:cal/bulan","#view","Kedua-dua kalendar dengan cuti umum dan sekolah. Segerak waktu solat ke Google Calendar.","Both calendars with public and school holidays. Sync prayer times to Google Calendar."],
   ["x.fast","tab:cal/puasa","#view","Penjejak Ramadan dan puasa ganti anda.","Ramadan tracker and your make-up fasts."],
   ["x.find","tab:alat/cari","#view","Masjid, surau, tempat menderma, dan kubur keluarga. Senyap automatik di masjid.","Mosques, surau, places to donate, and your family's graves. Auto-silent at the masjid."],
-  ["x.theme","set:paparan","card~🎨","12 tema, cerah dan gelap, dan teks lebih besar.","12 themes, light and dark, and bigger text."],
+  ["x.theme","set:paparan","card~🎨","14 tema, cerah dan gelap, setiap satu dengan nama satu perkataan: Langit, Bintang, Pelangi, Songket… ⏱ menanda tema yang ikut waktu solat. Juga teks lebih besar.","14 themes, light and dark, each with a one-word name: Langit, Bintang, Pelangi, Songket… ⏱ marks the themes that follow the prayer. Bigger text too."],
+  ["x.kit","close","","🧰 Suite › Kit › Utiliti: ⌨️ Kekunci & Pad (telefon jadi papan kekunci dan tetikus), ⏰ Jam Loceng Super, 📡 Alat Kawalan Jauh, 📶 Peta Wi-Fi dan 📹 Kamera Rumah.","🧰 Suite › Kit › Utility: ⌨️ Keyboard & Pad (the phone as a keyboard and mouse), ⏰ Super Alarm, 📡 Universal Remote, 📶 Wi-Fi Map and 📹 Home Camera.","phone"],
   ["x.backup","set:sandaran","card~🗄","Simpan fail sandaran, atau guna ☁ Segerak, sebelum menukar telefon.","Save a backup file, or use ☁ Sync, before you change phones."],
   ["x.launcher","set:paparan","#homeCard","Anda juga boleh jadikan My Ihsan skrin utama telefon anda.","You can even make My Ihsan your phone's home screen."],
   ["x.end","close","","Alhamdulillah! Bar kiri dan cariannya sentiasa membawa anda ke mana-mana. Semoga Allah menerima amalan kita.","Alhamdulillah! The left bar and its search will always get you anywhere. May Allah accept our deeds."]
@@ -212,6 +214,7 @@ function skip(s){
   if(s.f.indexOf("android")>=0 && !(window.Native && window.Native.openAuth)) return true;   // 0.8.96: OpenRouter sign-in is Android only
   if(s.f.indexOf("phone")>=0 && H.WEB) return true;   // 0.6.57: phone-only features are grey on the web
   if(s.id==="fa.period" && H.periodHidden()) return true;
+  if(/^q\.(edit|editdone|row)$/.test(s.id) && H.gxToday && H.gxToday()) return true;   // 0.9.29: the Langit Today page has no widget editor or shortcut row (Pinned and ▦ instead)
   if(s.id==="x.launcher" && (H.WEB || !window.Native)) return true;
   if(/^(s\.alert|s\.rakset)$/.test(s.id) && H.WEB) return true;
   return false; }
