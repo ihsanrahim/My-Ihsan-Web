@@ -38,7 +38,7 @@ var S0=[
   ["q.editdone","","#wDone, #wEdit","Seret widget untuk menyusun, ＋ untuk menambah. Tekan ✓ Siap & kunci bila sudah puas hati.","Drag widgets to reorder and ＋ to add more. Tap ✓ Done & lock when you're happy.","tap"],
   ["q.left","side","#side","Ini bar kiri: setiap halaman aplikasi, disusun seperti tab di bawah. Kotak tanda di kanan menyembunyikan halaman atau tab yang anda tidak guna. Taip dalam kotak carian di atas untuk terus ke mana-mana.","This is the left bar: every page in the app, grouped like the tabs at the bottom. The tick boxes on the right hide a page or tab you don't use. Type in the search box at the top to jump anywhere."],
   ["q.right","set","#setp","Ini bar kanan, tetapan anda: bahasa, tema, zon solat, makluman, AI dan sandaran. Tekan di luar untuk menutupnya.","This is the right bar, your settings: language, theme, prayer zone, alerts, AI and backup. Tap outside to close it."],
-  ["q.sync","close","#hSync","Tekan ⟳ Segerak untuk menyimpan salinan data anda dalam Google Drive anda sendiri. Kemudian buka My Ihsan di komputer riba atau tablet di myihsan.app/app dan log masuk dengan akaun Google yang sama: aplikasi penuh, seiring dengan telefon ini.","Tap ⟳ Sync to keep a copy of your data in your own Google Drive. Then open My Ihsan on a laptop or tablet at myihsan.app/app and sign in with the same Google account: the full app, in step with this phone."],
+  ["q.sync","close","#hSync,#gxAv","Tekan ⟳ Segerak untuk menyimpan salinan data anda dalam Google Drive anda sendiri. Kemudian buka My Ihsan di komputer riba atau tablet di myihsan.app/app dan log masuk dengan akaun Google yang sama: aplikasi penuh, seiring dengan telefon ini.","Tap ⟳ Sync to keep a copy of your data in your own Google Drive. Then open My Ihsan on a laptop or tablet at myihsan.app/app and sign in with the same Google account: the full app, in step with this phone."],
   ["q.save","side>iman","[data-sfv=\"sunat/quran\"]","Sekarang jom simpan kegemaran. Tekan ☆ di sebelah Al-Quran.","Now let's save a favourite. Tap the ☆ next to Al-Quran.","tap"],
   ["q.school","side>learn","[data-sfv=\"learn/sekolah\"]","Satu lagi: tekan ☆ di sebelah Sekolah.","And one more: tap the ☆ next to School.","tap"],
   ["q.strip","side","#sdFav","Kedua-duanya ada di sini sekarang, di bawah bar kiri, sekali tekan sahaja.","Both are here now, at the bottom of the left bar, one tap away."],
@@ -82,7 +82,7 @@ var S0=[
   ["p.wirid","tab:sunat/wirid","#view","Wirid pagi dan petang serta Ma'thurat, dengan audio dan pembilang.","Morning and evening wirid and Ma'thurat, with audio and counters."],
   ["p.tahlil","tab:sunat/tahlil","#view","Yasin dan tahlil langkah demi langkah, dengan maksud dan pembilang. Ketik Yasin untuk membacanya.","Yasin and tahlil step by step, with meanings and a counter. Tap Yasin to read it."],
   ["p.deeds","tab:sunat/amal","#view","Tetapkan amalan harian dan tandakan: Al-Quran, Dhuha, sedekah, puasa.","Set daily deeds and tick them off: Quran, Dhuha, charity, fasting."],
-  ["p.ask","set:ai","#askBox","Ada soalan tentang Islam? Tanya AI di Tetapan › AI dalam talian.","A question about Islam? Ask the AI in Settings › Online AI.","ai"],
+  ["p.ask","close",".ibs","Ada soalan tentang Islam? Tekan bintang Tanya Ihsan.","A question about Islam? Tap the Ask Ihsan star.","ai"],
   ["l2.done","close","","Siap ✓","Done ✓"]
  ]],
  ["l3",[
@@ -100,13 +100,13 @@ var S0=[
   ["b.text","tab:learn/sekolah","","Tekan 📘 pada mana-mana kad subjek untuk memuat turun buku teks rasminya. Wifi disyorkan.","Tap 📘 on any subject card to download its official textbook. Wifi recommended."],
   ["b.tools","tab:learn/buku","~📂,~Open,~Buka","Buka PDF, imbas halaman dengan kamera, tukar gambar jadi PDF, atau gabung PDF.","Open a PDF, scan pages with the camera, turn photos into a PDF, or merge PDFs."],
   ["b.reader","tab:learn/buku","","Dalam pembaca, ✏️ di kanan bawah membuka pen dan penyerlah. Halaman buku ke teks guna AI.","In the reader, ✏️ at the bottom right opens the pen and highlighter. Book page to text uses AI.","ai"],
-  ["k.basics","tab:learn/bahasa","#view","Iqra, tajwid, huruf Arab dan perkataan Al-Quran.","Iqra, tajwid, Arabic letters and Quran words."],
+  ["k.basics","tab:learn/bahasa","#view","Belajar Membaca (Tahap 1–6 untuk dewasa), tajwid, huruf Arab dan perkataan Al-Quran. Kanak-kanak ada kursus sendiri, Rimba Iqra, dalam tab Kanak-kanak.","Learn to Read (Levels 1–6 for adults), tajwid, Arabic letters and Quran words. Children have their own course, Rimba Iqra, in the Kids tab."],
   ["k.explore","tab:learn/panduan","#view","Panduan, peta minda fiqh, falak, catur dan 20 teka-teki IQ. 🏰 Istana Catur: 28 pelajaran asas dan 35 pelajaran pendek panduan, dengan teka-teki (petunjuk, undur) dan permainan mini, di dewan istana 3D.","Guides, the fiqh mind map, astronomy, chess and 20 IQ puzzles. 🏰 Chess Palace: 28 basic lessons and 35 short guide lessons, with puzzles (hint, undo) and mini games, in 3D palace halls."],
   ["l3.done","close","","Siap ✓","Done ✓"]
  ]],
  ["l4",[
   ["n.open","tab:alat/niaga","#view","Uruskan perniagaan kecil: gerai, kek rumah, homestay atau perkhidmatan. Tab perniagaan ada di bar bawah dan boleh terus digunakan untuk invois dan resit. Tekan Lengkapkan persediaan untuk logo, cop dan butiran bank.","Run a small business: a stall, home bakes, a homestay or a service. The business tabs sit in the bar at the bottom and work straight away for invoices and receipts. Tap Finish setup to add your logo, stamp and bank details."],
-  ["n.prof","tab:alat/niaga","[data-ngp=\"prof\"]","Nama, logo, bank dan QR DuitNow. Semuanya muncul pada setiap resit dan invois.","Name, logo, bank and DuitNow QR. They appear on every receipt and invoice."],
+  ["n.prof","tab:alat/niaga","[data-ngp2=\"prof\"],#ngPS","Nama, logo, bank dan QR DuitNow. Semuanya muncul pada setiap resit dan invois.","Name, logo, bank and DuitNow QR. They appear on every receipt and invoice."],
   ["n.items","tab:alat/niaga","[data-ngp=\"item\"]","Tambah barang dengan harga, dan gambar atau emoji jika mahu.","Add your items with a price, and a photo or emoji if you like."],
   ["n.sell","tab:alat/niaga","[data-ngp=\"pos\"]","Tekan barang untuk tambah. Tekan lama untuk kuantiti. Simpan bakul sambil melayan pelanggan seterusnya.","Tap an item to add it. Hold for quantity. Park a basket while serving the next customer."],
   ["n.calc","tab:alat/niaga","","Bukan barang? Dalam tab Kalkulator, taip 2.50×2 dan ia jadi satu baris.","Not an item? In the Calculator tab, type 2.50×2 and it becomes a line."],
@@ -148,8 +148,8 @@ var S0=[
   ["m.open","tab:cal/senaman","#view","\"Mukmin yang kuat lebih baik.\" Senaman untuk setiap tubuh.","\"The strong believer is better.\" Exercise for every body."],
   ["m.pick","tab:cal/senaman","#view","Pilih jenis badan, berapa lama, dan tahap.","Choose your body type, how long, and how hard."],
   ["m.start","tab:cal/senaman","~▶","Setiap gerakan ada animasi, pemasa dan rehat. Tekan 📷 Kamera untuk kamera depan mengikut gerakan anda.","Each move shows an animation, a timer and rest breaks. Tap 📷 Camera and the front camera follows your moves."],
-  ["m.routines","tab:cal/senaman","~⏱","Rutin siap sedia, sekali tekan untuk mula.","Ready-made routines, one tap to start."],
-  ["m.types","tab:cal/senaman","~🏋","Di rumah, di bilik hotel, atau latihan untuk 19 sukan.","At home, in a hotel room, or drills for 19 sports."],
+  ["m.routines","tab:cal/senaman","[data-fp=\"rutin\"]","Rutin siap sedia, sekali tekan untuk mula.","Ready-made routines, one tap to start."],
+  ["m.types","tab:cal/senaman","[data-fp=\"plan\"]","Di rumah, di bilik hotel, atau latihan untuk 19 sukan.","At home, in a hotel room, or drills for 19 sports."],
   ["m.letters","tab:cal/senaman","~🔤","Bentuk huruf dengan badan sambil kamera menyemak. Atau belajar bahasa isyarat dan surih huruf dengan gerakan.","Make letters with your body while the camera checks your shape. Or learn sign languages and trace letters with movements."],
   ["m.plan","tab:cal/senaman","~📋","Bina pelan mingguan anda sendiri.","Build your own weekly plan."],
   ["m.track","tab:cal/senaman","~📅","Apa yang anda buat setiap hari, dan nombor kesihatan anda.","What you've done each day, and your health numbers."],
@@ -167,6 +167,7 @@ var S0=[
   ["fa.groups","tab:alat/kumpulan","#view","Kumpulan untuk keluarga, kelas atau usrah. Kongsi tugas dan hantaran. Hantaran boleh diterjemah dengan AI.","A group for the family, a class or usrah. Share tasks and posts. Posts can be translated with AI.","ai"],
   ["fa.events","tab:alat/majlis","#view","Rancang majlis dalam Masa › Himpun: tetamu, tugas dan bajet.","Plan a majlis in Time › Gather: guests, tasks and budget."],
   ["fa.period","tab:cal/haid","#view","Haid dan kesihatan wanita, untuk diri sendiri atau isteri. Tab ini boleh disembunyikan.","Periods and women's health, for yourself or for your wife. You can hide this tab.","play"],
+  ["fa.iqra","tab:learn/kisah",".bqKid[data-learn=\"iqra\"]","🌴 Rimba Iqra: anak belajar membaca al-Quran langkah demi langkah dalam rimba 3D, dengan permainan dan sebutan huruf.","🌴 Rimba Iqra: children learn to read the Quran step by step in a 3D rainforest, with games and letter sounds."],
   ["fa.kids","set:khas","card~👓","Mod kanak-kanak: sebuah planet bola kecil dengan rumah untuk solat, huruf, nombor, cerita, seni dan permainan, serta bintang dan tahap. Menara Ibu Bapa (PIN) ada had masa dan laporan. Kunci dengan PIN.","Kids mode: a little ball planet with houses for prayer, letters, numbers, stories, art and games, plus stars and levels. The Parent Tower (PIN) has time limits and reports. Lock it with a PIN."],
   ["l7.done","close","","Siap ✓","Done ✓"]
  ]],
@@ -177,7 +178,7 @@ var S0=[
   ["h.share","tab:alat/halal","","Dari TikTok, Facebook, Instagram atau YouTube, tekan Kongsi dan pilih My Ihsan Recipe. Resepi terus masuk ke sini.","From TikTok, Facebook, Instagram or YouTube, tap Share and pick My Ihsan Recipe. The recipe comes straight in here.","img:share"],
   ["h.builder","tab:alat/halal","","Dalam pembina resepi, ubah hidangan dan tukar ramuan kepada yang halal. ⋮ membuat PDF berbingkai.","In the recipe builder, change servings and swap ingredients for halal ones. ⋮ makes a framed PDF."],
   ["h.kal","tab:alat/halal","[data-rtab=\"kal\"]","Kalori: rekod makanan ikut waktu solat. Satu imbasan kod bar memberi status halal dan kalori. Dalam Ramadan slotnya jadi Sahur, Iftar dan Moreh.","Kalori: log food by prayer-time meal slots. One barcode scan gives the halal status and the calories. In Ramadan the slots become Sahur, Iftar and Moreh."],
-  ["h.plan","tab:alat/halal","~📅","Rancang makanan seminggu.","Plan the week's meals."],
+  ["h.plan","tab:alat/halal","[data-rtab=\"plan\"]","Rancang makanan seminggu.","Plan the week's meals."],
   ["h.shop","tab:alat/halal","~🛒","Senarai beli terbina sendiri dari pelan anda.","The shopping list builds itself from your plan."],
   ["h.find","tab:alat/cari","#view","Makanan halal, masjid dan surau berdekatan.","Halal food, mosques and surau near you."],
   ["l8.done","close","","Siap ✓","Done ✓"]
@@ -192,7 +193,7 @@ var S0=[
   ["l9.done","close","","Siap ✓","Done ✓"]
  ]],
  ["l10",[
-  ["x.bell","close","#hBell","🔔 Pemberitahuan: setiap kemas kini oleh orang lain (majlis dikongsi, bahagi bil, kumpulan, perniagaan) masuk ke sini. Leret ke kanan untuk arkib, ke kiri untuk padam. Pilih apa yang diberitahu, dan sembunyikan butiran pada telefon jika mahu.","🔔 Notifications: every update by someone else (shared events, split bills, groups, business) lands here. Swipe right to archive, left to delete. Choose what to be told about, and hide the details on the phone if you like."],
+  ["x.bell","close","#hBell,#gxAv","🔔 Pemberitahuan: setiap kemas kini oleh orang lain (majlis dikongsi, bahagi bil, kumpulan, perniagaan) masuk ke sini. Leret ke kanan untuk arkib, ke kiri untuk padam. Pilih apa yang diberitahu, dan sembunyikan butiran pada telefon jika mahu.","🔔 Notifications: every update by someone else (shared events, split bills, groups, business) lands here. Swipe right to archive, left to delete. Choose what to be told about, and hide the details on the phone if you like."],
   ["x.stories","tab:learn/kisah","#view","Garis masa Sirah, 25 nabi, para sahabat dan Hadis 40.","The Sirah timeline, the 25 prophets, the companions and 40 Hadith."],
   ["x.listen","tab:learn/dengar","#view","Tab Sebut ada dua sub-tab di bawah. 🗣 Bertutur: pelajaran Bahasa Arab merentas gurun 3D. Belajar dahulu, kemudian dengar, eja, susun ayat, permainan ingatan dan sebut. 🎧 Dengar: radio Islam dan 82 penceramah podcast.","The Say tab has two sub-tabs at the bottom. 🗣 Speak: Arabic lessons across a 3D desert. Learn first, then listen, spell, build sentences, a memory game and speak. 🎧 Listen: Islamic radio and 82 podcast speakers."],
   ["x.hajj","tab:learn/bahasa","[data-guide=\"haji\"]","Lalui Haji dan Umrah dalam 3D, rancang umrah sendiri, kemudian guna mod Umrah Langsung dan pembilang tawaf pada harinya.","Walk through Hajj and Umrah in 3D, plan a DIY umrah, then use Live Umrah mode and the tawaf counter on the day."],
@@ -200,6 +201,7 @@ var S0=[
   ["x.cal","tab:cal/bulan","#view","Kedua-dua kalendar dengan cuti umum dan sekolah. Segerak waktu solat ke Google Calendar.","Both calendars with public and school holidays. Sync prayer times to Google Calendar."],
   ["x.fast","tab:cal/puasa","#view","Penjejak Ramadan dan puasa ganti anda.","Ramadan tracker and your make-up fasts."],
   ["x.find","tab:alat/cari","#view","Masjid, surau, tempat menderma, dan kubur keluarga. Senyap automatik di masjid.","Mosques, surau, places to donate, and your family's graves. Auto-silent at the masjid."],
+  ["x.voice","set:bahasa","#msvBox","Suara bacaan percuma: Osman dan Yasmin (Melayu), Zariyah dan Hamed (Arab). Pilih satu, kemudian Muat turun pek untuk guna tanpa internet.","Free reading voices: Osman and Yasmin (Malay), Zariyah and Hamed (Arabic). Pick one, then Download pack to use it offline.","android"],
   ["x.theme","set:paparan","card~🎨","14 tema, cerah dan gelap, setiap satu dengan nama satu perkataan: Langit, Bintang, Pelangi, Songket… ⏱ menanda tema yang ikut waktu solat. Juga teks lebih besar.","14 themes, light and dark, each with a one-word name: Langit, Bintang, Pelangi, Songket… ⏱ marks the themes that follow the prayer. Bigger text too."],
   ["x.kit","close","","🧰 Suite › Kit › Utiliti: ⌨️ Kekunci & Pad (telefon jadi papan kekunci dan tetikus), ⏰ Jam Loceng Super, 📡 Alat Kawalan Jauh, 📶 Peta Wi-Fi dan 📹 Kamera Rumah.","🧰 Suite › Kit › Utility: ⌨️ Keyboard & Pad (the phone as a keyboard and mouse), ⏰ Super Alarm, 📡 Universal Remote, 📶 Wi-Fi Map and 📹 Home Camera.","phone"],
   ["x.backup","set:sandaran","card~🗄","Simpan fail sandaran, atau guna ☁ Segerak, sebelum menukar telefon.","Save a backup file, or use ☁ Sync, before you change phones."],

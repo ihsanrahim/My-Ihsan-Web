@@ -172,7 +172,9 @@ function rowsFor(lv, pg){
   }
   return rows;
 }
-function iqState(){ return load("ihsan_iqra",{p:{}, last:null}); }
+// the adult Levels 1–6 in Ilmu keep their own ticks (ihsan_iqra swaps with the child's profile); they start from the ones already there
+function iqKey(){ return H.kids?"ihsan_iqra":"ihsan_iqra_a"; }
+function iqState(){ var s=load(iqKey(),null); if(!s){ var o=load("ihsan_iqra",{})||{}; s={p:H.kids?{}:JSON.parse(JSON.stringify(o.p||{})), last:o.last||null}; } if(!s.p) s.p={}; return s; }
 function iqraHome(){
   var S=iqState();
   // 0.5.70 (owner): the Arabic letters (Huruf Hijaiyah) live inside Asas Membaca
@@ -187,7 +189,7 @@ function iqraHome(){
   var c=box.querySelector("#iqC"); if(c) c.onclick=function(){ var p=S.last.split("-"); iq.lv=+p[0]-1; iq.pg=+p[1]; iqraPage(); top(); };
 }
 function iqraPage(){
-  var lv=LV[iq.lv], key=(iq.lv+1)+"-"+iq.pg, S=iqState(); S.last=key; save("ihsan_iqra",S);
+  var lv=LV[iq.lv], key=(iq.lv+1)+"-"+iq.pg, S=iqState(); S.last=key; save(iqKey(),S);
   var h='<div class="qtop"><button class="ib" id="bcBack">‹</button><div class="qtt"><b>'+E(L(lv[0],lv[1]))+'</b><small>'+L("Halaman ","Page ")+iq.pg+'/'+lv[4]+'</small></div></div><div class="mut small" style="margin:2px 2px 8px">'+E(L(lv[2],lv[3]))+'</div>';
   if(iq.lv<5){
     var rows=rowsFor(iq.lv, iq.pg-1);
@@ -196,7 +198,7 @@ function iqraPage(){
   h+='<div class="row" style="margin:10px 0"><button class="btn alt" id="iqN">‹ '+L("Seterusnya","Next")+'</button><button class="btn '+(S.p[key]?"alt":"gold")+'" id="iqT">'+(S.p[key]?"✅ "+L("Lulus","Passed"):"✓ "+L("Tanda lulus","Mark passed"))+'</button><button class="btn alt" id="iqP">'+L("Sebelum","Previous")+' ›</button></div>';
   box.innerHTML=h;
   box.querySelector("#bcBack").onclick=function(){ back(); };
-  box.querySelector("#iqT").onclick=function(){ var S2=iqState(); if(S2.p[key]) delete S2.p[key]; else S2.p[key]=1; save("ihsan_iqra",S2); iqraPage(); };
+  box.querySelector("#iqT").onclick=function(){ var S2=iqState(); if(S2.p[key]) delete S2.p[key]; else S2.p[key]=1; save(iqKey(),S2); iqraPage(); };
   box.querySelector("#iqN").onclick=function(){ if(iq.pg<lv[4]) iq.pg++; else if(iq.lv<5){ iq.lv++; iq.pg=1; } iqraPage(); top(); };
   box.querySelector("#iqP").onclick=function(){ if(iq.pg>1) iq.pg--; else if(iq.lv>0){ iq.lv--; iq.pg=LV[iq.lv][4]; } iqraPage(); top(); };
   if(iq.lv===5){ var s=L6[iq.pg-1]; QV().surah(s, function(d){ var el=box&&box.querySelector("#iq6"); if(!el) return;
@@ -206,10 +208,11 @@ function iqraPage(){
 }
 
 // =============== mount ===============
-// 0.9.31 (owner): the children's course "Rimba Iqra" (ilmu/baca/) is the first page; these practice pages stay behind its 📄 tile
+// "Rimba Iqra" (ilmu/baca/) opens only from Kids (H.kids), with these practice pages behind its 📄 tile; from Ilmu the page is the adult Levels 1–6 (owner)
 function hub(){ if(!window.Baca){ iq.old=true; iqraHome(); return; } H.oldPages=function(){ iq.old=true; iqraHome(); top(); }; Baca.open(box,H); }
 function back(){
   if(kind==="tajwid"){ if(st.q){ st.q=null; tajwidLesson(); return true; } if(st.l!=null){ st.l=null; tajwidHome(); top(); return true; } return false; }
+  if(kind==="iqra" && !H.kids){ if(box && box.querySelector(".bcIq")){ iqraHome(); top(); return true; } return false; }
   if(kind==="iqra"){ if(window.Baca && Baca.back()) return true; if(box && box.querySelector(".bcIq")){ iq.old=true; iqraHome(); top(); return true; } if(iq.old && box){ iq.old=false; hub(); top(); return true; } return false; }
   return false;
 }
@@ -217,6 +220,7 @@ function BacaanView(el, k, helpers){
   H=helpers; box=el; kind=k;
   el.onclick=function(e){ var b=e.target.closest("[data-bsay]"); if(b && H.speakAr){ (H.sayRaw||H.speakAr)(b.getAttribute("data-bsay"),"ar"); b.classList.add("said"); } };
   if(k==="tajwid"){ if(st.q) quizDraw(); else if(st.l!=null) tajwidLesson(); else tajwidHome(); }
+  else if(!H.kids){ iq.old=false; if(iq.open){ iq.open=false; iqraPage(); } else iqraHome(); }
   else { if(iq.open){ iq.open=false; iq.old=true; iqraPage(); } else if(iq.old) iqraHome(); else hub(); }
 }
 BacaanView.back=back;

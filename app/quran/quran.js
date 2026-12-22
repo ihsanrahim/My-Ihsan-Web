@@ -766,7 +766,7 @@ function audioSheet(k){
     '<div class="snl" style="margin-top:10px">'+L2("Mula dari","Start from")+'</div>'+ch("rg",[["surah",s+":"+r[1]+" → "+L2("hujung surah","end of surah")],["one",L2("Ayat ini sahaja","This ayat only")],["range",L2("Julat ayat…","Ayat range…")],["page",L2("Muka surat ini","This page")],["juz",L2("Hingga hujung juz","To the end of the juz")]],rg)+
     (rg==="range"?'<div class="qrng"><label>'+L2("Dari ayat","From ayat")+'<input type="number" id="qRa" min="1" max="'+sMeta(s)[4]+'" value="'+(audioSheet.ra&&audioSheet.rs===s?audioSheet.ra:r[1])+'"></label><span>→</span><label>'+L2("Hingga ayat","To ayat")+'<input type="number" id="qRb" min="1" max="'+sMeta(s)[4]+'" value="'+(audioSheet.rb&&audioSheet.rs===s?audioSheet.rb:sMeta(s)[4])+'"></label><span class="mut tiny">/ '+sMeta(s)[4]+'</span></div>':'')+
     '<div class="snl" style="margin-top:10px">'+L2("Apa yang didengar","What to hear")+'</div>'+ch("lis",[["ar","🎙 "+L2("Qari (Arab)","Reciter (Arabic)")],["ms","🗣 "+L2("Terjemahan Melayu","Malay translation")],["en","🗣 "+L2("Terjemahan Inggeris","English translation")]],A.lis||"ar")+
-    ((A.lis||"ar")!=="ar"?'<div class="mut tiny">'+L2("Dibaca oleh suara teks-ke-pertuturan telefon. Ulang, jeda dan kelajuan di bawah hanya untuk bacaan Arab.","Read by the phone's text-to-speech voice. Repeat, pause and speed below apply to the Arabic recitation only.")+'</div>':'')+
+    ((A.lis||"ar")!=="ar"?'<div class="mut tiny">'+L2("Dibaca oleh suara teks-ke-pertuturan telefon. Ulang, jeda dan kelajuan di bawah hanya untuk bacaan Arab.","Read by the phone's text-to-speech voice. Repeat, pause and speed below apply to the Arabic recitation only.")+'</div>':'')+(A.lis==="ms"?'<div id="qMsV"></div>':'')+
     // 0.8.79 (owner): "Compact all selectables from repeat until highlight, all next to the title words": one aligned row each, title left, choices right
     '<div class="qOpts">'+
     rw(L2("Ulang setiap ayat","Repeat each ayat"), ch("rep",[[1,"1×"],[2,"2×"],[3,"3×"],[5,"5×"],[10,"10×"]],A.rep))+
@@ -785,6 +785,7 @@ function audioSheet(k){
     '<div class="snl" style="margin-top:10px">'+L2("Kualiti","Quality")+'</div>'+ch("kb",[[128,L2("Tinggi 128 kbps (~1 MB/minit)","High 128 kbps (~1 MB/min)")],[64,L2("Jimat 64 kbps","Saver 64 kbps")]],A.kb)+
     '<div class="mut tiny" id="qDlI">'+L2("Seluruh al-Quran kira-kira 600 MB (128 kbps). Audio yang dimuat turun dimainkan tanpa internet.","The whole Quran is about 600 MB (128 kbps). Downloaded audio plays without the internet.")+'</div></div>';
   var ov=H.showSheet("▶ "+L2("Dengar","Listen")+" · "+E(sName(s))+" "+s+":"+r[1], '<div class="qsx">'+body+'</div>');
+  if(window.ibMsPick) window.ibMsPick(ov.querySelector("#qMsV"));   // 0.9.36: Malay voice here too
   ov.querySelectorAll("[data-a]").forEach(function(b){ b.onclick=function(){ var id=b.getAttribute("data-a"), v=b.getAttribute("data-v");
     var ia=ov.querySelector("#qRa"), ib=ov.querySelector("#qRb"); if(ia){ audioSheet.ra=+ia.value; audioSheet.rb=+ib.value; audioSheet.rs=s; }
     if(id==="rg") audioSheet.rg=v; else if(id==="lis"){ D.set.lis=v; saveD(); } else { D.set[id]=v==="true"?true:v==="false"?false:+v; saveD(); if(id==="spd" && isQActive() && NATIVE) qCmd("speed", D.set.spd); }
