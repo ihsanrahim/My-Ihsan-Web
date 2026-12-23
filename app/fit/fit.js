@@ -646,6 +646,6 @@ function stop(ask){
 
 // the Home widget reads this without loading the page
 window.FitView={view:function(el, h){ TV=null; view(el, h); }, travel:function(el, h, tty){ TV={tty:tty||"run"}; view(el, h); }, play:play, open:function(p){ if(p) page=p; },
-  navGet:function(){ return {pg:page, k:page+(planEdit?"e":"")}; }, navSet:function(o){ page=o.pg||"body"; },
+  navGet:function(){ return {pg:page, md:D && D.mode, k:page+(planEdit?"e":"")+"/"+(D && D.mode || "cardio")}; }, navSet:function(o){ page=o.pg||"body"; if(D && o.md!==undefined && D.mode!==o.md){ D.mode=o.md; if(H) sv(); } },   /* 0.9.39: Back also brings back the Cardio / Travel / Letters / Find tab */
   remSync:function(h){ H=H||h; L2=L2||h.L2x; E=E||h.esc; initMV(); ld(); remSync(); }};
 })();

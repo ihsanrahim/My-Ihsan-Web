@@ -1,4 +1,4 @@
-/* My Ihsan app - prototype 0.9.38 */
+/* My Ihsan app - prototype 0.9.41 */
 /* 0.7.49 security: the AI keys inside ihsan_halal_ai are kept encrypted in the Android Keystore (Native.secSet/secGet); localStorage holds the settings without the keys. Every caller still reads and writes the same item. */
 (function(){ try{ var N=window.Native; if(!N || !N.secSet || !window.Storage) return; var K="ihsan_halal_ai", gi=Storage.prototype.getItem, si=Storage.prototype.setItem;
   function keysOf(c){ return c && c.keys && typeof c.keys==="object" ? c.keys : null; }
@@ -2244,7 +2244,7 @@ function vMore0(el){
    '<div class="set"><span>'+(S.lang==="en"?"Face threshold":"Ambang wajah")+'</span><b>'+S.sujud.threshold.toFixed(2)+'</b></div>'+
    '<button class="btn alt full" id="sCalib" style="margin-top:8px">🎯 '+T("calib")+'</button></div>';
   html+=mqCard();
-  html+='<div class="card" id="aboutCard"><h3>ℹ️ '+T("about")+'</h3><div class="small" style="line-height:1.55"><img src="logo.svg" alt="" width="56" height="56" style="border-radius:14px;float:right;margin:0 0 6px 10px">My Ihsan 0.9.38 ('+L2x("prototaip","prototype")+').<br>'+(S.lang==="en"?"Prayer times: JAKIM e-Solat (estimate shown until data loads). All Arabic text, translations and hadith references are pending review by a qualified ustaz. Please report errors. Camera frames are processed on the phone only and never saved or sent. Halal checker: the ingredient database and list work on the phone; label photos are read by the online AI you choose; its verdicts are a guide only, not a fatwa. Recipe builder: recipes are read from the shared page or post (or by the online AI you choose for posts, photos and videos); halal swaps come from the swap table in the app and are a guide only, not a fatwa. Hajj & Umrah 3D uses Three.js (MIT licence), bundled in the app; the scene is stylised and not to scale. Umrah DIY maps use MapLibre GL (BSD licence) with map data © OpenStreetMap contributors via OpenFreeMap; prices and distances are estimates. Al-Quran: KFGQPC Uthmani Hafs text and font (King Fahd Complex) via quran.ws (CC BY 4.0); tajwid text and word meanings from Quran.com; English by Saheeh International; Malay by Abdullah Muhammad Basmeih (downloaded from AlQuran Cloud); recitation by Mishary Rashid Alafasy (EveryAyah); tafsir, surah introductions and Indonesian word meanings from Quran.com; word roots from the Quranic Arabic Corpus, University of Leeds (GPL). Shafi'i Fiqh mind map: chapter tree, ayat references and hadith from Fiqh Syafii by H. Idris Ahmad (Pustaka Antara), read from a scan and pending ustaz review. Books: PDFs are shown with pdf.js (Mozilla, Apache-2.0) and written with pdf-lib (MIT), both inside the app. Kalori: product nutrition from Open Food Facts (ODbL, openfoodfacts.org); ideas and formulas inspired by openCalory (MIT).":"Waktu solat: JAKIM e-Solat (anggaran dipaparkan sehingga data dimuatkan). Semua teks Arab, terjemahan dan rujukan hadis sedang menunggu semakan ustaz bertauliah. Sila laporkan kesilapan. Imej kamera diproses dalam telefon sahaja dan tidak disimpan atau dihantar. Penyemak halal: pangkalan data dan senarai ramuan berjalan di dalam telefon; gambar label dibaca oleh AI dalam talian yang anda pilih; keputusannya panduan sahaja, bukan fatwa. Pembina resepi: resepi dibaca daripada laman atau hantaran yang dikongsi (atau oleh AI dalam talian pilihan anda untuk hantaran, gambar dan video); tukaran halal daripada jadual tukaran dalam aplikasi, panduan sahaja dan bukan fatwa. Haji & Umrah 3D menggunakan Three.js (lesen MIT) yang disertakan dalam aplikasi; paparannya ilustrasi dan tidak mengikut skala. Peta Umrah DIY menggunakan MapLibre GL (lesen BSD) dengan data peta © penyumbang OpenStreetMap melalui OpenFreeMap; harga dan jarak ialah anggaran. Al-Quran: teks dan fon KFGQPC Uthmani Hafs (Kompleks Raja Fahd) melalui quran.ws (CC BY 4.0); teks tajwid dan maksud perkataan daripada Quran.com; terjemahan Inggeris Saheeh International; terjemahan Melayu Abdullah Muhammad Basmeih (dimuat turun daripada AlQuran Cloud); bacaan Mishary Rashid Alafasy (EveryAyah); tafsir, pengenalan surah dan maksud perkataan Bahasa Indonesia daripada Quran.com; akar kata daripada Quranic Arabic Corpus, Universiti Leeds (GPL). Peta minda Fiqh Syafi'i: susunan bab, rujukan ayat dan hadis daripada Fiqh Syafii oleh H. Idris Ahmad (Pustaka Antara), dibaca daripada imbasan dan menunggu semakan ustaz. Buku: PDF dipaparkan dengan pdf.js (Mozilla, Apache-2.0) dan ditulis dengan pdf-lib (MIT), kedua-duanya dalam aplikasi. Kalori: nutrisi produk dari Open Food Facts (ODbL, openfoodfacts.org); idea dan formula diilhamkan oleh openCalory (MIT).")+'</div></div>';
+  html+='<div class="card" id="aboutCard"><h3>ℹ️ '+T("about")+'</h3><div class="small" style="line-height:1.55"><img src="logo.svg" alt="" width="56" height="56" style="border-radius:14px;float:right;margin:0 0 6px 10px">My Ihsan 0.9.41 ('+L2x("prototaip","prototype")+').<br>'+(S.lang==="en"?"Prayer times: JAKIM e-Solat (estimate shown until data loads). All Arabic text, translations and hadith references are pending review by a qualified ustaz. Please report errors. Camera frames are processed on the phone only and never saved or sent. Halal checker: the ingredient database and list work on the phone; label photos are read by the online AI you choose; its verdicts are a guide only, not a fatwa. Recipe builder: recipes are read from the shared page or post (or by the online AI you choose for posts, photos and videos); halal swaps come from the swap table in the app and are a guide only, not a fatwa. Hajj & Umrah 3D uses Three.js (MIT licence), bundled in the app; the scene is stylised and not to scale. Umrah DIY maps use MapLibre GL (BSD licence) with map data © OpenStreetMap contributors via OpenFreeMap; prices and distances are estimates. Al-Quran: KFGQPC Uthmani Hafs text and font (King Fahd Complex) via quran.ws (CC BY 4.0); tajwid text and word meanings from Quran.com; English by Saheeh International; Malay by Abdullah Muhammad Basmeih (downloaded from AlQuran Cloud); recitation by Mishary Rashid Alafasy (EveryAyah); tafsir, surah introductions and Indonesian word meanings from Quran.com; word roots from the Quranic Arabic Corpus, University of Leeds (GPL). Shafi'i Fiqh mind map: chapter tree, ayat references and hadith from Fiqh Syafii by H. Idris Ahmad (Pustaka Antara), read from a scan and pending ustaz review. Books: PDFs are shown with pdf.js (Mozilla, Apache-2.0) and written with pdf-lib (MIT), both inside the app. Kalori: product nutrition from Open Food Facts (ODbL, openfoodfacts.org); ideas and formulas inspired by openCalory (MIT).":"Waktu solat: JAKIM e-Solat (anggaran dipaparkan sehingga data dimuatkan). Semua teks Arab, terjemahan dan rujukan hadis sedang menunggu semakan ustaz bertauliah. Sila laporkan kesilapan. Imej kamera diproses dalam telefon sahaja dan tidak disimpan atau dihantar. Penyemak halal: pangkalan data dan senarai ramuan berjalan di dalam telefon; gambar label dibaca oleh AI dalam talian yang anda pilih; keputusannya panduan sahaja, bukan fatwa. Pembina resepi: resepi dibaca daripada laman atau hantaran yang dikongsi (atau oleh AI dalam talian pilihan anda untuk hantaran, gambar dan video); tukaran halal daripada jadual tukaran dalam aplikasi, panduan sahaja dan bukan fatwa. Haji & Umrah 3D menggunakan Three.js (lesen MIT) yang disertakan dalam aplikasi; paparannya ilustrasi dan tidak mengikut skala. Peta Umrah DIY menggunakan MapLibre GL (lesen BSD) dengan data peta © penyumbang OpenStreetMap melalui OpenFreeMap; harga dan jarak ialah anggaran. Al-Quran: teks dan fon KFGQPC Uthmani Hafs (Kompleks Raja Fahd) melalui quran.ws (CC BY 4.0); teks tajwid dan maksud perkataan daripada Quran.com; terjemahan Inggeris Saheeh International; terjemahan Melayu Abdullah Muhammad Basmeih (dimuat turun daripada AlQuran Cloud); bacaan Mishary Rashid Alafasy (EveryAyah); tafsir, pengenalan surah dan maksud perkataan Bahasa Indonesia daripada Quran.com; akar kata daripada Quranic Arabic Corpus, Universiti Leeds (GPL). Peta minda Fiqh Syafi'i: susunan bab, rujukan ayat dan hadis daripada Fiqh Syafii oleh H. Idris Ahmad (Pustaka Antara), dibaca daripada imbasan dan menunggu semakan ustaz. Buku: PDF dipaparkan dengan pdf.js (Mozilla, Apache-2.0) dan ditulis dengan pdf-lib (MIT), kedua-duanya dalam aplikasi. Kalori: nutrisi produk dari Open Food Facts (ODbL, openfoodfacts.org); idea dan formula diilhamkan oleh openCalory (MIT).")+'</div></div>';
   el.innerHTML=html;
   el.querySelectorAll("[data-maps]").forEach(function(b){ b.onclick=function(){ openFinder(b.getAttribute("data-maps")); }; });
   bindMoreNew(el); bindMq(el); bindRkSet(el.querySelector("#rkSetC"));
@@ -4859,7 +4859,6 @@ window.IBH={wg:function(){ wList(); return WG; }, openSet:function(g, id){ moreG
 // and every item still waiting for review is listed in Settings › Backup & about › About.
 var RV_RE=/(semakan ustaz|disemak (oleh |dengan )?(ustaz|buku)|perlu disemak|menunggu semakan|semak dengan ustaz|perlu semakan|ustaz review|reviewed by an ustaz|review by an ustaz|check(ed)? with an ustaz|checked against an endorsed|an ustaz's review|pending review)/i;
 var REVIEW_LIST=[
-  ["🕯️","Ilmu › Dakwah: semua pelajaran, kad, kuiz dan jawapan; dahulukan umur Aisyah r.a., murtad, 4:34, perhambaan dan ayat gharaniq","Ilmu › Dakwah: every lesson, card, quiz and answer; first Aisha's age, apostasy, 4:34, slavery and the gharaniq story"],
   ["🔤","Huruf: bentuk abjad jari BIM (1 tangan), perlu disemak oleh guru BIM","Letters: BIM one-hand fingerspelling shapes, to be checked by a BIM teacher"],
   ["🙌","Huruf: abjad 2 tangan BSL (12 huruf) dan isyarat huruf Hijaiyah/Jawi, menunggu semakan guru bahasa isyarat","Letters: two-hand BSL letters (12) and Hijaiyah/Jawi hand signs, waiting for a sign-language teacher's review"],
   ["🗣","Huruf: rakaman sebutan huruf Hijaiyah (makhraj) oleh qari, perlu disemak oleh ustaz; buat masa ini guna teks-ke-suara","Letters: qari recordings of the Hijaiyah letters (makhraj), to be checked by an ustaz; text-to-speech for now"],
@@ -4884,7 +4883,6 @@ var REVIEW_LIST=[
   ["🧾","Cukai LHDN: senarai pelepasan, had dan kadar cukai (YA 2025) perlu disemak setiap tahun; bukan nasihat cukai","LHDN tax: the relief list, limits and tax rates (YA 2025) need checking every year; not tax advice"],
   ["✍️","Tekap: ukuran Old English (mata pena) dan Naskh (titik), istilah anatomi Naskh, perkataan hari ini (Arab) dan helaian latihan ayat","Trace: Old English (nib) and Naskh (dot) proportions, Naskh anatomy terms, the word of the day (Arabic) and the ayat practice sheets"]
 ];
-if(!dkOn()) REVIEW_LIST=REVIEW_LIST.filter(function(x){ return x[0]!=="🕯️"; });
 function reviewListHtml(){ return '<details class="rvList"><summary>📋 '+L2x("Kandungan yang menunggu semakan ustaz","Content waiting for an ustaz's review")+' ('+REVIEW_LIST.length+')</summary><div class="mut tiny" style="margin:4px 0">'+L2x("Ditulis dengan teliti tetapi belum disemak oleh ustaz bertauliah. Sila laporkan kesilapan melalui Tetapan › Lapor kesilapan.","Written with care but not yet checked by a qualified ustaz. Please report mistakes through Settings › Report a mistake.")+'</div><ul>'+REVIEW_LIST.map(function(x){ return '<li>'+x[0]+' '+esc(L2x(x[1],x[2]))+'</li>'; }).join("")+'</ul><button class="btn alt g3d" type="button" onclick="IBH.reviewShare()">↗ '+L2x("Kongsi senarai untuk pusingan semakan","Share the list for a review round")+'</button></details>'; }
 // 0.5.20 (review 21): one tap sends the whole list (both languages, with the app version and the Sekolah packs) to a reviewer
 function reviewShare(){ var t="My Ihsan "+APP_VER+" · "+L2x("Senarai semakan ustaz","Ustaz review list")+"\n\n"+REVIEW_LIST.map(function(x, i){ return (i+1)+". "+x[1]+" / "+x[2]; }).join("\n")+
@@ -5173,6 +5171,12 @@ function barsIn(key){
 function pasarShown(){ if(window.IHSAN_IOS) return window.IHSAN_PASAR_IOS===true;   /* 0.8.82: iPhone app follows only its built-in flag (ios-app/bridge.js), never version.json */
   var i={}; try{ i=window.Native && N.info ? JSON.parse(N.info()) : {}; }catch(e){}
   return !!(i.dev || location.protocol==="file:" || (load("ihsan_pasar_cfg",{})||{}).show || load("ihsan_pasar_test",0)); }
+/* 0.9.41 ("bazaar on"): the launch switch is read on every Android copy (not only Play installs) and on the web app, at start
+   and on resume, at most every 6 hours. The iPhone app ignores it (pasarShown above). */
+function pasarSwitch(force){ if(window.IHSAN_IOS) return; var last=+(load("ihsan_pasar_sw",0)||0); if(!force && Date.now()-last<6*36e5) return; save("ihsan_pasar_sw", Date.now());
+  nFetch("https://myihsan.app/version.json?t="+Date.now(), function(st, body){ if(st!==200) return; var j=null; try{ j=JSON.parse(body); }catch(e){} if(!j || !j.pasar || typeof j.pasar!=="object") return;
+    var pc=load("ihsan_pasar_cfg",{})||{}; pc.show=j.pasar.show===true; save("ihsan_pasar_cfg", pc); try{ pasarBtn(); }catch(e){} }); }
+setTimeout(function(){ pasarSwitch(false); }, 3000); on("resume", function(){ pasarSwitch(false); });
 /* 0.9.13 (owner testing Bazaar on the web before launch): myihsan.app/app/?bazaar=1 shows Bazaar in this browser only, ?bazaar=0 hides it again */
 (function(){ var m=/[?&]bazaar=([01])\b/.exec(location.search||""); if(!m || window.IHSAN_IOS) return; try{ if(m[1]==="1") localStorage.setItem("ihsan_pasar_test","1"); else localStorage.removeItem("ihsan_pasar_test"); }catch(e){} })();
 // 0.8.75: the Bazaar tab (and the ☰ menu's Bazaar button) follow the same gate; Donate and Gifts are always there
@@ -5487,7 +5491,7 @@ function sciHero(){ var sc=(load("ihsan_sci",{})||{}).q||{}, n=Object.keys(sc).l
 // Ilmu › Dakwah (dakwah/*.js): lessons, cards, quizzes, Bible & Quran, conversation practice; the banner sits at the bottom of Ilmu (owner)
 // 0.9.38: only the dev APK shows it until an ustaz has reviewed the content; Play, the web app and iPhone leave its files out as well
 // (app/build.gradle.kts, tools/web/build-webapp.sh, ios-app/scripts/build-www.sh). After the review: return true here and drop those three lines.
-function dkOn(){ return !(window.IHSAN_PLAY || window.IHSAN_WEB || window.IHSAN_IOS); }
+function dkOn(){ return true; }   /* 0.9.40 (owner "reviewed"): the ustaz review is done, Dakwah is in every build */
 function dkCss(){ [["dkCss","dakwah/dakwah.css"],["qCss","quran/quran.css"]].forEach(function(x){ if(document.getElementById(x[0])) return; var l=document.createElement("link"); l.id=x[0]; l.rel="stylesheet"; l.href=x[1]; document.head.appendChild(l); }); }
 function dakwahHero(){ if(!dkOn()) return ""; dkCss(); return '<button class="bnHero bn-dkw" data-dakwah="1"><span class="bnSc"></span><span class="bnI">🕯️</span><span class="shTxt"><b>Dakwah</b><small>'+L2x("Islam yang mudah, tanda al-Quran, Bible & al-Quran, jawapan untuk soalan sukar. Kad, kuiz dan latihan berbual.","Islam made simple, signs of the Quran, Bible & Quran, answers to hard questions. Cards, quizzes and conversation practice.")+'</small></span><span class="shGo">›</span></button>'; }
 function openDakwah(p){ if(S.kidLock || !dkOn()) return; SUB2.learn="bahasa"; basicsPg=null; learnPg="dakwah"; learnFrom=null; dkGo=p||null; if(view==="learn") render(); else go("learn"); document.getElementById("view").scrollTop=0; }
@@ -7370,7 +7374,7 @@ function aiSetMount(bd){ if(!bd) return; bd.innerHTML='<div class="mut small" st
     try{ AISet.render(bd.querySelector("#aiSetBox"), {N:N, S:S, esc:esc, L2x:L2x, toast:toast, load:load, save:save, on:on, off:off}); }catch(err){ console.error(err); }
     };
   if(window.AISet && window.HalalAI) go_(); else loadJs((window.HalalAI?[]:["halal/halal_ai.js"]).concat(window.AISet?[]:["ai/aiset.js"]), go_, function(){ bd.innerHTML='<div class="card">'+L2x("Gagal dimuatkan","Could not load")+'</div>'; }); }
-var APP_VER="0.9.38";
+var APP_VER="0.9.41";
 // ---------- 0.4.3 phone home screen (launcher) ----------
 function homeCard(c){
   var st={}; try{ st=JSON.parse(N.homeState?N.homeState():"{}"); }catch(e){}
@@ -7429,7 +7433,7 @@ function arBlock(ar, ms, en, src){ var o={ar:ar,text:L2x(ms,en),src:src||""}; re
 document.addEventListener("click", function(e){ var b=e.target.closest&&e.target.closest("[data-rep]"); if(!b) return; e.preventDefault(); var o=SHR[+b.getAttribute("data-rep")]||{};
   repSend(o); }, true);
 function repSend(o){ var pg=o.page||view+(learnPg?" › "+learnPg:"");
-  var txt=L2x("Laporan kesilapan · My Ihsan 0.9.38","Mistake report · My Ihsan 0.9.38")+"\n"+L2x("Halaman: ","Page: ")+pg+"\n"+(o.ar?o.ar+"\n":"")+(o.text?o.text+"\n":"")+(o.src?L2x("Sumber: ","Source: ")+o.src+"\n":"")+L2x("Catatan saya: ","My note: ");
+  var txt=L2x("Laporan kesilapan · My Ihsan 0.9.41","Mistake report · My Ihsan 0.9.41")+"\n"+L2x("Halaman: ","Page: ")+pg+"\n"+(o.ar?o.ar+"\n":"")+(o.text?o.text+"\n":"")+(o.src?L2x("Sumber: ","Source: ")+o.src+"\n":"")+L2x("Catatan saya: ","My note: ");
   if(window.Native && N.shareTo) N.shareTo("", "", txt); else if(navigator.share) navigator.share({text:txt}).catch(function(){}); else toast(txt); }
 
 // ---------- global search ----------
@@ -8178,7 +8182,7 @@ function navResume(){ var s=null; try{ s=JSON.parse(localStorage.getItem("ihsan_
     var v=document.getElementById("view"); if(y && Math.abs(v.scrollTop-y)>4) v.scrollTop=y; navCur=null; navTick(); }, t); });
   return true; }
 function navState(){
-  var o={v:view, s2:JSON.parse(JSON.stringify(SUB2)), sp:sunPage, lp:learnPg, lf:learnFrom, p3:pandL3, bp:basicsPg, bf:basicsFrom, si:sciId, sk:SUB2.learn==="sekolah" && view==="learn" ? !!sekCfg().skYear+"|"+(sekCfg().tahap||"")+"|"+(sekCfg().anak||"")+"|"+(sekCfg().skUpkk||"")+"|"+(sekCfg().uni||"") : "", st:sunTop, sc:sunCat, mg:moreGrp, zk:sub.zikir, dc:doaCat, me:mathEvening, w:navPgw(), wr:wrTab, m:{}}, k=[];
+  var o={v:view, s2:JSON.parse(JSON.stringify(SUB2)), sp:sunPage, lp:learnPg, lf:learnFrom, p3:pandL3, bp:basicsPg, bf:basicsFrom, si:sciId, sk:SUB2.learn==="sekolah" && view==="learn" ? !!sekCfg().skYear+"|"+(sekCfg().tahap||"")+"|"+(sekCfg().anak||"")+"|"+(sekCfg().skUpkk||"")+"|"+(sekCfg().uni||"") : "", st:sunTop, sc:sunCat, mg:moreGrp, zk:sub.zikir, dc:doaCat, ds:doaSpec||"", ks:kidsSel||"", df:!!doaFav, dm:!!doaMine, zm:!!zkM, me:mathEvening, w:navPgw(), wr:wrTab, m:{}}, k=[];
   NAVMOD.forEach(function(x){ var M=window[x[1]]; if(M && M.navGet){ try{ var s=M.navGet(); if(s){ o.m[x[0]]=s; k.push(x[0]+":"+s.k); } }catch(e){} } });
   var a={}, mk={}; for(var p in o) if(p!=="m") a[p]=o[p]; for(var q in o.m) mk[q]=o.m[q].k;
   return {o:o, j:JSON.stringify(a)+"#"+k.join("|"), a:JSON.stringify(a), mk:mk};
@@ -8187,6 +8191,7 @@ function navState(){
 function navDiff(x, y){ if(x.a!==y.a) return true; for(var q in x.mk) if(y.mk[q]!==undefined && y.mk[q]!==x.mk[q]) return true; return false; }
 function navTick(){
   if(!NAVH || navRest || S.kidLock) return;
+  if(view==="kids" && !kidsSel) return;   // 0.9.39: the Kids picker before a child is chosen is not a step of its own
   var s=navState();
   if(navCur && navCur.j===s.j) return;
   if(navCur && navDiff(navCur, s)){ NAVH.push(navCur); if(NAVH.length>80) NAVH.shift(); s.y=document.getElementById("view").scrollTop; NAVF=[]; }   // a new step ends the forward trail
@@ -8200,7 +8205,7 @@ function navRestore(s){
     if(view==="solat" && !(o.v==="solat" && o.s2.solat==="kiblat")) N.stopCompass();
     if(N.setVolumeKeys) N.setVolumeKeys(false); if(N.stopSpeak) try{N.stopSpeak();}catch(e){}
     if(window.IlmuView && o.lp!==learnPg) try{ IlmuView.stop(); }catch(e){}
-    view=o.v; for(var k in o.s2) SUB2[k]=o.s2[k]; if(o.w) PGW.forEach(function(k2){ window[k2]=o.w[k2]; }); if(o.wr) wrTab=o.wr; sunPage=o.sp; learnPg=o.lp; learnFrom=o.lf; pandL3=o.p3; basicsPg=o.bp||null; basicsFrom=o.bf||null; if(o.sk){ var skp=o.sk.split("|"), skc=sekCfg(); skc.skYear=skp[0]==="true"; if(skp[1]) skc.tahap=skp[1]; if(skp[2]) skc.anak=skp[2]; skc.skUpkk=skp[3]||""; skc.uni=skp[4]||""; save("ihsan_silibus", skc); } if(o.si) sciId=o.si; if(window.SciView && o.lp!=="sci") try{ SciView.stop(); }catch(e){} if(window.ChessView && o.lp!=="chess") try{ ChessView.stop(); }catch(e){} sunTop=o.st; sunCat=o.sc; moreGrp=o.mg; sub.zikir=o.zk; doaCat=o.dc; mathEvening=o.me;
+    view=o.v; for(var k0 in SUB2) if(!(k0 in o.s2)) delete SUB2[k0]; for(var k in o.s2) SUB2[k]=o.s2[k]; if(o.w) PGW.forEach(function(k2){ window[k2]=o.w[k2]; }); if(o.wr) wrTab=o.wr; sunPage=o.sp; learnPg=o.lp; learnFrom=o.lf; pandL3=o.p3; basicsPg=o.bp||null; basicsFrom=o.bf||null; if(o.sk){ var skp=o.sk.split("|"), skc=sekCfg(); skc.skYear=skp[0]==="true"; if(skp[1]) skc.tahap=skp[1]; if(skp[2]) skc.anak=skp[2]; skc.skUpkk=skp[3]||""; skc.uni=skp[4]||""; save("ihsan_silibus", skc); } if(o.si) sciId=o.si; if(window.SciView && o.lp!=="sci") try{ SciView.stop(); }catch(e){} if(window.ChessView && o.lp!=="chess") try{ ChessView.stop(); }catch(e){} sunTop=o.st; sunCat=o.sc; moreGrp=o.mg; sub.zikir=o.zk; doaCat=o.dc; doaSpec=o.ds||null; kidsSel=o.ks||null; doaFav=!!o.df; doaMine=!!o.dm; if(o.zm!==undefined) zkM=o.zm; mathEvening=o.me;
     save("ihsan_view", view==="more"?"home":view); if(view==="sunat") save("ihsan_sunpage", sunPage);
     NAVMOD.forEach(function(x){ var M=window[x[1]]; if(M && M.navSet && o.m[x[0]]) try{ M.navSet(o.m[x[0]]); }catch(e){} });
     render();
@@ -8208,7 +8213,31 @@ function navRestore(s){
   var vEl=document.getElementById("view"), y=s.y||0; vEl.scrollTop=y; [60,250,600].forEach(function(t){ setTimeout(function(){ if(navCur===s && Math.abs(vEl.scrollTop-y)>4) vEl.scrollTop=y; },t); });
   navRest=false; navCur=s;
 }
-function navBack(){ if(S.appLock && !S.kidLock) while(NAVH.length && NAVH[NAVH.length-1].o.v==="more") NAVH.pop(); if(!NAVH.length) return false; if(navCur){ NAVF.push(navCur); if(NAVF.length>80) NAVF.shift(); } navRestore(NAVH.pop()); edgeNavPlace(); return true; }
+// 0.9.39 (owner): Back also steps back inside a page. A tap on a tab-like button (one of a row sharing a data- attribute,
+// with one "on") that changes most of the page, or a tap that brings up a page's own "‹ …" button, is kept as an in-page step
+// {o, in:{a, v} or {up:1}}. Back taps that tab again, or that ‹ button, before going to the page seen before.
+var navIn=false;
+function navUpBtn(){ var bs=document.getElementById("view").querySelectorAll("button"); for(var i=0; i<bs.length; i++){ var b=bs[i]; if(/^\s*‹\s*\S/.test(b.textContent||"") && !/^(lBack|bsBack|gpBack|skBack|mBack|lvBack|dkOut|kidsBack)$/.test(b.id) && b.offsetParent) return b; } return null; }
+function navLines(){ var o={}, n=0; (document.getElementById("view").innerText||"").split("\n").forEach(function(t){ t=t.replace(/[\d:.,%\s]+/g," ").trim(); if(t.length>2 && !o[t]){ o[t]=1; n++; } }); return {o:o, n:n}; }
+function navSame(a, b){ var k=0; for(var t in a.o) if(b.o[t]) k++; return k/((a.n+b.n-k)||1); }
+function navInTap(e){ var b=e.target.closest && e.target.closest("#view button"); if(navIn || navRest || !b || S.kidLock || !navCur) return;
+  var at=null, i, prev=null;
+  for(i=0; i<b.attributes.length; i++) if(/^data-/.test(b.attributes[i].name)){ at=b.attributes[i].name; break; }
+  if(at && !b.classList.contains("on")){ var on=[].filter.call(b.parentNode.children, function(c){ return c!==b && c.hasAttribute(at) && c.classList.contains("on"); }); if(on.length===1) prev=on[0].getAttribute(at); }
+  var hadUp=!!navUpBtn(), before=prev!==null ? navLines() : null, cur=navCur, nh=NAVH.length;
+  setTimeout(function(){ navTick(); if(navCur!==cur || NAVH.length!==nh || !document.getElementById("overlay").classList.contains("hidden")) return;   // a real page step, or a sheet opened
+    var st=prev!==null && navSame(before, navLines())<0.6 ? {a:at, v:prev} : (!hadUp && navUpBtn() ? {up:1} : null);
+    if(st){ NAVH.push({o:cur.o, "in":st}); if(NAVH.length>80) NAVH.shift(); NAVF=[]; } }, 300); }
+document.addEventListener("click", navInTap, true);
+function navInBack(st){ var b=null, bs, i;
+  if(st.up) b=navUpBtn();
+  else { bs=document.getElementById("view").querySelectorAll("["+st.a+"]"); for(i=0; i<bs.length; i++) if(bs[i].getAttribute(st.a)===st.v && bs[i].offsetParent && !bs[i].classList.contains("on")){ b=bs[i]; break; } }
+  if(!b) return false; navIn=true; try{ b.click(); } finally { navIn=false; } return true; }
+function navBack(){
+  while(NAVH.length && NAVH[NAVH.length-1]["in"]){ if(navInBack(NAVH.pop()["in"])) return true; }   // in-page steps first; a stale one (its button is gone) is dropped
+  if(S.appLock && !S.kidLock) while(NAVH.length && NAVH[NAVH.length-1].o.v==="more") NAVH.pop(); if(!NAVH.length) return false; if(navCur){ NAVF.push(navCur); if(NAVF.length>80) NAVF.shift(); } navRestore(NAVH.pop());
+  var s=navState(); if(s.j!==navCur.j){ s.y=navCur.y; navCur=s; }   // the page may settle a little differently once drawn; keep what is really on screen
+  edgeNavPlace(); return true; }
 // 0.8.92 (owner: "Make a back button under the left notch And make a forward button under right notch, only shown if back is pressed")
 var NAVF=[];
 function navFwd(){ if(!NAVF.length) return false; navTick(); if(navCur){ NAVH.push(navCur); if(NAVH.length>80) NAVH.shift(); } navRestore(NAVF.pop()); edgeNavPlace(); return true; }
@@ -8225,11 +8254,21 @@ document.addEventListener("click", function(e){ var b=e.target.closest && e.targ
   if(document.getElementById("overlay") && !document.getElementById("overlay").classList.contains("hidden")) return;
   if(window.SportView && SportView.active && SportView.active()) return;
   if(b.id==="lBack" && learnPg==="martial" && window.MartialView && MartialView.back()){ e.stopPropagation(); e.preventDefault(); return; }   // 0.7.42: ‹ on an art goes back to the arts list
-  navTick(); if(NAVH.length){ e.stopPropagation(); e.preventDefault(); try{ if(window.IlmuView && b.id==="lBack") IlmuView.stop(); if(window.SciView) SciView.stop(); if(window.ChessView && learnPg==="chess") ChessView.stop(); }catch(er){} navBack(); } }, true);
+  navTick(); while(NAVH.length && NAVH[NAVH.length-1]["in"]) NAVH.pop();   // 0.9.39: the page ‹ leaves the page, so its in-page steps go
+  if(NAVH.length){ e.stopPropagation(); e.preventDefault(); try{ if(window.IlmuView && b.id==="lBack") IlmuView.stop(); if(window.SciView) SciView.stop(); if(window.ChessView && learnPg==="chess") ChessView.stop(); }catch(er){} navBack(); } }, true);
 document.addEventListener("touchend", function(){ setTimeout(navTick, 450); }, {passive:true, capture:true});
 document.getElementById("view").addEventListener("scroll", function(){ if(navCur && !navRest) navCur.y=this.scrollTop; }, {passive:true});
+// 0.9.39: taps the first visible button of a list of selectors (a page's own ‹ button)
+function upBtn(sel){ var v=document.getElementById("view"), a=sel.split(","), i, b; for(i=0; i<a.length; i++){ b=v.querySelector(a[i]); if(b && b.offsetParent){ b.click(); return true; } } return false; }
 var onBack0=window.onBack;
+// 0.9.39: when Back is handled inside a page (a sheet, a module's own back step), the history follows: the step it went back
+// from is not kept, so the next Back does not come back to it
 window.onBack=function(){
+  if(!S.kidLock) navTick();
+  var c0=navCur, r=onBackDo.apply(this, arguments);
+  if(r && c0 && navCur===c0 && !S.kidLock){ var s=navState(); if(s.j!==c0.j){ while(NAVH.length && NAVH[NAVH.length-1]["in"]) NAVH.pop(); if(NAVH.length && !navDiff(NAVH[NAVH.length-1], s)) NAVH.pop(); s.y=document.getElementById("view").scrollTop; navCur=s; navKeep(); } }
+  return r; };
+function onBackDo(){
   var ov=document.getElementById("overlay");
   if(updBlock && document.getElementById("updOv")) return true;   // 0.6.71: a required update stays until done
   if(IBVIEW){ IBVIEW(); return true; }   // 0.6.67 picture viewer
@@ -8239,6 +8278,8 @@ window.onBack=function(){
   if(hubIsOpen() || (window.PasarView && PasarView.isOpen())){ if(!ov.classList.contains("hidden")){ if(ov._close) ov._close(); else closeOverlay(); return true; } if(hubIsOpen()) return hubBack(); PasarView.back(); return true; }   // 0.8.75 Donate · Gifts · Bazaar page   // 0.8.73 Pasar page: its sheets, then its screens, then closes
   if(sideOpen){ sideShow(false); return true; }
   if(!ov.classList.contains("hidden")){ if(ov._close) ov._close(); else closeOverlay(); return true; }
+  if(setOn){ if(moreGrp){ moreGrp=null; setDraw(); } else setShow(false); return true; }   // 0.9.39: Settings closes before any page behind it steps back
+  if(document.querySelector("#view .fmhero.full")){ document.getElementById("fmX2").click(); return true; }   // 0.9.39: a full-screen family photo closes first
   if(document.getElementById("falak") && window.Falak && Falak.back()) return true;
   if(document.getElementById("guru") && window.Guru && Guru.back()) return true;
   if(document.getElementById("bqLayer") && window.Baca && Baca.back()) return true;   // 0.9.31
@@ -8252,7 +8293,7 @@ window.onBack=function(){
   if(view==="alat" && isWr() && wrTab==="tekap" && window.Tekap && Tekap.back()) return true;   // 0.6.63   // 0.6.60   // 0.6.44: a running meeting stays; a meeting page goes back to the list
   if(view==="sunat" && sunPage==="tahlil" && window.Tahlil && Tahlil.back()) return true;   // 0.8.79: Back closes Yasin, then the open step
   if(view==="alat" && SUB2.alat==="kit" && window.Kawal && Kawal.back()) return true;   // 0.8.83: Keyboard & Pad sheets, settings, Keys / Shortcuts
-  if(setOn){ if(moreGrp){ moreGrp=null; setDraw(); } else setShow(false); return true; }
+  if(view==="alat" && SUB2.alat==="kit" && SUB2.kit==="util" && upBtn("#kaBack,#irBk,#hcBk,#wmBk,#utBack")) return true;   // 0.9.39: Utility tools (alarm, IR remote, home camera, Wi-Fi map) step back to the list
   if(S.kidLock) return onBack0();          // a locked kids mode keeps its own fenced-in back steps
   navTick();
   if(navBack()) return true;
@@ -8260,7 +8301,7 @@ window.onBack=function(){
   // on its own and never leaves the app: with nothing earlier in this session it stays put.
   toast(L2x("Tiada halaman sebelum ini","No earlier page"));
   return true;
-};
+}
 
 // ---------- 0.33.0 FINGER-FOLLOWING SWIPES ----------
 // IbSwipe(el, {can(s), go(s), peek(s), find(), skip()}): the element follows the finger sideways (like the Zikir pages).
